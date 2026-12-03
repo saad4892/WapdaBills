@@ -15,4 +15,22 @@
             <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
         </div>
     </div>
+
+    <section class="inner-section" aria-labelledby="missing-check-title">
+        <div class="story-head">
+            <div>
+                <p class="eyebrow">@Content.Get("faqs", "find.eyebrow", "Find number")</p>
+                <h2 id="missing-check-title">@Content.Get("faqs", "find.heading", "Find the reference number on your bill")</h2>
+            </div>
+        </div>
+        <ol class="steps steps--numbered">
+            @foreach (var step in Content.FindSteps())
+            {
+                <li>
+                    <strong>@step.Title</strong>
+                    <span>@step.Text</span>
+                </li>
+            }
+        </ol>
+    </section>
 </div>

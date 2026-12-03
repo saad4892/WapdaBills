@@ -1,19 +1,25 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<FaqItem>
 
 <div class="wrap">
-    <section class="page-intro">
-        <p class="eyebrow">@Content.Get("faqs", "faq.eyebrow", "FAQs")</p>
-        <h1>@Content.Get("faqs", "faq.heading", "Frequently asked questions")</h1>
-        <p>@Content.Get("faqs", "faq.lead", "Short answers before you search a reference number.")</p>
-    </section>
+    <div class="faq-layout faq-page">
+        <div class="faq-intro">
+            <p class="eyebrow">@Content.Get("faqs", "faq.eyebrow", "FAQs")</p>
+            <h1>@Content.Get("faqs", "faq.heading", "Frequently asked questions")</h1>
+            <p class="section-lead">@Content.Get("faqs", "faq.lead", "Short answers before you search a reference number.")</p>
+            <div class="actions">
+                <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
+            </div>
+        </div>
 
-    <div class="faq-list">
-        @foreach (var item in Content.Faqs())
-        {
-            <details class="faq">
-                <summary>@item.Question</summary>
-                <p>@item.Answer</p>
-            </details>
-        }
+        <div class="faq-list">
+            @foreach (var item in Content.Faqs())
+            {
+                <details class="faq">
+                    <summary>@item.Question</summary>
+                    <p>@item.Answer</p>
+                </details>
+            }
+        </div>
     </div>
 </div>

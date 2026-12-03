@@ -68,6 +68,12 @@
                 title="Duplicate electricity bill"
                 src="@Url.Action("Document", "Bill", new { company = Model.Company?.Code, number = Model.Number, by = Model.SearchBy, ru = Model.RuUsed })"></iframe>
     </div>
+
+    <div class="actions">
+        <a class="btn btn-gold" href="/#bill-form">@Content.Get("brand", "common.checkbill", "Check bill")</a>
+        <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
+        <a class="btn btn-ghost" href="/faqs">@Content.Get("bill", "error.faqs", "Visit FAQs")</a>
+    </div>
 </div>
 
 @section Scripts {

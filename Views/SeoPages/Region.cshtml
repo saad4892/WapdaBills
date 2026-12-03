@@ -1,3 +1,4 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @{
     var link = (NavLink)ViewData["NavLink"]!;
     var hub = (RegionalHub)ViewData["Hub"]!;
@@ -35,28 +36,29 @@
     <article class="region-hub">
         @if (companies.Length > 0)
         {
-            <section class="region-hub__section" aria-labelledby="region-discos-title">
+            <section class="inner-section" aria-labelledby="region-discos-title">
                 <div class="story-head">
                     <h2 id="region-discos-title">@Content.Get("regions", "region.discos.heading", "Distribution companies in {label}").Replace("{label}", Content.HubLabel(hub))</h2>
                 </div>
-                <div class="region-disco-grid">
+                <div class="disco-hub__grid">
                     @foreach (var company in companies)
                     {
                         var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == company.Code);
                         var landingHref = landing?.Href ?? SiteNav.CheckerUrl(company.Code, hub.RegionKey);
                         var checkHref = SiteNav.CheckerUrl(company.Code, hub.RegionKey);
-                        <article class="region-disco-card" style="--accent:@company.Color">
-                            <div class="region-disco-card__body">
+                        <article class="disco-card">
+                            <a class="disco-card__main" href="@landingHref">
                                 <span class="disco-mono" aria-hidden="true">@Content.DiscoShortName(company)[0]</span>
-                                <div>
-                                    <h3>@Content.DiscoShortName(company)</h3>
-                                    <p class="region-disco-card__name">@Content.DiscoFullName(company)</p>
-                                    <p class="region-disco-card__coverage">@Content.DiscoCoverage(company)</p>
-                                </div>
-                            </div>
-                            <div class="region-disco-card__actions">
-                                <a class="btn btn-ghost" href="@landingHref">@Content.Get("regions", "region.card.page", "{name} page").Replace("{name}", Content.DiscoShortName(company))</a>
-                                <a class="btn btn-gold" href="@checkHref">@Content.Get("brand", "common.checkbill", "Check bill")</a>
+                                <span class="disco-card__text">
+                                    <strong>@Content.DiscoShortName(company)</strong>
+                                    <span class="full">@Content.DiscoFullName(company)</span>
+                                    <span>@Content.DiscoCoverage(company)</span>
+                                </span>
+                            </a>
+                            <span class="disco-card__region">@hub.RegionKey</span>
+                            <div class="disco-card__foot">
+                                <a class="disco-card__check" href="@checkHref#bill-form">@Content.Get("brand", "common.checkbill", "Check bill") <span aria-hidden="true">&rarr;</span></a>
+                                <a class="disco-card__info" href="@landingHref">@Content.Get("regions", "region.card.page", "{name} page").Replace("{name}", Content.DiscoShortName(company))</a>
                             </div>
                         </article>
                     }
@@ -65,12 +67,12 @@
 
             @if (cities.Count > 0)
             {
-                <section class="region-hub__section" aria-labelledby="region-cities-title">
+                <section class="inner-section" aria-labelledby="region-cities-title">
                     <div class="story-head">
                         <h2 id="region-cities-title">@Content.Get("regions", "region.cities.heading", "Major cities directory")</h2>
                     </div>
                     <p class="section-lead">@Content.Get("regions", "region.cities.lead", "Find your city, then open the matching DISCO bill page.")</p>
-                    <ul class="city-directory">
+                    <ul class="city-list">
                         @foreach (var city in cities)
                         {
                             var cityCompany = DiscoCatalog.Find(city.CompanyCode);
@@ -87,7 +89,7 @@
         }
         else
         {
-            <section class="region-hub__section" aria-labelledby="region-ajk-title">
+            <section class="inner-section" aria-labelledby="region-ajk-title">
                 <div class="story-head">
                     <h2 id="region-ajk-title">@Content.Get("regions", "region.ajk.heading", "Kashmir & GB coverage")</h2>
                 </div>
@@ -99,7 +101,7 @@
             </section>
         }
 
-        <section class="region-hub__section region-guide" aria-labelledby="region-guide-title">
+        <section class="inner-section region-guide" aria-labelledby="region-guide-title">
             <div class="story-head">
                 <h2 id="region-guide-title">@Content.Get("regions", "region.guide.heading", "Helplines, outages & load shedding")</h2>
             </div>
@@ -117,14 +119,14 @@
 
         @if (related.Length > 0)
         {
-            <section class="region-hub__section" aria-labelledby="related-regions-title">
+            <section class="inner-section" aria-labelledby="related-regions-title">
                 <div class="story-head">
                     <h2 id="related-regions-title">@Content.Get("regions", "region.related.heading", "Other regional portals")</h2>
                 </div>
-                <ul class="seo-link-list">
+                <ul class="link-rows">
                     @foreach (var item in related)
                     {
-                        <li><a href="@item.Href">@Content.NavTitle(item)</a></li>
+                        <li><a href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span></a></li>
                     }
                 </ul>
             </section>

@@ -1,19 +1,22 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<ResourceLink>
 
 <div class="wrap">
-    <section class="page-intro">
-        <p class="eyebrow">@Content.Get("faqs", "resources.eyebrow", "Resources")</p>
-        <h1>@Content.Get("faqs", "resources.heading", "Useful electricity resources")</h1>
-        <p>@Content.Get("faqs", "resources.lead", "Everything on this site for checking a bill, reading the reference number, and finding the right company.")</p>
-    </section>
+<section class="page-intro">
+    <p class="eyebrow">@Content.Get("faqs", "resources.eyebrow", "Resources")</p>
+    <h1>@Content.Get("faqs", "resources.heading", "Useful electricity resources")</h1>
+    <p>@Content.Get("faqs", "resources.lead", "Everything on this site for checking a bill, reading the reference number, and finding the right company.")</p>
+</section>
 
-    <div class="card-grid">
-        @foreach (var item in Content.Resources())
-        {
-            <a class="story-card" href="@item.Href">
-                <strong>@item.Title</strong>
-                <span>@item.Detail</span>
-            </a>
-        }
-    </div>
+<div class="row-list">
+    @foreach (var item in Content.Resources())
+    {
+        <a class="row-item" href="@item.Href">
+            <span class="row-item__body">
+                <strong class="row-item__title">@item.Title</strong>
+                <span class="row-item__meta">@item.Detail</span>
+            </span>
+        </a>
+    }
+</div>
 </div>

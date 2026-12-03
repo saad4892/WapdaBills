@@ -1,11 +1,17 @@
+@* Orphaned view: no HomeController.Privacy action or route renders this
+   file — /privacy redirects to the SeoPages privacy page. Kept as a
+   signpost so the template placeholder never ships again. *@
 @{
     ViewData["Title"] = "Privacy Policy";
 }
 
 <div class="wrap">
-    <section class="page-card">
-        <h1>@ViewData["Title"]</h1>
-
-        <p>Use this page to detail your site's privacy policy.</p>
+    <section class="page-intro">
+        <p class="eyebrow">@Content.Get("legal", "legal.eyebrow", "Legal & policy")</p>
+        <h1>@Content.Get("legal", "legal.privacy.h1", "Privacy Policy")</h1>
+        <div class="actions">
+            <a class="btn btn-gold" href="/privacy-policy">@Content.Get("legal", "legal.privacy.h1", "Privacy Policy")</a>
+            <a class="btn btn-ghost" href="/contact-us">@Content.Get("contact", "contact.heading", "Contact Us")</a>
+        </div>
     </section>
 </div>

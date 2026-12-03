@@ -1,6 +1,10 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model JobListing
 
 <article class="article">
+    <div class="article-nav">
+        <a class="back" href="/careers">&larr; @Content.Get("guides", "guides.careers.back", "All career notices")</a>
+    </div>
     <p class="eyebrow">@Model.EmploymentType</p>
     <h1>@Model.Title</h1>
     <div class="article-meta-row">
@@ -18,7 +22,7 @@
     <div class="article-body">
         @Html.Raw(PlainText.ToHtml(Model.Body))
     </div>
-    <div class="actions">
+    <div class="actions article-foot">
         @if (!string.IsNullOrWhiteSpace(Model.ApplyUrl))
         {
             <a class="btn btn-gold" href="@Model.ApplyUrl" target="_blank" rel="noopener">@Content.Get("guides", "guides.careers.open", "Open the listed link")</a>

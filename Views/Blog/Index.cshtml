@@ -1,3 +1,4 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<BlogPost>
 @{
     ViewData["Title"] = "Electricity bill guides for Pakistan";
@@ -10,17 +11,19 @@
     <p>@Content.Get("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and how recruitment notices should look.")</p>
 </section>
 
-<div class="card-grid">
+<div class="row-list">
     @foreach (var post in Model)
     {
-        <a class="story-card" href="/guides/@post.Slug">
+        <a class="row-item" href="/guides/@post.Slug">
             @if (!string.IsNullOrWhiteSpace(post.ImagePath))
             {
-                <img src="@post.ImagePath" alt="" />
+                <img class="row-item__thumb" src="@post.ImagePath" alt="" />
             }
-            <span class="pill pill--blue">@post.PublishedAt.ToString("d MMM yyyy")</span>
-            <strong>@post.Title</strong>
-            <span>@post.Excerpt</span>
+            <span class="row-item__body">
+                <strong class="row-item__title">@post.Title</strong>
+                <span class="row-item__meta">@post.Excerpt</span>
+            </span>
+            <span class="row-item__side"><span class="pill pill--blue">@post.PublishedAt.ToString("d MMM yyyy")</span></span>
         </a>
     }
 </div>

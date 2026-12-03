@@ -1,3 +1,4 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<DiscoCompany>
 
 <div class="wrap">
@@ -11,14 +12,16 @@
 {
     <section class="office-region">
         <h2>@Content.RegionLabel(region)</h2>
-        <div class="card-grid">
+        <div class="row-list">
             @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)))
             {
-                <article class="story-card office-card">
-                    <span class="pill pill--blue">@Content.Headquarters(company.Code)</span>
-                    <strong>@Content.DiscoShortName(company)</strong>
-                    <span>@Content.DiscoFullName(company)</span>
-                    <span>@Content.DiscoCoverage(company)</span>
+                <article class="row-item">
+                    <span class="row-item__body">
+                        <strong class="row-item__title">@Content.DiscoShortName(company)</strong>
+                        <span class="row-item__meta">@Content.DiscoFullName(company)</span>
+                        <span class="row-item__meta">@Content.DiscoCoverage(company)</span>
+                    </span>
+                    <span class="row-item__side"><span class="pill pill--blue">@Content.Headquarters(company.Code)</span></span>
                 </article>
             }
         </div>

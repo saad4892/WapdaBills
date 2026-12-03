@@ -13,7 +13,7 @@
         <p>@Content.Get("bill", "error.body", "An error occurred while processing your request. Please try again — if it keeps happening, come back in a few minutes.")</p>
         @if (Model.ShowRequestId)
         {
-            <p style="margin-top: 14px;"><span class="pill">Request ID: @Model.RequestId</span></p>
+            <p class="request-id"><span class="pill">Request ID: @Model.RequestId</span></p>
         }
         <div class="actions">
             <a class="btn btn-gold" href="/">@Content.Get("bill", "error.back", "Back to home →")</a>

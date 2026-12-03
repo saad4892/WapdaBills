@@ -1,6 +1,10 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model BlogPost
 
 <article class="article">
+    <div class="article-nav">
+        <a class="back" href="/guides">&larr; @Content.Get("guides", "guides.detail.back", "All guides")</a>
+    </div>
     <p class="eyebrow">@Content.Get("guides", "guides.detail.eyebrow", "Guide")</p>
     <h1>@Model.Title</h1>
     <div class="article-meta-row">
@@ -13,5 +17,7 @@
     <div class="article-body">
         @Html.Raw(PlainText.ToHtml(Model.Body))
     </div>
-    <p><a class="back" href="/guides">@Content.Get("guides", "guides.detail.back", "All guides")</a></p>
+    <div class="article-foot">
+        <a class="btn btn-ghost" href="/guides">@Content.Get("guides", "guides.detail.back", "All guides")</a>
+    </div>
 </article>

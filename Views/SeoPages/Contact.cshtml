@@ -1,3 +1,7 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Contact emails are editable in Admin → Site Content → Contact. The
+   placeholder note below renders ONLY while an address still contains
+   example.com — it disappears as soon as Saad enters the real addresses. *@
 @model ContactFormModel
 @{
     var publicEmail = Content.Get("contact", "contact.email.public", ViewData["PublicEmail"] as string ?? "privacy@example.com");
@@ -9,14 +13,15 @@
 
 <div class="wrap">
     <section class="page-intro">
-        @await Html.PartialAsync("_LegalHeader", (Content.Get("contact", "contact.heading", "Contact Us"), Content.Get("legal", "legal.eyebrow", "Legal & policy")))
+        <p class="eyebrow">@Content.Get("legal", "legal.eyebrow", "Legal & policy")</p>
+        <h1>@Content.Get("contact", "contact.heading", "Contact Us")</h1>
         <p class="section-lead">
             @Content.Get("contact", "contact.lead", "Use this form for website feedback, privacy questions, or legal notices about WAPDA Bills. For bill disputes, outages, or meter issues, contact your DISCO directly.")
         </p>
     </section>
 
-    <div class="contact-grid">
-        <aside class="contact-aside" aria-label="Email contacts">
+    <div class="contact-layout">
+        <aside class="contact-info" aria-label="Email contacts">
             <h2>@Content.Get("contact", "contact.privacy.heading", "Privacy & legal email")</h2>
             <p>@Content.Get("contact", "contact.privacy.text", "Dedicated address for privacy and legal queries:")</p>
             <p><a class="contact-email" href="mailto:@privacyEmail">@privacyEmail</a></p>
@@ -24,7 +29,7 @@
             <p><a class="contact-email" href="mailto:@publicEmail">@publicEmail</a></p>
             @if (showPlaceholderNote)
             {
-                <p class="field-hint">@Content.Get("contact", "contact.note", "Replace example.com addresses in site configuration before going live.")</p>
+                <p class="notice-inline">@Content.Get("contact", "contact.note", "Replace example.com addresses in site configuration before going live.")</p>
             }
         </aside>
 
@@ -64,5 +69,8 @@
         </div>
     </div>
 
-    @await Html.PartialAsync("_LegalNav")
+    <section class="contact-legal" aria-labelledby="contact-legal-title">
+        <h2 id="contact-legal-title">@Content.Get("legal", "legal.rail.heading", "Legal pages")</h2>
+        @await Html.PartialAsync("_LegalNav")
+    </section>
 </div>

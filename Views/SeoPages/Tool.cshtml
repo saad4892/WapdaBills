@@ -1,3 +1,7 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   These pages are guide entries, not interactive tools: there is no
+   calculator input on this site, so the page points at the live checker
+   and the DISCO landings instead of pretending to estimate anything. *@
 @model (string Heading, string Body)
 
 <div class="wrap">
@@ -11,12 +15,26 @@
         </div>
     </section>
 
-    <section class="seo-related">
-        <h2>@Content.Get("tools", "tool.jump", "Jump to a DISCO")</h2>
-        <ul class="seo-link-list">
-            @foreach (var item in SiteNav.DiscoLandings.Take(8))
+    <section class="inner-section" aria-labelledby="tool-all-title">
+        <div class="story-head">
+            <h2 id="tool-all-title">@Content.Get("tools", "tool.eyebrow", "Calculators & utilities")</h2>
+        </div>
+        <ul class="link-rows">
+            @foreach (var item in SiteNav.ToolLinks)
             {
-                <li><a href="@item.Href">@Content.NavTitle(item)</a></li>
+                <li><a href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span></a></li>
+            }
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="tool-disco-title">
+        <div class="story-head">
+            <h2 id="tool-disco-title">@Content.Get("tools", "tool.jump", "Jump to a DISCO")</h2>
+        </div>
+        <ul class="link-rows">
+            @foreach (var item in SiteNav.DiscoLandings)
+            {
+                <li><a href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span></a></li>
             }
         </ul>
     </section>

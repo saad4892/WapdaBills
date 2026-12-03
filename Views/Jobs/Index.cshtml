@@ -1,3 +1,4 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<JobListing>
 @{
     ViewData["Title"] = "Electricity careers in Pakistan";
@@ -10,18 +11,20 @@
     <p>@Content.Get("guides", "guides.careers.lead", "These notices explain where a distribution company publishes recruitment. They are not open vacancies, and this site does not take applications or fees.")</p>
 </section>
 
-<div class="card-grid">
+<div class="row-list">
     @foreach (var job in Model)
     {
-        <a class="story-card" href="/careers/@job.Id">
+        <a class="row-item" href="/careers/@job.Id">
             @if (!string.IsNullOrWhiteSpace(job.ImagePath))
             {
-                <img src="@job.ImagePath" alt="" />
+                <img class="row-item__thumb" src="@job.ImagePath" alt="" />
             }
-            <span class="pill pill--green">@job.EmploymentType</span>
-            <strong>@job.Title</strong>
-            <span>@job.Organization · @job.Location</span>
-            <span>@job.Summary</span>
+            <span class="row-item__body">
+                <strong class="row-item__title">@job.Title</strong>
+                <span class="row-item__meta">@job.Organization · @job.Location</span>
+                <span class="row-item__meta">@job.Summary</span>
+            </span>
+            <span class="row-item__side"><span class="pill pill--green">@job.EmploymentType</span></span>
         </a>
     }
 </div>

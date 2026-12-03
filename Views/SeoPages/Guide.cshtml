@@ -1,3 +1,4 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model (string Heading, string[] Steps)
 
 <div class="wrap">
@@ -18,4 +19,16 @@
         <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
         <a class="btn btn-ghost" href="/offices">@Content.Get("tools", "guide.offices", "Offices")</a>
     </div>
+
+    <section class="inner-section" aria-labelledby="guide-related-title">
+        <div class="story-head">
+            <h2 id="guide-related-title">@Content.Get("tools", "guide.eyebrow", "Guides & support")</h2>
+        </div>
+        <ul class="link-rows">
+            @foreach (var item in SiteNav.GuideLinks.Where(x => !string.Equals(x.Href, Context.Request.Path.Value, StringComparison.OrdinalIgnoreCase)))
+            {
+                <li><a href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span></a></li>
+            }
+        </ul>
+    </section>
 </div>
