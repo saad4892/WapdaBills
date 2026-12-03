@@ -4,64 +4,66 @@
     var within = string.IsNullOrWhiteSpace(Model.Summary.PayableWithin) ? "—" : "Rs " + Model.Summary.PayableWithin;
     var after = string.IsNullOrWhiteSpace(Model.Summary.PayableAfter) ? "—" : "Rs " + Model.Summary.PayableAfter;
     var code = Model.RuUsed == "R" ? "R" : "U";
+    var companyShort = Model.Company is null ? "" : Content.DiscoShortName(Model.Company);
+    var companyFull = Model.Company is null ? "" : Content.DiscoFullName(Model.Company);
 }
 
 <div class="wrap">
     <section class="result-hero" aria-labelledby="result-h1">
         <div class="result-bar">
-            <a class="back" asp-controller="Home" asp-action="Index">&larr; New search</a>
-            <button class="btn btn-light" id="print-bill" type="button">Print bill</button>
+            <a class="back" asp-controller="Home" asp-action="Index">@Content.Get("bill", "result.back", "← New search")</a>
+            <button class="btn btn-light" id="print-bill" type="button">@Content.Get("bill", "result.print", "Print bill")</button>
         </div>
-        <p class="eyebrow">@Model.Company?.ShortName · Bill found</p>
-        <h1 id="result-h1">@(string.IsNullOrWhiteSpace(Model.Summary.Name) ? Model.Company?.FullName : Model.Summary.Name)</h1>
-        <p class="result-meta">@Model.Company?.FullName · Code @code · @Model.Summary.BillMonth</p>
+        <p class="eyebrow">@Content.Get("bill", "result.eyebrow", "{company} · Bill found").Replace("{company}", companyShort)</p>
+        <h1 id="result-h1">@(string.IsNullOrWhiteSpace(Model.Summary.Name) ? companyFull : Model.Summary.Name)</h1>
+        <p class="result-meta">@companyFull · Code @code · @Model.Summary.BillMonth</p>
         <div class="result-pay">
             <div class="result-pay__cell">
-                <span class="lbl">Payable within due date</span>
+                <span class="lbl">@Content.Get("bill", "result.pay.within", "Payable within due date")</span>
                 <div class="amt amt--main">@within</div>
-                <div class="sub">Due date: @(string.IsNullOrWhiteSpace(Model.Summary.DueDate) ? "—" : Model.Summary.DueDate)</div>
+                <div class="sub">@Content.Get("bill", "result.pay.within.sub", "Due date: {value}").Replace("{value}", string.IsNullOrWhiteSpace(Model.Summary.DueDate) ? "—" : Model.Summary.DueDate)</div>
             </div>
             <div class="result-pay__cell">
-                <span class="lbl">Payable after due date</span>
+                <span class="lbl">@Content.Get("bill", "result.pay.after", "Payable after due date")</span>
                 <div class="amt">@after</div>
-                <div class="sub">Late-payment surcharge applies after the due date</div>
+                <div class="sub">@Content.Get("bill", "result.pay.after.sub", "Late-payment surcharge applies after the due date")</div>
             </div>
         </div>
     </section>
 
     <dl class="result-stats">
         <div class="result-stat">
-            <dt>Reference</dt>
+            <dt>@Content.Get("bill", "result.stat.reference", "Reference")</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.Summary.Reference) ? Model.Number : Model.Summary.Reference)</dd>
         </div>
         <div class="result-stat">
-            <dt>Customer ID</dt>
+            <dt>@Content.Get("bill", "result.stat.customerid", "Customer ID")</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.Summary.ConsumerId) ? "—" : Model.Summary.ConsumerId)</dd>
         </div>
         <div class="result-stat">
-            <dt>Bill month</dt>
+            <dt>@Content.Get("bill", "result.stat.billmonth", "Bill month")</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.Summary.BillMonth) ? "—" : Model.Summary.BillMonth)</dd>
         </div>
         <div class="result-stat">
-            <dt>Due date</dt>
+            <dt>@Content.Get("bill", "result.stat.duedate", "Due date")</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.Summary.DueDate) ? "—" : Model.Summary.DueDate)</dd>
         </div>
         <div class="result-stat">
-            <dt>Units consumed</dt>
+            <dt>@Content.Get("bill", "result.stat.units", "Units consumed")</dt>
             <dd>@(string.IsNullOrWhiteSpace(Model.Summary.Units) ? "—" : Model.Summary.Units)</dd>
         </div>
         <div class="result-stat">
-            <dt>Reference code</dt>
+            <dt>@Content.Get("bill", "result.stat.refcode", "Reference code")</dt>
             <dd>@code</dd>
         </div>
     </dl>
 
     <div class="bill-shell">
         <div class="bill-shell__head">
-            <strong>Official duplicate bill</strong>
-            <span>Source: PITC duplicate-bill portal</span>
+            <strong>@Content.Get("bill", "result.shell.heading", "Official duplicate bill")</strong>
+            <span>@Content.Get("bill", "result.shell.source", "Source: PITC duplicate-bill portal")</span>
         </div>
-        <p class="bill-loading" id="bill-loading">Loading the official bill...</p>
+        <p class="bill-loading" id="bill-loading">@Content.Get("bill", "result.shell.loading", "Loading the official bill...")</p>
         <iframe id="bill-frame"
                 title="Duplicate electricity bill"
                 src="@Url.Action("Document", "Bill", new { company = Model.Company?.Code, number = Model.Number, by = Model.SearchBy, ru = Model.RuUsed })"></iframe>

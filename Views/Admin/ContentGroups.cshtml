@@ -1,0 +1,21 @@
+@model IReadOnlyList<ContentGroupDef>
+
+<div class="wrap">
+    <section class="page-card admin-card">
+        <p class="eyebrow">Admin</p>
+        <h1>Site content</h1>
+        <p>Every heading, paragraph, label, and link text on the public site. Changes save immediately and appear on the next page load.</p>
+        <div class="admin-stats">
+            @foreach (var group in Model)
+            {
+                <a class="admin-stat" href="/admin/content/@group.Id">
+                    <strong>@group.Title</strong>
+                    <span>@group.Fields.Count fields — @group.Description</span>
+                </a>
+            }
+        </div>
+        <div class="actions">
+            <a class="btn btn-ghost" href="/admin">Back to desk</a>
+        </div>
+    </section>
+</div>

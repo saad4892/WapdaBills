@@ -2,13 +2,13 @@
 
 <div class="wrap">
     <section class="page-intro">
-        <p class="eyebrow">FAQs</p>
-        <h1>Frequently asked questions</h1>
-        <p>Short answers before you search a reference number.</p>
+        <p class="eyebrow">@Content.Get("faqs", "faq.eyebrow", "FAQs")</p>
+        <h1>@Content.Get("faqs", "faq.heading", "Frequently asked questions")</h1>
+        <p>@Content.Get("faqs", "faq.lead", "Short answers before you search a reference number.")</p>
     </section>
 
     <div class="faq-list">
-        @foreach (var item in Model)
+        @foreach (var item in Content.Faqs())
         {
             <details class="faq">
                 <summary>@item.Question</summary>

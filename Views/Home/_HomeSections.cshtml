@@ -1,31 +1,27 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
+@{
+    var howSteps = Content.HowSteps();
+    var toolCards = Content.ToolCards();
+    var charges = Content.Charges();
+    var toolHrefs = new[] { "/bill-calculator", "/peak-hours-guide", "/unit-rates-tariff" };
+}
+
 <section class="how-band" aria-labelledby="how-check-title">
     <div class="wrap">
         <div class="section-head">
-            <p class="eyebrow">Four steps</p>
-            <h2 id="how-check-title">How to view &amp; download your online electricity bill</h2>
-            <p class="section-lead">From paper bill to live duplicate in under a minute — no visit to the office, no long queue.</p>
+            <p class="eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
+            <h2 id="how-check-title">@Content.Get("sections", "how.heading", "How to view & download your online electricity bill")</h2>
+            <p class="section-lead">@Content.Get("sections", "how.lead", "From paper bill to live duplicate in under a minute — no visit to the office, no long queue.")</p>
         </div>
         <ol class="steps how-steps">
-            <li>
-                <span class="step-num" aria-hidden="true">1</span>
-                <strong>Locate your reference number</strong>
-                <span>Find the 14-digit reference number on your previous utility bill copy (top left).</span>
-            </li>
-            <li>
-                <span class="step-num" aria-hidden="true">2</span>
-                <strong>Select your DISCO</strong>
-                <span>Choose your electricity distribution company from the menu above.</span>
-            </li>
-            <li>
-                <span class="step-num" aria-hidden="true">3</span>
-                <strong>Enter and check</strong>
-                <span>Type your reference number or consumer ID into the input field and click Check Bill.</span>
-            </li>
-            <li>
-                <span class="step-num" aria-hidden="true">4</span>
-                <strong>View or print</strong>
-                <span>View, print, or save your official duplicate bill from the result page.</span>
-            </li>
+            @for (var i = 0; i < howSteps.Count; i++)
+            {
+                <li>
+                    <span class="step-num" aria-hidden="true">@(i + 1)</span>
+                    <strong>@howSteps[i].Title</strong>
+                    <span>@howSteps[i].Text</span>
+                </li>
+            }
         </ol>
     </div>
 </section>
@@ -33,102 +29,68 @@
 <div class="wrap">
     <section class="service-band tools-band" aria-labelledby="tools-title">
         <div class="section-head">
-            <p class="eyebrow">Tools &amp; calculators</p>
-            <h2 id="tools-title">Understand the bill before you pay it</h2>
-            <p class="section-lead">Estimate the amount, know when peak rates apply, and see the tariff slabs that decide your payable.</p>
+            <p class="eyebrow">@Content.Get("sections", "tools.eyebrow", "Tools & calculators")</p>
+            <h2 id="tools-title">@Content.Get("sections", "tools.heading", "Understand the bill before you pay it")</h2>
+            <p class="section-lead">@Content.Get("sections", "tools.lead", "Estimate the amount, know when peak rates apply, and see the tariff slabs that decide your payable.")</p>
         </div>
         <div class="tool-grid">
-            <a class="tool-card tool-card--feature" href="/bill-calculator">
-                <span class="tool-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h4V7H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>
-                </span>
-                <strong>Bill Estimator / Calculator</strong>
-                <span>Estimate your monthly bill from consumed units, then open the live duplicate for the exact payable amount.</span>
-                <span class="tool-cta">Estimate my bill <span aria-hidden="true">&rarr;</span></span>
-            </a>
-            <a class="tool-card" href="/peak-hours-guide">
-                <span class="tool-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z"/></svg>
-                </span>
-                <strong>Peak Hours Timings Chart</strong>
-                <span>Peak vs off-peak timing guidance for time-of-use meters across Pakistan DISCOs.</span>
-                <span class="tool-cta">See timings <span aria-hidden="true">&rarr;</span></span>
-            </a>
-            <a class="tool-card" href="/unit-rates-tariff">
-                <span class="tool-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
-                </span>
-                <strong>Latest NEPRA Unit Rates (Tariff)</strong>
-                <span>Overview of electricity slab pricing. Always verify payable amounts on your official bill.</span>
-                <span class="tool-cta">View tariff <span aria-hidden="true">&rarr;</span></span>
-            </a>
+            @for (var i = 0; i < toolCards.Count; i++)
+            {
+                <a class="tool-card @(i == 0 ? "tool-card--feature" : null)" href="@toolHrefs[i]">
+                    <span class="tool-icon" aria-hidden="true">
+                        @if (i == 0)
+                        {
+                            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h4V7H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>
+                        }
+                        else if (i == 1)
+                        {
+                            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z"/></svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
+                        }
+                    </span>
+                    <strong>@toolCards[i].Title</strong>
+                    <span>@toolCards[i].Text</span>
+                    <span class="tool-cta">@toolCards[i].Cta</span>
+                </a>
+            }
         </div>
     </section>
 
     <section class="service-band charges-band" aria-labelledby="charges-title">
         <div class="charges-layout">
             <div class="charges-intro">
-                <p class="eyebrow">Know your bill</p>
-                <h2 id="charges-title">Understanding your electricity bill taxes &amp; surcharges</h2>
-                <p class="section-lead">Pakistani utility bills often include more than energy charges. These common line items explain why the payable amount differs from a simple units × rate calculation.</p>
+                <p class="eyebrow">@Content.Get("sections", "charges.eyebrow", "Know your bill")</p>
+                <h2 id="charges-title">@Content.Get("sections", "charges.heading", "Understanding your electricity bill taxes & surcharges")</h2>
+                <p class="section-lead">@Content.Get("sections", "charges.lead", "Pakistani utility bills often include more than energy charges. These common line items explain why the payable amount differs from a simple units × rate calculation.")</p>
                 <div class="actions">
-                    <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
+                    <a class="btn btn-ghost" href="/unit-rates-tariff">@Content.Get("sections", "charges.cta", "Tariff overview")</a>
                 </div>
             </div>
             <div class="charges-list">
-                <article class="charge-item">
-                    <span class="charge-icon" aria-hidden="true">FPA</span>
-                    <div>
-                        <h3>Fuel Price Adjustment (FPA)</h3>
-                        <p>A monthly adjustment that reflects changes in generation fuel costs, applied per unit as notified for the billing period.</p>
-                    </div>
-                </article>
-                <article class="charge-item">
-                    <span class="charge-icon" aria-hidden="true">NJ</span>
-                    <div>
-                        <h3>Neelum Jhelum Surcharge (NJ)</h3>
-                        <p>A surcharge linked to the Neelum–Jhelum hydropower project, shown as a separate amount on many DISCO bills.</p>
-                    </div>
-                </article>
-                <article class="charge-item">
-                    <span class="charge-icon" aria-hidden="true">ED</span>
-                    <div>
-                        <h3>Electricity Duty</h3>
-                        <p>A provincial duty calculated on electricity consumption; the exact rate depends on your province and tariff category.</p>
-                    </div>
-                </article>
-                <article class="charge-item">
-                    <span class="charge-icon" aria-hidden="true">TV</span>
-                    <div>
-                        <h3>TV Fee</h3>
-                        <p>A fixed monthly television fee collected with electricity bills where applicable, separate from energy charges.</p>
-                    </div>
-                </article>
-                <article class="charge-item">
-                    <span class="charge-icon" aria-hidden="true">GST</span>
-                    <div>
-                        <h3>GST / Sales Tax</h3>
-                        <p>Federal or provincial sales tax applied on taxable components of the bill according to current tax rules.</p>
-                    </div>
-                </article>
-                <article class="charge-item">
-                    <span class="charge-icon" aria-hidden="true">QTR</span>
-                    <div>
-                        <h3>Quarter Tariff Adjustment (QTR)</h3>
-                        <p>Periodic tariff true-ups that reconcile earlier provisional rates with NEPRA-determined adjustments for the quarter.</p>
-                    </div>
-                </article>
+                @foreach (var charge in charges)
+                {
+                    <article class="charge-item">
+                        <span class="charge-icon" aria-hidden="true">@charge.Abbr</span>
+                        <div>
+                            <h3>@charge.Title</h3>
+                            <p>@charge.Text</p>
+                        </div>
+                    </article>
+                }
             </div>
         </div>
     </section>
 
     <section class="service-band home-faqs" id="faqs" aria-labelledby="home-faq-title">
         <div class="section-head">
-            <p class="eyebrow">Answers</p>
-            <h2 id="home-faq-title">Frequently asked questions</h2>
+            <p class="eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
+            <h2 id="home-faq-title">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
         </div>
         <div class="faq-list" data-faq-accordion>
-            @foreach (var item in SiteContent.HomeFaqs)
+            @foreach (var item in Content.HomeFaqs())
             {
                 <details class="faq">
                     <summary>@item.Question</summary>
@@ -137,7 +99,7 @@
             }
         </div>
         <div class="actions">
-            <a class="btn btn-ghost" href="/faqs">All questions</a>
+            <a class="btn btn-ghost" href="/faqs">@Content.Get("sections", "homefaq.all", "All questions")</a>
         </div>
     </section>
 </div>

@@ -7,12 +7,12 @@
         <div class="empty-state__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
         </div>
-        <p class="eyebrow">Bill</p>
-        <h1>This bill could not be opened.</h1>
-        <p>@(ViewData["Message"] as string ?? "Check the reference number or company and try again.")</p>
+        <p class="eyebrow">@Content.Get("bill", "missing.eyebrow", "Bill")</p>
+        <h1>@Content.Get("bill", "missing.heading", "This bill could not be opened.")</h1>
+        <p>@(ViewData["Message"] as string ?? Content.Get("bill", "missing.body", "Check the reference number or company and try again."))</p>
         <div class="actions">
-            <a class="btn btn-gold" asp-controller="Home" asp-action="Index">Back to search <span class="arr" aria-hidden="true">&rarr;</span></a>
-            <a class="btn btn-ghost" href="/how-to-check-bill">Find reference number</a>
+            <a class="btn btn-gold" asp-controller="Home" asp-action="Index">@Content.Get("bill", "missing.back", "Back to search →")</a>
+            <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
         </div>
     </div>
 </div>

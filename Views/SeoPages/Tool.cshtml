@@ -2,21 +2,21 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing">
-        <p class="eyebrow">Calculators &amp; utilities</p>
+        <p class="eyebrow">@Content.Get("tools", "tool.eyebrow", "Calculators & utilities")</p>
         <h1>@Model.Heading</h1>
         <p>@Model.Body</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/">Check electricity bill</a>
-            <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
+            <a class="btn btn-gold" href="/">@Content.Get("tools", "tool.check", "Check electricity bill")</a>
+            <a class="btn btn-ghost" href="/unit-rates-tariff">@Content.Get("tools", "tool.tariff", "Tariff overview")</a>
         </div>
     </section>
 
     <section class="seo-related">
-        <h2>Jump to a DISCO</h2>
+        <h2>@Content.Get("tools", "tool.jump", "Jump to a DISCO")</h2>
         <ul class="seo-link-list">
             @foreach (var item in SiteNav.DiscoLandings.Take(8))
             {
-                <li><a href="@item.Href">@item.Title</a></li>
+                <li><a href="@item.Href">@Content.NavTitle(item)</a></li>
             }
         </ul>
     </section>

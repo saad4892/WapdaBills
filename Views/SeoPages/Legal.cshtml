@@ -2,7 +2,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing">
-        <p class="eyebrow">Legal &amp; policy</p>
+        <p class="eyebrow">@Content.Get("legal", "legal.eyebrow", "Legal & policy")</p>
         <h1>@Model.Heading</h1>
     </section>
 
@@ -14,7 +14,7 @@
             }
         </div>
         <aside class="legal-rail">
-            <h2>Legal pages</h2>
+            <h2>@Content.Get("legal", "legal.rail.heading", "Legal pages")</h2>
             <nav class="seo-link-list legal-nav" aria-label="Legal pages">
                 @foreach (var item in SiteNav.LegalLinks)
                 {

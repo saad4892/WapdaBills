@@ -12,6 +12,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<SeoFilter>();
+builder.Services.AddScoped<ContentSettingsService>();
 builder.Services.AddControllersWithViews(options => options.Filters.AddService<SeoFilter>());
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -40,6 +41,16 @@ await using (var scope = app.Services.CreateAsyncScope())
             "CreatedAt" TEXT NOT NULL,
             "UserAgent" TEXT NULL
         );
+        """);
+    await db.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "ContentSettings" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_ContentSettings" PRIMARY KEY AUTOINCREMENT,
+            "Group" TEXT NOT NULL,
+            "Key" TEXT NOT NULL,
+            "Value" TEXT NOT NULL,
+            "UpdatedAt" TEXT NOT NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS "IX_ContentSettings_Group_Key" ON "ContentSettings" ("Group", "Key");
         """);
     await ContentSeeder.SeedAsync(db);
 }

@@ -8,7 +8,7 @@
         <span class="pill">@Model.Location</span>
         @if (Model.Deadline is not null)
         {
-            <span class="pill pill--blue">closes @Model.Deadline.Value.ToString("d MMM yyyy")</span>
+            <span class="pill pill--blue">@Content.Get("guides", "guides.careers.closes", "closes {date}").Replace("{date}", Model.Deadline.Value.ToString("d MMM yyyy"))</span>
         }
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
@@ -21,8 +21,8 @@
     <div class="actions">
         @if (!string.IsNullOrWhiteSpace(Model.ApplyUrl))
         {
-            <a class="btn btn-gold" href="@Model.ApplyUrl" target="_blank" rel="noopener">Open the listed link</a>
+            <a class="btn btn-gold" href="@Model.ApplyUrl" target="_blank" rel="noopener">@Content.Get("guides", "guides.careers.open", "Open the listed link")</a>
         }
-        <a class="btn btn-ghost" href="/careers">All career notices</a>
+        <a class="btn btn-ghost" href="/careers">@Content.Get("guides", "guides.careers.back", "All career notices")</a>
     </div>
 </article>

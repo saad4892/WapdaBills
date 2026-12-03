@@ -15,10 +15,15 @@ public class AppDbContext : DbContext
 
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
 
+    public DbSet<ContentSetting> ContentSettings => Set<ContentSetting>();
+
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<ContentSetting>().HasIndex(setting => new { setting.Group, setting.Key }).IsUnique();
+        modelBuilder.Entity<ContentSetting>().Property(setting => setting.Group).HasMaxLength(60);
+        modelBuilder.Entity<ContentSetting>().Property(setting => setting.Key).HasMaxLength(120);
         modelBuilder.Entity<BlogPost>().HasIndex(post => post.Slug).IsUnique();
         modelBuilder.Entity<JobListing>().Property(job => job.ApplyUrl).HasMaxLength(500);
         modelBuilder.Entity<ContactMessage>(entity =>

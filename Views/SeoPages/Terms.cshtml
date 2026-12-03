@@ -1,11 +1,11 @@
 <div class="wrap">
     <section class="page-intro">
-        @await Html.PartialAsync("_LegalHeader", ("Terms & Conditions", "Legal & policy"))
+        @await Html.PartialAsync("_LegalHeader", (Content.Get("legal", "legal.terms.h1", "Terms & Conditions"), Content.Get("legal", "legal.eyebrow", "Legal & policy")))
     </section>
     <div class="legal-layout">
-        @await Html.PartialAsync("_LegalSections", LegalContent.Terms)
+        @await Html.PartialAsync("_LegalSections", (LegalContent.Terms, "terms"))
         <aside class="legal-rail">
-            <h2>Legal pages</h2>
+            <h2>@Content.Get("legal", "legal.rail.heading", "Legal pages")</h2>
             @await Html.PartialAsync("_LegalNav")
         </aside>
     </div>

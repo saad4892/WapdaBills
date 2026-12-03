@@ -30,7 +30,117 @@ public class AdminController : Controller
         ViewData["Title"] = "Admin";
         ViewBag.Guides = await _db.BlogPosts.CountAsync();
         ViewBag.Jobs = await _db.JobListings.CountAsync();
+        ViewBag.ContentFields = ContentDefaults.TotalFields;
         return View();
+    }
+
+    [HttpGet("/admin/content")]
+    public IActionResult ContentGroups()
+    {
+        ViewData["Title"] = "Site content";
+        return View(ContentDefaults.Groups);
+    }
+
+    [HttpGet("/admin/content/{group}")]
+    public async Task<IActionResult> ContentGroup(string group)
+    {
+        var def = ContentDefaults.FindGroup(group);
+        if (def is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["Title"] = def.Title;
+        var stored = await _db.ContentSettings
+            .Where(setting => setting.Group == def.Id)
+            .ToDictionaryAsync(setting => setting.Key, setting => setting.Value, StringComparer.Ordinal);
+        var form = new ContentGroupForm
+        {
+            Group = def.Id,
+            Title = def.Title,
+            Description = def.Description,
+            Fields = def.Fields.Select(field => new ContentFieldForm
+            {
+                Key = field.Key,
+                Label = field.Label,
+                Value = stored.TryGetValue(field.Key, out var value) ? value : field.Default,
+                Multiline = field.Multiline,
+                Hint = field.Hint,
+            }).ToList(),
+        };
+        return View(form);
+    }
+
+    [HttpPost("/admin/content/{group}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ContentGroup(string group, ContentGroupForm input)
+    {
+        var def = ContentDefaults.FindGroup(group);
+        if (def is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["Title"] = def.Title;
+        input.Group = def.Id;
+        input.Title = def.Title;
+        input.Description = def.Description;
+        foreach (var field in input.Fields)
+        {
+            var fieldDef = def.Fields.FirstOrDefault(f => string.Equals(f.Key, field.Key, StringComparison.Ordinal));
+            if (fieldDef is null)
+            {
+                continue;
+            }
+
+            field.Label = fieldDef.Label;
+            field.Multiline = fieldDef.Multiline;
+            field.Hint = fieldDef.Hint;
+            // Empty form values bind as null; treat them as empty so the
+            // required check below reports them instead of throwing.
+            field.Value = (field.Value ?? "").Trim();
+            if (field.Value.Length == 0)
+            {
+                ModelState.AddModelError($"Fields[{input.Fields.IndexOf(field)}].Value", $"{field.Label} is required.");
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(input);
+        }
+
+        var now = DateTime.UtcNow;
+        foreach (var field in input.Fields)
+        {
+            var fieldDef = def.Fields.FirstOrDefault(f => string.Equals(f.Key, field.Key, StringComparison.Ordinal));
+            if (fieldDef is null)
+            {
+                continue;
+            }
+
+            var row = await _db.ContentSettings
+                .FirstOrDefaultAsync(setting => setting.Group == def.Id && setting.Key == field.Key);
+            if (row is null)
+            {
+                _db.ContentSettings.Add(new ContentSetting
+                {
+                    Group = def.Id,
+                    Key = field.Key,
+                    Value = field.Value,
+                    UpdatedAt = now,
+                });
+            }
+            else
+            {
+                row.Value = field.Value;
+                row.UpdatedAt = now;
+            }
+        }
+
+        await _db.SaveChangesAsync();
+        TempData["Saved"] = $"{def.Title} saved.";
+        return RedirectToAction(nameof(ContentGroup), new { group = def.Id });
     }
 
     [HttpGet("/admin/login")]

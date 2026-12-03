@@ -2,7 +2,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing">
-        <p class="eyebrow">Guides &amp; support</p>
+        <p class="eyebrow">@Content.Get("tools", "guide.eyebrow", "Guides & support")</p>
         <h1>@Model.Heading</h1>
     </section>
 
@@ -14,8 +14,8 @@
     </ol>
 
     <div class="actions">
-        <a class="btn btn-gold" href="/">Check bill</a>
-        <a class="btn btn-ghost" href="/how-to-check-bill">Find reference number</a>
-        <a class="btn btn-ghost" href="/offices">Offices</a>
+        <a class="btn btn-gold" href="/">@Content.Get("brand", "common.checkbill", "Check bill")</a>
+        <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
+        <a class="btn btn-ghost" href="/offices">@Content.Get("tools", "guide.offices", "Offices")</a>
     </div>
 </div>

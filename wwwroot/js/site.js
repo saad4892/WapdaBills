@@ -57,13 +57,17 @@
         if (pitcMeta) {
             pitcMeta.hidden = !isPitc && !!code;
         }
+        // Button labels come from the form's data attributes (Site Content in
+        // admin); the literals below are the fallback when they are absent.
         if (submitBtn) {
+            const checkLabel = form.dataset.labelCheck || "Check Bill";
+            const keLabel = form.dataset.labelKe || "Open K-Electric";
             if (!code) {
-                submitBtn.textContent = "Check Bill";
+                submitBtn.textContent = checkLabel;
             } else if (!isPitc) {
-                submitBtn.textContent = "Open K-Electric";
+                submitBtn.textContent = keLabel;
             } else {
-                submitBtn.textContent = "Check Bill";
+                submitBtn.textContent = checkLabel;
             }
         }
         syncSearchBy();
@@ -100,7 +104,7 @@
         const code = option && option.value ? option.value : "";
         if (!code) {
             event.preventDefault();
-            ensureAlert("Select a distribution company first.");
+            ensureAlert(form.dataset.msgNocompany || "Select a distribution company first.");
             companySelect.focus();
             return;
         }
@@ -116,15 +120,15 @@
         if (digits < needed) {
             event.preventDefault();
             ensureAlert(mode === "appno"
-                ? "Enter a customer ID (at least 8 digits)."
-                : "Enter the 14-digit reference number.");
+                ? (form.dataset.msgShortid || "Enter a customer ID (at least 8 digits).")
+                : (form.dataset.msgShortref || "Enter the 14-digit reference number."));
             number.focus();
             return;
         }
 
         submitBtn.disabled = true;
         submitBtn.classList.add("is-loading");
-        submitBtn.textContent = "Checking bill...";
+        submitBtn.textContent = form.dataset.msgChecking || "Checking bill...";
     });
 
     function openModal() {

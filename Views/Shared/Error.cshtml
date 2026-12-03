@@ -8,16 +8,16 @@
         <div class="empty-state__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/></svg>
         </div>
-        <p class="eyebrow">Error</p>
-        <h1>Something went wrong.</h1>
-        <p>An error occurred while processing your request. Please try again — if it keeps happening, come back in a few minutes.</p>
+        <p class="eyebrow">@Content.Get("bill", "error.eyebrow", "Error")</p>
+        <h1>@Content.Get("bill", "error.heading", "Something went wrong.")</h1>
+        <p>@Content.Get("bill", "error.body", "An error occurred while processing your request. Please try again — if it keeps happening, come back in a few minutes.")</p>
         @if (Model.ShowRequestId)
         {
             <p style="margin-top: 14px;"><span class="pill">Request ID: @Model.RequestId</span></p>
         }
         <div class="actions">
-            <a class="btn btn-gold" href="/">Back to home <span class="arr" aria-hidden="true">&rarr;</span></a>
-            <a class="btn btn-ghost" href="/faqs">Visit FAQs</a>
+            <a class="btn btn-gold" href="/">@Content.Get("bill", "error.back", "Back to home →")</a>
+            <a class="btn btn-ghost" href="/faqs">@Content.Get("bill", "error.faqs", "Visit FAQs")</a>
         </div>
     </div>
 </div>

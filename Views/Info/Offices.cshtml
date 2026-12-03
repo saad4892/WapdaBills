@@ -2,23 +2,23 @@
 
 <div class="wrap">
 <section class="page-intro">
-    <p class="eyebrow">Offices</p>
-    <h1>Company offices by region</h1>
-    <p>Each bill names the subdivision office that serves that meter. The list below is the headquarters city and the area the company covers.</p>
+    <p class="eyebrow">@Content.Get("faqs", "offices.eyebrow", "Offices")</p>
+    <h1>@Content.Get("faqs", "offices.heading", "Company offices by region")</h1>
+    <p>@Content.Get("faqs", "offices.lead", "Each bill names the subdivision office that serves that meter. The list below is the headquarters city and the area the company covers.")</p>
 </section>
 
 @foreach (var region in DiscoCatalog.Regions)
 {
     <section class="office-region">
-        <h2>@region.Label</h2>
+        <h2>@Content.RegionLabel(region)</h2>
         <div class="card-grid">
             @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)))
             {
                 <article class="story-card office-card">
-                    <span class="pill pill--blue">@SiteContent.Headquarters(company.Code)</span>
-                    <strong>@company.ShortName</strong>
-                    <span>@company.FullName</span>
-                    <span>@company.Coverage</span>
+                    <span class="pill pill--blue">@Content.Headquarters(company.Code)</span>
+                    <strong>@Content.DiscoShortName(company)</strong>
+                    <span>@Content.DiscoFullName(company)</span>
+                    <span>@Content.DiscoCoverage(company)</span>
                 </article>
             }
         </div>

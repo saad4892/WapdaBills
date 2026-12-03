@@ -1,33 +1,37 @@
 @model ContactFormModel
 @{
-    var publicEmail = ViewData["PublicEmail"] as string ?? "privacy@example.com";
-    var privacyEmail = ViewData["PrivacyEmail"] as string ?? publicEmail;
+    var publicEmail = Content.Get("contact", "contact.email.public", ViewData["PublicEmail"] as string ?? "privacy@example.com");
+    var privacyEmail = Content.Get("contact", "contact.email.privacy", ViewData["PrivacyEmail"] as string ?? publicEmail);
     var sent = ViewData["ContactSent"] as bool? == true;
+    var showPlaceholderNote = publicEmail.Contains("example.com", StringComparison.OrdinalIgnoreCase)
+        || privacyEmail.Contains("example.com", StringComparison.OrdinalIgnoreCase);
 }
 
 <div class="wrap">
     <section class="page-intro">
-        @await Html.PartialAsync("_LegalHeader", ("Contact Us", "Legal & policy"))
+        @await Html.PartialAsync("_LegalHeader", (Content.Get("contact", "contact.heading", "Contact Us"), Content.Get("legal", "legal.eyebrow", "Legal & policy")))
         <p class="section-lead">
-            Use this form for website feedback, privacy questions, or legal notices about WAPDA Bills.
-            For bill disputes, outages, or meter issues, contact your DISCO directly.
+            @Content.Get("contact", "contact.lead", "Use this form for website feedback, privacy questions, or legal notices about WAPDA Bills. For bill disputes, outages, or meter issues, contact your DISCO directly.")
         </p>
     </section>
 
     <div class="contact-grid">
         <aside class="contact-aside" aria-label="Email contacts">
-            <h2>Privacy &amp; legal email</h2>
-            <p>Dedicated address for privacy and legal queries:</p>
+            <h2>@Content.Get("contact", "contact.privacy.heading", "Privacy & legal email")</h2>
+            <p>@Content.Get("contact", "contact.privacy.text", "Dedicated address for privacy and legal queries:")</p>
             <p><a class="contact-email" href="mailto:@privacyEmail">@privacyEmail</a></p>
-            <h2>General email</h2>
+            <h2>@Content.Get("contact", "contact.general.heading", "General email")</h2>
             <p><a class="contact-email" href="mailto:@publicEmail">@publicEmail</a></p>
-            <p class="field-hint">Replace example.com addresses in site configuration before going live.</p>
+            @if (showPlaceholderNote)
+            {
+                <p class="field-hint">@Content.Get("contact", "contact.note", "Replace example.com addresses in site configuration before going live.")</p>
+            }
         </aside>
 
         <div class="contact-form-wrap">
             @if (sent)
             {
-                <div class="saved" role="status">Thank you. Your message was received.</div>
+                <div class="saved" role="status">@Content.Get("contact", "contact.thanks", "Thank you. Your message was received.")</div>
             }
 
             <form class="contact-form" method="post" action="/contact-us" novalidate>
@@ -55,7 +59,7 @@
                     <span class="field-error" asp-validation-for="Message"></span>
                 </div>
 
-                <button class="btn btn-gold bill-submit" type="submit">Send message</button>
+                <button class="btn btn-gold bill-submit" type="submit">@Content.Get("contact", "contact.submit", "Send message")</button>
             </form>
         </div>
     </div>

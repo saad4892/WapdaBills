@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@(ViewData["Title"] ?? "iWAPDA Bills")</title>
-    <meta name="description" content="@(ViewData["Description"] ?? "Check electricity bills for every WAPDA distribution company in Pakistan.")" />
-    <meta name="keywords" content="@(ViewData["Keywords"] ?? "Pakistan electricity bill, LESCO, MEPCO, FESCO, WAPDA")" />
+    <title>@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))</title>
+    <meta name="description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
+    <meta name="keywords" content="@(ViewData["Keywords"] ?? Content.Get("brand", "layout.keywords", "Pakistan electricity bill, LESCO, MEPCO, FESCO, WAPDA"))" />
     <meta name="theme-color" content="#071d33" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath fill='white' d='M13 4 6.5 13.5h4.6L10 20l7.5-10.5h-4.7L13 4z'/%3E%3C/svg%3E" />
     @if (Context.Request.Path.StartsWithSegments("/admin"))
@@ -16,8 +16,8 @@
     {
         <meta name="robots" content="index, follow" />
     }
-    <meta property="og:title" content="@(ViewData["Title"] ?? "iWAPDA Bills")" />
-    <meta property="og:description" content="@(ViewData["Description"] ?? "Check electricity bills for every WAPDA distribution company in Pakistan.")" />
+    <meta property="og:title" content="@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))" />
+    <meta property="og:description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_PK" />
     <meta property="og:url" content="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" />
@@ -32,14 +32,15 @@
     {
         <div class="admin-strip">
             <div class="strip-inner">
-                <span>Admin</span>
-                <a href="/admin">Desk</a>
-                <a href="/admin/guides">Guides</a>
-                <a href="/admin/careers">Careers</a>
-                <a href="/admin/seo">Search</a>
+                <span>@Content.Get("brand", "adminstrip.admin", "Admin")</span>
+                <a href="/admin">@Content.Get("brand", "adminstrip.desk", "Desk")</a>
+                <a href="/admin/content">Content</a>
+                <a href="/admin/guides">@Content.Get("brand", "adminstrip.guides", "Guides")</a>
+                <a href="/admin/careers">@Content.Get("brand", "adminstrip.careers", "Careers")</a>
+                <a href="/admin/seo">@Content.Get("brand", "adminstrip.search", "Search")</a>
                 <form method="post" action="/admin/logout">
                     @Html.AntiForgeryToken()
-                    <button type="submit">Log out</button>
+                    <button type="submit">@Content.Get("brand", "adminstrip.logout", "Log out")</button>
                 </form>
             </div>
         </div>

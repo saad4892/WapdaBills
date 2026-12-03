@@ -1,0 +1,42 @@
+@model ContentGroupForm
+
+<div class="wrap">
+    <section class="page-card admin-card">
+        <p class="eyebrow">Site content</p>
+        <h1>@Model.Title</h1>
+        <p>@Model.Description</p>
+        @if (TempData["Saved"] is string saved)
+        {
+            <div class="saved" role="status">@saved</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert" asp-validation-summary="All"></div>
+        }
+        <form method="post" action="/admin/content/@Model.Group">
+            @Html.AntiForgeryToken()
+            @for (var i = 0; i < Model.Fields.Count; i++)
+            {
+                <input type="hidden" asp-for="Fields[i].Key" />
+                <label class="field-label" asp-for="Fields[i].Value">@Model.Fields[i].Label</label>
+                @if (Model.Fields[i].Multiline)
+                {
+                    <textarea class="number text-area" asp-for="Fields[i].Value" rows="3"></textarea>
+                }
+                else
+                {
+                    <input class="number" asp-for="Fields[i].Value" />
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Fields[i].Hint))
+                {
+                    <p class="field-hint">@Model.Fields[i].Hint</p>
+                }
+                <span class="field-error" asp-validation-for="Fields[i].Value"></span>
+            }
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Save @Model.Title</button>
+                <a class="btn btn-ghost" href="/admin/content">All sections</a>
+            </div>
+        </form>
+    </section>
+</div>

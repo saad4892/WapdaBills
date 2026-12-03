@@ -9,15 +9,15 @@
 
 <header class="site-header" id="site-header">
     <div class="site-header__inner">
-        <a class="brand" asp-controller="Home" asp-action="Index" title="iWAPDA Bills — Pakistan electricity bill checker">
+        <a class="brand" asp-controller="Home" asp-action="Index" title="@Content.Get("brand", "title.attr", "iWAPDA Bills — Pakistan electricity bill checker")">
             <span class="mark" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                     <path fill="currentColor" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
                 </svg>
             </span>
             <span>
-                <strong>iWAPDA Bills</strong>
-                <small>Pakistan electricity lookup</small>
+                <strong>@Content.Get("brand", "name", "iWAPDA Bills")</strong>
+                <small>@Content.Get("brand", "tagline", "Pakistan electricity lookup")</small>
             </span>
         </a>
 
@@ -33,7 +33,7 @@
         </button>
 
         <nav class="primary-nav" id="primary-nav" aria-label="Primary">
-            <a class="primary-nav__link @(IsActive("/") ? "is-on" : null)" href="/">Home</a>
+            <a class="primary-nav__link @(IsActive("/") ? "is-on" : null)" href="/">@Content.Get("brand", "nav.home", "Home")</a>
 
             @foreach (var menu in SiteNav.PrimaryMenus)
             {
@@ -45,7 +45,7 @@
                             aria-expanded="false"
                             aria-haspopup="true"
                             aria-controls="@panelId">
-                        @menu.Label
+                        @Content.MenuLabel(menu)
                         <span class="nav-caret" aria-hidden="true"></span>
                     </button>
                     <div class="nav-panel @(menu.Mega ? "nav-panel--mega" : null)"
@@ -60,10 +60,10 @@
                                 {
                                     <li>
                                         <a href="@item.Href" class="mega-link @(IsActive(item.Href) ? "is-on" : null)">
-                                            <strong>@item.Title</strong>
-                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            <strong>@Content.NavTitle(item)</strong>
+                                            @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
                                             {
-                                                <span>@item.Description</span>
+                                                <span>@Content.NavDescription(item)</span>
                                             }
                                         </a>
                                     </li>
@@ -77,10 +77,10 @@
                                 {
                                     <li>
                                         <a href="@item.Href" class="@(IsActive(item.Href) ? "is-on" : null)">
-                                            <strong>@item.Title</strong>
-                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            <strong>@Content.NavTitle(item)</strong>
+                                            @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
                                             {
-                                                <span>@item.Description</span>
+                                                <span>@Content.NavDescription(item)</span>
                                             }
                                         </a>
                                     </li>
@@ -93,7 +93,7 @@
         </nav>
 
         <span class="header-cta">
-            <a class="btn btn-gold" href="/#bill-form">Check bill <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn-gold" href="/#bill-form">@Content.Get("brand", "nav.cta", "Check bill") <span class="arr" aria-hidden="true">&rarr;</span></a>
         </span>
     </div>
 </header>
@@ -107,13 +107,13 @@
        aria-label="Site menu"
        hidden>
     <div class="mobile-drawer__head">
-        <span class="mobile-drawer__title">Menu</span>
+        <span class="mobile-drawer__title">@Content.Get("brand", "nav.mobile.title", "Menu")</span>
         <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
     <nav class="mobile-nav" aria-label="Mobile">
-        <a class="mobile-nav__link @(IsActive("/") ? "is-on" : null)" href="/">Home</a>
+        <a class="mobile-nav__link @(IsActive("/") ? "is-on" : null)" href="/">@Content.Get("brand", "nav.home", "Home")</a>
 
         @foreach (var menu in SiteNav.PrimaryMenus)
         {
@@ -124,18 +124,18 @@
                         aria-expanded="false"
                         aria-controls="@accordionId"
                         id="acc-trigger-@menu.Id">
-                    @menu.Label
+                    @Content.MenuLabel(menu)
                     <span class="acc-icon" aria-hidden="true"></span>
                 </button>
                 <div class="mobile-accordion__panel" id="@accordionId" role="region" aria-labelledby="acc-trigger-@menu.Id" hidden>
                     @foreach (var item in menu.Links)
                     {
-                        <a href="@item.Href" class="@(IsActive(item.Href) ? "is-on" : null)">@item.Title</a>
+                        <a href="@item.Href" class="@(IsActive(item.Href) ? "is-on" : null)">@Content.NavTitle(item)</a>
                     }
                 </div>
             </div>
         }
 
-        <a class="mobile-nav__link" href="/#bill-form">Check bill &rarr;</a>
+        <a class="mobile-nav__link" href="/#bill-form">@Content.Get("brand", "nav.mobile.check", "Check bill →")</a>
     </nav>
 </aside>

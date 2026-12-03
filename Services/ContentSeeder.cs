@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using WapdaBill.Data;
 using WapdaBill.Models;
 
@@ -155,6 +156,38 @@ public static class ContentSeeder
         }
 
         await db.SaveChangesAsync();
+
+        await SeedContentSettingsAsync(db);
+    }
+
+    /// <summary>
+    /// Seeds every editable string from <see cref="ContentDefaults"/> verbatim.
+    /// Only missing (Group, Key) rows are inserted, so existing edits are never
+    /// overwritten and re-running is safe.
+    /// </summary>
+    public static async Task SeedContentSettingsAsync(AppDbContext db)
+    {
+        var existing = db.ContentSettings
+            .AsNoTracking()
+            .Select(setting => setting.Group + "\n" + setting.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        var now = DateTime.UtcNow;
+        var missing = ContentDefaults.Groups
+            .SelectMany(group => group.Fields.Select(field => (group.Id, field)))
+            .Where(pair => !existing.Contains(pair.Id + "\n" + pair.field.Key))
+            .Select(pair => new ContentSetting
+            {
+                Group = pair.Id,
+                Key = pair.field.Key,
+                Value = pair.field.Default,
+                UpdatedAt = now,
+            })
+            .ToList();
+        if (missing.Count > 0)
+        {
+            db.ContentSettings.AddRange(missing);
+            await db.SaveChangesAsync();
+        }
     }
 
     private static BlogPost Guide(DateTime published, string title, string slug, string excerpt, string keywords, string body) =>

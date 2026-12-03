@@ -1,6 +1,6 @@
-@model IReadOnlyList<LegalSection>
+@model (IReadOnlyList<LegalSection> Sections, string Doc)
 <div class="legal-prose">
-    @foreach (var block in Model)
+    @foreach (var block in Content.LegalSections(Model.Doc, Model.Sections))
     {
         <section class="legal-section">
             <h2>@block.Heading</h2>
