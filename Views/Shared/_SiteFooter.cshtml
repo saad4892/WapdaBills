@@ -1,68 +1,77 @@
+@{
+    var footerPath = Context.Request.Path.Value ?? "/";
+    bool FooterIsActive(string href) =>
+        string.Equals(footerPath.TrimEnd('/'), href.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)
+        || (href != "/" && footerPath.StartsWith(href.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
+}
+
 <footer class="site-footer" role="contentinfo">
     <div class="site-footer__inner">
-        <div class="footer-brand-block">
-            <a class="brand brand--footer" href="/" title="@Content.Get("brand", "name", "iWAPDA Bills") — home">
-                <span class="mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                        <path fill="currentColor" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
-                    </svg>
-                </span>
-                <span>
-                    <strong>@Content.Get("brand", "name", "iWAPDA Bills")</strong>
-                    <small>@Content.Get("brand", "footer.tagline", "Free public utility helper for DISCO duplicate bills")</small>
-                </span>
-            </a>
-            <p class="footer-mission">
-                @Content.Get("brand", "footer.mission", "A free public utility helper that helps consumers check publicly available duplicate electricity bills online across Pakistan’s distribution companies — no account, no fee, no waiting in line.")
-            </p>
-            <p class="footer-disclaimer">
-                @Content.Get("brand", "footer.disclaimer", "Disclaimer: This website is a privately owned informational platform created to assist consumers in checking publicly available duplicate electricity bills online. This website is NOT affiliated with, endorsed by, or connected to WAPDA, NEPRA, or any Government Distribution Company (LESCO, MEPCO, IESCO, K-Electric, PESCO, FESCO, GEPCO, HESCO, SEPCO, QESCO). All brand logos and names belong to their respective official owners.")
-            </p>
-        </div>
+        <div class="footer-top">
+            <div class="footer-brand-block">
+                <a class="brand brand--footer" href="/" title="@Content.Get("brand", "name", "iWAPDA Bills") — home">
+                    <span class="mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
+                        </svg>
+                    </span>
+                    <span>
+                        <strong>@Content.Get("brand", "name", "iWAPDA Bills")</strong>
+                        <small>@Content.Get("brand", "footer.tagline", "Free public utility helper for DISCO duplicate bills")</small>
+                    </span>
+                </a>
+                <p class="footer-mission">
+                    @Content.Get("brand", "footer.mission", "A free public utility helper that helps consumers check publicly available duplicate electricity bills online across Pakistan’s distribution companies — no account, no fee, no waiting in line.")
+                </p>
+                <p class="footer-disclaimer">
+                    @Content.Get("brand", "footer.disclaimer", "Disclaimer: This website is a privately owned informational platform created to assist consumers in checking publicly available duplicate electricity bills online. This website is NOT affiliated with, endorsed by, or connected to WAPDA, NEPRA, or any Government Distribution Company (LESCO, MEPCO, IESCO, K-Electric, PESCO, FESCO, GEPCO, HESCO, SEPCO, QESCO). All brand logos and names belong to their respective official owners.")
+                </p>
+            </div>
 
-        <div class="footer-grid" data-footer-accordions>
-            @{
-                var colIndex = 0;
-            }
-            @foreach (var column in SiteNav.FooterColumns)
-            {
-                colIndex++;
-                var panelId = "footer-panel-" + colIndex;
-                var triggerId = "footer-trigger-" + colIndex;
-                var columnTitle = Content.FooterColumnTitle(colIndex, column.Title);
-                <nav class="footer-col" aria-label="@columnTitle" data-footer-col>
-                    <h2 class="footer-col__title footer-col__title--desktop">@columnTitle</h2>
-                    <button type="button"
-                            class="footer-col__trigger"
-                            id="@triggerId"
-                            aria-expanded="false"
-                            aria-controls="@panelId">
-                        <span>@columnTitle</span>
-                        <span class="footer-col__icon" aria-hidden="true"></span>
-                    </button>
-                    <div class="footer-col__panel" id="@panelId" role="region" aria-labelledby="@triggerId">
-                        <ul>
-                            @{
-                                var linkIndex = 0;
-                            }
-                            @foreach (var link in column.Links)
-                            {
-                                linkIndex++;
-                                <li><a href="@link.Href">@Content.FooterLinkTitle(colIndex, linkIndex, link)</a></li>
-                            }
-                        </ul>
-                    </div>
-                </nav>
-            }
+            <div class="footer-grid" data-footer-accordions>
+                @{
+                    var colIndex = 0;
+                }
+                @foreach (var column in SiteNav.FooterColumns)
+                {
+                    colIndex++;
+                    var panelId = "footer-panel-" + colIndex;
+                    var triggerId = "footer-trigger-" + colIndex;
+                    var columnTitle = Content.FooterColumnTitle(colIndex, column.Title);
+                    <nav class="footer-col" aria-label="@columnTitle" data-footer-col>
+                        <h2 class="footer-col__title footer-col__title--desktop">@columnTitle</h2>
+                        <button type="button"
+                                class="footer-col__trigger"
+                                id="@triggerId"
+                                aria-expanded="false"
+                                aria-controls="@panelId">
+                            <span>@columnTitle</span>
+                            <span class="footer-col__icon" aria-hidden="true"></span>
+                        </button>
+                        <div class="footer-col__panel" id="@panelId" role="region" aria-labelledby="@triggerId">
+                            <ul>
+                                @{
+                                    var linkIndex = 0;
+                                }
+                                @foreach (var link in column.Links)
+                                {
+                                    linkIndex++;
+                                    <li><a href="@link.Href" class="@(FooterIsActive(link.Href) ? "is-on" : null)">@Content.FooterLinkTitle(colIndex, linkIndex, link)</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </nav>
+                }
+            </div>
         </div>
 
         <div class="footer-meta">
             <p>@Content.Get("brand", "footer.copyright", "© {year} iWAPDA Bills. All rights reserved.").Replace("{year}", DateTime.UtcNow.Year.ToString())</p>
             <nav class="footer-meta__links" aria-label="Quick links">
-                <a href="/faqs">@Content.Get("brand", "footer.meta.faqs", "FAQs")</a>
-                <a href="/resources">@Content.Get("brand", "footer.meta.resources", "Resources")</a>
-                <a href="/guides">@Content.Get("brand", "footer.meta.guides", "Guides")</a>
-                <a href="/careers">@Content.Get("brand", "footer.meta.careers", "Careers")</a>
+                <a href="/faqs" class="@(FooterIsActive("/faqs") ? "is-on" : null)">@Content.Get("brand", "footer.meta.faqs", "FAQs")</a>
+                <a href="/resources" class="@(FooterIsActive("/resources") ? "is-on" : null)">@Content.Get("brand", "footer.meta.resources", "Resources")</a>
+                <a href="/guides" class="@(FooterIsActive("/guides") ? "is-on" : null)">@Content.Get("brand", "footer.meta.guides", "Guides")</a>
+                <a href="/careers" class="@(FooterIsActive("/careers") ? "is-on" : null)">@Content.Get("brand", "footer.meta.careers", "Careers")</a>
             </nav>
         </div>
     </div>

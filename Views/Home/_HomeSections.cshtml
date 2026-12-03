@@ -19,7 +19,7 @@
                 <li>
                     <span class="step-num" aria-hidden="true">@(i + 1)</span>
                     <strong>@howSteps[i].Title</strong>
-                    <span>@howSteps[i].Text</span>
+                    <span class="step-text">@howSteps[i].Text</span>
                 </li>
             }
         </ol>
@@ -36,19 +36,19 @@
         <div class="tool-grid">
             @for (var i = 0; i < toolCards.Count; i++)
             {
-                <a class="tool-card @(i == 0 ? "tool-card--feature" : null)" href="@toolHrefs[i]">
+                <a class="tool-card" href="@toolHrefs[i]">
                     <span class="tool-icon" aria-hidden="true">
                         @if (i == 0)
                         {
-                            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h4V7H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>
+                            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h4V7H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>
                         }
                         else if (i == 1)
                         {
-                            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z"/></svg>
+                            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z"/></svg>
                         }
                         else
                         {
-                            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
+                            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
                         }
                     </span>
                     <strong>@toolCards[i].Title</strong>
@@ -60,46 +60,48 @@
     </section>
 
     <section class="service-band charges-band" aria-labelledby="charges-title">
-        <div class="charges-layout">
-            <div class="charges-intro">
+        <div class="section-head section-head--split">
+            <div>
                 <p class="eyebrow">@Content.Get("sections", "charges.eyebrow", "Know your bill")</p>
                 <h2 id="charges-title">@Content.Get("sections", "charges.heading", "Understanding your electricity bill taxes & surcharges")</h2>
                 <p class="section-lead">@Content.Get("sections", "charges.lead", "Pakistani utility bills often include more than energy charges. These common line items explain why the payable amount differs from a simple units × rate calculation.")</p>
-                <div class="actions">
-                    <a class="btn btn-ghost" href="/unit-rates-tariff">@Content.Get("sections", "charges.cta", "Tariff overview")</a>
-                </div>
             </div>
-            <div class="charges-list">
-                @foreach (var charge in charges)
-                {
-                    <article class="charge-item">
-                        <span class="charge-icon" aria-hidden="true">@charge.Abbr</span>
-                        <div>
-                            <h3>@charge.Title</h3>
-                            <p>@charge.Text</p>
-                        </div>
-                    </article>
-                }
+            <div class="actions">
+                <a class="btn btn-ghost" href="/unit-rates-tariff">@Content.Get("sections", "charges.cta", "Tariff overview")</a>
             </div>
+        </div>
+        <div class="charges-list">
+            @foreach (var charge in charges)
+            {
+                <article class="charge-item">
+                    <span class="charge-icon" aria-hidden="true">@charge.Abbr</span>
+                    <div>
+                        <h3>@charge.Title</h3>
+                        <p>@charge.Text</p>
+                    </div>
+                </article>
+            }
         </div>
     </section>
 
     <section class="service-band home-faqs" id="faqs" aria-labelledby="home-faq-title">
-        <div class="section-head">
-            <p class="eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
-            <h2 id="home-faq-title">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
-        </div>
-        <div class="faq-list" data-faq-accordion>
-            @foreach (var item in Content.HomeFaqs())
-            {
-                <details class="faq">
-                    <summary>@item.Question</summary>
-                    <p>@item.Answer</p>
-                </details>
-            }
-        </div>
-        <div class="actions">
-            <a class="btn btn-ghost" href="/faqs">@Content.Get("sections", "homefaq.all", "All questions")</a>
+        <div class="faq-layout">
+            <div class="faq-intro">
+                <p class="eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
+                <h2 id="home-faq-title">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
+                <div class="actions">
+                    <a class="btn btn-ghost" href="/faqs">@Content.Get("sections", "homefaq.all", "All questions")</a>
+                </div>
+            </div>
+            <div class="faq-list" data-faq-accordion>
+                @foreach (var item in Content.HomeFaqs())
+                {
+                    <details class="faq">
+                        <summary>@item.Question</summary>
+                        <p>@item.Answer</p>
+                    </details>
+                }
+            </div>
         </div>
     </section>
 </div>

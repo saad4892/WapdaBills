@@ -3,6 +3,10 @@
     bool IsActive(string href) =>
         string.Equals(path.TrimEnd('/'), href.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)
         || (href != "/" && path.StartsWith(href.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
+    // A menu trigger is active when any link inside that menu is current —
+    // this is what makes DISCO / region / tool / guide pages show an
+    // active nav state instead of only "/" ever being active.
+    bool IsMenuActive(NavGroup menu) => menu.Links.Any(link => IsActive(link.Href));
 }
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +44,7 @@
                 var panelId = "menu-" + menu.Id;
                 <div class="nav-item @(menu.Mega ? "nav-item--mega" : null)" data-nav-item>
                     <button type="button"
-                            class="nav-trigger"
+                            class="nav-trigger @(IsMenuActive(menu) ? "is-on" : null)"
                             id="trigger-@menu.Id"
                             aria-expanded="false"
                             aria-haspopup="true"
@@ -113,6 +117,7 @@
         </button>
     </div>
     <nav class="mobile-nav" aria-label="Mobile">
+        <a class="btn btn-gold mobile-nav__cta" href="/#bill-form">@Content.Get("brand", "nav.mobile.check", "Check bill →")</a>
         <a class="mobile-nav__link @(IsActive("/") ? "is-on" : null)" href="/">@Content.Get("brand", "nav.home", "Home")</a>
 
         @foreach (var menu in SiteNav.PrimaryMenus)
@@ -120,7 +125,7 @@
             var accordionId = "accordion-" + menu.Id;
             <div class="mobile-accordion" data-accordion>
                 <button type="button"
-                        class="mobile-accordion__trigger"
+                        class="mobile-accordion__trigger @(IsMenuActive(menu) ? "is-on" : null)"
                         aria-expanded="false"
                         aria-controls="@accordionId"
                         id="acc-trigger-@menu.Id">
@@ -135,7 +140,5 @@
                 </div>
             </div>
         }
-
-        <a class="mobile-nav__link" href="/#bill-form">@Content.Get("brand", "nav.mobile.check", "Check bill →")</a>
     </nav>
 </aside>
