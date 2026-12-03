@@ -75,7 +75,7 @@ public static class ContentDefaults
                 new("checker.label.company", "Checker label: Distribution company", "Distribution company"),
                 new("checker.company.placeholder", "Company dropdown placeholder", "Select provider"),
                 new("checker.label.number", "Checker label: Reference number", "Reference number or consumer ID"),
-                new("checker.number.placeholder", "Number field placeholder", "Enter 14-Digit Reference Number or 10-Digit Consumer ID"),
+                new("checker.number.placeholder", "Number field placeholder", "14-digit ref. no. or 10-digit ID"),
                 new("checker.submit", "Checker button: Check Bill", "Check Bill"),
                 new("checker.submit.ke", "Checker button for K-Electric", "Open K-Electric"),
                 new("checker.company.hint", "Company hint", "Choose the company printed on your bill."),

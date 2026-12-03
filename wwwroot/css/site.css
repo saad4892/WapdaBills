@@ -262,7 +262,10 @@ main { width: 100%; }
     color: var(--ink);
 }
 .bill-select, .bill-number { height: 52px; min-height: 52px; padding: 0 14px; }
-.bill-number { font-size: 15px; }
+/* .bill-number must beat the generic .number 20px below it (same
+   specificity, later rule): the checker input is 15px so its
+   placeholder fits at 375px instead of ellipsising. */
+.bill-number.number { font-size: 15px; }
 .number { font-size: 20px; letter-spacing: 0.03em; }
 .number:focus, .bill-number:focus, .bill-select:focus, .contact-message:focus {
     outline: none;
@@ -865,7 +868,11 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-sm);
 }
-.bill-tool__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.bill-tool__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+/* No wrap: the LIVE pill stays top-right of the heading on mobile
+   instead of dropping below the intro as a stray tag. */
+.bill-tool__head > div { flex: 1; min-width: 0; }
+.bill-tool__head .pill { flex-shrink: 0; }
 .bill-tool__head h2 { font-size: 22px; letter-spacing: -0.02em; }
 .bill-tool__head p { color: var(--ink-soft); font-size: 14px; margin-top: 4px; max-width: 56ch; }
 .bill-tool__grid {
