@@ -2,11 +2,17 @@
     ViewData["Title"] = "Bill not found";
 }
 
-<section class="page-card">
-    <p class="eyebrow">Bill</p>
-    <h1>This bill could not be opened.</h1>
-    <p>@(ViewData["Message"] as string ?? "Check the reference number or company and try again.")</p>
-    <div class="actions">
-        <a class="btn btn-gold" asp-controller="Home" asp-action="Index">Back to search</a>
+<div class="wrap">
+    <div class="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        </div>
+        <p class="eyebrow">Bill</p>
+        <h1>This bill could not be opened.</h1>
+        <p>@(ViewData["Message"] as string ?? "Check the reference number or company and try again.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" asp-controller="Home" asp-action="Index">Back to search <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn-ghost" href="/how-to-check-bill">Find reference number</a>
+        </div>
     </div>
-</section>
+</div>

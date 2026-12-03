@@ -9,17 +9,16 @@
 
 <header class="site-header" id="site-header">
     <div class="site-header__inner">
-        <a class="brand" asp-controller="Home" asp-action="Index" title="WAPDA Bills — Pakistan electricity bill checker">
+        <a class="brand" asp-controller="Home" asp-action="Index" title="iWAPDA Bills — Pakistan electricity bill checker">
             <span class="mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                     <path fill="currentColor" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
                 </svg>
             </span>
             <span>
-                <strong>WAPDA Bills</strong>
+                <strong>iWAPDA Bills</strong>
                 <small>Pakistan electricity lookup</small>
             </span>
-            <img class="brand-logo-fallback" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" width="1" height="1" alt="WAPDA Bills logo" title="WAPDA Bills" hidden />
         </a>
 
         <button type="button"
@@ -92,6 +91,10 @@
                 </div>
             }
         </nav>
+
+        <span class="header-cta">
+            <a class="btn btn-gold" href="/#bill-form">Check bill <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </span>
     </div>
 </header>
 
@@ -132,5 +135,7 @@
                 </div>
             </div>
         }
+
+        <a class="mobile-nav__link" href="/#bill-form">Check bill &rarr;</a>
     </nav>
 </aside>

@@ -3,6 +3,7 @@
     ViewData["Title"] = "Electricity bill guides for Pakistan";
 }
 
+<div class="wrap">
 <section class="page-intro">
     <p class="eyebrow">Guides</p>
     <h1>Notes on bills, companies, and careers</h1>
@@ -17,9 +18,10 @@
             {
                 <img src="@post.ImagePath" alt="" />
             }
-            <span class="pill">@post.PublishedAt.ToString("d MMM yyyy")</span>
+            <span class="pill pill--blue">@post.PublishedAt.ToString("d MMM yyyy")</span>
             <strong>@post.Title</strong>
             <span>@post.Excerpt</span>
         </a>
     }
+</div>
 </div>

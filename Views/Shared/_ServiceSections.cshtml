@@ -3,7 +3,7 @@
         <h2>Finding your reference number</h2>
         <a href="/find-number">Full steps</a>
     </div>
-    <ol class="steps steps-grid">
+    <ol class="steps steps-grid steps--numbered">
         <li><strong>14 digits</strong><span>Top left of the bill. Do not type the letter into this box.</span></li>
         <li><strong>U or R</strong><span>Select the letter printed after the number.</span></li>
         <li><strong>Customer ID</strong><span>Use this only when the bill shows that shorter number.</span></li>
@@ -51,7 +51,7 @@
         @foreach (var company in DiscoCatalog.All.Take(6))
         {
             <a class="story-card" href="/offices">
-                <span class="pill">@SiteContent.Headquarters(company.Code)</span>
+                <span class="pill pill--blue">@SiteContent.Headquarters(company.Code)</span>
                 <strong>@company.ShortName</strong>
                 <span>@company.Coverage</span>
             </a>

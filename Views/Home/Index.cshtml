@@ -1,4 +1,4 @@
-﻿@model LookupForm
+@model LookupForm
 @using System.Text.Json
 @{
     var selectedCompany = DiscoCatalog.Find(Model.Company);
@@ -32,17 +32,51 @@
       .Replace("\"type\"", "\"@type\"", StringComparison.Ordinal);
 }
 
-<section class="home-hero" aria-labelledby="home-h1">
-    <p class="eyebrow">Free duplicate bill checker</p>
-    <h1 id="home-h1">Check Electricity Bill Online in Pakistan</h1>
-    <p class="home-hero__lead">
-        Fast, free, live duplicate bills for LESCO, MEPCO, IESCO, K-Electric, FESCO, PESCO, GEPCO, HESCO, SEPCO, and QESCO — plus HAZECO and TESCO.
-    </p>
+<div class="hero-band">
+    <section class="home-hero wrap" aria-labelledby="home-h1">
+        <p class="eyebrow rise">Free duplicate bill checker</p>
+        <h1 id="home-h1" class="rise rise--1">Check your <span class="grad">electricity bill</span> online in seconds</h1>
+        <p class="home-hero__lead rise rise--2">
+            Fast, free, live duplicate bills for LESCO, MEPCO, IESCO, K-Electric, FESCO, PESCO, GEPCO, HESCO, SEPCO, and QESCO — plus HAZECO and TESCO.
+        </p>
+        <div class="hero-ctas rise rise--3">
+            <a class="btn btn-gold" href="#bill-form">Check your bill <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn-light" href="/how-to-check-bill">Find reference number</a>
+        </div>
+        <ul class="hero-trust rise rise--3">
+            <li>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 1.5 2.6 11h5l-1.4 7.5L16 9.5h-5.2L10 1.5z"/></svg>
+                Live data from PITC
+            </li>
+            <li>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 6-6 1.4 1.4-7.4 7.4z"/></svg>
+                Free, forever
+            </li>
+            <li>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-4-4 1.4-1.4 2.6 2.6 6-6 1.4 1.4-7.4 7.4z"/></svg>
+                No account needed
+            </li>
+            <li>
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 1.5 2.6 11h5l-1.4 7.5L16 9.5h-5.2L10 1.5z"/></svg>
+                All 12 DISCOs
+            </li>
+        </ul>
+    </section>
+</div>
 
+<div class="wrap">
     <form id="bill-form" class="bill-tool" asp-controller="Bill" asp-action="Open" method="post" novalidate>
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Region" id="Region" />
         <input type="hidden" name="SearchBy" id="SearchBy" value="@(Model.SearchBy == "appno" ? "appno" : "refno")" />
+
+        <div class="bill-tool__head">
+            <div>
+                <h2>Check your bill</h2>
+                <p>Pick your distribution company, enter the number from your bill, and see the live duplicate.</p>
+            </div>
+            <span class="pill pill--green">● Live</span>
+        </div>
 
         @if (!string.IsNullOrWhiteSpace(Model.Error))
         {
@@ -128,52 +162,81 @@
 
         <p class="hint bill-tool__hint">Fetching a bill can take 10–20 seconds. If U does not match, R is tried automatically.</p>
     </form>
-</section>
+
+    <section class="trust-strip" aria-label="At a glance">
+        <div class="trust-strip__grid">
+            <div class="trust-strip__cell"><strong>12</strong><span>Distribution companies covered across Pakistan</span></div>
+            <div class="trust-strip__cell"><strong>5</strong><span>Regions — Punjab, Sindh, KPK, Balochistan &amp; Islamabad</span></div>
+            <div class="trust-strip__cell"><strong>10–20 sec</strong><span>Typical time for the live bill to appear</span></div>
+            <div class="trust-strip__cell"><strong>Rs 0</strong><span>Always free — no account, no fee, no waiting in line</span></div>
+        </div>
+    </section>
+</div>
 
 <div class="ad-slot" aria-hidden="true"></div>
 
-<section class="disco-hub" aria-labelledby="disco-hub-title">
-    <div class="story-head">
-        <h2 id="disco-hub-title">Select Your Electricity Distribution Company (DISCO)</h2>
-    </div>
-    <div class="disco-hub__grid">
-        @foreach (var company in DiscoCatalog.All)
-        {
-            var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == company.Code);
-            var href = landing?.Href ?? SiteNav.CheckerUrl(company.Code, company.Regions[0]);
-            var city = SiteContent.Headquarters(company.Code);
-            <article class="disco-card" style="--accent:@company.Color">
-                <a class="disco-card__main" href="@href">
-                    <span class="disco-mono" aria-hidden="true">@company.ShortName[0]</span>
+<div class="wrap">
+    <section class="disco-hub" aria-labelledby="disco-hub-title">
+        <div class="section-head">
+            <p class="eyebrow">Your provider</p>
+            <h2 id="disco-hub-title">Select your electricity distribution company</h2>
+            <p class="section-lead">Every bill names its company. Pick yours below — or filter by region first.</p>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filter companies by region">
+            <button type="button" class="filter-chip is-on" data-filter="all">All regions</button>
+            @foreach (var region in DiscoCatalog.Regions)
+            {
+                <button type="button" class="filter-chip" data-filter="@region.Key">@region.Label</button>
+            }
+            <button type="button" class="filter-chip" data-filter="Kashmir">Kashmir &amp; GB</button>
+        </div>
+        <div class="disco-hub__grid" id="disco-grid">
+            @foreach (var company in DiscoCatalog.All)
+            {
+                var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == company.Code);
+                var href = landing?.Href ?? SiteNav.CheckerUrl(company.Code, company.Regions[0]);
+                <article class="disco-card" style="--accent:@company.Color" data-regions="@string.Join(" ", company.Regions)">
+                    <a class="disco-card__main" href="@href">
+                        <span class="disco-mono" aria-hidden="true">@company.ShortName[0]</span>
+                        <span class="disco-card__text">
+                            <strong>@company.ShortName</strong>
+                            <span class="full">@company.FullName</span>
+                            <span>@company.Coverage</span>
+                        </span>
+                    </a>
+                    <div class="disco-card__foot">
+                        <a class="disco-card__check" href="@SiteNav.CheckerUrl(company.Code, company.Regions[0])#bill-form">Check bill <span aria-hidden="true">&rarr;</span></a>
+                        <a class="disco-card__info" href="@href">Learn more</a>
+                    </div>
+                </article>
+            }
+            @{
+                var ajked = SiteNav.DiscoLandings.First(x => x.Href == "/ajked-bill");
+            }
+            <article class="disco-card" style="--accent:#0f6e56" data-regions="Kashmir">
+                <a class="disco-card__main" href="@ajked.Href">
+                    <span class="disco-mono" aria-hidden="true">A</span>
                     <span class="disco-card__text">
-                        <strong>@company.ShortName</strong>
-                        <span>@city</span>
+                        <strong>AJKED</strong>
+                        <span class="full">Azad Jammu &amp; Kashmir Electricity Department</span>
+                        <span>Azad Kashmir</span>
                     </span>
                 </a>
-                <a class="disco-card__check" href="@SiteNav.CheckerUrl(company.Code, company.Regions[0])#bill-form">Check bill</a>
+                <div class="disco-card__foot">
+                    <a class="disco-card__check" href="@ajked.Href">Learn more <span aria-hidden="true">&rarr;</span></a>
+                </div>
             </article>
-        }
-        @{
-            var ajked = SiteNav.DiscoLandings.First(x => x.Href == "/ajked-bill");
-        }
-        <article class="disco-card" style="--accent:#0f6e56">
-            <a class="disco-card__main" href="@ajked.Href">
-                <span class="disco-mono" aria-hidden="true">A</span>
-                <span class="disco-card__text">
-                    <strong>AJKED</strong>
-                    <span>Azad Kashmir</span>
-                </span>
-            </a>
-            <a class="disco-card__check" href="@ajked.Href">Learn more</a>
-        </article>
-    </div>
-</section>
+        </div>
+    </section>
+</div>
 
 <div class="ad-slot" aria-hidden="true"></div>
 
-@await Html.PartialAsync("_HomeSections")
+@await Html.PartialAsync("~/Views/Home/_HomeSections.cshtml")
 
-@await Component.InvokeAsync("LatestContent")
+<div class="wrap">
+    @await Component.InvokeAsync("LatestContent")
+</div>
 
 <dialog class="ref-modal" id="ref-help-modal" aria-labelledby="ref-help-title">
     <div class="ref-modal__inner">

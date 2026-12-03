@@ -3,7 +3,9 @@
 <article class="article">
     <p class="eyebrow">Guide</p>
     <h1>@Model.Title</h1>
-    <p class="result-meta">@Model.PublishedAt.ToString("d MMMM yyyy")</p>
+    <div class="article-meta-row">
+        <span class="pill pill--blue">@Model.PublishedAt.ToString("d MMMM yyyy")</span>
+    </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {
         <img class="article-cover" src="@Model.ImagePath" alt="" />

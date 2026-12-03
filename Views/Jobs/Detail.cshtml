@@ -3,7 +3,14 @@
 <article class="article">
     <p class="eyebrow">@Model.EmploymentType</p>
     <h1>@Model.Title</h1>
-    <p class="result-meta">@Model.Organization · @Model.Location@(Model.Deadline is null ? "" : " · closes " + Model.Deadline.Value.ToString("d MMM yyyy"))</p>
+    <div class="article-meta-row">
+        <span class="pill">@Model.Organization</span>
+        <span class="pill">@Model.Location</span>
+        @if (Model.Deadline is not null)
+        {
+            <span class="pill pill--blue">closes @Model.Deadline.Value.ToString("d MMM yyyy")</span>
+        }
+    </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {
         <img class="article-cover" src="@Model.ImagePath" alt="" />

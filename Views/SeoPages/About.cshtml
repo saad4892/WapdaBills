@@ -1,5 +1,12 @@
-<section class="page-intro legal-page">
-    @await Html.PartialAsync("_LegalHeader", ("About Us", "Legal & policy"))
-</section>
-@await Html.PartialAsync("_LegalSections", LegalContent.About)
-@await Html.PartialAsync("_LegalNav")
+<div class="wrap">
+    <section class="page-intro">
+        @await Html.PartialAsync("_LegalHeader", ("About Us", "Legal & policy"))
+    </section>
+    <div class="legal-layout">
+        @await Html.PartialAsync("_LegalSections", LegalContent.About)
+        <aside class="legal-rail">
+            <h2>Legal pages</h2>
+            @await Html.PartialAsync("_LegalNav")
+        </aside>
+    </div>
+</div>

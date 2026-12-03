@@ -1,5 +1,6 @@
 @model IReadOnlyList<DiscoCompany>
 
+<div class="wrap">
 <section class="page-intro">
     <p class="eyebrow">Offices</p>
     <h1>Company offices by region</h1>
@@ -14,7 +15,7 @@
             @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)))
             {
                 <article class="story-card office-card">
-                    <span class="pill">@SiteContent.Headquarters(company.Code)</span>
+                    <span class="pill pill--blue">@SiteContent.Headquarters(company.Code)</span>
                     <strong>@company.ShortName</strong>
                     <span>@company.FullName</span>
                     <span>@company.Coverage</span>
@@ -23,3 +24,4 @@
         </div>
     </section>
 }
+</div>

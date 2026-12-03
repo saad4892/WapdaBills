@@ -123,6 +123,7 @@
         }
 
         submitBtn.disabled = true;
+        submitBtn.classList.add("is-loading");
         submitBtn.textContent = "Checking bill...";
     });
 
@@ -185,4 +186,22 @@
     })();
 
     syncCompany();
+
+    // Region filter for the DISCO hub on the homepage.
+    const filterChips = Array.from(document.querySelectorAll("[data-filter]"));
+    const discoCards = Array.from(document.querySelectorAll("#disco-grid .disco-card"));
+    if (filterChips.length > 0 && discoCards.length > 0) {
+        filterChips.forEach(function (chip) {
+            chip.addEventListener("click", function () {
+                filterChips.forEach(function (c) { c.classList.remove("is-on"); });
+                chip.classList.add("is-on");
+                const wanted = chip.getAttribute("data-filter") || "all";
+                discoCards.forEach(function (card) {
+                    const regions = (card.getAttribute("data-regions") || "").split(" ");
+                    const show = wanted === "all" || regions.indexOf(wanted) > -1;
+                    card.classList.toggle("is-hidden", !show);
+                });
+            });
+        });
+    }
 })();

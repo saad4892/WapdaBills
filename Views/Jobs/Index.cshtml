@@ -3,6 +3,7 @@
     ViewData["Title"] = "Electricity careers in Pakistan";
 }
 
+<div class="wrap">
 <section class="page-intro">
     <p class="eyebrow">Careers</p>
     <h1>Where electricity companies announce jobs</h1>
@@ -17,10 +18,11 @@
             {
                 <img src="@job.ImagePath" alt="" />
             }
-            <span class="pill">@job.EmploymentType</span>
+            <span class="pill pill--green">@job.EmploymentType</span>
             <strong>@job.Title</strong>
             <span>@job.Organization · @job.Location</span>
             <span>@job.Summary</span>
         </a>
     }
+</div>
 </div>
