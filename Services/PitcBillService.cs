@@ -9,15 +9,29 @@ namespace WapdaBill.Services;
 public sealed class PitcBillService
 {
     private const string Portal = "https://bill.pitc.com.pk";
+    private const string CaptchaErrorMessage = "PITC ka security code parha nahi ja saka, dobara try karein.";
+    private const string CaptchaMissingMessage = "Bill check ke liye CAPTCHA solver (Tesseract) server par installed nahi hai.";
     private static readonly TimeSpan CacheFor = TimeSpan.FromMinutes(15);
 
     private readonly IMemoryCache _cache;
     private readonly ILogger<PitcBillService> _logger;
+    private readonly ICaptchaSolver _captchaSolver;
+    private readonly int _maxAttempts;
 
-    public PitcBillService(IMemoryCache cache, ILogger<PitcBillService> logger)
+    public PitcBillService(IMemoryCache cache, ILogger<PitcBillService> logger, ICaptchaSolver captchaSolver, IConfiguration configuration)
     {
         _cache = cache;
         _logger = logger;
+        _captchaSolver = captchaSolver;
+        _maxAttempts = configuration.GetValue("Captcha:MaxAttempts", 3);
+        if (_maxAttempts < 1)
+        {
+            _maxAttempts = 1;
+        }
+        else if (_maxAttempts > 5)
+        {
+            _maxAttempts = 5;
+        }
     }
 
     public async Task<BillFetchResult> GetAsync(
@@ -55,36 +69,67 @@ public sealed class PitcBillService
     {
         try
         {
-            var html = await RequestBillAsync(company, number, ru, searchBy, postbackRadio: false, cancellationToken);
+            // Without a CAPTCHA solver every attempt would fail on the CAPTCHA
+            // anyway; fail fast with an honest message instead of wasting attempts.
+            if (!_captchaSolver.Available)
+            {
+                _logger.LogWarning("CAPTCHA solver is not available; cannot fetch a bill for {Company}.", company.Code);
+                return Fail(company, number, searchBy, ru, CaptchaMissingMessage);
+            }
+
+            string? html = null;
+            var captchaBlocked = false;
             var usedRu = ru;
 
-            if (!IsBill(html, number) && searchBy == "appno")
+            // PITC shows a fresh CAPTCHA on every page load. If OCR misreads it,
+            // PITC answers "Invalid CAPTCHA" and no bill comes back, so the whole
+            // fetch (GET -> solve -> POST, plus the appno/R fallbacks) is retried
+            // from scratch with a new image. A response that is NOT a CAPTCHA
+            // error and NOT a bill means the number/company is genuinely wrong,
+            // so retrying would be pointless and the loop stops.
+            for (var attempt = 1; attempt <= _maxAttempts; attempt++)
             {
-                html = await RequestBillAsync(company, number, ru, searchBy, postbackRadio: true, cancellationToken);
+                var attemptResult = await AttemptFetchAsync(company, number, searchBy, ru, cancellationToken);
+                html = attemptResult.Html;
+                captchaBlocked = attemptResult.CaptchaFailed;
+                usedRu = attemptResult.RuUsed;
+
+                if (IsBill(html, number))
+                {
+                    break;
+                }
+
+                _logger.LogInformation(
+                    "PITC fetch attempt {Attempt}/{Max} for {Company}: bill={IsBill}, captchaFailed={CaptchaFailed}",
+                    attempt, _maxAttempts, company.Code, false, captchaBlocked);
+
+                if (!captchaBlocked)
+                {
+                    break;
+                }
             }
 
-            if (!IsBill(html, number) && searchBy == "refno" && ru.Length == 0)
+            if (html is not null && IsBill(html, number))
             {
-                html = await RequestBillAsync(company, number, "R", searchBy, postbackRadio: false, cancellationToken);
-                usedRu = "R";
+                var summary = ParseSummary(html);
+                return new BillFetchResult
+                {
+                    Success = true,
+                    DisplayHtml = PrepareForDisplay(html),
+                    Summary = summary,
+                    RuUsed = usedRu,
+                    Number = number,
+                    SearchBy = searchBy,
+                    Company = company
+                };
             }
 
-            if (!IsBill(html, number))
+            if (html is not null && IsCaptchaError(html))
             {
-                return Fail(company, number, searchBy, ru, NotFoundMessage(company, searchBy));
+                return Fail(company, number, searchBy, ru, CaptchaErrorMessage);
             }
 
-            var summary = ParseSummary(html);
-            return new BillFetchResult
-            {
-                Success = true,
-                DisplayHtml = PrepareForDisplay(html),
-                Summary = summary,
-                RuUsed = usedRu,
-                Number = number,
-                SearchBy = searchBy,
-                Company = company
-            };
+            return Fail(company, number, searchBy, ru, NotFoundMessage(company, searchBy));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -102,7 +147,43 @@ public sealed class PitcBillService
         }
     }
 
-    private static async Task<string> RequestBillAsync(
+    /// <summary>One full fetch pass: the main search plus the existing appno and R fallbacks.</summary>
+    private async Task<(string Html, bool CaptchaFailed, string RuUsed)> AttemptFetchAsync(
+        DiscoCompany company,
+        string number,
+        string searchBy,
+        string ru,
+        CancellationToken cancellationToken)
+    {
+        var html = await RequestBillAsync(company, number, ru, searchBy, postbackRadio: false, cancellationToken);
+        if (IsBill(html, number) || IsCaptchaError(html))
+        {
+            return (html, IsCaptchaError(html), ru);
+        }
+
+        if (searchBy == "appno")
+        {
+            html = await RequestBillAsync(company, number, ru, searchBy, postbackRadio: true, cancellationToken);
+            if (IsBill(html, number) || IsCaptchaError(html))
+            {
+                return (html, IsCaptchaError(html), ru);
+            }
+        }
+
+        if (searchBy == "refno" && ru.Length == 0)
+        {
+            html = await RequestBillAsync(company, number, "R", searchBy, postbackRadio: false, cancellationToken);
+            return (html, IsCaptchaError(html), "R");
+        }
+
+        return (html, IsCaptchaError(html), ru);
+    }
+
+    internal static bool IsCaptchaError(string html) =>
+        html.Contains("Invalid CAPTCHA", StringComparison.OrdinalIgnoreCase)
+        || html.Contains("CAPTCHA is required", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<string> RequestBillAsync(
         DiscoCompany company,
         string number,
         string ru,
@@ -130,15 +211,87 @@ public sealed class PitcBillService
             throw new HttpRequestException($"PITC did not return the {company.ShortName} page ({(int)get.StatusCode}).");
         }
 
+        // PITC shows a CAPTCHA on the form. The image is bound to this session,
+        // so it must be downloaded with the same client (same cookies) and the
+        // solved code sent back with the search. A fresh page load shows a new
+        // image, so each request solves its own.
+        var (captchaCode, captchaImageUrl) = await SolveCaptchaAsync(client, pageUrl, html, cancellationToken);
+
         if (postbackRadio)
         {
             var radioFields = BuildFields(html, number, ru, "appno", includeButton: false);
             radioFields["__EVENTTARGET"] = "rbSearchByList$1";
+            if (captchaCode is not null)
+            {
+                radioFields["captchaInput"] = captchaCode;
+            }
+
             html = await PostFormAsync(client, pageUrl, radioFields, cancellationToken);
+
+            // The postback re-renders the form, usually with a new CAPTCHA image.
+            // Re-solve only when the image actually changed; otherwise reuse the code.
+            var (freshCode, freshImageUrl) = await SolveCaptchaAsync(client, pageUrl, html, cancellationToken);
+            if (freshImageUrl is not null && !string.Equals(freshImageUrl, captchaImageUrl, StringComparison.Ordinal))
+            {
+                captchaCode = freshCode;
+            }
         }
 
         var fields = BuildFields(html, number, ru, searchBy, includeButton: true);
+        if (captchaCode is not null)
+        {
+            fields["captchaInput"] = captchaCode;
+        }
+
         return await PostFormAsync(client, pageUrl, fields, cancellationToken);
+    }
+
+    /// <summary>
+    /// Downloads the CAPTCHA image shown on the given page HTML (same session)
+    /// and reads it with the configured solver. Returns (null, null) when the
+    /// page has no CAPTCHA, (null, imageUrl) when it could not be read.
+    /// </summary>
+    private async Task<(string? Code, string? ImageUrl)> SolveCaptchaAsync(
+        HttpClient client,
+        string pageUrl,
+        string html,
+        CancellationToken cancellationToken)
+    {
+        var match = Regex.Match(html, "id=\"captchaImage\"[^>]*src=\"([^\"]+)\"", RegexOptions.IgnoreCase);
+        if (!match.Success)
+        {
+            return (null, null);
+        }
+
+        var imageUrl = match.Groups[1].Value;
+        if (!imageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            imageUrl = Portal + (imageUrl.StartsWith('/') ? imageUrl : "/" + imageUrl);
+        }
+
+        byte[] imageBytes;
+        try
+        {
+            imageBytes = await client.GetByteArrayAsync(imageUrl, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not download the PITC CAPTCHA image.");
+            return (null, imageUrl);
+        }
+
+        if (imageBytes.Length == 0)
+        {
+            return (null, imageUrl);
+        }
+
+        var code = await _captchaSolver.SolveAsync(imageBytes, cancellationToken);
+        if (code is null)
+        {
+            _logger.LogWarning("CAPTCHA image could not be read; the search will be sent without a code.");
+        }
+
+        return (code, imageUrl);
     }
 
     private static async Task<string> PostFormAsync(

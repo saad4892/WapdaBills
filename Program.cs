@@ -24,6 +24,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ICaptchaSolver, TesseractCaptchaSolver>();
 builder.Services.AddSingleton<PitcBillService>();
 
 var app = builder.Build();

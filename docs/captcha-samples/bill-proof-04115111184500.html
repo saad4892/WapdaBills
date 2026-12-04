@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LESCO bill</title>
+    <meta name="description" content="Check a duplicate electricity bill for LESCO, MEPCO, FESCO, GEPCO, IESCO, PESCO, HAZECO, HESCO, SEPCO, QESCO and TESCO. One reference-number lookup for every WAPDA distribution company in Pakistan." />
+    <meta name="keywords" content="Pakistan electricity bill, LESCO bill online, MEPCO duplicate bill, FESCO bill check, IESCO bill, GEPCO bill, PESCO bill, HESCO bill, SEPCO bill, QESCO bill, TESCO bill, HAZECO bill, WAPDA reference number, K-Electric" />
+    <meta name="theme-color" content="#059669" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23059669'/%3E%3Cpath fill='white' d='M13 4 6.5 13.5h4.6L10 20l7.5-10.5h-4.7L13 4z'/%3E%3C/svg%3E" />
+        <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="LESCO bill" />
+    <meta property="og:description" content="Check a duplicate electricity bill for LESCO, MEPCO, FESCO, GEPCO, IESCO, PESCO, HAZECO, HESCO, SEPCO, QESCO and TESCO. One reference-number lookup for every WAPDA distribution company in Pakistan." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_PK" />
+    <meta property="og:url" content="http://127.0.0.1:5022/Bill/Result" />
+    <link rel="canonical" href="http://127.0.0.1:5022/Bill/Result" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Guarded: if the CDN below fails (offline), `tailwind` stays a
+        // plain object and this assignment cannot throw.
+        window.tailwind = window.tailwind || {};
+        tailwind.config = {
+            corePlugins: { preflight: false },
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT: '#059669', hover: '#047857', light: '#ECFDF5' },
+                        accent: '#F59E0B'
+                    },
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="/css/site.css?v=ucO9J4M5eQoRwU9OcC97RiHrmykqomIzGmrLBiEbKqA" />
+</head>
+<body>
+
+    
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="site-header">
+    <div class="site-header__inner">
+        <a class="brand" title="iWAPDA Bills &#x2014; Pakistan electricity bill checker" href="/">
+            <span class="mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                    <path fill="#ffffff" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
+                    <path fill="#f59e0b" d="M18 14l-2.6 4.4h2l-1 3.6 3.4-4.6h-2.1l.3-3.4z"/>
+                </svg>
+            </span>
+            <span>
+                <strong>iWAPDA Bills</strong>
+                <small>Pakistan electricity lookup</small>
+            </span>
+        </a>
+
+        <button type="button"
+                class="nav-toggle"
+                id="nav-toggle"
+                aria-expanded="false"
+                aria-controls="mobile-drawer"
+                aria-label="Open menu">
+            <span class="nav-toggle__bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </span>
+        </button>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+            <a class="primary-nav__link" href="/">Home</a>
+
+                <div class="nav-item nav-item--mega" data-nav-item>
+                    <button type="button"
+                            class="nav-trigger"
+                            id="trigger-discos"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            aria-controls="menu-discos">
+                        DISCOs
+                        <span class="nav-caret" aria-hidden="true"></span>
+                    </button>
+                    <div class="nav-panel nav-panel--mega"
+                         id="menu-discos"
+                         role="region"
+                         aria-labelledby="trigger-discos"
+                         hidden>
+                            <ul class="mega-grid">
+                                    <li>
+                                        <a href="/lesco-bill" class="mega-link">
+                                            <strong>LESCO Bill Online</strong>
+                                                <span>Lahore, Sheikhupura, Kasur, Okara</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/mepco-bill" class="mega-link">
+                                            <strong>MEPCO Bill Online</strong>
+                                                <span>Multan, Sahiwal, D.G. Khan, Bahawalpur</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/iesco-bill" class="mega-link">
+                                            <strong>IESCO Bill Online</strong>
+                                                <span>Islamabad, Rawalpindi, Attock, Jhelum</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/fesco-bill" class="mega-link">
+                                            <strong>FESCO Bill Online</strong>
+                                                <span>Faisalabad, Sargodha, Jhang</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/gepco-bill" class="mega-link">
+                                            <strong>GEPCO Bill Online</strong>
+                                                <span>Gujranwala, Sialkot, Gujarat</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/pesco-bill" class="mega-link">
+                                            <strong>PESCO Bill Online</strong>
+                                                <span>Peshawar, Swat, Abbottabad</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/hazeco-bill" class="mega-link">
+                                            <strong>HAZECO Bill Online</strong>
+                                                <span>Abbottabad, Mansehra, Haripur</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/tesco-bill" class="mega-link">
+                                            <strong>TESCO Bill Online</strong>
+                                                <span>Merged tribal districts</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/kelectric-bill" class="mega-link">
+                                            <strong>K-Electric Bill Online</strong>
+                                                <span>Karachi Region</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/hesco-bill" class="mega-link">
+                                            <strong>HESCO Bill Online</strong>
+                                                <span>Hyderabad, Mirpurkhas</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/sepco-bill" class="mega-link">
+                                            <strong>SEPCO Bill Online</strong>
+                                                <span>Sukkur, Larkana</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/qesco-bill" class="mega-link">
+                                            <strong>QESCO Bill Online</strong>
+                                                <span>Quetta, Balochistan</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/ajked-bill" class="mega-link">
+                                            <strong>AJKED Bill Online</strong>
+                                                <span>Azad Jammu &amp; Kashmir</span>
+                                        </a>
+                                    </li>
+                            </ul>
+                    </div>
+                </div>
+                <div class="nav-item" data-nav-item>
+                    <button type="button"
+                            class="nav-trigger"
+                            id="trigger-regions"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            aria-controls="menu-regions">
+                        By Region
+                        <span class="nav-caret" aria-hidden="true"></span>
+                    </button>
+                    <div class="nav-panel"
+                         id="menu-regions"
+                         role="region"
+                         aria-labelledby="trigger-regions"
+                         hidden>
+                            <ul class="dropdown-list">
+                                    <li>
+                                        <a href="/punjab-electricity-bills">
+                                            <strong>Punjab Electricity Bills</strong>
+                                                <span>LESCO, MEPCO, FESCO, GEPCO, IESCO</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/sindh-electricity-bills">
+                                            <strong>Sindh Electricity Bills</strong>
+                                                <span>HESCO, SEPCO, K-Electric</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/kpk-electricity-bills">
+                                            <strong>KPK Electricity Bills</strong>
+                                                <span>PESCO, HAZECO, TESCO</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/balochistan-electricity-bills">
+                                            <strong>Balochistan Electricity Bills</strong>
+                                                <span>QESCO</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/kashmir-gb-electricity-bills">
+                                            <strong>Kashmir &amp; GB Electricity Bills</strong>
+                                                <span>AJKED and related coverage</span>
+                                        </a>
+                                    </li>
+                            </ul>
+                    </div>
+                </div>
+                <div class="nav-item" data-nav-item>
+                    <button type="button"
+                            class="nav-trigger"
+                            id="trigger-tools"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            aria-controls="menu-tools">
+                        Calculators &amp; Utilities
+                        <span class="nav-caret" aria-hidden="true"></span>
+                    </button>
+                    <div class="nav-panel"
+                         id="menu-tools"
+                         role="region"
+                         aria-labelledby="trigger-tools"
+                         hidden>
+                            <ul class="dropdown-list">
+                                    <li>
+                                        <a href="/bill-calculator">
+                                            <strong>Electricity Bill Estimator</strong>
+                                                <span>Estimate units and payable amount</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/peak-hours-guide">
+                                            <strong>Peak Hours Timing Chart</strong>
+                                                <span>Peak and off-peak timing guide</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/unit-rates-tariff">
+                                            <strong>Per Unit Electricity Tariff</strong>
+                                                <span>Tariff slabs and unit rates</span>
+                                        </a>
+                                    </li>
+                            </ul>
+                    </div>
+                </div>
+                <div class="nav-item" data-nav-item>
+                    <button type="button"
+                            class="nav-trigger"
+                            id="trigger-guides"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            aria-controls="menu-guides">
+                        Guides &amp; Support
+                        <span class="nav-caret" aria-hidden="true"></span>
+                    </button>
+                    <div class="nav-panel"
+                         id="menu-guides"
+                         role="region"
+                         aria-labelledby="trigger-guides"
+                         hidden>
+                            <ul class="dropdown-list">
+                                    <li>
+                                        <a href="/how-to-check-bill">
+                                            <strong>Find 14-Digit Reference Number</strong>
+                                                <span>Locate reference number and U/R code</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/online-bill-payment">
+                                            <strong>Online Bill Payment Guide</strong>
+                                                <span>Pay through banks and apps</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="/complaint-helpline">
+                                            <strong>All DISCOs Helpline Numbers</strong>
+                                                <span>Complaint and helpline contacts</span>
+                                        </a>
+                                    </li>
+                            </ul>
+                    </div>
+                </div>
+        </nav>
+
+        <span class="header-cta">
+            <a class="btn btn-gold" href="/#bill-form">Check bill <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </span>
+    </div>
+</header>
+
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+<aside class="mobile-drawer"
+       id="mobile-drawer"
+       role="dialog"
+       aria-modal="true"
+       aria-label="Site menu"
+       hidden>
+    <div class="mobile-drawer__head">
+        <span class="mobile-drawer__title">Menu</span>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile">
+        <a class="btn btn-gold mobile-nav__cta" href="/#bill-form">Check bill &#x2192;</a>
+        <a class="mobile-nav__link" href="/">Home</a>
+
+            <div class="mobile-accordion" data-accordion>
+                <button type="button"
+                        class="mobile-accordion__trigger"
+                        aria-expanded="false"
+                        aria-controls="accordion-discos"
+                        id="acc-trigger-discos">
+                    DISCOs
+                    <span class="acc-icon" aria-hidden="true"></span>
+                </button>
+                <div class="mobile-accordion__panel" id="accordion-discos" role="region" aria-labelledby="acc-trigger-discos" hidden>
+                        <a href="/lesco-bill">LESCO Bill Online</a>
+                        <a href="/mepco-bill">MEPCO Bill Online</a>
+                        <a href="/iesco-bill">IESCO Bill Online</a>
+                        <a href="/fesco-bill">FESCO Bill Online</a>
+                        <a href="/gepco-bill">GEPCO Bill Online</a>
+                        <a href="/pesco-bill">PESCO Bill Online</a>
+                        <a href="/hazeco-bill">HAZECO Bill Online</a>
+                        <a href="/tesco-bill">TESCO Bill Online</a>
+                        <a href="/kelectric-bill">K-Electric Bill Online</a>
+                        <a href="/hesco-bill">HESCO Bill Online</a>
+                        <a href="/sepco-bill">SEPCO Bill Online</a>
+                        <a href="/qesco-bill">QESCO Bill Online</a>
+                        <a href="/ajked-bill">AJKED Bill Online</a>
+                </div>
+            </div>
+            <div class="mobile-accordion" data-accordion>
+                <button type="button"
+                        class="mobile-accordion__trigger"
+                        aria-expanded="false"
+                        aria-controls="accordion-regions"
+                        id="acc-trigger-regions">
+                    By Region
+                    <span class="acc-icon" aria-hidden="true"></span>
+                </button>
+                <div class="mobile-accordion__panel" id="accordion-regions" role="region" aria-labelledby="acc-trigger-regions" hidden>
+                        <a href="/punjab-electricity-bills">Punjab Electricity Bills</a>
+                        <a href="/sindh-electricity-bills">Sindh Electricity Bills</a>
+                        <a href="/kpk-electricity-bills">KPK Electricity Bills</a>
+                        <a href="/balochistan-electricity-bills">Balochistan Electricity Bills</a>
+                        <a href="/kashmir-gb-electricity-bills">Kashmir &amp; GB Electricity Bills</a>
+                </div>
+            </div>
+            <div class="mobile-accordion" data-accordion>
+                <button type="button"
+                        class="mobile-accordion__trigger"
+                        aria-expanded="false"
+                        aria-controls="accordion-tools"
+                        id="acc-trigger-tools">
+                    Calculators &amp; Utilities
+                    <span class="acc-icon" aria-hidden="true"></span>
+                </button>
+                <div class="mobile-accordion__panel" id="accordion-tools" role="region" aria-labelledby="acc-trigger-tools" hidden>
+                        <a href="/bill-calculator">Electricity Bill Estimator</a>
+                        <a href="/peak-hours-guide">Peak Hours Timing Chart</a>
+                        <a href="/unit-rates-tariff">Per Unit Electricity Tariff</a>
+                </div>
+            </div>
+            <div class="mobile-accordion" data-accordion>
+                <button type="button"
+                        class="mobile-accordion__trigger"
+                        aria-expanded="false"
+                        aria-controls="accordion-guides"
+                        id="acc-trigger-guides">
+                    Guides &amp; Support
+                    <span class="acc-icon" aria-hidden="true"></span>
+                </button>
+                <div class="mobile-accordion__panel" id="accordion-guides" role="region" aria-labelledby="acc-trigger-guides" hidden>
+                        <a href="/how-to-check-bill">Find 14-Digit Reference Number</a>
+                        <a href="/online-bill-payment">Online Bill Payment Guide</a>
+                        <a href="/complaint-helpline">All DISCOs Helpline Numbers</a>
+                </div>
+            </div>
+    </nav>
+</aside>
+
+
+    <main b-zfcs6vub8g id="main">
+        
+<div class="wrap">
+    <section class="result-hero" aria-labelledby="result-h1">
+        <div class="result-bar">
+            <a class="back" href="/">&#x2190; New search</a>
+            <button class="btn btn-light" id="print-bill" type="button">Print bill</button>
+        </div>
+        <p class="eyebrow">LESCO &#xB7; Bill found</p>
+        <h1 id="result-h1">Nafeesa Khatoon Siddiqui, F 37 C Blk N Model Town Lhr</h1>
+        <p class="result-meta">Lahore Electric Supply Company · Code U · 01-Nov-26</p>
+        <div class="result-pay">
+            <div class="result-pay__cell">
+                <span class="lbl">Payable within due date</span>
+                <div class="amt amt--main">Rs 1,784</div>
+                <div class="sub">Due date: 25 NOV 26</div>
+            </div>
+            <div class="result-pay__cell">
+                <span class="lbl">Payable after due date</span>
+                <div class="amt">Rs 1,823</div>
+                <div class="sub">Late-payment surcharge applies after the due date</div>
+            </div>
+        </div>
+    </section>
+
+    <dl class="result-stats">
+        <div class="result-stat">
+            <dt>Reference</dt>
+            <dd>04 11511 1184500</dd>
+        </div>
+        <div class="result-stat">
+            <dt>Customer ID</dt>
+            <dd>7302370</dd>
+        </div>
+        <div class="result-stat">
+            <dt>Bill month</dt>
+            <dd>01-Nov-26</dd>
+        </div>
+        <div class="result-stat">
+            <dt>Due date</dt>
+            <dd>25 NOV 26</dd>
+        </div>
+        <div class="result-stat">
+            <dt>Units consumed</dt>
+            <dd>19</dd>
+        </div>
+        <div class="result-stat">
+            <dt>Reference code</dt>
+            <dd>U</dd>
+        </div>
+    </dl>
+
+    <div class="bill-shell">
+        <div class="bill-shell__head">
+            <strong>Official duplicate bill</strong>
+            <span>Source: PITC duplicate-bill portal</span>
+        </div>
+        <p class="bill-loading" id="bill-loading">Loading the official bill...</p>
+        <iframe id="bill-frame"
+                title="Duplicate electricity bill"
+                src="/Bill/Document?company=lesco&amp;number=04115111184500&amp;by=refno"></iframe>
+    </div>
+
+    <div class="actions">
+        <a class="btn btn-gold" href="/#bill-form">Check bill</a>
+        <a class="btn btn-ghost" href="/how-to-check-bill">Find reference number</a>
+        <a class="btn btn-ghost" href="/faqs">Visit FAQs</a>
+    </div>
+</div>
+
+
+    </main>
+
+    
+<footer class="site-footer" role="contentinfo">
+    <div class="site-footer__inner">
+        <div class="footer-top">
+            <div class="footer-brand-block">
+                <a class="brand brand--footer" href="/" title="iWAPDA Bills — home">
+                    <span class="mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
+                            <path fill="#f59e0b" d="M18 14l-2.6 4.4h2l-1 3.6 3.4-4.6h-2.1l.3-3.4z"/>
+                        </svg>
+                    </span>
+                    <span>
+                        <strong>iWAPDA Bills</strong>
+                        <small>Free public utility helper for DISCO duplicate bills</small>
+                    </span>
+                </a>
+                <p class="footer-mission">
+                    A free public utility helper that helps consumers check publicly available duplicate electricity bills online across Pakistan&#x2019;s distribution companies &#x2014; no account, no fee, no waiting in line.
+                </p>
+                <p class="footer-disclaimer">
+                    Disclaimer: This website is a privately owned informational platform created to assist consumers in checking publicly available duplicate electricity bills online. This website is NOT affiliated with, endorsed by, or connected to WAPDA, NEPRA, or any Government Distribution Company (LESCO, MEPCO, IESCO, K-Electric, PESCO, FESCO, GEPCO, HESCO, SEPCO, QESCO). All brand logos and names belong to their respective official owners.
+                </p>
+            </div>
+
+            <div class="footer-grid" data-footer-accordions>
+                    <nav class="footer-col" aria-label="Popular DISCOs" data-footer-col>
+                        <h2 class="footer-col__title footer-col__title--desktop">Popular DISCOs</h2>
+                        <button type="button"
+                                class="footer-col__trigger"
+                                id="footer-trigger-1"
+                                aria-expanded="false"
+                                aria-controls="footer-panel-1">
+                            <span>Popular DISCOs</span>
+                            <span class="footer-col__icon" aria-hidden="true"></span>
+                        </button>
+                        <div class="footer-col__panel" id="footer-panel-1" role="region" aria-labelledby="footer-trigger-1">
+                            <ul>
+                                    <li><a href="/lesco-bill">LESCO Bill Online</a></li>
+                                    <li><a href="/mepco-bill">MEPCO Bill Online</a></li>
+                                    <li><a href="/iesco-bill">IESCO Bill Online</a></li>
+                                    <li><a href="/fesco-bill">FESCO Bill Online</a></li>
+                                    <li><a href="/kelectric-bill">K-Electric Bill Online</a></li>
+                                    <li><a href="/gepco-bill">GEPCO Bill Online</a></li>
+                                    <li><a href="/pesco-bill">PESCO Bill Online</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+                    <nav class="footer-col" aria-label="Tools &amp; Guides" data-footer-col>
+                        <h2 class="footer-col__title footer-col__title--desktop">Tools &amp; Guides</h2>
+                        <button type="button"
+                                class="footer-col__trigger"
+                                id="footer-trigger-2"
+                                aria-expanded="false"
+                                aria-controls="footer-panel-2">
+                            <span>Tools &amp; Guides</span>
+                            <span class="footer-col__icon" aria-hidden="true"></span>
+                        </button>
+                        <div class="footer-col__panel" id="footer-panel-2" role="region" aria-labelledby="footer-trigger-2">
+                            <ul>
+                                    <li><a href="/bill-calculator">Bill Estimator Calculator</a></li>
+                                    <li><a href="/peak-hours-guide">Peak Hours Chart</a></li>
+                                    <li><a href="/unit-rates-tariff">Per Unit Electricity Tariff</a></li>
+                                    <li><a href="/online-bill-payment">Online Bill Payment Guide</a></li>
+                                    <li><a href="/how-to-check-bill">Find Reference Number Guide</a></li>
+                                    <li><a href="/complaint-helpline">All DISCOs Helpline Numbers</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+                    <nav class="footer-col" aria-label="Regional Utility Portals" data-footer-col>
+                        <h2 class="footer-col__title footer-col__title--desktop">Regional Utility Portals</h2>
+                        <button type="button"
+                                class="footer-col__trigger"
+                                id="footer-trigger-3"
+                                aria-expanded="false"
+                                aria-controls="footer-panel-3">
+                            <span>Regional Utility Portals</span>
+                            <span class="footer-col__icon" aria-hidden="true"></span>
+                        </button>
+                        <div class="footer-col__panel" id="footer-panel-3" role="region" aria-labelledby="footer-trigger-3">
+                            <ul>
+                                    <li><a href="/punjab-electricity-bills">Punjab Electricity Bills</a></li>
+                                    <li><a href="/sindh-electricity-bills">Sindh Electricity Bills</a></li>
+                                    <li><a href="/kpk-electricity-bills">KPK Electricity Bills</a></li>
+                                    <li><a href="/balochistan-electricity-bills">Balochistan Electricity Bills</a></li>
+                                    <li><a href="/kashmir-gb-electricity-bills">Kashmir &amp; GB Electricity Bills</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+                    <nav class="footer-col" aria-label="Legal &amp; Policy" data-footer-col>
+                        <h2 class="footer-col__title footer-col__title--desktop">Legal &amp; Policy</h2>
+                        <button type="button"
+                                class="footer-col__trigger"
+                                id="footer-trigger-4"
+                                aria-expanded="false"
+                                aria-controls="footer-panel-4">
+                            <span>Legal &amp; Policy</span>
+                            <span class="footer-col__icon" aria-hidden="true"></span>
+                        </button>
+                        <div class="footer-col__panel" id="footer-panel-4" role="region" aria-labelledby="footer-trigger-4">
+                            <ul>
+                                    <li><a href="/about-us">About Us</a></li>
+                                    <li><a href="/contact-us">Contact Us</a></li>
+                                    <li><a href="/privacy-policy">Privacy Policy</a></li>
+                                    <li><a href="/terms-and-conditions">Terms of Service</a></li>
+                                    <li><a href="/disclaimer">Legal Disclaimer</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+            </div>
+        </div>
+
+        <div class="footer-meta">
+            <p>&#xA9; 2026 iWAPDA Bills. All rights reserved.</p>
+            <nav class="footer-meta__links" aria-label="Quick links">
+                <a href="/faqs">FAQs</a>
+                <a href="/resources">Resources</a>
+                <a href="/guides">Guides</a>
+                <a href="/careers">Careers</a>
+            </nav>
+        </div>
+    </div>
+</footer>
+
+<button type="button"
+        class="back-to-top"
+        id="back-to-top"
+        aria-label="Back to top"
+        hidden>
+    <span aria-hidden="true">↑</span>
+    <span class="back-to-top__label">Top</span>
+</button>
+
+
+    <script src="/js/nav.js?v=hORabr0_9Jtr1Zmbkw1RcIgm37AVC-05J7E23RgBt2M"></script>
+    <script src="/js/site.js?v=542xgRBZAoXKdREAuqiVG6rKieM_JE9OVhoQUG22ZkY"></script>
+    <script src="/js/bill-checker.js?v=zdHI2GPIIh4pB64la2VeLN6k70AlQclgusSTu9F_BOA"></script>
+    
+    <script>
+        const frame = document.getElementById("bill-frame");
+        const loading = document.getElementById("bill-loading");
+        const hideLoading = () => { loading.hidden = true; };
+        if (frame.contentDocument && frame.contentDocument.readyState === "complete") hideLoading();
+        frame.addEventListener("load", hideLoading);
+        window.addEventListener("message", (event) => {
+            if (event.origin !== location.origin) return;
+            if (!event.data || event.data.source !== "wapda-bill") return;
+            frame.style.height = (event.data.height + 32) + "px";
+        });
+        document.getElementById("print-bill").addEventListener("click", () => {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        });
+    </script>
+
+</body>
+</html>

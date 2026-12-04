@@ -10,4 +10,15 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.10" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="WapdaBill.Tests" />
+  </ItemGroup>
+
+  <!-- The test project lives under this directory; keep its files out of the web app. -->
+  <ItemGroup>
+    <Compile Remove="WapdaBill.Tests\**" />
+    <Content Remove="WapdaBill.Tests\**" />
+    <None Remove="WapdaBill.Tests\**" />
+  </ItemGroup>
+
 </Project>
