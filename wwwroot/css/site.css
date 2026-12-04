@@ -15,7 +15,8 @@
     /* Spec tokens — the source of truth */
     --primary: #059669;          /* deep emerald — primary actions, brand */
     --primary-hover: #047857;
-    --primary-light: #ecfdf5;    /* soft emerald tint — badges, hero band */
+    --primary-light: #ecfdf5;    /* soft emerald tint — badges, pills */
+    --hero-band: #d1fae5;        /* flat emerald band — hero, home + DISCO pages */
     --accent: #f59e0b;           /* warm amber — power icons, live highlights */
     --bg-body: #f8fafc;          /* crisp off-white canvas */
     --bg-surface: #ffffff;       /* pure white elevated cards */
@@ -271,7 +272,7 @@ main { width: 100%; }
 .text-link:hover { color: var(--blue-dark); }
 
 /* ---------- Forms — one input spec: 52px, 8px radius ---------- */
-.field-label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 7px; color: var(--ink); }
+.field-label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
 
 .number, .bill-number, .bill-select, .contact-message {
     width: 100%;
@@ -842,14 +843,19 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 
 /* ==========================================================================
    Homepage hero + bill checker
-   Flat soft-emerald hero (primary-light, never a gradient). Headline,
-   lead, trust row, then the checker as the largest element on the page —
-   the white checker card pops against the tint.
+   Flat soft-emerald hero band (hero-band token, never a gradient).
+   Headline, lead, trust row, then the checker as the largest element
+   on the page — the white checker card pops against the tint.
+   DISCO landings reuse the same band (hero-band--disco) so the whole
+   site reads as one page.
    ========================================================================== */
 .hero-band {
-    background: var(--primary-light);
+    background: var(--hero-band);
     border-bottom: 1px solid var(--line-soft);
 }
+/* DISCO landing hero: the band ends after the checker card, so it needs
+   its own bottom padding (on the homepage the trust strip provides it). */
+.hero-band--disco { padding-bottom: 48px; }
 .home-hero { padding: 56px 0 0; max-width: 720px; }
 .home-hero .eyebrow { color: var(--blue); }
 .home-hero h1 {
@@ -900,13 +906,24 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     margin-top: 32px;
     margin-inline: auto;
     max-width: 768px;
-    padding: 24px 28px;
+    padding: 28px;
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-xl);
 }
-.bill-tool__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+/* Roomier card on tablet/desktop — the card must read airy, not packed. */
+@media (min-width: 768px) {
+    .bill-tool { padding: 40px; }
+}
+/* One generous gap between field groups (toggle / company / number /
+   U-R row). The last group carries no bottom margin — the gap to the
+   save/submit row comes from .bill-action instead, so the two never
+   stack into a double gap. Spacing lives here in CSS, not in Tailwind
+   utilities, so the card keeps its rhythm with or without the CDN. */
+.bill-field { margin-bottom: 26px; }
+#pitc-meta.bill-field { margin-bottom: 0; }
+.bill-tool__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
 /* No wrap: the LIVE pill stays top-right of the heading on mobile
    instead of dropping below the intro as a stray tag. */
 .bill-tool__head > div { flex: 1; min-width: 0; }
@@ -956,7 +973,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     border-color: var(--primary);
 }
 .search-by input, .ru-row input { position: absolute; opacity: 0; pointer-events: none; }
-.bill-tool__hint { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.bill-tool__hint { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line-soft); }
 .bill-tool .ke-note { margin-top: 18px; padding: 18px; background: var(--amber-50); border: 1px solid var(--amber-line); border-radius: var(--r-md); }
 .ke-note h2 { margin: 0 0 6px; font-size: 19px; }
 .ke-note p { margin: 0 0 12px; color: var(--ink-soft); line-height: 1.55; }
@@ -1755,7 +1772,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .segmented {
     display: inline-flex;
     gap: 4px;
-    padding: 4px;
+    padding: 5px;
     background: var(--bg-body);
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -1763,8 +1780,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 }
 .segmented-btn {
     flex: 1 1 auto;
-    min-height: 42px;
-    padding: 0 18px;
+    min-height: 46px;
+    padding: 0 20px;
     border: 0;
     border-radius: 999px;
     background: transparent;
@@ -1779,9 +1796,10 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .segmented-btn.is-on { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
 .segmented-btn:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
 
-/* Smart number input: counter badge lives inside the right edge. */
+/* Smart number input: counter badge lives inside the right edge.
+   The right padding clears the badge so typed digits never run under it. */
 .number-wrap { position: relative; }
-.number-wrap .bill-number { padding-right: 108px; }
+.number-wrap .bill-number { padding-right: 116px; }
 .digit-counter {
     position: absolute;
     right: 12px;
@@ -1803,7 +1821,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .try-sample {
     border: 0;
     background: none;
-    padding: 0;
+    padding: 0 4px;
     font: inherit;
     font-size: 13px;
     font-weight: 700;
@@ -1811,9 +1829,36 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 3px;
-    min-height: 32px;
+    min-height: 36px;
+    flex: 0 0 auto;
 }
 .try-sample:hover { color: var(--primary-hover); }
+
+/* Number label row: label left, Try Sample right, clear air below
+   before the input — the two must never crowd the field. */
+.number-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.number-label-row .field-label { margin-bottom: 0; }
+/* Company hint sits a clear step below its select. */
+.bill-tool .field-hint { margin-top: 10px; }
+
+/* U / R row: pills + help link. On narrow widths the row stacks into
+   two uncrowded lines (pills first, link below) instead of jamming
+   everything onto one line. */
+.pitc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+}
+/* Save + submit row: clear air above the checkbox and below it. */
+.bill-action { margin-top: 28px; }
+.bill-action .checker-save { margin-bottom: 18px; }
 
 /* U / R segmented radio pills. */
 .ru-pills { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -1821,8 +1866,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .ru-pills label {
     border: 1.5px solid var(--line);
     border-radius: 999px;
-    padding: 9px 18px;
-    min-height: 44px;
+    padding: 10px 20px;
+    min-height: 46px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1837,7 +1882,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .ru-pills label:focus-within { outline: 3px solid var(--blue-100); outline-offset: 2px; }
 
 /* Recent searches — clickable chips with a remove button. */
-.recent-bar { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.recent-bar { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
 .recent-bar__label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 10px; }
 .recent-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .recent-chip {
@@ -2036,7 +2081,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .card-grid { grid-template-columns: 1fr; }
     .strip-inner { align-items: flex-start; flex-direction: column; gap: 4px; padding: 10px 0; }
     .page-card { padding: 22px 18px; }
-    .bill-tool { padding: 22px 18px; }
+    .bill-tool { padding: 28px 22px; }
     .home-hero { padding: 40px 0 0; }
     .result-hero { padding: 24px 20px; }
     .result-pay { gap: 20px; }
@@ -2065,13 +2110,15 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .result-pay { flex-direction: column; gap: 18px; }
     .disco-hub__grid { grid-template-columns: 1fr; }
     .segmented { width: 100%; }
+    .pitc-meta { flex-direction: column; align-items: flex-start; gap: 14px; }
     .section-head--split { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
 
 @media (max-width: 480px) {
     :root { --section: 48px; }
     .home-hero { padding-top: 32px; }
-    .bill-tool { padding: 20px 16px; }
+    .bill-tool { padding: 24px 18px; }
+    .bill-field { margin-bottom: 22px; }
     .bill-tool__head p { max-width: none; }
     .hero-ctas .btn { width: 100%; }
     .coverage-grid { grid-template-columns: 1fr; }
