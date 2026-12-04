@@ -17,7 +17,7 @@
             @for (var i = 0; i < howSteps.Count; i++)
             {
                 <li>
-                    <span class="step-num" aria-hidden="true">@(i + 1)</span>
+                    <span class="step-num" aria-hidden="true">@((i + 1).ToString("D2"))</span>
                     <strong>@howSteps[i].Title</strong>
                     <span class="step-text">@howSteps[i].Text</span>
                 </li>

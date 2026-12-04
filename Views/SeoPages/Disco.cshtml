@@ -2,6 +2,17 @@
 @{
     var link = (NavLink)ViewData["NavLink"]!;
     var company = ViewData["Company"] as DiscoCompany;
+    BillCheckerViewModel? vm = null;
+    if (company is not null)
+    {
+        var form = new LookupForm { Company = company.Code, Region = company.Regions[0] };
+        var related = SiteNav.DiscoLandings
+            .Where(x => x.Href != link.Href && !string.IsNullOrWhiteSpace(x.CompanyCode))
+            .Select(x => DiscoCatalog.Find(x.CompanyCode!))
+            .Where(c => c is not null)
+            .Cast<DiscoCompany>();
+        vm = BillCheckerViewModel.From(form, company, related);
+    }
 }
 
 <div class="wrap">
@@ -12,117 +23,34 @@
         @if (company is null)
         {
             <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.")</p>
-        }
-        <div class="actions">
-            @if (company is not null)
-            {
-                <a class="btn btn-gold" href="#bill-form">@Content.Get("providers", "disco.check.cta", "Check {name} bill").Replace("{name}", Content.DiscoShortName(company))</a>
-            }
-            else
-            {
+            <div class="actions">
                 <a class="btn btn-gold" href="/">@Content.Get("providers", "disco.open", "Open bill checker")</a>
-            }
-            <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
-        </div>
+            </div>
+        }
     </section>
 
-    @if (company is not null)
+    @if (company is not null && vm is not null)
     {
-        @* The bill checker, embedded on the landing page. Same form as the
-           homepage — same action, field names and client validation
-           (wwwroot/js/site.js drives it by id). A bad number returns to the
-           homepage with an inline error; it never produces a 500. *@
+        @* The bill checker, embedded on the landing page. Same partial as
+           the homepage — same action, field names and client validation
+           (wwwroot/js/bill-checker.js drives it by id). A bad number
+           returns to the homepage with an inline error; it never
+           produces a 500. *@
         <section class="disco-check" aria-labelledby="disco-check-title">
-            <form id="bill-form" class="bill-tool" asp-controller="Bill" asp-action="Open" method="post" novalidate
-                  data-msg-nocompany="@Content.Get("home", "checker.msg.nocompany", "Select a distribution company first.")"
-                  data-msg-shortid="@Content.Get("home", "checker.msg.shortid", "Enter a customer ID (at least 8 digits).")"
-                  data-msg-shortref="@Content.Get("home", "checker.msg.shortref", "Enter the 14-digit reference number.")"
-                  data-msg-checking="@Content.Get("home", "checker.msg.checking", "Checking bill...")"
-                  data-label-check="@Content.Get("home", "checker.submit", "Check Bill")"
-                  data-label-ke="@Content.Get("home", "checker.submit.ke", "Open K-Electric")">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="Region" id="Region" value="@company.Regions[0]" />
-                <input type="hidden" name="SearchBy" id="SearchBy" value="refno" />
-
-                <div class="bill-tool__head">
-                    <div>
-                        <h2 id="disco-check-title">@Content.Get("home", "checker.heading", "Check your bill")</h2>
-                        <p>@Content.Get("home", "checker.intro", "Pick your distribution company, enter the number from your bill, and see the live duplicate.")</p>
-                    </div>
-                    <span class="pill pill--green">@Content.Get("home", "checker.live", "● Live")</span>
-                </div>
-
-                <div class="bill-tool__grid">
-                    <div class="bill-tool__field bill-tool__company">
-                        <label class="field-label" for="Company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
-                        <select class="bill-select" id="Company" name="Company" required
-                                data-company-select
-                                aria-describedby="company-help">
-                            <option value="">@Content.Get("home", "checker.company.placeholder", "Select provider")</option>
-                            @foreach (var optionCompany in DiscoCatalog.All)
-                            {
-                                var isSelected = string.Equals(company.Code, optionCompany.Code, StringComparison.OrdinalIgnoreCase);
-                                <option value="@optionCompany.Code"
-                                        data-region="@optionCompany.Regions[0]"
-                                        data-pitc="@(optionCompany.UsesPitc ? "true" : "false")"
-                                        data-short="@Content.DiscoShortName(optionCompany)"
-                                        selected="@isSelected">
-                                    @Content.DiscoShortName(optionCompany) — @Content.Headquarters(optionCompany.Code)
-                                </option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="bill-tool__field bill-tool__number" id="pitc-fields">
-                        <label class="field-label" for="Number">@Content.Get("home", "checker.label.number", "Reference number or consumer ID")</label>
-                        <input class="number bill-number"
-                               id="Number"
-                               name="Number"
-                               inputmode="numeric"
-                               autocomplete="off"
-                               maxlength="18"
-                               placeholder="@Content.Get("home", "checker.number.placeholder", "14-digit ref. no. or 10-digit ID")"
-                               aria-describedby="number-help" />
-                    </div>
-
-                    <div class="bill-tool__action">
-                        <span class="field-label bill-tool__action-label" aria-hidden="true">&nbsp;</span>
-                        <button class="btn btn-gold bill-submit" id="open-bill" type="submit">@Content.Get("home", "checker.submit", "Check Bill")</button>
-                    </div>
-
-                    <p class="field-hint bill-tool__company-hint" id="company-help">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
-
-                    <div class="bill-tool__meta" id="pitc-meta">
-                        <div class="ru-row" id="ru-row">
-                            <span>@Content.Get("home", "checker.code.label", "Code")</span>
-                            <label><input type="radio" name="Ru" value="" checked /> U</label>
-                            <label><input type="radio" name="Ru" value="R" /> R</label>
-                        </div>
-                        <a class="text-link" href="/how-to-check-bill" aria-describedby="number-help">
-                            @Content.Get("home", "checker.refhelp.link", "Where can I find my reference number?")
-                        </a>
-                        <span class="visually-hidden" id="number-help">@Content.Get("home", "checker.number.hint", "Enter the 14-digit reference number or consumer ID from your bill.")</span>
-                    </div>
-                </div>
-
-                <div id="ke-note" class="ke-note" hidden>
-                    <h2>@Content.Get("home", "checker.ke.title", "K-Electric uses a separate system")</h2>
-                    <p>@Content.Get("home", "checker.ke.body", "Karachi bills are not on the WAPDA or PITC portal. Use the 13-digit account number on the official K-Electric site.")</p>
-                    <a class="btn btn-dark" href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener">@Content.Get("home", "checker.ke.cta", "Open K-Electric bills")</a>
-                </div>
-
-                <p class="hint bill-tool__hint">@Content.Get("home", "checker.hint", "Fetching a bill can take 10–20 seconds. If U does not match, R is tried automatically.")</p>
-            </form>
+            @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
         </section>
 
         <section class="inner-section" aria-labelledby="disco-coverage-title">
             <div class="story-head">
                 <h2 id="disco-coverage-title">@Content.Get("providers", "disco.coverage", "Coverage:")</h2>
             </div>
-            <ul class="city-list">
-                @foreach (var city in Content.DiscoCoverage(company).Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+            <ul class="coverage-grid">
+                @foreach (var city in vm.CoveredCities)
                 {
-                    <li><strong>@city.Trim()</strong></li>
+                    <li class="coverage-pill">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>
+                        @city
+                    </li>
                 }
             </ul>
         </section>
@@ -155,29 +83,29 @@
             @foreach (var item in SiteNav.DiscoLandings.Where(x => x.Href != link.Href).Take(6))
             {
                 var relatedCompany = string.IsNullOrWhiteSpace(item.CompanyCode) ? null : DiscoCatalog.Find(item.CompanyCode);
-                var relatedShort = relatedCompany is null ? Content.NavTitle(item) : Content.DiscoShortName(relatedCompany);
-                var relatedFull = relatedCompany is null ? Content.NavDescription(item) : Content.DiscoFullName(relatedCompany);
-                var relatedCoverage = relatedCompany is null ? Content.NavDescription(item) : Content.DiscoCoverage(relatedCompany);
-                var relatedRegion = relatedCompany is null ? Content.Get("home", "disco.filter.kashmir", "Kashmir & GB") : relatedCompany.Regions[0];
-                <article class="disco-card" data-regions="@relatedRegion">
-                    <a class="disco-card__main" href="@item.Href">
-                        <span class="disco-mono" aria-hidden="true">@relatedShort[0]</span>
-                        <span class="disco-card__text">
-                            <strong>@relatedShort</strong>
-                            <span class="full">@relatedFull</span>
-                            <span>@relatedCoverage</span>
-                        </span>
-                    </a>
-                    <span class="disco-card__region">@relatedRegion</span>
-                    <div class="disco-card__foot">
-                        @if (relatedCompany is not null)
-                        {
-                            <a class="disco-card__check" href="@SiteNav.CheckerUrl(relatedCompany.Code, relatedCompany.Regions[0])#bill-form">@Content.Get("home", "disco.card.check", "Check bill") <span aria-hidden="true">&rarr;</span></a>
-                        }
-                        <a class="disco-card__info" href="@item.Href">@Content.Get("home", "disco.card.learn", "Learn more")</a>
-                    </div>
-                </article>
+                if (relatedCompany is not null)
+                {
+                    @await Html.PartialAsync("~/Views/Shared/_DiscoCard.cshtml", relatedCompany)
+                }
+                else
+                {
+                    <article class="disco-card" data-regions="Kashmir">
+                        <a class="disco-card__main" href="@item.Href">
+                            <span class="disco-mono" aria-hidden="true">A</span>
+                            <span class="disco-card__text">
+                                <strong>@Content.NavTitle(item)</strong>
+                                <span class="full">@Content.NavDescription(item)</span>
+                            </span>
+                        </a>
+                        <span class="disco-card__region">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB").ToUpperInvariant()</span>
+                        <div class="disco-card__foot">
+                            <a class="disco-card__info" href="@item.Href">@Content.Get("home", "disco.card.learn", "Learn more")</a>
+                        </div>
+                    </article>
+                }
             }
         </div>
     </section>
 </div>
+
+@await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")

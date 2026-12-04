@@ -1,0 +1,161 @@
+@* The bill checker card, shared by the homepage and every DISCO landing
+   page. The POST still binds to LookupForm (BillController.Open) — the
+   field names below (Company, Region, SearchBy, Number, Ru) are the
+   controller's binding and must not change. The ViewModel only carries
+   display data. Driven by wwwroot/js/bill-checker.js (by id). *@
+@model BillCheckerViewModel
+@{
+    // v3 labels. The stored v2 defaults ("Check Bill", "● Live",
+    // "Checking bill...") are treated as "never customised", so the new
+    // spec labels show on existing databases; any admin edit still wins.
+    var submitLabel = Content.Get("home", "checker.submit", "Check Duplicate Bill →");
+    if (submitLabel == "Check Bill")
+    {
+        submitLabel = "Check Duplicate Bill →";
+    }
+    var liveLabel = Content.Get("home", "checker.live", "● LIVE DISCO SERVER");
+    if (liveLabel == "● Live")
+    {
+        liveLabel = "● LIVE DISCO SERVER";
+    }
+    var checkingLabel = Content.Get("home", "checker.msg.checking", "Fetching live bill (10–20s)...");
+    if (checkingLabel == "Checking bill...")
+    {
+        checkingLabel = "Fetching live bill (10–20s)...";
+    }
+
+    var tabCodes = new[] { "mepco", "lesco", "iesco", "fesco", "gepco", "pesco", "qesco" };
+    var refDigits = new string((Model.ReferenceNumber ?? "").Where(char.IsDigit).ToArray()).Length;
+    var numberPlaceholder = Model.SearchType == BillSearchType.CustomerId
+        ? Content.Get("home", "checker.number.placeholder.appno", "1234567890")
+        : Content.Get("home", "checker.number.placeholder.refno", "14151123456789");
+}
+
+<nav class="disco-tabs" aria-label="@Content.Get("home", "checker.tabs.label", "Switch distribution company")">
+    @foreach (var code in tabCodes)
+    {
+        var tabCompany = DiscoCatalog.Find(code)!;
+        var tab = SiteNav.DiscoLandings.First(x => x.CompanyCode == code);
+        var isOn = string.Equals(Model.Company, code, StringComparison.OrdinalIgnoreCase);
+        <a class="disco-tab @(isOn ? "is-on" : null)" href="@tab.Href" aria-current="@(isOn ? "page" : null)">@Content.DiscoShortName(tabCompany)</a>
+    }
+</nav>
+
+<form id="bill-form" class="bill-tool max-w-3xl mx-auto bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200 p-6 md:p-8" asp-controller="Bill" asp-action="Open" method="post" novalidate
+      data-msg-nocompany="@Content.Get("home", "checker.msg.nocompany", "Select a distribution company first.")"
+      data-msg-shortid="@Content.Get("home", "checker.msg.shortid", "Enter a customer ID (at least 8 digits).")"
+      data-msg-shortref="@Content.Get("home", "checker.msg.shortref", "Enter the 14-digit reference number.")"
+      data-msg-checking="@checkingLabel"
+      data-label-check="@submitLabel"
+      data-label-ke="@Content.Get("home", "checker.submit.ke", "Open K-Electric")"
+      data-sample-number="14151123456789">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Region" id="Region" value="@Model.Region" />
+    <input type="hidden" name="SearchBy" id="SearchBy" value="@Model.SearchBy" />
+
+    <div class="bill-tool__head">
+        <div>
+            <h2>@Content.Get("home", "checker.heading", "Check your bill")</h2>
+            <p>@Content.Get("home", "checker.intro", "Pick your distribution company, enter the number from your bill, and see the live duplicate.")</p>
+        </div>
+        <span class="pill pill--green">@liveLabel</span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="mb-5">
+        <div class="segmented" id="search-mode-toggle" role="group" aria-label="@Content.Get("home", "checker.mode.label", "Search by")">
+            <button type="button" class="segmented-btn @(Model.SearchType == BillSearchType.ReferenceNo ? "is-on" : null)"
+                    data-search-type="ReferenceNo"
+                    aria-pressed="@(Model.SearchType == BillSearchType.ReferenceNo ? "true" : "false")">@Content.Get("home", "checker.mode.refno", "14-Digit Reference Number")</button>
+            <button type="button" class="segmented-btn @(Model.SearchType == BillSearchType.CustomerId ? "is-on" : null)"
+                    data-search-type="CustomerId"
+                    aria-pressed="@(Model.SearchType == BillSearchType.CustomerId ? "true" : "false")">@Content.Get("home", "checker.mode.customerid", "10-Digit Customer ID")</button>
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <label class="field-label" for="Company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
+        <select class="bill-select" id="Company" name="Company" required
+                data-company-select
+                aria-describedby="company-help">
+            <option value="">@Content.Get("home", "checker.company.placeholder", "Select provider")</option>
+            @foreach (var company in DiscoCatalog.All)
+            {
+                var isSelected = string.Equals(Model.Company, company.Code, StringComparison.OrdinalIgnoreCase);
+                <option value="@company.Code"
+                        data-region="@company.Regions[0]"
+                        data-pitc="@(company.UsesPitc ? "true" : "false")"
+                        data-short="@Content.DiscoShortName(company)"
+                        selected="@isSelected">
+                    @Content.DiscoShortName(company) — @Content.Headquarters(company.Code)
+                </option>
+            }
+        </select>
+        <p class="field-hint mt-2" id="company-help">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
+    </div>
+
+    <div class="mb-5" id="pitc-fields">
+        <div class="flex items-center justify-between gap-3">
+            <label class="field-label" for="Number" style="margin-bottom: 0">@Content.Get("home", "checker.label.number", "Reference number or consumer ID")</label>
+            <button type="button" class="try-sample" id="try-sample">@Content.Get("home", "checker.trySample", "Try Sample")</button>
+        </div>
+        <div class="number-wrap mt-2">
+            <input class="number bill-number"
+                   id="Number"
+                   name="Number"
+                   value="@Model.ReferenceNumber"
+                   inputmode="numeric"
+                   autocomplete="off"
+                   maxlength="@Model.MaxDigits"
+                   placeholder="@numberPlaceholder"
+                   data-placeholder-refno="@Content.Get("home", "checker.number.placeholder.refno", "14151123456789")"
+                   data-placeholder-appno="@Content.Get("home", "checker.number.placeholder.appno", "1234567890")"
+                   aria-describedby="number-help" />
+            <span class="digit-counter" id="digit-counter" aria-live="polite">@refDigits / @Model.MaxDigits digits</span>
+        </div>
+        <span class="visually-hidden" id="number-help">@Content.Get("home", "checker.number.hint", "Enter the 14-digit reference number or consumer ID from your bill.")</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mb-5" id="pitc-meta">
+        <div class="ru-pills" id="ru-row" role="radiogroup" aria-label="@Content.Get("home", "checker.code.label", "Code")" @(Model.SearchType == BillSearchType.CustomerId ? "hidden" : null)>
+            <span class="ru-pills__label">@Content.Get("home", "checker.code.label", "Code")</span>
+            <label><input type="radio" name="Ru" value="" checked="@(Model.RuValue != "R")" /> U — Urban</label>
+            <label><input type="radio" name="Ru" value="R" checked="@(Model.RuValue == "R")" /> R — Rural</label>
+        </div>
+        <button type="button"
+                class="text-link"
+                id="ref-help-open"
+                aria-haspopup="dialog"
+                aria-controls="ref-help-modal"
+                aria-describedby="number-help">
+            @Content.Get("home", "checker.refhelp.link", "Where can I find my reference number?")
+        </button>
+    </div>
+
+    <div id="ke-note" class="ke-note" hidden>
+        <h2>@Content.Get("home", "checker.ke.title", "K-Electric uses a separate system")</h2>
+        <p>@Content.Get("home", "checker.ke.body", "Karachi bills are not on the WAPDA or PITC portal. Use the 13-digit account number on the official K-Electric site.")</p>
+        <a class="btn btn-dark" href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener">@Content.Get("home", "checker.ke.cta", "Open K-Electric bills")</a>
+    </div>
+
+    <div class="mt-2">
+        <label class="checker-save mb-3" for="save-ref">
+            <input type="checkbox" id="save-ref" />
+            @Content.Get("home", "checker.save", "Save reference number on this device")
+        </label>
+        <button class="btn btn-gold bill-submit bill-submit--full" id="open-bill" type="submit">
+            <span id="submit-label">@submitLabel</span>
+        </button>
+    </div>
+
+    <p class="hint bill-tool__hint">@Content.Get("home", "checker.hint", "Fetching a bill can take 10–20 seconds. If U does not match, R is tried automatically.")</p>
+
+    <div class="recent-bar" id="recent-bar" hidden>
+        <p class="recent-bar__label">@Content.Get("home", "checker.recent", "Recent searches")</p>
+        <div class="recent-chips" id="recent-chips"></div>
+    </div>
+</form>

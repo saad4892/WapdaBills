@@ -1,0 +1,438 @@
+/* iWAPDA Bills — bill checker (v3).
+   Modular ES6+ vanilla JavaScript, zero jQuery. Drives the shared
+   _BillChecker form by id: search-mode toggle, digit counter, input
+   sanitisation, localStorage recent searches, company sync, loading
+   state, and the reference-guide modal. No-ops on pages without the
+   form (the file loads site-wide from _Layout). */
+(() => {
+    const form = document.getElementById("bill-form");
+    if (!form) {
+        return;
+    }
+
+    const regionInput = document.getElementById("Region");
+    const companySelect = document.getElementById("Company");
+    const searchByInput = document.getElementById("SearchBy");
+    const numberInput = document.getElementById("Number");
+    const counter = document.getElementById("digit-counter");
+    const ruRow = document.getElementById("ru-row");
+    const keNote = document.getElementById("ke-note");
+    const pitcFields = document.getElementById("pitc-fields");
+    const pitcMeta = document.getElementById("pitc-meta");
+    const submitBtn = document.getElementById("open-bill");
+    const submitLabel = document.getElementById("submit-label");
+    const saveCheckbox = document.getElementById("save-ref");
+    const trySampleBtn = document.getElementById("try-sample");
+    const recentBar = document.getElementById("recent-bar");
+    const recentChips = document.getElementById("recent-chips");
+    const toggle = document.getElementById("search-mode-toggle");
+    const toggleBtns = toggle ? Array.from(toggle.querySelectorAll("[data-search-type]")) : [];
+
+    const modal = document.getElementById("ref-help-modal");
+    const openHelp = document.getElementById("ref-help-open");
+    const closeHelp = document.getElementById("ref-help-close");
+    const dismissHelp = document.getElementById("ref-help-dismiss");
+    let lastHelpFocus = null;
+
+    const STORAGE_KEY = "iwapda.recent";
+    const MAX_RECENT = 6;
+    const SAMPLE_NUMBER = form.dataset.sampleNumber || "14151123456789";
+
+    const digitCount = (value) => String(value || "").replace(/\D/g, "").length;
+    const digitsOnly = (value) => String(value || "").replace(/\D/g, "");
+
+    const modeMax = (mode) => (mode === "CustomerId" ? 10 : 14);
+    const modeSearchBy = (mode) => (mode === "CustomerId" ? "appno" : "refno");
+
+    function currentMode() {
+        return searchByInput && searchByInput.value === "appno" ? "CustomerId" : "ReferenceNo";
+    }
+
+    /* -- Digit counter -------------------------------------------------- */
+
+    function updateCounter() {
+        if (!numberInput || !counter) {
+            return;
+        }
+        const max = modeMax(currentMode());
+        const count = Math.min(digitCount(numberInput.value), max);
+        counter.textContent = `${count} / ${max} digits`;
+        counter.classList.toggle("is-full", count >= max);
+    }
+
+    /* -- Search-mode toggle ---------------------------------------------- */
+
+    function setMode(mode, { truncate = true } = {}) {
+        if (!searchByInput || !numberInput) {
+            return;
+        }
+        searchByInput.value = modeSearchBy(mode);
+        const max = modeMax(mode);
+        numberInput.maxLength = max;
+        numberInput.placeholder =
+            mode === "CustomerId"
+                ? numberInput.dataset.placeholderAppno || "10-digit customer ID"
+                : numberInput.dataset.placeholderRefno || "14-digit reference number";
+        if (truncate && digitCount(numberInput.value) > max) {
+            numberInput.value = digitsOnly(numberInput.value).slice(0, max);
+        }
+        if (ruRow) {
+            ruRow.hidden = mode === "CustomerId";
+        }
+        toggleBtns.forEach((btn) => {
+            const on = btn.dataset.searchType === mode;
+            btn.classList.toggle("is-on", on);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        updateCounter();
+    }
+
+    toggleBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setMode(btn.dataset.searchType));
+    });
+
+    /* -- Input sanitisation ---------------------------------------------- */
+
+    if (numberInput) {
+        numberInput.addEventListener("input", () => {
+            const max = modeMax(currentMode());
+            const clean = digitsOnly(numberInput.value).slice(0, max);
+            if (clean !== numberInput.value) {
+                numberInput.value = clean;
+            }
+            updateCounter();
+        });
+        numberInput.addEventListener("paste", (event) => {
+            const text = (event.clipboardData || window.clipboardData || {}).getData?.("text") || "";
+            if (!text) {
+                return;
+            }
+            event.preventDefault();
+            const max = modeMax(currentMode());
+            const clean = digitsOnly(text).slice(0, max);
+            const start = numberInput.selectionStart ?? numberInput.value.length;
+            const end = numberInput.selectionEnd ?? numberInput.value.length;
+            const next = (digitsOnly(numberInput.value.slice(0, start)) + clean + digitsOnly(numberInput.value.slice(end))).slice(0, max);
+            numberInput.value = next;
+            updateCounter();
+        });
+    }
+
+    if (trySampleBtn) {
+        trySampleBtn.addEventListener("click", () => {
+            setMode("ReferenceNo");
+            if (numberInput) {
+                numberInput.value = SAMPLE_NUMBER;
+                updateCounter();
+                numberInput.focus();
+            }
+        });
+    }
+
+    /* -- Company sync (region, K-Electric note, submit label) ------------ */
+
+    function selectedOption() {
+        if (!companySelect) {
+            return null;
+        }
+        return companySelect.options[companySelect.selectedIndex] || null;
+    }
+
+    function syncCompany() {
+        const option = selectedOption();
+        const code = option && option.value ? option.value : "";
+        const isPitc = !code || (option && option.dataset.pitc === "true");
+
+        if (regionInput && option && option.dataset.region) {
+            regionInput.value = option.dataset.region;
+        }
+        if (keNote) {
+            keNote.hidden = isPitc;
+        }
+        if (pitcFields) {
+            pitcFields.hidden = !isPitc && !!code;
+        }
+        if (pitcMeta) {
+            pitcMeta.hidden = !isPitc && !!code;
+        }
+        if (submitBtn && submitLabel) {
+            const checkLabel = form.dataset.labelCheck || "Check Duplicate Bill →";
+            const keLabel = form.dataset.labelKe || "Open K-Electric";
+            submitLabel.textContent = !code || isPitc ? checkLabel : keLabel;
+        }
+    }
+
+    if (companySelect) {
+        companySelect.addEventListener("change", syncCompany);
+    }
+
+    /* -- Recent searches (localStorage) ----------------------------------- */
+
+    function loadRecent() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function storeRecent(entries) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.slice(0, MAX_RECENT)));
+        } catch {
+            /* Storage full or unavailable — recent searches are best-effort. */
+        }
+    }
+
+    function ruValue() {
+        const checked = form.querySelector('input[name="Ru"]:checked');
+        return checked && checked.value === "R" ? "R" : "U";
+    }
+
+    function setRu(value) {
+        form.querySelectorAll('input[name="Ru"]').forEach((radio) => {
+            radio.checked = radio.value === (value === "R" ? "R" : "");
+        });
+    }
+
+    function saveRecent() {
+        if (!saveCheckbox || !saveCheckbox.checked || !numberInput || !companySelect) {
+            return;
+        }
+        const number = digitsOnly(numberInput.value);
+        if (!number) {
+            return;
+        }
+        const entry = {
+            number,
+            ru: ruValue(),
+            disco: companySelect.value,
+            searchBy: searchByInput ? searchByInput.value : "refno",
+            ts: Date.now()
+        };
+        const entries = loadRecent().filter(
+            (item) => !(item.number === entry.number && item.disco === entry.disco)
+        );
+        entries.unshift(entry);
+        storeRecent(entries);
+        renderRecent();
+    }
+
+    function renderRecent() {
+        if (!recentBar || !recentChips) {
+            return;
+        }
+        const entries = loadRecent();
+        recentChips.innerHTML = "";
+        if (entries.length === 0) {
+            recentBar.hidden = true;
+            return;
+        }
+        recentBar.hidden = false;
+        entries.forEach((entry, index) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "recent-chip";
+            chip.title = "Fill this search";
+
+            const clock = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            clock.setAttribute("viewBox", "0 0 24 24");
+            clock.setAttribute("width", "14");
+            clock.setAttribute("height", "14");
+            clock.setAttribute("aria-hidden", "true");
+            clock.innerHTML = '<path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z"/>';
+            chip.appendChild(clock);
+
+            chip.appendChild(document.createTextNode(`${entry.number} (${entry.ru || "U"})`));
+
+            const remove = document.createElement("span");
+            remove.className = "recent-chip__remove";
+            remove.setAttribute("role", "button");
+            remove.setAttribute("aria-label", "Remove this search");
+            remove.setAttribute("tabindex", "0");
+            remove.textContent = "×";
+            const drop = (event) => {
+                event.stopPropagation();
+                const next = loadRecent().filter((_, i) => i !== index);
+                storeRecent(next);
+                renderRecent();
+            };
+            remove.addEventListener("click", drop);
+            remove.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    drop(event);
+                }
+            });
+            chip.appendChild(remove);
+
+            chip.addEventListener("click", () => {
+                if (entry.disco && companySelect) {
+                    const match = Array.from(companySelect.options).find(
+                        (opt) => opt.value.toLowerCase() === String(entry.disco).toLowerCase()
+                    );
+                    if (match) {
+                        companySelect.value = match.value;
+                        syncCompany();
+                    }
+                }
+                setMode(entry.searchBy === "appno" ? "CustomerId" : "ReferenceNo", { truncate: false });
+                if (numberInput) {
+                    numberInput.value = digitsOnly(entry.number).slice(0, modeMax(currentMode()));
+                    updateCounter();
+                }
+                setRu(entry.ru || "U");
+                form.scrollIntoView({ behavior: "smooth", block: "start" });
+                if (numberInput) {
+                    numberInput.focus({ preventScroll: true });
+                }
+            });
+            recentChips.appendChild(chip);
+        });
+    }
+
+    /* -- Validation + submit ---------------------------------------------- */
+
+    function ensureAlert(message) {
+        let alertBox = form.querySelector(".alert");
+        if (!alertBox) {
+            alertBox = document.createElement("div");
+            alertBox.className = "alert";
+            alertBox.setAttribute("role", "alert");
+            const head = form.querySelector(".bill-tool__head");
+            if (head && head.nextSibling) {
+                form.insertBefore(alertBox, head.nextSibling);
+            } else {
+                form.prepend(alertBox);
+            }
+        }
+        alertBox.textContent = message;
+        alertBox.hidden = false;
+        return alertBox;
+    }
+
+    form.addEventListener("submit", (event) => {
+        const option = selectedOption();
+        const code = option && option.value ? option.value : "";
+        if (!code) {
+            event.preventDefault();
+            ensureAlert(form.dataset.msgNocompany || "Select a distribution company first.");
+            if (companySelect) {
+                companySelect.focus();
+            }
+            return;
+        }
+
+        if (option.dataset.pitc !== "true") {
+            return; // K-Electric: the server renders its own page.
+        }
+
+        const digits = digitCount(numberInput ? numberInput.value : "");
+        const mode = searchByInput ? searchByInput.value : "refno";
+        const needed = mode === "appno" ? 8 : 14;
+        if (digits < needed) {
+            event.preventDefault();
+            ensureAlert(
+                mode === "appno"
+                    ? form.dataset.msgShortid || "Enter a customer ID (at least 8 digits)."
+                    : form.dataset.msgShortref || "Enter the 14-digit reference number."
+            );
+            if (numberInput) {
+                numberInput.focus();
+            }
+            return;
+        }
+
+        saveRecent();
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.classList.add("is-loading");
+        }
+        if (submitLabel) {
+            submitLabel.textContent = form.dataset.msgChecking || "Fetching live bill (10–20s)...";
+        }
+    });
+
+    /* -- Reference-guide modal -------------------------------------------- */
+
+    function openModal() {
+        if (!modal) {
+            return;
+        }
+        lastHelpFocus = document.activeElement;
+        if (typeof modal.showModal === "function") {
+            modal.showModal();
+        } else {
+            modal.setAttribute("open", "");
+        }
+        const focusTarget = closeHelp || dismissHelp;
+        if (focusTarget) {
+            focusTarget.focus();
+        }
+    }
+
+    function closeModal() {
+        if (!modal) {
+            return;
+        }
+        if (typeof modal.close === "function") {
+            modal.close();
+        } else {
+            modal.removeAttribute("open");
+        }
+        if (lastHelpFocus && typeof lastHelpFocus.focus === "function") {
+            lastHelpFocus.focus();
+        }
+    }
+
+    if (openHelp) {
+        openHelp.addEventListener("click", openModal);
+    }
+    if (closeHelp) {
+        closeHelp.addEventListener("click", closeModal);
+    }
+    if (dismissHelp) {
+        dismissHelp.addEventListener("click", closeModal);
+    }
+    if (modal) {
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+        modal.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            closeModal();
+        });
+    }
+
+    /* -- Deep links (?company= & ?region=, #bill-form) ---------------------- */
+
+    (() => {
+        const params = new URLSearchParams(window.location.search);
+        const company = (params.get("company") || "").toLowerCase();
+        if (company && companySelect) {
+            const match = Array.from(companySelect.options).find(
+                (opt) => opt.value.toLowerCase() === company
+            );
+            if (match) {
+                companySelect.value = match.value;
+            }
+        }
+        const region = params.get("region");
+        if (region && regionInput) {
+            regionInput.value = region;
+        }
+        if (window.location.hash === "#bill-form" || company) {
+            form.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    })();
+
+    syncCompany();
+    setMode(currentMode(), { truncate: false });
+    if (saveCheckbox) {
+        saveCheckbox.checked = loadRecent().length > 0;
+    }
+    renderRecent();
+})();

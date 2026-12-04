@@ -1,0 +1,29 @@
+@* One DISCO directory card: monogram badge, acronym, full name, province
+   badge, covered-cities preview, and the two SEO links. Used by the
+   homepage hub and the DISCO landing related grid. *@
+@model DiscoCompany
+@{
+    var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == Model.Code);
+    var href = landing?.Href ?? SiteNav.CheckerUrl(Model.Code, Model.Regions[0]);
+    var checkHref = SiteNav.CheckerUrl(Model.Code, Model.Regions[0]) + "#bill-form";
+    var regionBadge = Model.Regions[0] switch
+    {
+        "Khyber Pakhtunkhwa" => "KPK",
+        var region => region.ToUpperInvariant()
+    };
+}
+<article class="disco-card" data-regions="@string.Join("|", Model.Regions)">
+    <a class="disco-card__main" href="@href">
+        <span class="disco-mono" aria-hidden="true">@Content.DiscoShortName(Model)[0]</span>
+        <span class="disco-card__text">
+            <strong>@Content.DiscoShortName(Model)</strong>
+            <span class="full">@Content.DiscoFullName(Model)</span>
+            <span>@Content.DiscoCoverage(Model)</span>
+        </span>
+    </a>
+    <span class="disco-card__region">@regionBadge</span>
+    <div class="disco-card__foot">
+        <a class="disco-card__check" href="@checkHref">@Content.Get("home", "disco.card.check", "Check bill") <span aria-hidden="true">&rarr;</span></a>
+        <a class="disco-card__info" href="@href">@Content.Get("home", "disco.card.learn", "Learn more")</a>
+    </div>
+</article>

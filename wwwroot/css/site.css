@@ -1,37 +1,51 @@
 /* ==========================================================================
-   iWAPDA Bills — design system v2 (editorial utility)
-   One container width, one type scale, one spacing scale, one radius
-   family, one button spec. Flat ink navy + one electric blue accent +
-   one restrained green for verified/success states, on white/paper.
-   No gradients, no glows, no glass, no decorative blobs, no hover lifts.
-   Plus Jakarta Sans only. JS hooks from nav.js / site.js are preserved
+   iWAPDA Bills — design system v3 (emerald fintech utility)
+   Spec tokens in :root. Legacy variable names are kept as aliases so
+   every other page (result, admin, blog, legal, guides) re-skins to the
+   new palette without touching its markup.
+   Plus Jakarta Sans for headings, Inter for body. Flat colours only —
+   no gradients, no glows, no glass except the sticky header blur.
+   Tailwind Play CDN runs with preflight disabled; the border rule below
+   restores Tailwind's border behaviour for its utilities.
+   JS hooks from nav.js / bill-checker.js are preserved
    (.is-open, .is-on, .is-scrolled, .is-hidden, .is-loading, .alert, etc.).
    ========================================================================== */
 
 :root {
-    /* Colour — flat, restrained */
-    --ink: #0b1f33;            /* deep ink-navy: headings, brand, dark bands */
-    --ink-soft: #47596b;       /* body copy */
-    --ink-faint: #6b7f92;      /* captions, helper text */
-    --blue: #1d4ed8;           /* the one accent: links, primary actions */
-    --blue-dark: #1e40af;      /* accent hover */
-    --blue-50: #eef4ff;        /* accent tint */
-    --blue-100: #dbe7fd;       /* focus ring / tint */
-    --sky-100: #d9e7f8;        /* soft blue band — hero */
-    --sky-200: #c4d8f4;        /* deeper soft blue — hovers on blue surfaces */
-    --green: #15803d;          /* success / verified only */
-    --green-50: #edf7f0;
-    --amber-50: #fff8e6;
-    --amber-line: #ecd9a0;
-    --paper: #e9f1fb;          /* page background — soft light blue */
-    --card: #ffffff;
-    --line: #d8e0e8;           /* borders */
-    --line-soft: #e6ebf0;      /* hairlines */
-    --danger: #b42318;
-    --danger-bg: #fdf3f2;
-    --danger-line: #f3c6c2;
+    /* Spec tokens — the source of truth */
+    --primary: #059669;          /* deep emerald — primary actions, brand */
+    --primary-hover: #047857;
+    --primary-light: #ecfdf5;    /* soft emerald tint — badges, hero band */
+    --accent: #f59e0b;           /* warm amber — power icons, live highlights */
+    --bg-body: #f8fafc;          /* crisp off-white canvas */
+    --bg-surface: #ffffff;       /* pure white elevated cards */
+    --border-subtle: #e2e8f0;
+    --text-main: #0f172a;        /* slate 900 */
+    --text-muted: #475569;       /* slate 600 */
 
-    /* Type scale — Plus Jakarta Sans, explicit weights + line-heights */
+    /* Legacy aliases — same values, old names */
+    --ink: #0f172a;              /* headings, brand, dark bands */
+    --ink-soft: #475569;         /* body copy */
+    --ink-faint: #64748b;        /* captions, helper text */
+    --blue: #059669;             /* the one accent: links, primary actions */
+    --blue-dark: #047857;        /* accent hover */
+    --blue-50: #ecfdf5;          /* accent tint */
+    --blue-100: #d1fae5;         /* focus ring / tint */
+    --sky-100: #ecfdf5;          /* soft emerald band — hero */
+    --sky-200: #d1fae5;          /* deeper tint — hovers on tinted surfaces */
+    --green: #059669;            /* success / verified only */
+    --green-50: #ecfdf5;
+    --amber-50: #fffbeb;
+    --amber-line: #fde68a;
+    --paper: #f8fafc;            /* page background */
+    --card: #ffffff;
+    --line: #e2e8f0;             /* borders */
+    --line-soft: #f1f5f9;        /* hairlines */
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-line: #fecaca;
+
+    /* Type scale — Plus Jakarta Sans headings, Inter body */
     --text-display: clamp(34px, 4.2vw, 44px);
     --text-h1: clamp(30px, 3.6vw, 38px);
     --text-h2: clamp(24px, 2.6vw, 30px);
@@ -56,23 +70,30 @@
     /* Shape — one radius family; 999px only for chips/pills */
     --r-sm: 6px;
     --r-md: 8px;
-    --r-lg: 10px;
+    --r-lg: 16px;
 
     /* Elevation — restrained, no glow */
-    --shadow-sm: 0 1px 2px rgba(11, 31, 51, 0.06), 0 2px 8px rgba(11, 31, 51, 0.05);
-    --shadow-md: 0 8px 24px rgba(11, 31, 51, 0.1);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
 
     /* Layout — ONE container width for header, footer and content */
     --wrap: min(1160px, calc(100% - 40px));
     --header-h: 64px;
     --header-h-mobile: 60px;
 
-    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
-    color: var(--ink);
-    background: var(--paper);
+    font-family: "Inter", "Segoe UI", sans-serif;
+    color: var(--text-main);
+    background: var(--bg-body);
 }
 
 * { box-sizing: border-box; }
+
+/* Tailwind Play CDN runs with preflight disabled: give every element a
+   solid border style with zero width, exactly as Tailwind's preflight
+   does, so `border` / `border-slate-200` utilities render. Existing
+   rules that set their own border are unaffected. */
+*, *::before, *::after { border-style: solid; border-width: 0; }
 
 /* The `hidden` attribute must win over any display set below (flex/grid
    panels such as the mobile drawer and its accordions): without this,
@@ -200,12 +221,12 @@ main { width: 100%; }
     border: 1px solid transparent;
 }
 .btn:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
-/* Primary — flat electric blue (class name kept from the old theme). */
-.btn-gold { background: var(--blue); color: #fff; border-color: var(--blue); }
-.btn-gold:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
-.btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
-.btn-dark:hover { background: #16324e; }
-.btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+/* Primary — flat emerald, pill-shaped (class name kept from the old theme). */
+.btn-gold { background: var(--primary); color: #fff; border-color: var(--primary); border-radius: 999px; }
+.btn-gold:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); border-radius: 999px; }
+.btn-dark:hover { background: #1e293b; }
+.btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); border-radius: 999px; }
 .btn-ghost:hover { border-color: var(--ink); }
 /* Light — white button for use on dark bands. */
 .btn-light { background: #fff; border-color: #fff; color: var(--ink); }
@@ -264,6 +285,12 @@ main { width: 100%; }
     color: var(--ink);
 }
 .bill-select, .bill-number { height: 52px; min-height: 52px; padding: 0 14px; }
+/* Reference numbers and customer IDs: tabular figures, tracked out. */
+.bill-number {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+}
 /* .bill-number must beat the generic .number 20px below it (same
    specificity, later rule): the checker input is 15px so its
    placeholder fits at 375px instead of ellipsising. */
@@ -396,25 +423,29 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .brand strong { display: block; font-size: 19px; line-height: 1.1; letter-spacing: -0.02em; }
 .brand small { display: block; color: var(--ink-soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
 
-/* Flat ink square, no gradient, no glow. */
+/* Rounded emerald square, no gradient, no glow. The bolt is white with
+   an amber accent (see the SVG in _SiteHeader). */
 .mark {
     width: 40px;
     height: 40px;
     flex: 0 0 40px;
     display: grid;
     place-items: center;
-    border-radius: var(--r-md);
-    background: var(--ink);
+    border-radius: 12px;
+    background: var(--primary);
     color: #fff;
 }
 .mark svg { display: block; }
 
+/* Sticky glassmorphism header: translucent white + backdrop blur. */
 .site-header {
     position: sticky;
     top: 0;
     z-index: 200;
     height: var(--header-h);
-    background: #fff;
+    background: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line-soft);
 }
 .site-header.is-scrolled { box-shadow: var(--shadow-sm); }
@@ -811,12 +842,12 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 
 /* ==========================================================================
    Homepage hero + bill checker
-   Flat soft-blue hero (a deeper tint than the page background, never a
-   gradient). Headline, lead, CTAs, then the checker as the largest
-   element on the page — the white checker card pops against the blue.
+   Flat soft-emerald hero (primary-light, never a gradient). Headline,
+   lead, trust row, then the checker as the largest element on the page —
+   the white checker card pops against the tint.
    ========================================================================== */
 .hero-band {
-    background: var(--sky-100);
+    background: var(--primary-light);
     border-bottom: 1px solid var(--line-soft);
 }
 .home-hero { padding: 56px 0 0; max-width: 720px; }
@@ -860,16 +891,20 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     border-radius: 2px;
 }
 
-/* Bill checker tool — flat panel, full container width. */
+/* Bill checker tool — elevated white card, the largest element on the
+   page. (Tailwind utilities on the <form> set max-w-3xl / radius /
+   shadow; this rule is the no-CDN fallback for the same look.) */
 .bill-tool {
     position: relative;
     z-index: 5;
     margin-top: 32px;
+    margin-inline: auto;
+    max-width: 768px;
     padding: 24px 28px;
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-xl);
 }
 .bill-tool__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
 /* No wrap: the LIVE pill stays top-right of the heading on mobile
@@ -916,9 +951,9 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     background: #fff;
 }
 .search-by label:has(input:checked), .ru-row label:has(input:checked) {
-    background: var(--ink);
+    background: var(--primary);
     color: #fff;
-    border-color: var(--ink);
+    border-color: var(--primary);
 }
 .search-by input, .ru-row input { position: absolute; opacity: 0; pointer-events: none; }
 .bill-tool__hint { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line-soft); }
@@ -942,9 +977,9 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .trust-strip__cell strong { display: block; font-size: 26px; letter-spacing: -0.02em; color: var(--ink); line-height: 1.15; }
 .trust-strip__cell span { color: var(--ink-soft); font-size: 13.5px; font-weight: 600; line-height: 1.4; display: block; margin-top: 2px; }
 
-/* ---------- Provider directory — a ruled list, not cards ----------
-   13 providers render as 13 equal rows, so there is no orphan card.
-   One flat treatment for every row; no per-company colours. */
+/* ---------- Provider directory — card grid ----------
+   White cards with a monogram badge, province pill and two links.
+   The region filter (site.js) still toggles .is-hidden per card. */
 .disco-hub { margin-top: var(--section); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
 .filter-chip {
@@ -959,53 +994,71 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     font-weight: 700;
     cursor: pointer;
 }
-.filter-chip:hover { border-color: var(--blue); color: var(--blue); }
+.filter-chip:hover { border-color: var(--primary); color: var(--primary); }
 .filter-chip.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
-.disco-hub__grid { display: flex; flex-direction: column; }
+.disco-hub__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
 .disco-card {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 4px;
-    border-bottom: 1px solid var(--line-soft);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
 }
-.disco-card:first-child { border-top: 1px solid var(--line-soft); }
+.disco-card:hover, .disco-card:focus-within { border-color: var(--primary); }
 .disco-card.is-hidden { display: none; }
 .disco-card__main {
     display: flex;
     gap: 14px;
-    align-items: center;
+    align-items: flex-start;
     text-decoration: none;
     color: inherit;
     flex: 1;
     min-width: 0;
 }
 .disco-mono {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    border-radius: var(--r-md);
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
     font-weight: 800;
-    font-size: 16px;
-    background: var(--sky-100);
-    color: var(--blue);
+    font-size: 17px;
+    background: var(--primary-light);
+    color: var(--primary);
 }
-.disco-card__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.disco-card__text strong { font-size: 16px; letter-spacing: -0.01em; }
-.disco-card__text .full { color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.disco-card__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.disco-card__text strong { font-size: 17px; letter-spacing: -0.01em; }
+.disco-card__text .full { color: var(--ink); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
 .disco-card__text span:last-child { color: var(--ink-soft); font-size: 13px; font-weight: 600; line-height: 1.45; }
 .disco-card__region {
-    flex: 0 0 auto;
+    align-self: flex-start;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--ink-faint);
+    color: var(--primary);
+    background: var(--primary-light);
+    border-radius: 999px;
+    padding: 4px 10px;
     white-space: nowrap;
 }
-.disco-card__foot { display: flex; gap: 4px; flex: 0 0 auto; }
+.disco-card__foot {
+    display: flex;
+    gap: 4px;
+    flex: 0 0 auto;
+    border-top: 1px solid var(--line-soft);
+    padding-top: 12px;
+}
 .disco-card__check, .disco-card__info {
     display: inline-flex;
     align-items: center;
@@ -1017,15 +1070,15 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     border-radius: var(--r-md);
     white-space: nowrap;
 }
-.disco-card__check { color: var(--blue); }
-.disco-card__check:hover, .disco-card__check:focus-visible { background: var(--sky-200); outline: none; }
+.disco-card__check { color: var(--primary); }
+.disco-card__check:hover, .disco-card__check:focus-visible { background: var(--primary-light); outline: none; }
 .disco-card__info { color: var(--ink-soft); }
-.disco-card__info:hover { color: var(--ink); background: var(--sky-200); }
+.disco-card__info:hover { color: var(--ink); background: var(--primary-light); }
 
-/* ---------- How it works — numbered editorial list, no cards ----------
-   The step badge is styled by its own class only. No descendant `span`
-   rule anywhere in this file can catch it (that collision hid the digits
-   in v1). One badge colour: flat ink. */
+/* ---------- How it works — 4-step card grid ----------
+   White cards with numbered emerald badges. The step badge is styled
+   by its own class only. No descendant `span` rule anywhere in this
+   file can catch it (that collision hid the digits in v1). */
 .how-band {
     margin-top: 0;
     padding: var(--s-5) 0;
@@ -1035,27 +1088,36 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .how-steps {
     list-style: none;
     margin: 28px 0 0;
-    padding: 24px 0 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 28px;
-    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
 }
-.how-steps li { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.how-steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+}
 .step-num {
     width: 44px;
     height: 44px;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: var(--ink);
+    background: var(--primary);
     color: #fff;
     font-weight: 800;
     font-size: 17px;
     line-height: 1;
     margin-bottom: 16px;
 }
-.how-steps strong { display: block; font-size: 17px; line-height: 1.3; margin-bottom: 6px; min-height: 2.6em; }
+.how-steps strong { display: block; font-size: 17px; line-height: 1.3; margin-bottom: 6px; }
 .step-text { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; }
 
 /* ---------- Alternating bands — light blue theme ----------
@@ -1333,29 +1395,43 @@ section.charges-band { margin-top: 0; }
 .steps:not(.how-steps) strong { font-size: 16.5px; }
 .steps--numbered { counter-reset: step; }
 /* Doubled class beats `.steps:not(.how-steps) li` (same specificity, later
-   in the file) so numbered steps really render as a grid. */
-.steps.steps--numbered li {
+   in the file) so numbered steps really render as a card grid. The badge
+   is the ::before counter — emerald, never ink. */
+.steps.steps--numbered {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    column-gap: 16px;
-    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
 }
-.steps.steps--numbered li > strong, .steps.steps--numbered li > span { grid-column: 2; }
+.steps.steps--numbered li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+}
+.steps.steps--numbered li > strong { font-size: 17px; margin-bottom: 6px; }
+.steps.steps--numbered li > span { color: var(--ink-soft); line-height: 1.55; font-size: 14.5px; }
 .steps.steps--numbered li::before {
     counter-increment: step;
     content: counter(step, decimal-leading-zero);
-    grid-column: 1;
-    grid-row: 1 / span 2;
     width: 44px;
     height: 44px;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: var(--ink);
+    background: var(--primary);
     color: #fff;
     font-size: 17px;
     font-weight: 800;
     line-height: 1;
+    margin-bottom: 16px;
 }
 .office-region { margin-top: 36px; }
 .office-region h2 { margin: 0 0 16px; font-size: 24px; }
@@ -1394,10 +1470,9 @@ section.charges-band { margin-top: 0; }
 .region-band .eyebrow { color: #9db8cf; }
 .region-hub { padding-bottom: 12px; }
 .region-hub__section { margin-top: 40px; }
-/* Region companies reuse the homepage provider rows (`.disco-card`):
-   one ruled list, no orphan card, no per-company colours. */
-.region-disco-grid { display: flex; flex-direction: column; }
-.region-disco-grid .disco-card__foot { margin-left: auto; }
+/* Region companies reuse the homepage provider cards (.disco-card),
+   stacked in one column. */
+.region-disco-grid { display: flex; flex-direction: column; gap: 16px; }
 
 /* City directory — a ruled two-column list, not a pill cloud. */
 .city-list {
@@ -1642,31 +1717,287 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .empty-state .request-id .pill { white-space: normal; overflow-wrap: anywhere; }
 
 /* ==========================================================================
+   v3 checker components — DISCO tabs, segmented toggle, digit counter,
+   recent searches, coverage pills, reference-bill modal.
+   ========================================================================== */
+
+/* Quick DISCO switcher tabs above the checker card. */
+.disco-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    margin-top: 28px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+.disco-tab {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.disco-tab:hover { border-color: var(--primary); color: var(--primary); }
+.disco-tab.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Search-mode segmented toggle (Reference No. / Customer ID). */
+.segmented {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-body);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    max-width: 100%;
+}
+.segmented-btn {
+    flex: 1 1 auto;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.segmented-btn:hover { color: var(--ink); }
+.segmented-btn.is-on { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+.segmented-btn:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+
+/* Smart number input: counter badge lives inside the right edge. */
+.number-wrap { position: relative; }
+.number-wrap .bill-number { padding-right: 108px; }
+.digit-counter {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-soft);
+    background: var(--bg-body);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+}
+.digit-counter.is-full { background: var(--primary-light); border-color: #a7f3d0; color: var(--primary); }
+.try-sample {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 32px;
+}
+.try-sample:hover { color: var(--primary-hover); }
+
+/* U / R segmented radio pills. */
+.ru-pills { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ru-pills__label { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-right: 2px; }
+.ru-pills label {
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 18px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    background: #fff;
+    color: var(--ink-soft);
+}
+.ru-pills label:has(input:checked) { background: var(--primary); color: #fff; border-color: var(--primary); }
+.ru-pills input { position: absolute; opacity: 0; pointer-events: none; }
+.ru-pills label:focus-within { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+
+/* Recent searches — clickable chips with a remove button. */
+.recent-bar { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.recent-bar__label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 10px; }
+.recent-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.recent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 6px 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-body);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+.recent-chip:hover { border-color: var(--primary); background: var(--primary-light); }
+.recent-chip svg { flex: 0 0 auto; color: var(--ink-faint); }
+.recent-chip__remove {
+    display: inline-grid;
+    place-items: center;
+    width: 26px; height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+.recent-chip__remove:hover { background: #fff; color: var(--danger); }
+
+/* Coverage area — white pill badges with map pins. */
+.coverage-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.coverage-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+}
+.coverage-pill svg { flex: 0 0 auto; color: var(--primary); }
+
+/* Checker submit row: save checkbox + full-width emerald button. */
+.checker-save { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--ink-soft); }
+.checker-save input { width: 18px; height: 18px; accent-color: var(--primary); }
+.bill-submit--full { width: 100%; min-height: 56px; font-size: 17px; }
+
+/* ==========================================================================
    Reference modal
    ========================================================================== */
 .ref-modal {
     border: 0;
     border-radius: var(--r-lg);
     padding: 0;
-    max-width: min(540px, calc(100vw - 32px));
+    max-width: min(640px, calc(100vw - 32px));
     box-shadow: var(--shadow-md);
 }
-.ref-modal::backdrop { background: rgba(11, 31, 51, 0.55); }
+.ref-modal::backdrop { background: rgba(15, 23, 42, 0.55); }
 .ref-modal__inner { padding: 24px; }
-.ref-modal__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.ref-modal__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
 .ref-modal__head h2 { margin: 0; font-size: 22px; }
+.ref-modal__lead { color: var(--ink-soft); font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
 .ref-modal .steps { margin-top: 0; }
 .ref-modal .steps li { border-top: 1px solid var(--line-soft); padding: 14px 0; }
 .ref-modal .steps li:first-child { border-top: 0; padding-top: 4px; }
 .ref-modal .steps strong { display: block; font-size: 15px; margin-bottom: 2px; }
 .ref-modal .steps span { color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
 
+/* Sample bill mockup — a simplified DISCO bill with colour-coded
+   callouts on the three fields the checker needs. */
+.ref-bill {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    margin-bottom: 18px;
+}
+.ref-bill__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--ink);
+    color: #fff;
+}
+.ref-bill__head strong { font-size: 15px; letter-spacing: -0.01em; }
+.ref-bill__head span { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a7f3d0; }
+.ref-bill__body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.ref-bill__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ref-bill__field {
+    position: relative;
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--bg-body);
+}
+.ref-bill__field small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 3px;
+}
+.ref-bill__field strong {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    font-size: 16px;
+    word-break: break-all;
+}
+.ref-bill__field span { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+/* Colour-coded callouts: 1 emerald, 2 amber, 3 sky. */
+.ref-bill__field--hot-1 { border: 2px solid var(--primary); background: var(--primary-light); }
+.ref-bill__field--hot-2 { border: 2px solid var(--accent); background: #fffbeb; }
+.ref-bill__field--hot-3 { border: 2px solid #0284c7; background: #f0f9ff; }
+.ref-callout {
+    position: absolute;
+    top: -11px;
+    right: 10px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+}
+.ref-callout--1 { background: var(--primary); }
+.ref-callout--2 { background: var(--accent); }
+.ref-callout--3 { background: #0284c7; }
+.ref-legend { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ref-legend li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.ref-legend li strong { color: var(--ink); }
+.ref-legend .ref-callout { position: static; flex: 0 0 22px; margin-top: 1px; }
+
 /* ==========================================================================
    Responsive — breakpoints: 1440/1366 (base), 1080, 960, 800, 768, 640, 480
    ========================================================================== */
 @media (max-width: 1080px) {
-    .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
-    .how-steps strong { min-height: 0; }
     .footer-top { grid-template-columns: 1fr; gap: 28px; }
     .footer-brand-block { max-width: 68ch; }
     .footer-grid { grid-column: 1 / -1; }
@@ -1687,6 +2018,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .bill-submit { width: 100%; }
     .tool-grid { grid-template-columns: 1fr; gap: 24px; }
     .tool-card { min-height: 0; }
+    .disco-hub__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .coverage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .trust-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .trust-strip__cell:nth-child(3) { padding-left: 0; border-left: 0; }
     .faq-layout { grid-template-columns: 1fr; gap: 20px; }
@@ -1723,7 +2056,6 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 }
 
 @media (max-width: 640px) {
-    .how-steps { grid-template-columns: 1fr; }
     .trust-strip__grid { grid-template-columns: 1fr 1fr; }
     .result-stats, .stats { grid-template-columns: 1fr; }
     .city-list { grid-template-columns: 1fr; }
@@ -1731,10 +2063,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .seo-link-list { grid-template-columns: 1fr; }
     .page-intro { padding-top: 32px; }
     .result-pay { flex-direction: column; gap: 18px; }
-    .disco-card { flex-wrap: wrap; gap: 8px 12px; }
-    .disco-card__region { display: none; }
-    .disco-card__foot { width: 100%; }
-    .disco-card__foot .disco-card__check, .disco-card__foot .disco-card__info { padding: 0 4px; }
+    .disco-hub__grid { grid-template-columns: 1fr; }
+    .segmented { width: 100%; }
     .section-head--split { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
 
@@ -1744,6 +2074,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .bill-tool { padding: 20px 16px; }
     .bill-tool__head p { max-width: none; }
     .hero-ctas .btn { width: 100%; }
+    .coverage-grid { grid-template-columns: 1fr; }
+    .ref-bill__row { grid-template-columns: 1fr; }
 }
 
 /* ==========================================================================
