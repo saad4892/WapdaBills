@@ -5,3 +5,8 @@ App_Data/
 *.user
 .vs/
 appsettings.Development.json
+publish_check/
+tools/PitcRelay/relay.local.env
+tools/PitcRelay/tunnel.url.txt
+tools/PitcRelay/LIVE_ENV.txt
+tools/PitcRelay/publish/

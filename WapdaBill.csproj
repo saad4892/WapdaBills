@@ -14,11 +14,24 @@
     <InternalsVisibleTo Include="WapdaBill.Tests" />
   </ItemGroup>
 
-  <!-- The test project lives under this directory; keep its files out of the web app. -->
+  <!-- Keep nested projects / one-off tools out of the web app compile. -->
   <ItemGroup>
     <Compile Remove="WapdaBill.Tests\**" />
     <Content Remove="WapdaBill.Tests\**" />
     <None Remove="WapdaBill.Tests\**" />
+
+    <Compile Remove="tools\**" />
+    <Content Remove="tools\**" />
+    <None Include="tools\**" />
+
+    <!-- Untracked SQL Server cutover leftovers — not used by current SQLite Program.cs -->
+    <Compile Remove="Services\SqlServerBootstrap.cs" />
+    <Compile Remove="Services\SqliteToSqlServerMigrator.cs" />
+    <Compile Remove="Services\PitcRelayOptions.cs" />
+    <Compile Remove="Data\DesignTimeDbContextFactory.cs" />
+    <Compile Remove="Data\Migrations\**" />
+    <Content Remove="Data\Migrations\**" />
+    <None Include="Data\Migrations\**" />
   </ItemGroup>
 
 </Project>
