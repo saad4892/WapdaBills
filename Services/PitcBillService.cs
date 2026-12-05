@@ -408,14 +408,90 @@ public sealed class PitcBillService
                 if (String(url).indexOf(api) !== -1) arguments[1] = "/api/snaps";
                 return origOpen.apply(this, arguments);
               };
+              /* The visible height is the bottom of the app shell. scrollHeight
+                 is NOT used: the bill tab's border-box keeps its unscaled
+                 3143px height (the negative margin-bottom collapses THROUGH
+                 the tab, so the tab box stays tall in the scrollable
+                 overflow), and scrollHeight over-reports by ~3000px, giving
+                 the iframe a huge empty tail below the bill. The shell's own
+                 height already accounts for the fit, so its bottom is the
+                 true end of the visible content. */
+              function visibleHeight() {
+                var shell = document.querySelector(".gbn-app-shell");
+                if (shell) { return Math.ceil(shell.getBoundingClientRect().bottom + (window.scrollY || 0)); }
+                if (document.body) { return document.body.offsetHeight || document.body.scrollHeight || 0; }
+                return 0;
+              }
               function reportHeight() {
-                var height = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+                var height = visibleHeight();
+                if (!height) { height = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight); }
                 parent.postMessage({ source: "wapda-bill", height: height }, "*");
               }
-              window.addEventListener("load", function () {
+              /* Fit the PITC A4 bill to the iframe width. PITC's own scaler
+                 floors the scale at 0.5 and centres on the page middle, so
+                 in a narrow (mobile) iframe the bill lands off-centre to the
+                 right with empty space on the left, and its fixed 1123px
+                 height leaves a huge empty gap below it. Recompute the fit
+                 from the real viewport width: scale = clientWidth / 794
+                 (no floor), origin top-left so the bill starts at x=0 and
+                 fills the width, and collapse the layout height with the
+                 ACTUAL element height so the content below sits directly
+                 under the visible bill. PITC's scaler rewrites these styles
+                 on DOMContentLoaded + resize, so re-apply whenever it does
+                 (MutationObserver, guarded against loops). */
+              var BILL_W = 794;
+              var fitting = false;
+              function fitBill() {
+                if (fitting || window.matchMedia("print").matches) { return; }
+                fitting = true;
+                try {
+                  var w = document.documentElement.clientWidth || window.innerWidth;
+                  var scale = Math.min(1.5, w / BILL_W);
+                  var shell = document.querySelector(".gbn-app-shell");
+                  if (shell) { shell.style.maxWidth = w + "px"; }
+                  document.querySelectorAll(".bill-canvas-viewport").forEach(function (vp) {
+                    var lh = vp.offsetHeight;
+                    if (!lh) { return; }
+                    var wantMargin = lh * (scale - 1);
+                    var curScale = null;
+                    var m = /scale\(\s*([0-9.]+)\s*\)/.exec(vp.style.transform || "");
+                    if (m) { curScale = parseFloat(m[1]); }
+                    var curMargin = parseFloat(vp.style.marginBottom) || 0;
+                    if (curScale === null || Math.abs(curScale - scale) > 0.001 ||
+                        vp.style.transformOrigin !== "top left" ||
+                        Math.abs(curMargin - wantMargin) > 1) {
+                      vp.style.width = BILL_W + "px";
+                      vp.style.transform = "scale(" + scale + ")";
+                      vp.style.transformOrigin = "top left";
+                      vp.style.marginBottom = wantMargin + "px";
+                    }
+                  });
+                } finally { fitting = false; }
                 reportHeight();
-                setTimeout(reportHeight, 700);
-                setTimeout(reportHeight, 2000);
+              }
+              function watchBill() {
+                if (!window.MutationObserver) { return; }
+                var targets = [];
+                var shell = document.querySelector(".gbn-app-shell");
+                if (shell) { targets.push(shell); }
+                document.querySelectorAll(".bill-canvas-viewport").forEach(function (vp) { targets.push(vp); });
+                if (!targets.length) { return; }
+                var obs = new MutationObserver(function () { fitBill(); });
+                targets.forEach(function (t) { obs.observe(t, { attributes: true, attributeFilter: ["style"] }); });
+              }
+              window.addEventListener("load", function () {
+                fitBill();
+                watchBill();
+                reportHeight();
+                setTimeout(function () { fitBill(); reportHeight(); }, 700);
+                setTimeout(function () { fitBill(); reportHeight(); }, 2000);
+              });
+              window.addEventListener("resize", function () { fitBill(); });
+              document.querySelectorAll(".tab").forEach(function (t) {
+                t.addEventListener("click", function () {
+                  setTimeout(fitBill, 60);
+                  setTimeout(fitBill, 350);
+                });
               });
             })();
             </script>

@@ -38,6 +38,10 @@
                returns to the homepage with an inline error; it never
                produces a 500. *@
             <section class="disco-check" aria-labelledby="disco-check-title">
+                <div class="checker-notice" role="note">
+                    <b data-i18n="notice.label">NOTICE</b>
+                    <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
+                </div>
                 @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
             </section>
         }

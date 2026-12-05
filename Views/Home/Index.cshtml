@@ -37,7 +37,6 @@
 <div class="hero-band">
     <div class="wrap">
         <section class="home-hero" aria-labelledby="home-h1">
-            <p class="hero-greeting" data-i18n="greeting">Assalam-o-Alaikum</p>
             <p class="eyebrow" data-i18n="hero.eyebrow">@Content.Get("home", "hero.eyebrow", "Free duplicate bill checker")</p>
             <h1 id="home-h1"><span data-i18n="hero.h1.before">@Content.Get("home", "hero.h1.before", "Check your")</span> <span class="grad" data-i18n="hero.h1.highlight">@Content.Get("home", "hero.h1.highlight", "electricity bill")</span> <span data-i18n="hero.h1.after">@Content.Get("home", "hero.h1.after", "online in seconds")</span></h1>
             <p class="home-hero__lead" data-i18n="hero.lead">
@@ -51,21 +50,31 @@
             </ul>
         </section>
 
-        @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
-
         <section class="trust-strip" aria-label="At a glance">
             <div class="trust-strip__grid">
-                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "12")</strong><span>@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
-                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span>@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
-                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span>@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
-                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span>@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "12")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
+                <div class="trust-strip__cell"><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
+                <div class="trust-strip__cell"><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
             </div>
         </section>
     </div>
 </div>
 
-<section class="disco-hub band--white" aria-labelledby="disco-hub-title">
+@* Checker + companies in one row on desktop (Direction A prototype):
+   the NOTICE spans the full width above both cards; on mobile the two
+   cards stack (checker first), as before. *@
+<section class="home-split-section band--white" aria-label="Bill checker and companies">
     <div class="wrap">
+        <div class="checker-notice" role="note">
+            <b data-i18n="notice.label">NOTICE</b>
+            <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
+        </div>
+        <div class="home-split">
+            <div class="home-split__checker">
+                @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
+            </div>
+            <section class="disco-hub home-split__companies" aria-labelledby="disco-hub-title">
         <div class="section-head">
             <p class="eyebrow" data-i18n="disco.eyebrow">@Content.Get("home", "disco.eyebrow", "Your provider")</p>
             <h2 id="disco-hub-title" data-i18n="disco.heading">@Content.Get("home", "disco.heading", "Select your electricity distribution company")</h2>
@@ -75,7 +84,7 @@
             <button type="button" class="filter-chip is-on" data-filter="all" data-i18n="disco.filter.all">@Content.Get("home", "disco.filter.all", "All regions")</button>
             @foreach (var region in DiscoCatalog.Regions)
             {
-                <button type="button" class="filter-chip" data-filter="@region.Key">@Content.RegionLabel(region)</button>
+                <button type="button" class="filter-chip" data-filter="@region.Key" data-i18n="disco.filter.@region.Key.ToLowerInvariant().Replace(" ", "-")">@Content.RegionLabel(region)</button>
             }
             <button type="button" class="filter-chip" data-filter="Kashmir" data-i18n="disco.filter.kashmir">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB")</button>
         </div>
@@ -108,6 +117,8 @@
                     <a class="disco-card__check" href="@ajked.Href"><span data-i18n="disco.card.learn">@Content.Get("home", "disco.ajked.learn", "Learn more")</span> <span aria-hidden="true">&rarr;</span></a>
                 </div>
             </article>
+        </div>
+            </section>
         </div>
     </div>
 </section>

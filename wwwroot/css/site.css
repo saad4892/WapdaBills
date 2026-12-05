@@ -173,7 +173,7 @@ main { width: 100%; }
 
 .skip-link {
     position: absolute;
-    left: 12px; top: -48px;
+    left: 12px; top: -100px;
     z-index: 1000;
     padding: 10px 14px;
     background: var(--ink);
@@ -1030,6 +1030,9 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
    White cards with a monogram badge, province pill and two links.
    The region filter (site.js) still toggles .is-hidden per card. */
 .disco-hub { margin-top: var(--section); }
+/* Homepage split (base = mobile): checker above companies, stacked.
+   The desktop media query turns it into the two-column row. */
+.home-split-section { padding-top: var(--section); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
 .filter-chip {
     border: 1.5px solid var(--line);
@@ -2136,11 +2139,6 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
    (min-width: 1024px) block below = A. Same DOM, restyled by CSS.
    ========================================================================== */
 
-/* ---------- Flag strip (A only) ---------- */
-.flag-strip { display: none; }
-.flag-strip i { flex: 0 0 25%; background: #e8e8e8; }
-.flag-strip b { flex: 1; background: #01411c; }
-
 /* ---------- Language toggle ---------- */
 .lang-toggle {
     display: inline-flex;
@@ -2210,13 +2208,6 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .home-hero h1 { color: #fff; font-size: 25px; }
 .home-hero h1 .grad { color: #fff; }
 .home-hero__lead { color: #d8f3de; }
-.hero-greeting {
-    display: block;
-    margin: 20px 0 2px;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #d8f3de;
-}
 .hero-trust { display: none; }
 .hero-band--disco .page-intro {
     background: #1e9e4a;
@@ -2568,9 +2559,6 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
     }
     h1, h2, h3, .brand strong { font-family: "Public Sans", Arial, sans-serif; }
 
-    /* Flag strip */
-    .flag-strip { display: flex; height: 6px; }
-
     /* Language toggle: square on A */
     .lang-toggle { border-color: #fff; border-radius: 0; }
     .lang-toggle__btn.is-on { color: #01411c; }
@@ -2638,7 +2626,6 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
     .home-hero h1 { color: var(--ink); font-size: var(--text-display); }
     .home-hero h1 .grad { color: var(--blue); }
     .home-hero__lead { color: var(--ink-soft); }
-    .hero-greeting { display: none; }
     .hero-trust { display: flex; }
     .hero-band--disco .page-intro {
         background: transparent;
@@ -2675,6 +2662,12 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
         max-width: 768px;
     }
     .disco-check .bill-tool { margin-top: 0; }
+    /* Homepage split: checker + companies in one row (Direction A).
+       Checker ~5/12, companies table ~7/12; both start at the same top
+       edge, aligned under the full-width NOTICE. */
+    .home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+    .home-split .disco-hub { margin-top: 0; }
+    .home-split__checker .bill-tool { margin-top: 0; max-width: none; }
     .bill-tool__head h2 { font-size: 22px; }
     .bill-tool .field-label {
         font-size: 13.5px;

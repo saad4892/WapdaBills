@@ -2,7 +2,9 @@
    page. The POST still binds to LookupForm (BillController.Open) — the
    field names below (Company, Region, SearchBy, Number, Ru) are the
    controller's binding and must not change. The ViewModel only carries
-   display data. Driven by wwwroot/js/bill-checker.js (by id). *@
+   display data. Driven by wwwroot/js/bill-checker.js (by id).
+   The NOTICE bar is rendered by the calling page (homepage / DISCO
+   landing), above the checker, so it can span the full width. *@
 @model BillCheckerViewModel
 @{
     // v3 labels. The stored v2 defaults ("Check Bill", "● Live",
@@ -33,11 +35,6 @@
     Func<string, string> chipInitials = name => new string(name.Where(char.IsLetter).Take(2).ToArray());
     var ajkedName = Content.Get("home", "disco.ajked.name", "AJKED");
 }
-
-<div class="checker-notice" role="note">
-    <b data-i18n="notice.label">NOTICE</b>
-    <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
-</div>
 
 <form id="bill-form" class="bill-tool" asp-controller="Bill" asp-action="Open" method="post" novalidate
       data-msg-nocompany="@Content.Get("home", "checker.msg.nocompany", "Select a distribution company first.")"
@@ -116,7 +113,7 @@
                 <span class="nm">@ajkedName</span>
             </a>
         </div>
-        <p class="field-hint" id="company-help">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
+        <p class="field-hint" id="company-help" data-i18n="checker.company.hint">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
     </div>
 
     <div class="bill-field" id="pitc-fields">
@@ -174,7 +171,7 @@
         </button>
     </div>
 
-    <p class="hint bill-tool__hint">@Content.Get("home", "checker.hint", "Fetching a bill can take 10–20 seconds. If U does not match, R is tried automatically.")</p>
+    <p class="hint bill-tool__hint" data-i18n="checker.hint">@Content.Get("home", "checker.hint", "Fetching a bill can take 10–20 seconds. If U does not match, R is tried automatically.")</p>
 
     <div class="recent-bar" id="recent-bar" hidden>
         <p class="recent-bar__label" data-i18n="checker.recent">@Content.Get("home", "checker.recent", "Recent searches")</p>
