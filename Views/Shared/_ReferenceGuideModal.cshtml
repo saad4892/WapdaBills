@@ -5,47 +5,47 @@
 <dialog class="ref-modal" id="ref-help-modal" aria-labelledby="ref-help-title">
     <div class="ref-modal__inner">
         <header class="ref-modal__head">
-            <h2 id="ref-help-title">@Content.Get("home", "refhelp.title", "Find your reference number")</h2>
+            <h2 id="ref-help-title" data-i18n="refhelp.title">@Content.Get("home", "refhelp.title", "Find your reference number")</h2>
             <button type="button" class="drawer-close" id="ref-help-close" aria-label="Close">×</button>
         </header>
-        <p class="ref-modal__lead">@Content.Get("home", "refhelp.lead", "The three numbers sit on the paper bill itself. Match the colours below to the fields on your bill.")</p>
+        <p class="ref-modal__lead" data-i18n="refhelp.lead">@Content.Get("home", "refhelp.lead", "The three numbers sit on the paper bill itself. Match the colours below to the fields on your bill.")</p>
 
         <div class="ref-bill" role="img" aria-label="Sample electricity bill showing the reference number, U or R code, and customer ID">
             <div class="ref-bill__head">
                 <strong>Multan Electric Power Company</strong>
-                <span>Duplicate Bill</span>
+                <span data-i18n="refhelp.mock.duplicate">Duplicate Bill</span>
             </div>
             <div class="ref-bill__body">
                 <div class="ref-bill__row">
                     <div class="ref-bill__field ref-bill__field--hot-1">
                         <span class="ref-callout ref-callout--1" aria-hidden="true">1</span>
-                        <small>Reference No.</small>
+                        <small data-i18n="refhelp.mock.refno">Reference No.</small>
                         <strong>14151123456789</strong>
                     </div>
                     <div class="ref-bill__field ref-bill__field--hot-2">
                         <span class="ref-callout ref-callout--2" aria-hidden="true">2</span>
-                        <small>Code</small>
+                        <small data-i18n="refhelp.mock.code">Code</small>
                         <strong>U</strong>
                     </div>
                 </div>
                 <div class="ref-bill__row">
                     <div class="ref-bill__field ref-bill__field--hot-3">
                         <span class="ref-callout ref-callout--3" aria-hidden="true">3</span>
-                        <small>Customer ID</small>
+                        <small data-i18n="refhelp.mock.customerid">Customer ID</small>
                         <strong>1234567890</strong>
                     </div>
                     <div class="ref-bill__field">
-                        <small>Consumer Name</small>
+                        <small data-i18n="refhelp.mock.consumer">Consumer Name</small>
                         <span>As printed on the bill</span>
                     </div>
                 </div>
                 <div class="ref-bill__row">
                     <div class="ref-bill__field">
-                        <small>Billing Month</small>
+                        <small data-i18n="refhelp.mock.billmonth">Billing Month</small>
                         <span>Dec 2026</span>
                     </div>
                     <div class="ref-bill__field">
-                        <small>Amount Payable</small>
+                        <small data-i18n="refhelp.mock.amount">Amount Payable</small>
                         <span>Shown on the duplicate bill</span>
                     </div>
                 </div>
@@ -55,21 +55,21 @@
         <ol class="ref-legend">
             <li>
                 <span class="ref-callout ref-callout--1" aria-hidden="true">1</span>
-                <span><strong>@Content.Get("home", "refhelp.step1.title", "14 digits")</strong> — @Content.Get("home", "refhelp.step1.text", "Top left of the paper bill. Do not type the U or R letter into the number box.")</span>
+                <span><strong data-i18n="refhelp.step1.title">@Content.Get("home", "refhelp.step1.title", "14 digits")</strong> — @Content.Get("home", "refhelp.step1.text", "Top left of the paper bill. Do not type the U or R letter into the number box.")</span>
             </li>
             <li>
                 <span class="ref-callout ref-callout--2" aria-hidden="true">2</span>
-                <span><strong>@Content.Get("home", "refhelp.step2.title", "U or R")</strong> — @Content.Get("home", "refhelp.step2.text", "Select the letter printed after the digits. If unclear, leave U selected.")</span>
+                <span><strong data-i18n="refhelp.step2.title">@Content.Get("home", "refhelp.step2.title", "U or R")</strong> — @Content.Get("home", "refhelp.step2.text", "Select the letter printed after the digits. If unclear, leave U selected.")</span>
             </li>
             <li>
                 <span class="ref-callout ref-callout--3" aria-hidden="true">3</span>
-                <span><strong>@Content.Get("home", "refhelp.step3.title", "Consumer ID")</strong> — @Content.Get("home", "refhelp.step3.text", "If you only have the shorter customer ID, enter those digits instead.")</span>
+                <span><strong data-i18n="refhelp.step3.title">@Content.Get("home", "refhelp.step3.title", "Consumer ID")</strong> — @Content.Get("home", "refhelp.step3.text", "If you only have the shorter customer ID, enter those digits instead.")</span>
             </li>
         </ol>
 
         <div class="actions">
-            <a class="btn btn-gold" href="/how-to-check-bill">@Content.Get("home", "refhelp.cta.guide", "Full guide")</a>
-            <button type="button" class="btn btn-ghost" id="ref-help-dismiss">@Content.Get("home", "refhelp.cta.dismiss", "Got it")</button>
+            <a class="btn btn-gold" href="/how-to-check-bill" data-i18n="refhelp.cta.guide">@Content.Get("home", "refhelp.cta.guide", "Full guide")</a>
+            <button type="button" class="btn btn-ghost" id="ref-help-dismiss" data-i18n="refhelp.cta.dismiss">@Content.Get("home", "refhelp.cta.dismiss", "Got it")</button>
         </div>
     </div>
 </dialog>

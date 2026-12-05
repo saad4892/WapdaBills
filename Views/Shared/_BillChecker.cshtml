@@ -24,24 +24,22 @@
         checkingLabel = "Fetching live bill (10–20s)...";
     }
 
-    var tabCodes = new[] { "mepco", "lesco", "iesco", "fesco", "gepco", "pesco", "qesco" };
     var refDigits = new string((Model.ReferenceNumber ?? "").Where(char.IsDigit).ToArray()).Length;
     var numberPlaceholder = Model.SearchType == BillSearchType.CustomerId
         ? Content.Get("home", "checker.number.placeholder.appno", "1234567890")
         : Content.Get("home", "checker.number.placeholder.refno", "14151123456789");
+    // Chip initials: first two letters of the short name (skips the "-"
+    // in "K-Electric", so KE renders "KE", not "K-").
+    Func<string, string> chipInitials = name => new string(name.Where(char.IsLetter).Take(2).ToArray());
+    var ajkedName = Content.Get("home", "disco.ajked.name", "AJKED");
 }
 
-<nav class="disco-tabs" aria-label="@Content.Get("home", "checker.tabs.label", "Switch distribution company")">
-    @foreach (var code in tabCodes)
-    {
-        var tabCompany = DiscoCatalog.Find(code)!;
-        var tab = SiteNav.DiscoLandings.First(x => x.CompanyCode == code);
-        var isOn = string.Equals(Model.Company, code, StringComparison.OrdinalIgnoreCase);
-        <a class="disco-tab @(isOn ? "is-on" : null)" href="@tab.Href" aria-current="@(isOn ? "page" : null)">@Content.DiscoShortName(tabCompany)</a>
-    }
-</nav>
+<div class="checker-notice" role="note">
+    <b data-i18n="notice.label">NOTICE</b>
+    <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
+</div>
 
-<form id="bill-form" class="bill-tool max-w-3xl mx-auto bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200" asp-controller="Bill" asp-action="Open" method="post" novalidate
+<form id="bill-form" class="bill-tool" asp-controller="Bill" asp-action="Open" method="post" novalidate
       data-msg-nocompany="@Content.Get("home", "checker.msg.nocompany", "Select a distribution company first.")"
       data-msg-shortid="@Content.Get("home", "checker.msg.shortid", "Enter a customer ID (at least 8 digits).")"
       data-msg-shortref="@Content.Get("home", "checker.msg.shortref", "Enter the 14-digit reference number.")"
@@ -55,8 +53,8 @@
 
     <div class="bill-tool__head">
         <div>
-            <h2>@Content.Get("home", "checker.heading", "Check your bill")</h2>
-            <p>@Content.Get("home", "checker.intro", "Pick your distribution company, enter the number from your bill, and see the live duplicate.")</p>
+            <h2 data-i18n="checker.heading">@Content.Get("home", "checker.heading", "Check your bill")</h2>
+            <p data-i18n="checker.intro">@Content.Get("home", "checker.intro", "Pick your distribution company, enter the number from your bill, and see the live duplicate.")</p>
         </div>
         <span class="pill pill--green">@liveLabel</span>
     </div>
@@ -70,19 +68,21 @@
         <div class="segmented" id="search-mode-toggle" role="group" aria-label="@Content.Get("home", "checker.mode.label", "Search by")">
             <button type="button" class="segmented-btn @(Model.SearchType == BillSearchType.ReferenceNo ? "is-on" : null)"
                     data-search-type="ReferenceNo"
+                    data-i18n="checker.mode.refno"
                     aria-pressed="@(Model.SearchType == BillSearchType.ReferenceNo ? "true" : "false")">@Content.Get("home", "checker.mode.refno", "14-Digit Reference Number")</button>
             <button type="button" class="segmented-btn @(Model.SearchType == BillSearchType.CustomerId ? "is-on" : null)"
                     data-search-type="CustomerId"
+                    data-i18n="checker.mode.customerid"
                     aria-pressed="@(Model.SearchType == BillSearchType.CustomerId ? "true" : "false")">@Content.Get("home", "checker.mode.customerid", "10-Digit Customer ID")</button>
         </div>
     </div>
 
     <div class="bill-field">
-        <label class="field-label" for="Company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
+        <label class="field-label" for="Company" data-i18n="checker.label.company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
         <select class="bill-select" id="Company" name="Company" required
                 data-company-select
                 aria-describedby="company-help">
-            <option value="">@Content.Get("home", "checker.company.placeholder", "Select provider")</option>
+            <option value="" data-i18n="checker.company.placeholder">@Content.Get("home", "checker.company.placeholder", "Select provider")</option>
             @foreach (var company in DiscoCatalog.All)
             {
                 var isSelected = string.Equals(Model.Company, company.Code, StringComparison.OrdinalIgnoreCase);
@@ -95,16 +95,37 @@
                 </option>
             }
         </select>
+        @* Mobile (<1024px) company chips, server-rendered from
+           DiscoCatalog.All so they stay in sync with the catalog.
+           The select above stays the binding source of truth; chips
+           drive it via JS. AJKED is not in the catalog and has no
+           checker, so its chip links to the /ajked-bill landing page
+           instead of selecting anything. Hidden on desktop via CSS. *@
+        <div class="disco-chips" role="group" aria-label="@Content.Get("home", "checker.label.company", "Distribution company")">
+            @foreach (var company in DiscoCatalog.All)
+            {
+                var shortName = Content.DiscoShortName(company);
+                var chipOn = string.Equals(Model.Company, company.Code, StringComparison.OrdinalIgnoreCase);
+                <button type="button" class="disco-chip @(chipOn ? "on" : null)" data-disco="@company.Code" aria-pressed="@(chipOn ? "true" : "false")">
+                    <span class="ini" aria-hidden="true">@chipInitials(shortName)</span>
+                    <span class="nm">@shortName</span>
+                </button>
+            }
+            <a class="disco-chip disco-chip--link" href="/ajked-bill">
+                <span class="ini" aria-hidden="true">@chipInitials(ajkedName)</span>
+                <span class="nm">@ajkedName</span>
+            </a>
+        </div>
         <p class="field-hint" id="company-help">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
     </div>
 
     <div class="bill-field" id="pitc-fields">
         <div class="number-label-row">
-            <label class="field-label" for="Number">@Content.Get("home", "checker.label.number", "Reference number or consumer ID")</label>
-            <button type="button" class="try-sample" id="try-sample">@Content.Get("home", "checker.trySample", "Try Sample")</button>
+            <label class="field-label" for="Number" data-i18n="checker.label.number">@Content.Get("home", "checker.label.number", "Reference number or consumer ID")</label>
+            <button type="button" class="try-sample" id="try-sample" data-i18n="checker.trySample">@Content.Get("home", "checker.trySample", "Try Sample")</button>
         </div>
         <div class="number-wrap">
-            <input class="number bill-number"
+            <input class="number bill-number num"
                    id="Number"
                    name="Number"
                    value="@Model.ReferenceNumber"
@@ -122,16 +143,17 @@
 
     <div class="pitc-meta bill-field" id="pitc-meta">
         <div class="ru-pills" id="ru-row" role="radiogroup" aria-label="@Content.Get("home", "checker.code.label", "Code")" @(Model.SearchType == BillSearchType.CustomerId ? "hidden" : null)>
-            <span class="ru-pills__label">@Content.Get("home", "checker.code.label", "Code")</span>
-            <label><input type="radio" name="Ru" value="" checked="@(Model.RuValue != "R")" /> U — Urban</label>
-            <label><input type="radio" name="Ru" value="R" checked="@(Model.RuValue == "R")" /> R — Rural</label>
+            <span class="ru-pills__label" data-i18n="checker.code.label">@Content.Get("home", "checker.code.label", "Code")</span>
+            <label><input type="radio" name="Ru" value="" checked="@(Model.RuValue != "R")" /> <span data-i18n="checker.code.urban">U — Urban</span></label>
+            <label><input type="radio" name="Ru" value="R" checked="@(Model.RuValue == "R")" /> <span data-i18n="checker.code.rural">R — Rural</span></label>
         </div>
         <button type="button"
                 class="text-link"
                 id="ref-help-open"
                 aria-haspopup="dialog"
                 aria-controls="ref-help-modal"
-                aria-describedby="number-help">
+                aria-describedby="number-help"
+                data-i18n="checker.refhelp.link">
             @Content.Get("home", "checker.refhelp.link", "Where can I find my reference number?")
         </button>
     </div>
@@ -139,23 +161,24 @@
     <div id="ke-note" class="ke-note" hidden>
         <h2>@Content.Get("home", "checker.ke.title", "K-Electric uses a separate system")</h2>
         <p>@Content.Get("home", "checker.ke.body", "Karachi bills are not on the WAPDA or PITC portal. Use the 13-digit account number on the official K-Electric site.")</p>
-        <a class="btn btn-dark" href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener">@Content.Get("home", "checker.ke.cta", "Open K-Electric bills")</a>
+        <a class="btn btn-dark" href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener" data-i18n="checker.ke.cta">@Content.Get("home", "checker.ke.cta", "Open K-Electric bills")</a>
     </div>
 
     <div class="bill-action">
-        <label class="checker-save" for="save-ref">
+        <label class="checker-save" for="save-ref" data-i18n="checker.save">
             <input type="checkbox" id="save-ref" />
             @Content.Get("home", "checker.save", "Save reference number on this device")
         </label>
         <button class="btn btn-gold bill-submit bill-submit--full" id="open-bill" type="submit">
-            <span id="submit-label">@submitLabel</span>
+            <span id="submit-label" data-i18n="checker.submit">@submitLabel</span>
         </button>
     </div>
 
     <p class="hint bill-tool__hint">@Content.Get("home", "checker.hint", "Fetching a bill can take 10–20 seconds. If U does not match, R is tried automatically.")</p>
 
     <div class="recent-bar" id="recent-bar" hidden>
-        <p class="recent-bar__label">@Content.Get("home", "checker.recent", "Recent searches")</p>
+        <p class="recent-bar__label" data-i18n="checker.recent">@Content.Get("home", "checker.recent", "Recent searches")</p>
         <div class="recent-chips" id="recent-chips"></div>
+        <p class="recent-empty" id="recent-empty" hidden data-i18n="checker.recent.empty">No recent searches yet.</p>
     </div>
 </form>

@@ -8,7 +8,7 @@
     <p class="eyebrow">@Content.Get("guides", "guides.detail.eyebrow", "Guide")</p>
     <h1>@Model.Title</h1>
     <div class="article-meta-row">
-        <span class="pill pill--blue">@Model.PublishedAt.ToString("d MMMM yyyy")</span>
+        <span class="pill pill--blue num">@Model.PublishedAt.ToString("d MMMM yyyy")</span>
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {

@@ -1,0 +1,83 @@
+{
+  "phase": "2",
+  "checks": [
+    {
+      "name": "result-1440: Nafeesa Khatoon Siddiqui",
+      "ok": true,
+      "detail": "Skip to content\niWAPDA Bills\nPakistan electricity lookup\nEN\nاردو\nHOME\nDISCOS\nBY REGION\nCALCULATORS & UTILITIES\nGUIDES & SUPPORT\nCheck bill\n→\n← New search\nPrint bill\n\nLESCO · BILL FOUND\n\nNafeesa Khatoo"
+    },
+    {
+      "name": "result-1440: Rs 1,784",
+      "ok": true,
+      "detail": "Skip to content\niWAPDA Bills\nPakistan electricity lookup\nEN\nاردو\nHOME\nDISCOS\nBY REGION\nCALCULATORS & UTILITIES\nGUIDES & SUPPORT\nCheck bill\n→\n← New search\nPrint bill\n\nLESCO · BILL FOUND\n\nNafeesa Khatoo"
+    },
+    {
+      "name": "result-1440: due 25 Nov",
+      "ok": false,
+      "detail": "Skip to content\niWAPDA Bills\nPakistan electricity lookup\nEN\nاردو\nHOME\nDISCOS\nBY REGION\nCALCULATORS & UTILITIES\nGUIDES & SUPPORT\nCheck bill\n→\n← New search\nPrint bill\n\nLESCO · BILL FOUND\n\nNafeesa Khatoo"
+    },
+    {
+      "name": "result-1440: 19 units",
+      "ok": false,
+      "detail": "Skip to content\niWAPDA Bills\nPakistan electricity lookup\nEN\nاردو\nHOME\nDISCOS\nBY REGION\nCALCULATORS & UTILITIES\nGUIDES & SUPPORT\nCheck bill\n→\n← New search\nPrint bill\n\nLESCO · BILL FOUND\n\nNafeesa Khatoo"
+    },
+    {
+      "name": "result-1440: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=1425"
+    },
+    {
+      "name": "result-390: bill name present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result-390: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=390"
+    },
+    {
+      "name": "result-390: receipt styling present",
+      "ok": true,
+      "detail": "receipt-foot,receipt-zigzag"
+    },
+    {
+      "name": "mepco result path responds (200, bill-or-honest-error page)",
+      "ok": true,
+      "detail": "status=200"
+    }
+  ],
+  "shots": [
+    "result-1440-full.png",
+    "result-390-full.png"
+  ],
+  "consoleErrors": [],
+  "exceptions": [
+    "Uncaught ReferenceError: JsBarcode is not defined\n    at http://127.0.0.1:5022/Bill/Document?company=lesco&number=04115111184500&by=refno:825:29",
+    "Uncaught ReferenceError: JsBarcode is not defined\n    at http://127.0.0.1:5022/Bill/Document?company=lesco&number=04115111184500&by=refno:825:29"
+  ],
+  "failedRequests": [
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Image",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Image",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet"
+  ],
+  "passed": 7,
+  "failed": 2
+}

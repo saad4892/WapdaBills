@@ -11,8 +11,8 @@
         <h1>@Content.Get("bill", "missing.heading", "This bill could not be opened.")</h1>
         <p>@(ViewData["Message"] as string ?? Content.Get("bill", "missing.body", "Check the reference number or company and try again."))</p>
         <div class="actions">
-            <a class="btn btn-gold" asp-controller="Home" asp-action="Index">@Content.Get("bill", "missing.back", "Back to search →")</a>
-            <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
+            <a class="btn btn-gold" asp-controller="Home" asp-action="Index" data-i18n="missing.back">@Content.Get("bill", "missing.back", "Back to search →")</a>
+            <a class="btn btn-ghost" href="/how-to-check-bill" data-i18n="result.action.findref">@Content.Get("brand", "common.findref", "Find reference number")</a>
         </div>
     </div>
 

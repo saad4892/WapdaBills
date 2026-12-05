@@ -37,16 +37,17 @@
 <div class="hero-band">
     <div class="wrap">
         <section class="home-hero" aria-labelledby="home-h1">
-            <p class="eyebrow">@Content.Get("home", "hero.eyebrow", "Free duplicate bill checker")</p>
-            <h1 id="home-h1">@Content.Get("home", "hero.h1.before", "Check your") <span class="grad">@Content.Get("home", "hero.h1.highlight", "electricity bill")</span> @Content.Get("home", "hero.h1.after", "online in seconds")</h1>
-            <p class="home-hero__lead">
+            <p class="hero-greeting" data-i18n="greeting">Assalam-o-Alaikum</p>
+            <p class="eyebrow" data-i18n="hero.eyebrow">@Content.Get("home", "hero.eyebrow", "Free duplicate bill checker")</p>
+            <h1 id="home-h1"><span data-i18n="hero.h1.before">@Content.Get("home", "hero.h1.before", "Check your")</span> <span class="grad" data-i18n="hero.h1.highlight">@Content.Get("home", "hero.h1.highlight", "electricity bill")</span> <span data-i18n="hero.h1.after">@Content.Get("home", "hero.h1.after", "online in seconds")</span></h1>
+            <p class="home-hero__lead" data-i18n="hero.lead">
                 @Content.Get("home", "hero.lead", "Fast, free, live duplicate bills for LESCO, MEPCO, IESCO, K-Electric, FESCO, PESCO, GEPCO, HESCO, SEPCO, and QESCO — plus HAZECO and TESCO.")
             </p>
             <ul class="hero-trust">
-                <li>@Content.Get("home", "hero.trust.1", "Live data from PITC")</li>
-                <li>@Content.Get("home", "hero.trust.2", "Free, forever")</li>
-                <li>@Content.Get("home", "hero.trust.3", "No account needed")</li>
-                <li>@Content.Get("home", "hero.trust.4", "All 12 DISCOs")</li>
+                <li data-i18n="hero.trust.1">@Content.Get("home", "hero.trust.1", "Live data from PITC")</li>
+                <li data-i18n="hero.trust.2">@Content.Get("home", "hero.trust.2", "Free, forever")</li>
+                <li data-i18n="hero.trust.3">@Content.Get("home", "hero.trust.3", "No account needed")</li>
+                <li data-i18n="hero.trust.4">@Content.Get("home", "hero.trust.4", "All 12 DISCOs")</li>
             </ul>
         </section>
 
@@ -54,10 +55,10 @@
 
         <section class="trust-strip" aria-label="At a glance">
             <div class="trust-strip__grid">
-                <div class="trust-strip__cell"><strong>@Content.Get("home", "trust.1.value", "12")</strong><span>@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
-                <div class="trust-strip__cell"><strong>@Content.Get("home", "trust.2.value", "5")</strong><span>@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
-                <div class="trust-strip__cell"><strong>@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span>@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
-                <div class="trust-strip__cell"><strong>@Content.Get("home", "trust.4.value", "Rs 0")</strong><span>@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "12")</strong><span>@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span>@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span>@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span>@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
             </div>
         </section>
     </div>
@@ -66,17 +67,24 @@
 <section class="disco-hub band--white" aria-labelledby="disco-hub-title">
     <div class="wrap">
         <div class="section-head">
-            <p class="eyebrow">@Content.Get("home", "disco.eyebrow", "Your provider")</p>
-            <h2 id="disco-hub-title">@Content.Get("home", "disco.heading", "Select your electricity distribution company")</h2>
-            <p class="section-lead">@Content.Get("home", "disco.lead", "Every bill names its company. Pick yours below — or filter by region first.")</p>
+            <p class="eyebrow" data-i18n="disco.eyebrow">@Content.Get("home", "disco.eyebrow", "Your provider")</p>
+            <h2 id="disco-hub-title" data-i18n="disco.heading">@Content.Get("home", "disco.heading", "Select your electricity distribution company")</h2>
+            <p class="section-lead" data-i18n="disco.lead">@Content.Get("home", "disco.lead", "Every bill names its company. Pick yours below — or filter by region first.")</p>
         </div>
         <div class="filter-row" role="group" aria-label="Filter companies by region">
-            <button type="button" class="filter-chip is-on" data-filter="all">@Content.Get("home", "disco.filter.all", "All regions")</button>
+            <button type="button" class="filter-chip is-on" data-filter="all" data-i18n="disco.filter.all">@Content.Get("home", "disco.filter.all", "All regions")</button>
             @foreach (var region in DiscoCatalog.Regions)
             {
                 <button type="button" class="filter-chip" data-filter="@region.Key">@Content.RegionLabel(region)</button>
             }
-            <button type="button" class="filter-chip" data-filter="Kashmir">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB")</button>
+            <button type="button" class="filter-chip" data-filter="Kashmir" data-i18n="disco.filter.kashmir">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB")</button>
+        </div>
+        @* Desktop (≥1024px) companies table header. The cards below are
+           laid out as table rows by CSS at that width; this is the
+           "Company | Coverage Area" header row for them. *@
+        <div class="disco-table-head" aria-hidden="true">
+            <span data-i18n="table.company">Company</span>
+            <span data-i18n="table.coverage">Coverage Area</span>
         </div>
         <div class="disco-hub__grid" id="disco-grid">
             @foreach (var company in DiscoCatalog.All)
@@ -97,7 +105,7 @@
                 </a>
                 <span class="disco-card__region">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB").ToUpperInvariant()</span>
                 <div class="disco-card__foot">
-                    <a class="disco-card__check" href="@ajked.Href">@Content.Get("home", "disco.ajked.learn", "Learn more") <span aria-hidden="true">&rarr;</span></a>
+                    <a class="disco-card__check" href="@ajked.Href"><span data-i18n="disco.card.learn">@Content.Get("home", "disco.ajked.learn", "Learn more")</span> <span aria-hidden="true">&rarr;</span></a>
                 </div>
             </article>
         </div>

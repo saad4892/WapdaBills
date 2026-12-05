@@ -1,0 +1,249 @@
+{
+  "phase": "1",
+  "checks": [
+    {
+      "name": "home-1440 status 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollWidth=1425"
+    },
+    {
+      "name": "desktop: tab bar hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: primary nav visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 13 disco chips",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: KE chip present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: AJKED link-chip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 13 disco cards",
+      "ok": true,
+      "detail": "count=13"
+    },
+    {
+      "name": "desktop: notice present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: toggle present (2 buttons)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: table-head present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lesco-1440: no overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lesco-1440: LESCO chip active",
+      "ok": true,
+      "detail": "disco-chip on"
+    },
+    {
+      "name": "mobile-390: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollWidth=390"
+    },
+    {
+      "name": "mobile-390: tab bar visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-390: tab bar fixed at bottom",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-390: 3 tabs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-390: primary nav hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-390: greeting visible",
+      "ok": true,
+      "detail": "Assalam-o-Alaikum"
+    },
+    {
+      "name": "mobile-390: 13 chips",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: Bills tab scrolls to checker",
+      "ok": true,
+      "detail": "top=-0.4375"
+    },
+    {
+      "name": "mobile: History tab expands recents",
+      "ok": true,
+      "detail": "recent-bar / block"
+    },
+    {
+      "name": "ur: html dir=rtl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ur: html lang=ur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ur: localStorage saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ur: tab Home = ہوم",
+      "ok": true,
+      "detail": "ہوم"
+    },
+    {
+      "name": "ur: checker heading Urdu",
+      "ok": true,
+      "detail": "اپنا بل چیک کریں"
+    },
+    {
+      "name": "en-back: html dir=ltr",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "en-back: tab Home = Home",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lesco-390: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=390"
+    },
+    {
+      "name": "width-768: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=761"
+    },
+    {
+      "name": "width-768: tabbar visible",
+      "ok": true,
+      "detail": "display=flex"
+    },
+    {
+      "name": "width-800: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=793"
+    },
+    {
+      "name": "width-800: tabbar visible",
+      "ok": true,
+      "detail": "display=flex"
+    },
+    {
+      "name": "width-900: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=893"
+    },
+    {
+      "name": "width-900: tabbar visible",
+      "ok": true,
+      "detail": "display=flex"
+    },
+    {
+      "name": "width-1023: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=1016"
+    },
+    {
+      "name": "width-1023: tabbar visible",
+      "ok": true,
+      "detail": "display=flex"
+    },
+    {
+      "name": "width-1024: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=1009"
+    },
+    {
+      "name": "width-1024: tabbar hidden",
+      "ok": true,
+      "detail": "display=none"
+    },
+    {
+      "name": "width-1280: no overflow",
+      "ok": true,
+      "detail": "scrollWidth=1265"
+    },
+    {
+      "name": "width-1280: tabbar hidden",
+      "ok": true,
+      "detail": "display=none"
+    }
+  ],
+  "shots": [
+    "home-1440-full.png",
+    "lesco-1440-full.png",
+    "home-390-full.png",
+    "home-390-history.png",
+    "home-390-ur.png",
+    "lesco-390-full.png"
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "failedRequests": [
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Stylesheet",
+    "net::ERR_TUNNEL_CONNECTION_FAILED Script"
+  ],
+  "passed": 42,
+  "failed": 0
+}

@@ -27,6 +27,9 @@
     const recentChips = document.getElementById("recent-chips");
     const toggle = document.getElementById("search-mode-toggle");
     const toggleBtns = toggle ? Array.from(toggle.querySelectorAll("[data-search-type]")) : [];
+    const chips = Array.from(document.querySelectorAll(".disco-chip[data-disco]"));
+    const recentEmpty = document.getElementById("recent-empty");
+    let recentOpened = false;
 
     const modal = document.getElementById("ref-help-modal");
     const openHelp = document.getElementById("ref-help-open");
@@ -160,7 +163,43 @@
             const keLabel = form.dataset.labelKe || "Open K-Electric";
             submitLabel.textContent = !code || isPitc ? checkLabel : keLabel;
         }
+        syncChips();
     }
+
+    /* Mobile chips mirror the hidden <select>: tapping a chip selects the
+       company and dispatches `change`, so syncCompany() stays the single
+       behavior owner (KE note, placeholders, maxlength, submit label). */
+    function syncChips() {
+        if (!companySelect || chips.length === 0) {
+            return;
+        }
+        const code = (companySelect.value || "").toLowerCase();
+        chips.forEach((chip) => {
+            const on = chip.dataset.disco.toLowerCase() === code;
+            chip.classList.toggle("on", on);
+            chip.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+    }
+
+    chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+            if (!companySelect) {
+                return;
+            }
+            const match = Array.from(companySelect.options).find(
+                (opt) => opt.value.toLowerCase() === chip.dataset.disco.toLowerCase()
+            );
+            if (!match) {
+                return;
+            }
+            companySelect.value = match.value;
+            companySelect.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    });
+
+    /* Re-read the (possibly translated) dataset labels when the language
+       changes — i18n.js swaps form.dataset.* before dispatching. */
+    window.addEventListener("iwapda:lang-changed", syncCompany);
 
     if (companySelect) {
         companySelect.addEventListener("change", syncCompany);
@@ -226,10 +265,22 @@
         const entries = loadRecent();
         recentChips.innerHTML = "";
         if (entries.length === 0) {
-            recentBar.hidden = true;
+            /* No recents: stay hidden unless the History tab explicitly
+               opened the bar — then show the label + empty state. */
+            if (recentOpened) {
+                recentBar.hidden = false;
+                if (recentEmpty) {
+                    recentEmpty.hidden = false;
+                }
+            } else {
+                recentBar.hidden = true;
+            }
             return;
         }
         recentBar.hidden = false;
+        if (recentEmpty) {
+            recentEmpty.hidden = true;
+        }
         entries.forEach((entry, index) => {
             const chip = document.createElement("button");
             chip.type = "button";
@@ -407,7 +458,23 @@
         });
     }
 
-    /* -- Deep links (?company= & ?region=, #bill-form) ---------------------- */
+    /* -- History tab (mobile tab bar): scroll to the checker and expand
+       the recent-searches bar. There is no /history route by design. -- */
+
+    function openRecent() {
+        recentOpened = true;
+        renderRecent();
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    window.addEventListener("iwapda:open-recent", openRecent);
+    window.addEventListener("hashchange", () => {
+        if (window.location.hash === "#history") {
+            openRecent();
+        }
+    });
+
+    /* -- Deep links (?company= & ?region=, #bill-form, #history) ---------- */
 
     (() => {
         const params = new URLSearchParams(window.location.search);
@@ -427,6 +494,9 @@
         if (window.location.hash === "#bill-form" || company) {
             form.scrollIntoView({ behavior: "smooth", block: "start" });
         }
+        if (window.location.hash === "#history") {
+            openRecent();
+        }
     })();
 
     syncCompany();
@@ -436,3 +506,16 @@
     }
     renderRecent();
 })();
+
+/* History tab clicks (mobile tab bar, rendered by _Layout on every page).
+   On a page that already has the checker, intercept and expand recents
+   in place; on other pages the link's href (/#history) navigates home,
+   where the checker above handles the #history hash. */
+document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-open-recent]");
+    if (!link || !document.getElementById("bill-form")) {
+        return;
+    }
+    event.preventDefault();
+    window.dispatchEvent(new CustomEvent("iwapda:open-recent"));
+});

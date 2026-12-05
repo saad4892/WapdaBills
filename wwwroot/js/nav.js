@@ -37,7 +37,18 @@
     }
 
     function isDesktop() {
-        return window.matchMedia("(min-width: 961px)").matches;
+        return window.matchMedia("(min-width: 1024px)").matches;
+    }
+
+    /* Drawer toggle aria-label follows the EN/UR toggle (i18n.js owns
+       the dictionary; fall back to English when it is unavailable). */
+    function toggleLabel(open) {
+        const key = open ? "nav.close" : "nav.open";
+        const fallback = open ? "Close menu" : "Open menu";
+        if (window.IWapdaI18n && document.documentElement.lang === "ur") {
+            return window.IWapdaI18n.ur(key) || fallback;
+        }
+        return fallback;
     }
 
     navItems.forEach(function (item) {
@@ -118,7 +129,7 @@
             drawer.classList.add("is-open");
         });
         toggle.setAttribute("aria-expanded", "true");
-        toggle.setAttribute("aria-label", "Close menu");
+        toggle.setAttribute("aria-label", toggleLabel(true));
         document.body.classList.add("nav-open");
         const first = focusables(drawer)[0] || closeBtn;
         if (first) first.focus();
@@ -128,7 +139,7 @@
         if (!drawer || !toggle || !backdrop) return;
         drawer.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Open menu");
+        toggle.setAttribute("aria-label", toggleLabel(false));
         document.body.classList.remove("nav-open");
         setTimeout(function () {
             if (!drawer.classList.contains("is-open")) {

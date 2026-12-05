@@ -11,97 +11,107 @@
     bool IsMenuActive(NavGroup menu) => menu.Links.Any(link => IsActive(link.Href));
 }
 
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" data-i18n="skip.link">Skip to content</a>
 
 <header class="site-header" id="site-header">
     <div class="site-header__inner">
         <a class="brand" asp-controller="Home" asp-action="Index" title="@Content.Get("brand", "title.attr", "iWAPDA Bills — Pakistan electricity bill checker")">
             <span class="mark" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-                    <path fill="#ffffff" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
-                    <path fill="#f59e0b" d="M18 14l-2.6 4.4h2l-1 3.6 3.4-4.6h-2.1l.3-3.4z"/>
+                    <path fill="currentColor" d="M13 2 3.8 13.6h7.1L10 22l10.2-12.2h-7.2L13 2z"/>
                 </svg>
             </span>
             <span>
-                <strong>@Content.Get("brand", "name", "iWAPDA Bills")</strong>
-                <small>@Content.Get("brand", "tagline", "Pakistan electricity lookup")</small>
+                <strong data-i18n="brand.name">@Content.Get("brand", "name", "iWAPDA Bills")</strong>
+                <small data-i18n="brand.tagline">@Content.Get("brand", "tagline", "Pakistan electricity lookup")</small>
             </span>
         </a>
+
+        <div class="lang-toggle" role="group" aria-label="Language / زبان">
+            <button type="button" class="lang-toggle__btn is-on" data-setlang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-toggle__btn" data-setlang="ur" aria-pressed="false">اردو</button>
+        </div>
 
         <button type="button"
                 class="nav-toggle"
                 id="nav-toggle"
                 aria-expanded="false"
                 aria-controls="mobile-drawer"
-                aria-label="Open menu">
+                aria-label="Open menu"
+                data-i18n-aria="nav.open">
             <span class="nav-toggle__bars" aria-hidden="true">
                 <span></span><span></span><span></span>
             </span>
         </button>
+    </div>
 
-        <nav class="primary-nav" id="primary-nav" aria-label="Primary">
-            <a class="primary-nav__link @(IsActive("/") ? "is-on" : null)" href="/">@Content.Get("brand", "nav.home", "Home")</a>
+    <div class="site-nav-bar">
+        <div class="site-nav-bar__inner">
+            <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+                <a class="primary-nav__link @(IsActive("/") ? "is-on" : null)" href="/" data-i18n="nav.home">@Content.Get("brand", "nav.home", "Home")</a>
 
-            @foreach (var menu in SiteNav.PrimaryMenus)
-            {
-                var panelId = "menu-" + menu.Id;
-                <div class="nav-item @(menu.Mega ? "nav-item--mega" : null)" data-nav-item>
-                    <button type="button"
-                            class="nav-trigger @(IsMenuActive(menu) ? "is-on" : null)"
-                            id="trigger-@menu.Id"
-                            aria-expanded="false"
-                            aria-haspopup="true"
-                            aria-controls="@panelId">
-                        @Content.MenuLabel(menu)
-                        <span class="nav-caret" aria-hidden="true"></span>
-                    </button>
-                    <div class="nav-panel @(menu.Mega ? "nav-panel--mega" : null)"
-                         id="@panelId"
-                         role="region"
-                         aria-labelledby="trigger-@menu.Id"
-                         hidden>
-                        @if (menu.Mega)
-                        {
-                            <ul class="mega-grid">
-                                @foreach (var item in menu.Links)
-                                {
-                                    <li>
-                                        <a href="@item.Href" class="mega-link @(IsActive(item.Href) ? "is-on" : null)">
-                                            <strong>@Content.NavTitle(item)</strong>
-                                            @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
-                                            {
-                                                <span>@Content.NavDescription(item)</span>
-                                            }
-                                        </a>
-                                    </li>
-                                }
-                            </ul>
-                        }
-                        else
-                        {
-                            <ul class="dropdown-list">
-                                @foreach (var item in menu.Links)
-                                {
-                                    <li>
-                                        <a href="@item.Href" class="@(IsActive(item.Href) ? "is-on" : null)">
-                                            <strong>@Content.NavTitle(item)</strong>
-                                            @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
-                                            {
-                                                <span>@Content.NavDescription(item)</span>
-                                            }
-                                        </a>
-                                    </li>
-                                }
-                            </ul>
-                        }
+                @foreach (var menu in SiteNav.PrimaryMenus)
+                {
+                    var panelId = "menu-" + menu.Id;
+                    <div class="nav-item @(menu.Mega ? "nav-item--mega" : null)" data-nav-item>
+                        <button type="button"
+                                class="nav-trigger @(IsMenuActive(menu) ? "is-on" : null)"
+                                id="trigger-@menu.Id"
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                                aria-controls="@panelId"
+                                data-i18n="nav.menu.@menu.Id">
+                            @Content.MenuLabel(menu)
+                            <span class="nav-caret" aria-hidden="true"></span>
+                        </button>
+                        <div class="nav-panel @(menu.Mega ? "nav-panel--mega" : null)"
+                             id="@panelId"
+                             role="region"
+                             aria-labelledby="trigger-@menu.Id"
+                             hidden>
+                            @if (menu.Mega)
+                            {
+                                <ul class="mega-grid">
+                                    @foreach (var item in menu.Links)
+                                    {
+                                        <li>
+                                            <a href="@item.Href" class="mega-link @(IsActive(item.Href) ? "is-on" : null)">
+                                                <strong>@Content.NavTitle(item)</strong>
+                                                @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
+                                                {
+                                                    <span>@Content.NavDescription(item)</span>
+                                                }
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <ul class="dropdown-list">
+                                    @foreach (var item in menu.Links)
+                                    {
+                                        <li>
+                                            <a href="@item.Href" class="@(IsActive(item.Href) ? "is-on" : null)">
+                                                <strong>@Content.NavTitle(item)</strong>
+                                                @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
+                                                {
+                                                    <span>@Content.NavDescription(item)</span>
+                                                }
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
                     </div>
-                </div>
-            }
-        </nav>
+                }
+            </nav>
 
-        <span class="header-cta">
-            <a class="btn btn-gold" href="@ctaHref">@Content.Get("brand", "nav.cta", "Check bill") <span class="arr" aria-hidden="true">&rarr;</span></a>
-        </span>
+            <span class="header-cta">
+                <a class="btn btn-gold" href="@ctaHref"><span data-i18n="nav.cta">@Content.Get("brand", "nav.cta", "Check bill")</span> <span class="arr" aria-hidden="true">&rarr;</span></a>
+            </span>
+        </div>
     </div>
 </header>
 
@@ -114,14 +124,14 @@
        aria-label="Site menu"
        hidden>
     <div class="mobile-drawer__head">
-        <span class="mobile-drawer__title">@Content.Get("brand", "nav.mobile.title", "Menu")</span>
-        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu">
+        <span class="mobile-drawer__title" data-i18n="nav.mobile.title">@Content.Get("brand", "nav.mobile.title", "Menu")</span>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu" data-i18n-aria="nav.close">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
     <nav class="mobile-nav" aria-label="Mobile">
-        <a class="btn btn-gold mobile-nav__cta" href="@ctaHref">@Content.Get("brand", "nav.mobile.check", "Check bill →")</a>
-        <a class="mobile-nav__link @(IsActive("/") ? "is-on" : null)" href="/">@Content.Get("brand", "nav.home", "Home")</a>
+        <a class="btn btn-gold mobile-nav__cta" href="@ctaHref" data-i18n="nav.mobile.check">@Content.Get("brand", "nav.mobile.check", "Check bill →")</a>
+        <a class="mobile-nav__link @(IsActive("/") ? "is-on" : null)" href="/" data-i18n="nav.home">@Content.Get("brand", "nav.home", "Home")</a>
 
         @foreach (var menu in SiteNav.PrimaryMenus)
         {
@@ -131,7 +141,8 @@
                         class="mobile-accordion__trigger @(IsMenuActive(menu) ? "is-on" : null)"
                         aria-expanded="false"
                         aria-controls="@accordionId"
-                        id="acc-trigger-@menu.Id">
+                        id="acc-trigger-@menu.Id"
+                        data-i18n="nav.menu.@menu.Id">
                     @Content.MenuLabel(menu)
                     <span class="acc-icon" aria-hidden="true"></span>
                 </button>

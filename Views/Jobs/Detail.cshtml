@@ -12,7 +12,7 @@
         <span class="pill">@Model.Location</span>
         @if (Model.Deadline is not null)
         {
-            <span class="pill pill--blue">@Content.Get("guides", "guides.careers.closes", "closes {date}").Replace("{date}", Model.Deadline.Value.ToString("d MMM yyyy"))</span>
+            <span class="pill pill--blue num">@Content.Get("guides", "guides.careers.closes", "closes {date}").Replace("{date}", Model.Deadline.Value.ToString("d MMM yyyy"))</span>
         }
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))

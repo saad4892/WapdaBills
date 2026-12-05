@@ -1,52 +1,75 @@
 /* ==========================================================================
-   iWAPDA Bills — design system v3 (emerald fintech utility)
-   Spec tokens in :root. Legacy variable names are kept as aliases so
-   every other page (result, admin, blog, legal, guides) re-skins to the
-   new palette without touching its markup.
-   Plus Jakarta Sans for headings, Inter for body. Flat colours only —
-   no gradients, no glows, no glass except the sticky header blur.
-   Tailwind Play CDN runs with preflight disabled; the border rule below
-   restores Tailwind's border behaviour for its utilities.
-   JS hooks from nav.js / bill-checker.js are preserved
+   iWAPDA Bills — design system v4 (responsive: Direction A desktop
+   >=1024px + Direction B mobile <1024px). Base = mobile-first B
+   (Nunito, app green #1e9e4a); the v4 block near the end of this file
+   repoints the tokens and restyles components for A at >=1024px.
+   Legacy variable names are kept as aliases so every other page
+   (result, admin, blog, legal, guides) re-skins to the new palette
+   without touching its markup. Flat colours only — no gradients, no
+   glows, no glass. Tailwind Play CDN runs with preflight disabled; the
+   border rule below restores Tailwind's border behaviour for its
+   utilities. JS hooks from nav.js / bill-checker.js are preserved
    (.is-open, .is-on, .is-scrolled, .is-hidden, .is-loading, .alert, etc.).
    ========================================================================== */
 
 :root {
-    /* Spec tokens — the source of truth */
-    --primary: #059669;          /* deep emerald — primary actions, brand */
-    --primary-hover: #047857;
-    --primary-light: #ecfdf5;    /* soft emerald tint — badges, pills */
-    --hero-band: #d1fae5;        /* flat emerald band — hero, home + DISCO pages */
-    --accent: #f59e0b;           /* warm amber — power icons, live highlights */
-    --bg-body: #f8fafc;          /* crisp off-white canvas */
+    /* v4 tokens — base = Direction B (mobile-first). The v4 block near
+       the end of this file repoints these to Direction A at >=1024px. */
+    --pk-green: #01411c;         /* Pakistan green — Direction A primary */
+    --pk-green-dark: #012d13;    /* Pakistan green, hover/darker */
+    --app-green: #1e9e4a;        /* bright green — Direction B primary */
+    --app-green-deep: #14743a;   /* deep green — B accents, chip initials */
+    --app-green-amount: #14532d; /* darkest green — B receipt amount */
+    --app-ink: #17301d;          /* B body ink */
+    --app-tint: #eefaf0;         /* B light tint */
+    --app-chip-line: #e0e9e1;    /* B chip/input borders */
+    --app-muted: #4c6a53;        /* B field labels */
+    --app-faint: #7b8f7f;        /* B hints, tab-bar links */
+    --a-ink: #1b1b1b;            /* A body ink */
+    --a-muted: #5a5a5a;          /* A muted text */
+    --a-table-head: #e9f2ea;     /* A table header bg */
+    --a-table-line: #c9d4cb;     /* A table cell borders */
+    --a-box-line: #8a9a8e;       /* A box borders */
+    --a-input-line: #767676;     /* A input borders */
+    --a-notice: #f2f7f2;         /* A notice bg */
+    --due-bg: #fef3c7;           /* B due-date pill bg (the only amber) */
+    --due-text: #92400e;         /* B due-date pill text */
+
+    /* Spec tokens — the source of truth (B values at base) */
+    --primary: #1e9e4a;          /* primary actions, brand */
+    --primary-hover: #17853d;
+    --primary-light: #eefaf0;    /* soft tint — badges, pills */
+    --hero-band: #1e9e4a;        /* B green header block */
+    --accent: #f59e0b;           /* warm amber — modal callout 2 only */
+    --bg-body: #f5f8f5;          /* B screen background */
     --bg-surface: #ffffff;       /* pure white elevated cards */
-    --border-subtle: #e2e8f0;
-    --text-main: #0f172a;        /* slate 900 */
-    --text-muted: #475569;       /* slate 600 */
+    --border-subtle: #e0e9e1;
+    --text-main: #17301d;
+    --text-muted: #4c6a53;
 
     /* Legacy aliases — same values, old names */
-    --ink: #0f172a;              /* headings, brand, dark bands */
-    --ink-soft: #475569;         /* body copy */
-    --ink-faint: #64748b;        /* captions, helper text */
-    --blue: #059669;             /* the one accent: links, primary actions */
-    --blue-dark: #047857;        /* accent hover */
-    --blue-50: #ecfdf5;          /* accent tint */
-    --blue-100: #d1fae5;         /* focus ring / tint */
-    --sky-100: #ecfdf5;          /* soft emerald band — hero */
-    --sky-200: #d1fae5;          /* deeper tint — hovers on tinted surfaces */
-    --green: #059669;            /* success / verified only */
-    --green-50: #ecfdf5;
+    --ink: #17301d;              /* headings, brand, dark bands */
+    --ink-soft: #4c6a53;         /* body copy */
+    --ink-faint: #7b8f7f;        /* captions, helper text */
+    --blue: #1e9e4a;             /* the one accent: links, primary actions */
+    --blue-dark: #14743a;        /* accent hover */
+    --blue-50: #eefaf0;          /* accent tint */
+    --blue-100: #e9f6ec;         /* focus ring / tint */
+    --sky-100: #eefaf0;          /* soft tint — hero */
+    --sky-200: #e9f6ec;          /* deeper tint — hovers on tinted surfaces */
+    --green: #1e9e4a;            /* success / verified only */
+    --green-50: #eefaf0;
     --amber-50: #fffbeb;
     --amber-line: #fde68a;
-    --paper: #f8fafc;            /* page background */
+    --paper: #f5f8f5;            /* page background */
     --card: #ffffff;
-    --line: #e2e8f0;             /* borders */
-    --line-soft: #f1f5f9;        /* hairlines */
-    --danger: #dc2626;
+    --line: #e0e9e1;             /* borders */
+    --line-soft: #edf3ed;        /* hairlines */
+    --danger: #b3261e;
     --danger-bg: #fef2f2;
     --danger-line: #fecaca;
 
-    /* Type scale — Plus Jakarta Sans headings, Inter body */
+    /* Type scale — Nunito body + headings (B); Public Sans at >=1024px */
     --text-display: clamp(34px, 4.2vw, 44px);
     --text-h1: clamp(30px, 3.6vw, 38px);
     --text-h2: clamp(24px, 2.6vw, 30px);
@@ -68,22 +91,24 @@
     --s-6: 64px;
     --section: var(--s-6);
 
-    /* Shape — one radius family; 999px only for chips/pills */
-    --r-sm: 6px;
-    --r-md: 8px;
-    --r-lg: 16px;
+    /* Shape — B radii; A repoints these to 0 at >=1024px.
+       999px only for chips/pills. */
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 22px;
 
     /* Elevation — restrained, no glow */
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
-    --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+    --shadow-sm: 0 1px 2px rgba(16, 46, 24, 0.06), 0 2px 8px rgba(16, 46, 24, 0.05);
+    --shadow-md: 0 8px 22px rgba(16, 46, 24, 0.12);
+    --shadow-xl: 0 8px 22px rgba(16, 46, 24, 0.12);
 
-    /* Layout — ONE container width for header, footer and content */
-    --wrap: min(1160px, calc(100% - 40px));
+    /* Layout — ONE container width for header, footer and content.
+       B: app-like centred column (~480px); A: full width at >=1024px. */
+    --wrap: min(480px, calc(100% - 32px));
     --header-h: 64px;
     --header-h-mobile: 60px;
 
-    font-family: "Inter", "Segoe UI", sans-serif;
+    font-family: "Nunito", "Segoe UI", sans-serif;
     color: var(--text-main);
     background: var(--bg-body);
 }
@@ -116,7 +141,7 @@ body {
 body.nav-open { overflow: hidden; }
 
 h1, h2, h3, .brand strong {
-    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-family: "Nunito", "Segoe UI", sans-serif;
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: var(--lh-heading);
@@ -1738,36 +1763,6 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
    recent searches, coverage pills, reference-bill modal.
    ========================================================================== */
 
-/* Quick DISCO switcher tabs above the checker card. */
-.disco-tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 4px 2px 12px;
-    margin-top: 28px;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
-}
-.disco-tab {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    min-height: 42px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1.5px solid var(--line);
-    background: #fff;
-    color: var(--ink-soft);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
-    white-space: nowrap;
-}
-.disco-tab:hover { border-color: var(--primary); color: var(--primary); }
-.disco-tab.is-on { background: var(--primary); border-color: var(--primary); color: #fff; }
-
 /* Search-mode segmented toggle (Reference No. / Customer ID). */
 .segmented {
     display: inline-flex;
@@ -2040,7 +2035,10 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .ref-legend .ref-callout { position: static; flex: 0 0 22px; margin-top: 1px; }
 
 /* ==========================================================================
-   Responsive — breakpoints: 1440/1366 (base), 1080, 960, 800, 768, 640, 480
+   Responsive — the v4 switch is 1024px (see the v4 block below). The
+   legacy max-width rules here now key off 1023px so no hybrid layout
+   appears between 961–1023px. Remaining 800/640/480 rules are
+   small-screen refinements only.
    ========================================================================== */
 @media (max-width: 1080px) {
     .footer-top { grid-template-columns: 1fr; gap: 28px; }
@@ -2048,7 +2046,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .footer-grid { grid-column: 1 / -1; }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
     .primary-nav { display: none; }
     .header-cta { display: none; }
     .nav-toggle { display: inline-flex; }
@@ -2087,7 +2085,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .result-pay { gap: 20px; }
 }
 
-@media (min-width: 768px) and (max-width: 960px) {
+@media (min-width: 768px) and (max-width: 1023px) {
     .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -2126,10 +2124,697 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 }
 
 /* ==========================================================================
+   v4 — Responsive redesign (Direction A desktop >=1024px + Direction B
+   mobile <1024px). Base = mobile-first B; the single @media
+   (min-width: 1024px) block below = A. Same DOM, restyled by CSS.
+   ========================================================================== */
+
+/* ---------- Flag strip (A only) ---------- */
+.flag-strip { display: none; }
+.flag-strip i { flex: 0 0 25%; background: #e8e8e8; }
+.flag-strip b { flex: 1; background: #01411c; }
+
+/* ---------- Language toggle ---------- */
+.lang-toggle {
+    display: inline-flex;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 999px;
+    overflow: hidden;
+    flex: none;
+    color: #fff;
+    margin-left: auto;
+}
+.lang-toggle__btn {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 13px;
+    min-height: 36px;
+}
+.lang-toggle__btn.is-on { background: #fff; color: #14743a; }
+
+/* ---------- Header: B green brand row (base) ---------- */
+.site-header {
+    height: auto;
+    background: #1e9e4a;
+    border-bottom: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.site-header__inner { height: var(--header-h-mobile); gap: 12px; }
+.brand strong { color: #fff; }
+.brand small { color: #d8f3de; }
+.mark {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    border-radius: 9px;
+    background: #fff;
+    color: #1e9e4a;
+}
+.nav-toggle {
+    display: inline-flex;
+    margin-left: 0;
+    border-color: rgba(255, 255, 255, 0.65);
+    background: transparent;
+}
+.nav-toggle__bars span { background: #fff; }
+.site-nav-bar { display: none; }
+.primary-nav { display: none; }
+.login-card .mark { background: var(--primary); color: #fff; }
+
+/* ---------- Hero: B green header block (base) ---------- */
+.hero-band { background: var(--paper); border-bottom: 0; }
+.hero-band--disco { padding-bottom: 0; }
+.home-hero {
+    background: #1e9e4a;
+    color: #fff;
+    border-radius: 0 0 26px 26px;
+    padding: 20px 20px 60px;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: max(20px, calc((100vw - 480px) / 2 + 16px));
+    max-width: none;
+}
+.home-hero .eyebrow { color: #d8f3de; }
+.home-hero h1 { color: #fff; font-size: 25px; }
+.home-hero h1 .grad { color: #fff; }
+.home-hero__lead { color: #d8f3de; }
+.hero-greeting {
+    display: block;
+    margin: 20px 0 2px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #d8f3de;
+}
+.hero-trust { display: none; }
+.hero-band--disco .page-intro {
+    background: #1e9e4a;
+    color: #fff;
+    border-radius: 0 0 26px 26px;
+    margin-inline: calc(50% - 50vw);
+    padding: 20px max(20px, calc((100vw - 480px) / 2 + 16px)) 60px;
+}
+.hero-band--disco .page-intro h1 { color: #fff; font-size: 25px; }
+.hero-band--disco .page-intro > p { color: #d8f3de; }
+.hero-band--disco .page-intro .eyebrow { color: #d8f3de; }
+
+/* ---------- Checker: B card (base) ---------- */
+.bill-tool {
+    margin: -40px 0 0;
+    padding: 20px 18px 22px;
+    border: 0;
+    border-radius: 22px;
+    box-shadow: 0 8px 22px rgba(16, 46, 24, 0.12);
+    max-width: none;
+}
+.disco-check .bill-tool { margin-top: -40px; }
+.bill-tool__head h2 { font-size: 20px; }
+.bill-tool .field-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #4c6a53;
+    margin-bottom: 8px;
+}
+.bill-tool .bill-select,
+.bill-tool .bill-number {
+    border: 2px solid #e0e9e1;
+    border-radius: 14px;
+    background: #fbfdfb;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 14px;
+    height: auto;
+    min-height: 54px;
+}
+.bill-tool .bill-select:focus,
+.bill-tool .bill-number:focus {
+    outline: none;
+    border-color: #1e9e4a;
+    background: #fff;
+    box-shadow: none;
+}
+.bill-tool .field-hint { color: #7b8f7f; font-size: 12px; font-weight: 600; }
+/* Mobile: the select stays in the DOM (binding + syncCompany source of
+   truth) but is visually hidden; the chips drive it. */
+.bill-tool .bill-select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- DISCO chips (B only) ---------- */
+.disco-chips {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding: 2px 2px 8px;
+    margin-top: 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.disco-chips::-webkit-scrollbar { display: none; }
+.disco-chip {
+    flex: none;
+    width: 74px;
+    min-width: 74px;
+    padding: 10px 4px 9px;
+    cursor: pointer;
+    background: #fff;
+    border: 2px solid #e0e9e1;
+    border-radius: 16px;
+    font: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+.disco-chip .ini {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e9f6ec;
+    color: #14743a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 12.5px;
+}
+.disco-chip .nm {
+    font-size: 11px;
+    font-weight: 800;
+    color: #33503a;
+    line-height: 1.15;
+    text-align: center;
+}
+.disco-chip.on { border-color: #1e9e4a; background: #eefaf0; }
+.disco-chip.on .ini { background: #1e9e4a; color: #fff; }
+.disco-chip:focus-visible { outline: 2px solid #1e9e4a; outline-offset: 2px; }
+
+/* ---------- Checker controls: B segmented / pills / submit (base) ---------- */
+.bill-tool .segmented {
+    display: flex;
+    width: 100%;
+    background: #edf3ed;
+    border-radius: 13px;
+    padding: 4px;
+    gap: 4px;
+    border: 0;
+}
+.bill-tool .segmented-btn {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #4c6a53;
+    padding: 11px;
+    border-radius: 10px;
+    min-height: 46px;
+    box-shadow: none;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+}
+@media (max-width: 480px) {
+    /* Narrow phones: the two mode labels ("14-Digit Reference Number" /
+       "10-Digit Customer ID") cannot fit side-by-side at 15px — without
+       min-width:0 + wrapping the second button overflows the card and the
+       page gains 37px of horizontal scroll at 390px. */
+    .bill-tool .segmented-btn { font-size: 13.5px; padding: 9px 8px; }
+}
+.bill-tool .segmented-btn.is-on { background: #1e9e4a; color: #fff; box-shadow: none; }
+.bill-tool .ru-pills label { border-radius: 10px; border-color: #e0e9e1; }
+.bill-tool .bill-submit--full { min-height: 58px; font-size: 17.5px; font-weight: 900; }
+
+/* Buttons: square on A, rounded on B — the 999px pill of v3 is gone. */
+.btn-gold, .btn-dark, .btn-ghost { border-radius: var(--r-md); }
+
+/* ---------- Notice box (A only) ---------- */
+.checker-notice { display: none; }
+
+/* ---------- DISCO hub: B cards (base) ---------- */
+.disco-hub__grid { grid-template-columns: 1fr; }
+.disco-table-head { display: none; }
+
+/* ---------- Footer: Pakistan green, both breakpoints ---------- */
+.site-footer { background: #01411c; color: #d9ecdd; margin-top: 40px; }
+.site-footer__inner { padding: 40px 0 28px; }
+.brand--footer .mark { background: #fff; color: #01411c; }
+.brand--footer strong { color: #fff; }
+.brand--footer small { color: #cfe3d4; }
+.footer-mission { color: #d9ecdd; }
+.footer-disclaimer { color: #cfe3d4; border-color: rgba(255, 255, 255, 0.16); }
+.footer-col__title { color: #fff; }
+.footer-col a { color: #d9ecdd; }
+.footer-col a:hover, .footer-col a:focus-visible, .footer-col a.is-on { color: #fff; }
+.footer-meta p { color: #cfe3d4; }
+.footer-meta__links a { color: #fff; }
+.region-band { background: #01411c; }
+
+/* ---------- Result: B receipt (base) ---------- */
+.result-hero {
+    background: #fff;
+    color: #17301d;
+    border-radius: 18px 18px 0 0;
+    box-shadow: none;
+    border: 0;
+    padding: 20px 20px 16px;
+    margin-top: 20px;
+}
+.result-hero .eyebrow { color: #14743a; }
+.result-hero h1 { color: #17301d; font-size: 22px; }
+.result-meta { color: #68796c; }
+.result-bar .back { color: #14743a; }
+.result-pay {
+    flex-direction: column;
+    gap: 6px;
+    border-top: 2px dashed #d7e2d8;
+    margin-top: 14px;
+    padding-top: 14px;
+}
+.result-pay__cell .lbl { color: #68796c; }
+.result-pay__cell .amt { font-size: 20px; color: #17301d; }
+.result-pay__cell:first-child { text-align: center; }
+.result-pay__cell:first-child .amt { font-size: 36px; color: #14532d; }
+.result-pay__cell:first-child .sub {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 800;
+    font-size: 13.5px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-top: 8px;
+}
+.result-pay__cell .sub { color: #68796c; }
+.result-stats {
+    grid-template-columns: 1fr;
+    background: #fff;
+    margin-top: 0;
+    padding: 0 20px 16px;
+    gap: 0;
+    border-top: 2px dashed #d7e2d8;
+}
+.result-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    border: 0;
+    border-radius: 0;
+    padding: 4px 0;
+    background: transparent;
+}
+.result-stat dt { color: #68796c; }
+.result-stat dd { text-align: right; margin: 0; }
+.receipt-foot { background: #fff; padding: 0 20px 16px; }
+.view-full-bill {
+    width: 100%;
+    margin-top: 14px;
+    background: #eefaf0;
+    color: #14743a;
+    border: 0;
+    border-radius: 13px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 13px;
+    cursor: pointer;
+    min-height: 48px;
+}
+.receipt-zigzag {
+    height: 12px;
+    background:
+        linear-gradient(45deg, transparent 33.333%, #ffffff 33.333%, #ffffff 66.667%, transparent 66.667%),
+        linear-gradient(-45deg, transparent 33.333%, #ffffff 33.333%, #ffffff 66.667%, transparent 66.667%);
+    background-size: 16px 32px;
+    background-position: 0 -16px;
+}
+
+/* ---------- Reference modal: green head (both breakpoints) ---------- */
+.ref-bill__head { background: #01411c; }
+
+/* ---------- Mobile tab bar (B only) + body clearance ---------- */
+.mobile-tabbar { display: none; }
+@media (max-width: 1023px) {
+    body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    .mobile-tabbar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 60;
+        background: #fff;
+        border-top: 1px solid #e0e9e1;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .mobile-tabbar a {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 10px 2px 12px;
+        min-height: 56px;
+        color: #7b8f7f;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .mobile-tabbar a.on { color: #1e9e4a; }
+    /* Back-to-top would collide with the fixed tab bar. */
+    .back-to-top { display: none !important; }
+}
+
+/* ---------- RTL / Urdu mode ---------- */
+html[dir="rtl"] body,
+html[dir="rtl"] :is(h1, h2, h3, h4, p, a, button, label, span, strong, small, td, th, li, div, input, select, option) {
+    font-family: "Noto Nastaliq Urdu", "Source Serif 4", serif;
+    line-height: 2.05;
+    letter-spacing: normal;
+}
+html[dir="rtl"] input.num { line-height: 1.4; }
+.num, [data-numeric] { direction: ltr; unicode-bidi: isolate; text-align: left; }
+html[dir="rtl"] .digit-counter,
+html[dir="rtl"] .result-stat dd,
+html[dir="rtl"] .amt { direction: ltr; unicode-bidi: isolate; }
+/* Nastaliq needs taller compact controls so text does not clip. */
+html[dir="rtl"] .btn,
+html[dir="rtl"] .segmented-btn,
+html[dir="rtl"] .ru-pills label,
+html[dir="rtl"] .mobile-tabbar a,
+html[dir="rtl"] .primary-nav__link,
+html[dir="rtl"] .nav-trigger,
+html[dir="rtl"] .disco-chip,
+html[dir="rtl"] .filter-chip {
+    min-height: 56px;
+    line-height: 1.6;
+}
+html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
+
+/* ==========================================================================
+   Direction A — desktop >=1024px
+   ========================================================================== */
+@media (min-width: 1024px) {
+    :root {
+        --primary: #01411c;
+        --primary-hover: #012d13;
+        --primary-light: #e9f2ea;
+        --hero-band: #ffffff;
+        --bg-body: #ffffff;
+        --text-main: #1b1b1b;
+        --text-muted: #5a5a5a;
+        --ink: #1b1b1b;
+        --ink-soft: #5a5a5a;
+        --ink-faint: #5a5a5a;
+        --blue: #01411c;
+        --blue-dark: #012d13;
+        --blue-50: #e9f2ea;
+        --blue-100: #e9f2ea;
+        --sky-100: #e9f2ea;
+        --sky-200: #d9ecdd;
+        --green: #01411c;
+        --green-50: #e9f2ea;
+        --paper: #ffffff;
+        --line: #c9d4cb;
+        --line-soft: #e9f2ea;
+        --border-subtle: #c9d4cb;
+        --r-sm: 0;
+        --r-md: 0;
+        --r-lg: 0;
+        --shadow-sm: 0 1px 2px rgba(27, 27, 27, 0.06);
+        --shadow-md: 0 8px 24px rgba(27, 27, 27, 0.1);
+        --shadow-xl: none;
+        --wrap: min(1160px, calc(100% - 40px));
+        font-family: "Public Sans", Arial, sans-serif;
+    }
+    h1, h2, h3, .brand strong { font-family: "Public Sans", Arial, sans-serif; }
+
+    /* Flag strip */
+    .flag-strip { display: flex; height: 6px; }
+
+    /* Language toggle: square on A */
+    .lang-toggle { border-color: #fff; border-radius: 0; }
+    .lang-toggle__btn.is-on { color: #01411c; }
+
+    /* Header: green topbar + white nav bar with 3px green rule */
+    .site-header { background: #01411c; }
+    .site-header__inner { height: var(--header-h); gap: 24px; }
+    .mark { width: 42px; height: 42px; flex-basis: 42px; border-radius: 0; color: #01411c; }
+    .nav-toggle { display: none; }
+    .site-nav-bar { display: block; background: #fff; border-bottom: 3px solid #01411c; }
+    .site-nav-bar__inner {
+        width: var(--wrap);
+        margin: 0 auto;
+        display: flex;
+        align-items: stretch;
+    }
+    .primary-nav { display: flex; }
+    .primary-nav__link,
+    .nav-trigger {
+        color: #01411c;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 11px 16px;
+        min-height: 44px;
+        border-radius: 0;
+        border-right: 1px solid #d5d5d5;
+        background: transparent;
+        box-shadow: none;
+    }
+    .primary-nav__link:hover,
+    .primary-nav__link:focus-visible,
+    .nav-trigger:hover,
+    .nav-trigger[aria-expanded="true"],
+    .nav-trigger:focus-visible {
+        color: #01411c;
+        background: #e9f2ea;
+        outline: none;
+    }
+    .primary-nav__link.is-on,
+    .nav-trigger.is-on {
+        color: #fff;
+        background: #01411c;
+        box-shadow: none;
+    }
+    .header-cta { display: inline-flex; align-items: center; margin-left: auto; }
+    .header-cta .btn { min-height: 44px; border-radius: 0; }
+    .mobile-tabbar { display: none; }
+
+    /* Hero: plain white on A */
+    .hero-band { background: #fff; }
+    .hero-band--disco { padding-bottom: 48px; }
+    .home-hero {
+        background: transparent;
+        color: inherit;
+        border-radius: 0;
+        margin: 0;
+        padding: 56px 0 0;
+        max-width: 720px;
+    }
+    .home-hero .eyebrow { color: var(--blue); }
+    .home-hero h1 { color: var(--ink); font-size: var(--text-display); }
+    .home-hero h1 .grad { color: var(--blue); }
+    .home-hero__lead { color: var(--ink-soft); }
+    .hero-greeting { display: none; }
+    .hero-trust { display: flex; }
+    .hero-band--disco .page-intro {
+        background: transparent;
+        color: inherit;
+        border-radius: 0;
+        margin: 0;
+        padding: 44px 0 8px;
+    }
+    .hero-band--disco .page-intro h1 { color: var(--ink); font-size: var(--text-h1); }
+    .hero-band--disco .page-intro > p { color: var(--ink-soft); }
+    .hero-band--disco .page-intro .eyebrow { color: var(--blue); }
+
+    /* Notice box */
+    .checker-notice {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        border: 1px solid #01411c;
+        background: #f2f7f2;
+        padding: 12px 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        margin-bottom: 18px;
+    }
+    .checker-notice b { color: #01411c; white-space: nowrap; }
+
+    /* Checker: square bordered box on A */
+    .bill-tool {
+        margin: 32px auto 0;
+        padding: 28px;
+        border: 1px solid #8a9a8e;
+        border-radius: 0;
+        box-shadow: none;
+        max-width: 768px;
+    }
+    .disco-check .bill-tool { margin-top: 0; }
+    .bill-tool__head h2 { font-size: 22px; }
+    .bill-tool .field-label {
+        font-size: 13.5px;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: normal;
+        color: #1b1b1b;
+        margin-bottom: 6px;
+    }
+    .bill-tool .bill-select,
+    .bill-tool .bill-number {
+        position: static;
+        width: 100%;
+        height: 52px;
+        opacity: 1;
+        pointer-events: auto;
+        border: 1px solid #767676;
+        border-radius: 0;
+        background: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 11px 12px;
+    }
+    .bill-tool .bill-select:focus,
+    .bill-tool .bill-number:focus {
+        outline: 2px solid #01411c;
+        outline-offset: 0;
+        border-color: #01411c;
+        background: #fff;
+    }
+    .bill-tool .field-hint { color: #5a5a5a; font-size: 12.5px; font-weight: 500; }
+    .disco-chips { display: none; }
+    .bill-tool .segmented {
+        background: transparent;
+        padding: 0;
+        gap: 8px;
+        border-radius: 0;
+        width: auto;
+    }
+    .bill-tool .segmented-btn {
+        border: 1px solid #767676;
+        background: #fff;
+        color: #1b1b1b;
+        font-size: 14.5px;
+        font-weight: 600;
+        border-radius: 0;
+        min-height: 44px;
+    }
+    .bill-tool .segmented-btn.is-on { background: #01411c; border-color: #01411c; color: #fff; }
+    .bill-tool .ru-pills label { border-radius: 0; border-color: #767676; }
+    .bill-tool .bill-submit--full { min-height: 50px; font-size: 16.5px; font-weight: 800; }
+    .bill-tool .bill-submit--full:hover { background: #012d13; }
+
+    /* DISCO hub: 13-row table on A (same card DOM, grid rows) */
+    .disco-table-head {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1.6fr) minmax(0, 1fr) auto;
+        gap: 0 12px;
+        background: #e9f2ea;
+        border: 1px solid #c9d4cb;
+        border-bottom: 0;
+        padding: 9px 12px;
+        font-size: 12.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #01411c;
+    }
+    .disco-table-head span:first-child { grid-column: 1 / 3; }
+    .disco-hub__grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+        border: 1px solid #c9d4cb;
+        margin-top: 0;
+    }
+    .disco-card {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1.6fr) minmax(0, 1fr) auto;
+        grid-template-areas:
+            "mono code coverage check"
+            "mono full coverage check";
+        gap: 2px 12px;
+        align-items: center;
+        padding: 9px 12px;
+        border: 0;
+        border-bottom: 1px solid #c9d4cb;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .disco-card:last-child { border-bottom: 0; }
+    .disco-card__main { display: contents; }
+    .disco-card__text { display: contents; }
+    .disco-mono { grid-area: mono; }
+    .disco-card__text strong { grid-area: code; font-size: 14px; color: #01411c; }
+    .disco-card__text .full { grid-area: full; }
+    .disco-card__text span:last-child:not(.full) { grid-area: coverage; align-self: center; }
+    .disco-card__foot { display: contents; }
+    .disco-card__check { grid-area: check; align-self: center; }
+    .disco-card__info,
+    .disco-card__region { display: none; }
+
+    /* Result: boxed table on A */
+    .result-hero {
+        background: #fff;
+        color: #1b1b1b;
+        border: 1px solid #8a9a8e;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 30px 32px 28px;
+        margin-top: 28px;
+    }
+    .result-hero .eyebrow { color: #01411c; }
+    .result-hero h1 { color: #1b1b1b; font-size: clamp(28px, 4vw, 38px); }
+    .result-meta { color: #5a5a5a; }
+    .result-bar .back { color: #01411c; }
+    .result-pay { flex-direction: row; gap: 28px; border-top: 1px solid #c9d4cb; margin-top: 26px; padding-top: 24px; }
+    .result-pay__cell { text-align: left; }
+    .result-pay__cell .lbl { color: #5a5a5a; }
+    .result-pay__cell .amt { font-size: 21px; color: #01411c; }
+    .result-pay__cell .amt--main { color: #01411c; }
+    .result-pay__cell .sub { color: #5a5a5a; display: block; background: transparent; padding: 0; border-radius: 0; margin-top: 2px; font-weight: 600; }
+    .result-pay__cell:first-child .sub { font-size: 13.5px; }
+    .result-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        background: transparent;
+        margin-top: 16px;
+        padding: 0;
+        gap: 12px;
+        border-top: 0;
+    }
+    .result-stat {
+        display: block;
+        border: 1px solid #c9d4cb;
+        border-radius: 0;
+        padding: 16px 18px;
+        background: #fff;
+    }
+    .result-stat dt { color: #5a5a5a; }
+    .result-stat dd { text-align: left; margin: 5px 0 0; }
+    .bill-shell { border-radius: 0; border-color: #8a9a8e; box-shadow: none; }
+    .bill-shell iframe { border-radius: 0; }
+    .receipt-foot { display: none; }
+}
+
+/* ==========================================================================
    Print + reduced motion
    ========================================================================== */
 @media print {
-    .site-header, .site-footer, .admin-strip, .back-to-top, .result-bar .btn, .hero-ctas { display: none !important; }
+    .site-header, .site-footer, .admin-strip, .back-to-top, .result-bar .btn, .hero-ctas, .mobile-tabbar, .receipt-zigzag, .view-full-bill { display: none !important; }
     body { background: #fff; }
     .result-hero { box-shadow: none; }
     .bill-shell { box-shadow: none; }

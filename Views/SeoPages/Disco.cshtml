@@ -18,14 +18,14 @@
 <div class="hero-band hero-band--disco">
     <div class="wrap">
         <section class="page-intro seo-landing">
-            <p class="eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
+            <p class="eyebrow" data-i18n="disco.landing.eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
             <h1>@Content.NavTitle(link)</h1>
             <p>@Content.NavDescription(link)</p>
             @if (company is null)
             {
                 <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.")</p>
                 <div class="actions">
-                    <a class="btn btn-gold" href="/">@Content.Get("providers", "disco.open", "Open bill checker")</a>
+                    <a class="btn btn-gold" href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
                 </div>
             }
         </section>
@@ -49,7 +49,7 @@
     {
         <section class="inner-section" aria-labelledby="disco-coverage-title">
             <div class="story-head">
-                <h2 id="disco-coverage-title">@Content.Get("providers", "disco.coverage", "Coverage:")</h2>
+                <h2 id="disco-coverage-title" data-i18n="disco.landing.coverage">@Content.Get("providers", "disco.coverage", "Coverage:")</h2>
             </div>
             <ul class="coverage-grid">
                 @foreach (var city in vm.CoveredCities)
@@ -83,8 +83,8 @@
 
     <section class="inner-section" aria-labelledby="disco-related-title">
         <div class="story-head">
-            <h2 id="disco-related-title">@Content.Get("providers", "disco.related", "Related DISCOs")</h2>
-            <a href="/">@Content.Get("providers", "disco.open", "Open bill checker")</a>
+            <h2 id="disco-related-title" data-i18n="disco.landing.related">@Content.Get("providers", "disco.related", "Related DISCOs")</h2>
+            <a href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
         </div>
         <div class="disco-hub__grid">
             @foreach (var item in SiteNav.DiscoLandings.Where(x => x.Href != link.Href).Take(6))

@@ -9,9 +9,9 @@
 <section class="how-band" aria-labelledby="how-check-title">
     <div class="wrap">
         <div class="section-head">
-            <p class="eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
-            <h2 id="how-check-title">@Content.Get("sections", "how.heading", "How to view & download your online electricity bill")</h2>
-            <p class="section-lead">@Content.Get("sections", "how.lead", "From paper bill to live duplicate in under a minute — no visit to the office, no long queue.")</p>
+            <p class="eyebrow" data-i18n="sections.how.eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
+            <h2 id="how-check-title" data-i18n="sections.how.heading">@Content.Get("sections", "how.heading", "How to view & download your online electricity bill")</h2>
+            <p class="section-lead" data-i18n="sections.how.lead">@Content.Get("sections", "how.lead", "From paper bill to live duplicate in under a minute — no visit to the office, no long queue.")</p>
         </div>
         <ol class="steps how-steps">
             @for (var i = 0; i < howSteps.Count; i++)
@@ -29,9 +29,9 @@
 <section class="service-band tools-band band--white" aria-labelledby="tools-title">
     <div class="wrap">
         <div class="section-head">
-            <p class="eyebrow">@Content.Get("sections", "tools.eyebrow", "Tools & calculators")</p>
-            <h2 id="tools-title">@Content.Get("sections", "tools.heading", "Understand the bill before you pay it")</h2>
-            <p class="section-lead">@Content.Get("sections", "tools.lead", "Estimate the amount, know when peak rates apply, and see the tariff slabs that decide your payable.")</p>
+            <p class="eyebrow" data-i18n="sections.tools.eyebrow">@Content.Get("sections", "tools.eyebrow", "Tools & calculators")</p>
+            <h2 id="tools-title" data-i18n="sections.tools.heading">@Content.Get("sections", "tools.heading", "Understand the bill before you pay it")</h2>
+            <p class="section-lead" data-i18n="sections.tools.lead">@Content.Get("sections", "tools.lead", "Estimate the amount, know when peak rates apply, and see the tariff slabs that decide your payable.")</p>
         </div>
         <div class="tool-grid">
             @for (var i = 0; i < toolCards.Count; i++)
@@ -64,12 +64,12 @@
     <div class="wrap">
         <div class="section-head section-head--split">
             <div>
-                <p class="eyebrow">@Content.Get("sections", "charges.eyebrow", "Know your bill")</p>
-                <h2 id="charges-title">@Content.Get("sections", "charges.heading", "Understanding your electricity bill taxes & surcharges")</h2>
-                <p class="section-lead">@Content.Get("sections", "charges.lead", "Pakistani utility bills often include more than energy charges. These common line items explain why the payable amount differs from a simple units × rate calculation.")</p>
+                <p class="eyebrow" data-i18n="sections.charges.eyebrow">@Content.Get("sections", "charges.eyebrow", "Know your bill")</p>
+                <h2 id="charges-title" data-i18n="sections.charges.heading">@Content.Get("sections", "charges.heading", "Understanding your electricity bill taxes & surcharges")</h2>
+                <p class="section-lead" data-i18n="sections.charges.lead">@Content.Get("sections", "charges.lead", "Pakistani utility bills often include more than energy charges. These common line items explain why the payable amount differs from a simple units × rate calculation.")</p>
             </div>
             <div class="actions">
-                <a class="btn btn-ghost" href="/unit-rates-tariff">@Content.Get("sections", "charges.cta", "Tariff overview")</a>
+                <a class="btn btn-ghost" href="/unit-rates-tariff" data-i18n="sections.charges.cta">@Content.Get("sections", "charges.cta", "Tariff overview")</a>
             </div>
         </div>
         <div class="charges-list">
@@ -91,10 +91,10 @@
     <div class="wrap">
         <div class="faq-layout">
             <div class="faq-intro">
-                <p class="eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
-                <h2 id="home-faq-title">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
+                <p class="eyebrow" data-i18n="sections.homefaq.eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
+                <h2 id="home-faq-title" data-i18n="sections.homefaq.heading">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
                 <div class="actions">
-                    <a class="btn btn-ghost" href="/faqs">@Content.Get("sections", "homefaq.all", "All questions")</a>
+                    <a class="btn btn-ghost" href="/faqs" data-i18n="sections.homefaq.all">@Content.Get("sections", "homefaq.all", "All questions")</a>
                 </div>
             </div>
             <div class="faq-list" data-faq-accordion>

@@ -1,0 +1,29 @@
+@* Mobile bottom tab bar (B direction, <1024px only — hidden on desktop
+   via CSS). Three tabs: Home, Bills (scrolls to the checker), History
+   (scrolls to the checker and expands recent searches). No /history
+   route exists by design. *@
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var isDiscoPage = SiteNav.FindDiscoByPath(path) is not null;
+    var billsHref = isDiscoPage ? "#bill-form" : "/#bill-form";
+    var historyHref = isDiscoPage ? "#history" : "/#history";
+    bool TabIsActive(string href) =>
+        string.Equals(path.TrimEnd('/'), href.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)
+        || (href != "/" && path.StartsWith(href.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
+    var isHomeOrDisco = TabIsActive("/") || isDiscoPage;
+}
+
+<nav class="mobile-tabbar" aria-label="App">
+    <a href="/" class="@(TabIsActive("/") ? "on" : null)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></svg>
+        <span data-i18n="tab.home">Home</span>
+    </a>
+    <a href="@billsHref" class="@(isHomeOrDisco ? "on" : null)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" /><path d="M14 2v6h6" /></svg>
+        <span data-i18n="tab.bills">Bills</span>
+    </a>
+    <a href="@historyHref" data-open-recent>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>
+        <span data-i18n="tab.history">History</span>
+    </a>
+</nav>

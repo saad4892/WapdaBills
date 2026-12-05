@@ -12,9 +12,9 @@
         <h1>@Content.Get("bill", "ke.heading", "K-Electric is not on the PITC portal.")</h1>
         <p>@Content.KeNote(Model) @Content.Get("bill", "ke.body.suffix", "Use the 13-digit account number on the official K-Electric website to view a digital bill.")</p>
         <div class="actions">
-            <a class="btn btn-gold" href="@Model.ExternalUrl" target="_blank" rel="noopener">@Content.Get("bill", "ke.cta.open", "Open K-Electric bills →")</a>
-            <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">@Content.Get("bill", "ke.cta.back", "Back to companies")</a>
+            <a class="btn btn-gold" href="@Model.ExternalUrl" target="_blank" rel="noopener" data-i18n="ke.cta.open">@Content.Get("bill", "ke.cta.open", "Open K-Electric bills →")</a>
+            <a class="btn btn-ghost" asp-controller="Home" asp-action="Index" data-i18n="ke.cta.back">@Content.Get("bill", "ke.cta.back", "Back to companies")</a>
         </div>
-        <p><a class="text-link" href="https://ke.com.pk/know-your-bill/" target="_blank" rel="noopener">@Content.Get("bill", "ke.cta.find", "Find the account number")</a></p>
+        <p><a class="text-link" href="https://ke.com.pk/know-your-bill/" target="_blank" rel="noopener" data-i18n="ke.cta.find">@Content.Get("bill", "ke.cta.find", "Find the account number")</a></p>
     </div>
 </div>

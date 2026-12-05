@@ -14,7 +14,7 @@
                     @foreach (var post in Model.Guides)
                     {
                         <a class="story-card" href="/guides/@post.Slug">
-                            <span class="pill pill--blue">@post.PublishedAt.ToString("d MMM yyyy")</span>
+                            <span class="pill pill--blue num">@post.PublishedAt.ToString("d MMM yyyy")</span>
                             <strong>@post.Title</strong>
                             <span>@post.Excerpt</span>
                         </a>

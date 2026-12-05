@@ -6,8 +6,8 @@
     <title>@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))</title>
     <meta name="description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
     <meta name="keywords" content="@(ViewData["Keywords"] ?? Content.Get("brand", "layout.keywords", "Pakistan electricity bill, LESCO, MEPCO, FESCO, WAPDA"))" />
-    <meta name="theme-color" content="#059669" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23059669'/%3E%3Cpath fill='white' d='M13 4 6.5 13.5h4.6L10 20l7.5-10.5h-4.7L13 4z'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#01411c" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2301411c'/%3E%3Cpath fill='white' d='M13 4 6.5 13.5h4.6L10 20l7.5-10.5h-4.7L13 4z'/%3E%3C/svg%3E" />
     @if (Context.Request.Path.StartsWithSegments("/admin"))
     {
         <meta name="robots" content="noindex, nofollow" />
@@ -24,7 +24,20 @@
     <link rel="canonical" href="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+    <script>
+        // Pre-paint language: apply the stored EN/UR choice before first
+        // paint so Urdu mode never flashes English. The full dictionary
+        // swap lives in ~/js/i18n.js; this only sets lang/dir.
+        (function () {
+            try {
+                var lang = localStorage.getItem("iwapda-lang") || "en";
+                if (lang !== "en" && lang !== "ur") lang = "en";
+                document.documentElement.lang = lang;
+                document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+            } catch (e) { /* storage unavailable — stay English */ }
+        })();
+    </script>
     @* Tailwind Play CDN — utilities only. Preflight is OFF so the existing
        site.css base styles (and every other page) keep working; site.css
        restores Tailwind's border behaviour for the utilities. *@
@@ -38,12 +51,12 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: { DEFAULT: '#059669', hover: '#047857', light: '#ECFDF5' },
-                        accent: '#F59E0B'
+                        primary: { DEFAULT: '#01411c', hover: '#012d13', light: '#e9f2ea' },
+                        accent: '#1e9e4a'
                     },
                     fontFamily: {
-                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        sans: ['Inter', 'sans-serif']
+                        display: ['"Public Sans"', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif']
                     }
                 }
             }
@@ -52,6 +65,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <div class="flag-strip" aria-hidden="true"><i></i><b></b></div>
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="admin-strip">
@@ -78,6 +92,9 @@
 
     @await Html.PartialAsync("_SiteFooter")
 
+    @await Html.PartialAsync("_MobileTabBar")
+
+    <script src="~/js/i18n.js" asp-append-version="true"></script>
     <script src="~/js/nav.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/bill-checker.js" asp-append-version="true"></script>
