@@ -534,6 +534,10 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 }
 .nav-trigger[aria-expanded="true"] .nav-caret { transform: rotate(180deg); }
 .nav-item { position: relative; }
+/* Mega menus do NOT anchor to their trigger: a 560-780px panel centred on
+   the near-left DISCOS item overflows the left viewport edge. The panel
+   anchors to the nav container instead (see .nav-panel--mega). */
+.nav-item--mega { position: static; }
 .nav-panel {
     position: absolute;
     top: calc(100% + 8px);
@@ -552,12 +556,15 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 }
 .nav-panel.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .nav-panel--mega {
-    left: 50%;
-    transform: translate(-50%, 6px);
+    /* Anchored to .site-nav-bar__inner (position: relative on desktop):
+       inline-start edge of the nav container, so it can never overflow
+       either viewport edge at any desktop width. */
+    inset-inline-start: 0;
+    transform: translateY(6px);
     width: min(780px, calc(100vw - 48px));
     min-width: 560px;
 }
-.nav-panel--mega.is-open { transform: translate(-50%, 0); }
+.nav-panel--mega.is-open { transform: translateY(0); }
 .mega-grid {
     list-style: none;
     margin: 0; padding: 0;
@@ -2579,6 +2586,8 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
         margin: 0 auto;
         display: flex;
         align-items: stretch;
+        /* Positioning context for the DISCOS mega panel. */
+        position: relative;
     }
     .primary-nav { display: flex; }
     .primary-nav__link,

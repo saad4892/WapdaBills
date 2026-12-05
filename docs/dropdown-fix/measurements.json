@@ -1,0 +1,203 @@
+{
+  "discos-1024": {
+    "closed": {
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "overflowX": false,
+      "panel": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "width": 0
+      },
+      "isOpen": false,
+      "hidden": true,
+      "links": 13,
+      "dir": "ltr"
+    },
+    "open": {
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "overflowX": false,
+      "panel": {
+        "left": 20,
+        "right": 800,
+        "top": 122,
+        "width": 780
+      },
+      "isOpen": true,
+      "hidden": false,
+      "links": 13,
+      "dir": "ltr"
+    }
+  },
+  "discos-1280": {
+    "closed": {
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "overflowX": false,
+      "panel": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "width": 0
+      },
+      "isOpen": false,
+      "hidden": true,
+      "links": 13,
+      "dir": "ltr"
+    },
+    "open": {
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "overflowX": false,
+      "panel": {
+        "left": 60,
+        "right": 840,
+        "top": 122,
+        "width": 780
+      },
+      "isOpen": true,
+      "hidden": false,
+      "links": 13,
+      "dir": "ltr"
+    }
+  },
+  "discos-1440": {
+    "closed": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": false,
+      "panel": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "width": 0
+      },
+      "isOpen": false,
+      "hidden": true,
+      "links": 13,
+      "dir": "ltr"
+    },
+    "open": {
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": false,
+      "panel": {
+        "left": 140,
+        "right": 920,
+        "top": 122,
+        "width": 780
+      },
+      "isOpen": true,
+      "hidden": false,
+      "links": 13,
+      "dir": "ltr"
+    }
+  },
+  "discos-1920": {
+    "closed": {
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "overflowX": false,
+      "panel": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "width": 0
+      },
+      "isOpen": false,
+      "hidden": true,
+      "links": 13,
+      "dir": "ltr"
+    },
+    "open": {
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "overflowX": false,
+      "panel": {
+        "left": 380,
+        "right": 1160,
+        "top": 122,
+        "width": 780
+      },
+      "isOpen": true,
+      "hidden": false,
+      "links": 13,
+      "dir": "ltr"
+    }
+  },
+  "regions-1280": {
+    "innerWidth": 1280,
+    "scrollWidth": 1280,
+    "overflowX": false,
+    "panel": {
+      "left": 240,
+      "right": 540,
+      "top": 122,
+      "width": 300
+    },
+    "isOpen": true,
+    "hidden": false,
+    "links": 5,
+    "dir": "ltr",
+    "trigger": {
+      "left": 240,
+      "right": 367
+    }
+  },
+  "tools-1280": {
+    "innerWidth": 1280,
+    "scrollWidth": 1280,
+    "overflowX": false,
+    "panel": {
+      "left": 369,
+      "right": 669,
+      "top": 122,
+      "width": 300
+    },
+    "isOpen": true,
+    "hidden": false,
+    "links": 3,
+    "dir": "ltr",
+    "trigger": {
+      "left": 369,
+      "right": 607
+    }
+  },
+  "discos-1280-rtl": {
+    "innerWidth": 1280,
+    "scrollWidth": 1280,
+    "overflowX": false,
+    "panel": {
+      "left": 440,
+      "right": 1220,
+      "top": 134,
+      "width": 780
+    },
+    "isOpen": true,
+    "hidden": false,
+    "links": 13,
+    "dir": "rtl"
+  },
+  "mobile-390-closed": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "overflowX": false,
+    "navBarVisible": "none",
+    "drawerHidden": true
+  },
+  "mobile-390-drawer": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "overflowX": false,
+    "drawerOpen": true
+  },
+  "mobile-390-accordion": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "overflowX": false,
+    "accOpen": "true",
+    "accHidden": false
+  }
+}
