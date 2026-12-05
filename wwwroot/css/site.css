@@ -449,10 +449,10 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .brand strong { display: block; font-size: 19px; line-height: 1.1; letter-spacing: -0.02em; }
 .brand small { display: block; color: var(--ink-soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
 
-/* Brand mark: a bill/receipt sheet (dark green, torn bottom edge) with
-   an emerald lightning bolt — "electricity bill" at a glance. The SVG
-   lives inline in _SiteHeader / _SiteFooter with explicit fills; the
-   white tile comes from .mark. Same mark, inverted, is the favicon
+/* Brand mark (Option A, chosen by Saad): a bold white lightning bolt in
+   a rounded emerald tile. The SVG lives inline in _SiteHeader /
+   _SiteFooter with explicit fills and fills the .mark tile
+   (width/height 100%); the same mark is the favicon
    (see the <link rel="icon"> in _Layout). */
 .mark {
     width: 40px;
