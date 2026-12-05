@@ -9,8 +9,8 @@ namespace WapdaBill.Services;
 public sealed class PitcBillService
 {
     private const string Portal = "https://bill.pitc.com.pk";
-    private const string CaptchaErrorMessage = "PITC ka security code parha nahi ja saka, dobara try karein.";
-    private const string CaptchaMissingMessage = "Bill check ke liye CAPTCHA solver (Tesseract) server par installed nahi hai.";
+    private const string CaptchaErrorMessage = "The security code on the bill page could not be read. Please try again.";
+    private const string CaptchaMissingMessage = "The CAPTCHA solver (Tesseract) is not installed on the server, so the bill cannot be checked.";
     private static readonly TimeSpan CacheFor = TimeSpan.FromMinutes(15);
 
     private readonly IMemoryCache _cache;

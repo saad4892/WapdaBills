@@ -13,7 +13,7 @@ read the site says so honestly instead of claiming the number was not found.
 ### Server requirement (VPS / any deployment)
 
 Tesseract must be installed where the app runs, or every bill lookup fails
-with "CAPTCHA solver (Tesseract) server par installed nahi hai":
+with "The CAPTCHA solver (Tesseract) is not installed on the server, so the bill cannot be checked.":
 
 ```bash
 sudo apt-get install -y tesseract-ocr
