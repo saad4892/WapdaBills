@@ -2776,6 +2776,11 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
        Checker ~5/12, companies table ~7/12; both start at the same top
        edge, aligned under the full-width NOTICE. */
     .home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+    /* Pale mint tint behind the checker row (desktop only) — reads as
+       almost-white with a faint green hint. Uses the live token, which
+       resolves to #e9f2ea inside this desktop block. Overrides the
+       section.band--white white background (higher specificity). */
+    .home-split-section.band--white { background: var(--primary-light); }
     .home-split .disco-hub { margin-top: 0; }
     .home-split__checker .bill-tool { margin-top: 0; max-width: none; }
     .bill-tool__head h2 { font-size: 22px; }
