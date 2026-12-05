@@ -449,8 +449,11 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .brand strong { display: block; font-size: 19px; line-height: 1.1; letter-spacing: -0.02em; }
 .brand small { display: block; color: var(--ink-soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
 
-/* Rounded emerald square, no gradient, no glow. The bolt is white with
-   an amber accent (see the SVG in _SiteHeader). */
+/* Brand mark: a bill/receipt sheet (dark green, torn bottom edge) with
+   an emerald lightning bolt — "electricity bill" at a glance. The SVG
+   lives inline in _SiteHeader / _SiteFooter with explicit fills; the
+   white tile comes from .mark. Same mark, inverted, is the favicon
+   (see the <link rel="icon"> in _Layout). */
 .mark {
     width: 40px;
     height: 40px;
@@ -850,9 +853,12 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     width: 52px; height: 52px;
     border: 0;
     border-radius: 50%;
-    background: var(--ink);
+    /* Emerald, not black: the old near-black circle read as a stray blob
+       against the dark-green footer. The white ring + deep shadow keep
+       it legible on both the footer and white content. */
+    background: #059669;
     color: #fff;
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 10px 24px rgba(1, 65, 28, 0.4);
     cursor: pointer;
     display: inline-flex;
     flex-direction: column;
@@ -869,8 +875,8 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 .back-to-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; }
-.back-to-top:hover { background: var(--blue); }
-.back-to-top:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+.back-to-top:hover { background: #047857; }
+.back-to-top:focus-visible { outline: 3px solid #a7f3d0; outline-offset: 2px; }
 .back-to-top__label { font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 
 /* ==========================================================================
@@ -1012,8 +1018,10 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .ke-note .btn, .actions .btn { width: auto; }
 .bill-tool__meta[hidden], .bill-tool__number[hidden], .ru-row[hidden], .ke-note[hidden], #pitc-fields[hidden], #pitc-meta[hidden] { display: none !important; }
 
-/* Trust stats — a ruled row, not cards. */
-.trust-strip { margin-top: 28px; padding-bottom: 48px; }
+/* Trust stats — a ruled row, not cards. Lives below the checker now
+   (moved out of the hero so the checker is above the fold); the section
+   above already supplies the gap, so no top margin of its own. */
+.trust-strip { margin-top: 0; padding-bottom: 48px; }
 .trust-strip__grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1021,10 +1029,10 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     border-top: 1px solid var(--line);
     padding-top: 20px;
 }
-.trust-strip__cell { padding-left: 20px; border-left: 1px solid var(--line-soft); }
+.trust-strip__cell { min-width: 0; padding-left: 20px; border-left: 1px solid var(--line-soft); }
 .trust-strip__cell:first-child { padding-left: 0; border-left: 0; }
 .trust-strip__cell strong { display: block; font-size: 26px; letter-spacing: -0.02em; color: var(--ink); line-height: 1.15; }
-.trust-strip__cell span { color: var(--ink-soft); font-size: 13.5px; font-weight: 600; line-height: 1.4; display: block; margin-top: 2px; }
+.trust-strip__cell span { color: var(--ink-soft); font-size: 13.5px; font-weight: 600; line-height: 1.4; display: block; margin-top: 2px; overflow-wrap: break-word; }
 
 /* ---------- Provider directory — card grid ----------
    White cards with a monogram badge, province pill and two links.
@@ -2109,7 +2117,10 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 }
 
 @media (max-width: 640px) {
-    .trust-strip__grid { grid-template-columns: 1fr 1fr; }
+    /* minmax(0, 1fr): bare `1fr` tracks cannot shrink below their
+       content's minimum size, which on narrow phones could push the
+       grid wider than the viewport and clip the left column's text. */
+    .trust-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .result-stats, .stats { grid-template-columns: 1fr; }
     .city-list { grid-template-columns: 1fr; }
     .brand small { display: none; }
@@ -2199,7 +2210,11 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     background: #1e9e4a;
     color: #fff;
     border-radius: 0 0 26px 26px;
-    padding: 20px 20px 60px;
+    /* Tight bottom padding: the checker card starts 8px below the hero
+       (section padding 48px minus the card's -40px pull-up), so the hero
+       ends right after its text instead of leaving a band of empty
+       green. Was 60px — the "large empty green area" on mobile. */
+    padding: 20px 20px 24px;
     margin-inline: calc(50% - 50vw);
     padding-inline: max(20px, calc((100vw - 480px) / 2 + 16px));
     max-width: none;
@@ -2258,6 +2273,101 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     box-shadow: none;
 }
 .bill-tool .field-hint { color: #7b8f7f; font-size: 12px; font-weight: 600; }
+
+/* ---------- Custom provider dropdown (themed) ----------
+   The native <select> is the binding source of truth, but its option
+   list is rendered by the OS/browser and cannot be themed — so the
+   visible control is this button + listbox, kept in two-way sync with
+   the select by bill-checker.js. It uses the live theme tokens, so it
+   follows Direction B on mobile (#1e9e4a) and Direction A on desktop
+   (#01411c) with no hardcoded colours. The list is as wide as the
+   field, so it can never overflow the viewport. */
+.company-select { position: relative; }
+.company-select__button {
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border: 2px solid #e0e9e1;
+    border-radius: 14px;
+    background: #fbfdfb;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: start;
+    cursor: pointer;
+}
+.company-select__button:hover { border-color: var(--primary); }
+.company-select__button:focus-visible,
+.company-select__button.is-open {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--blue-100);
+}
+.company-select__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.company-select__button.is-placeholder .company-select__value {
+    color: var(--ink-faint);
+    font-weight: 500;
+}
+.company-select__chevron {
+    flex: none;
+    color: var(--primary);
+    transition: transform 0.15s ease;
+}
+.company-select__button.is-open .company-select__chevron { transform: rotate(180deg); }
+.company-select__list {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    z-index: 60;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    max-height: 288px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) transparent;
+}
+.company-select__list::-webkit-scrollbar { width: 6px; }
+.company-select__list::-webkit-scrollbar-track { background: transparent; }
+.company-select__list::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+.company-select__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+}
+.company-select__option:hover { background: var(--blue-50); }
+.company-select__option.is-active { background: var(--blue-100); outline: none; }
+.company-select__option[aria-selected="true"] {
+    background: var(--blue-50);
+    color: var(--primary);
+    font-weight: 800;
+}
+.company-select__label { flex: 1 1 auto; min-width: 0; }
+.company-select__check { flex: none; color: var(--primary); font-weight: 800; visibility: hidden; }
+.company-select__option[aria-selected="true"] .company-select__check { visibility: visible; }
+
 /* Mobile: the select stays in the DOM (binding + syncCompany source of
    truth) but is visually hidden; the chips drive it. */
 .bill-tool .bill-select {
@@ -2677,7 +2787,6 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
         color: #1b1b1b;
         margin-bottom: 6px;
     }
-    .bill-tool .bill-select,
     .bill-tool .bill-number {
         position: static;
         width: 100%;
@@ -2691,7 +2800,9 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
         font-weight: 600;
         padding: 11px 12px;
     }
-    .bill-tool .bill-select:focus,
+    /* The native company <select> stays visually hidden on desktop too
+       (the base rule above hides it); the custom dropdown below is the
+       visible control at every width. */
     .bill-tool .bill-number:focus {
         outline: 2px solid #01411c;
         outline-offset: 0;
@@ -2699,6 +2810,26 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
         background: #fff;
     }
     .bill-tool .field-hint { color: #5a5a5a; font-size: 12.5px; font-weight: 500; }
+    /* Custom provider dropdown on A: square corners + grey field border,
+       exactly like the other checker fields. */
+    .company-select__button {
+        min-height: 52px;
+        border: 1px solid #767676;
+        border-radius: 0;
+        background: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 11px 12px;
+    }
+    .company-select__button:focus-visible,
+    .company-select__button.is-open {
+        outline: 2px solid #01411c;
+        outline-offset: 0;
+        border-color: #01411c;
+        box-shadow: none;
+    }
+    .company-select__list { border-radius: 0; border-color: #767676; }
+    .company-select__option { border-radius: 0; }
     .disco-chips { display: none; }
     .bill-tool .segmented {
         background: transparent;

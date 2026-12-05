@@ -29,6 +29,16 @@
     const toggleBtns = toggle ? Array.from(toggle.querySelectorAll("[data-search-type]")) : [];
     const chips = Array.from(document.querySelectorAll(".disco-chip[data-disco]"));
     const recentEmpty = document.getElementById("recent-empty");
+
+    /* Custom provider dropdown (themed button + listbox). The native
+       <select> stays the value source of truth; this mirrors it. */
+    const customWrap = document.getElementById("company-select");
+    const customButton = document.getElementById("company-select-button");
+    const customValue = document.getElementById("company-select-value");
+    const customList = document.getElementById("company-select-list");
+    const customOptions = customList
+        ? Array.from(customList.querySelectorAll(".company-select__option"))
+        : [];
     let recentOpened = false;
 
     const modal = document.getElementById("ref-help-modal");
@@ -164,6 +174,153 @@
             submitLabel.textContent = !code || isPitc ? checkLabel : keLabel;
         }
         syncChips();
+        syncCustomSelect();
+    }
+
+    /* -- Custom provider dropdown (themed replacement for the native
+       <select>'s visible rendering) ---------------------------------- */
+
+    /* Mirrors the select's current value onto the custom button + options.
+       Called from syncCompany(), so every selection path (custom list,
+       chips, recent searches, DISCO preselect, language change) flows
+       through this one place. When nothing is chosen the button keeps
+       whatever placeholder text i18n.js put there — never overwrite it
+       with English here. */
+    function syncCustomSelect() {
+        if (!customButton || !customValue || !companySelect) {
+            return;
+        }
+        const option = selectedOption();
+        const code = option && option.value ? option.value : "";
+        customOptions.forEach((li) => {
+            const on = !!code && li.dataset.value.toLowerCase() === code.toLowerCase();
+            li.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        if (code && option) {
+            customValue.textContent = option.textContent.trim();
+            customButton.classList.remove("is-placeholder");
+        } else {
+            customButton.classList.add("is-placeholder");
+        }
+    }
+
+    let customOpen = false;
+    let customActive = -1;
+
+    function setCustomActive(index, { focus = false } = {}) {
+        if (customOptions.length === 0) {
+            return;
+        }
+        customActive = (index + customOptions.length) % customOptions.length;
+        customOptions.forEach((li, i) => {
+            const on = i === customActive;
+            li.classList.toggle("is-active", on);
+            li.tabIndex = on ? 0 : -1;
+            if (on && focus) {
+                li.focus();
+            }
+        });
+    }
+
+    function openCustomSelect({ focusList = false } = {}) {
+        if (!customWrap || !customButton || !customList || customOpen) {
+            return;
+        }
+        customOpen = true;
+        customList.hidden = false;
+        customButton.classList.add("is-open");
+        customButton.setAttribute("aria-expanded", "true");
+        const selected = customOptions.findIndex(
+            (li) => li.getAttribute("aria-selected") === "true"
+        );
+        setCustomActive(selected >= 0 ? selected : 0, { focus: focusList });
+    }
+
+    function closeCustomSelect({ focusButton = false } = {}) {
+        if (!customWrap || !customButton || !customList || !customOpen) {
+            return;
+        }
+        customOpen = false;
+        customList.hidden = true;
+        customButton.classList.remove("is-open");
+        customButton.setAttribute("aria-expanded", "false");
+        customOptions.forEach((li) => li.classList.remove("is-active"));
+        if (focusButton) {
+            customButton.focus();
+        }
+    }
+
+    function pickCustomOption(li) {
+        if (!companySelect || !li) {
+            return;
+        }
+        companySelect.value = li.dataset.value;
+        companySelect.dispatchEvent(new Event("change", { bubbles: true }));
+        closeCustomSelect({ focusButton: true });
+    }
+
+    if (customButton && customList) {
+        customButton.addEventListener("click", () => {
+            if (customOpen) {
+                closeCustomSelect();
+            } else {
+                openCustomSelect();
+            }
+        });
+        customButton.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                openCustomSelect({ focusList: true });
+                if (event.key === "ArrowUp") {
+                    setCustomActive(customOptions.length - 1, { focus: true });
+                }
+            } else if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (customOpen) {
+                    closeCustomSelect();
+                } else {
+                    openCustomSelect();
+                }
+            } else if (event.key === "Escape" && customOpen) {
+                event.preventDefault();
+                closeCustomSelect();
+            }
+        });
+        customList.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setCustomActive(customActive + 1, { focus: true });
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setCustomActive(customActive - 1, { focus: true });
+            } else if (event.key === "Home") {
+                event.preventDefault();
+                setCustomActive(0, { focus: true });
+            } else if (event.key === "End") {
+                event.preventDefault();
+                setCustomActive(customOptions.length - 1, { focus: true });
+            } else if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                pickCustomOption(customOptions[customActive]);
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                closeCustomSelect({ focusButton: true });
+            } else if (event.key === "Tab") {
+                closeCustomSelect();
+            }
+        });
+        customOptions.forEach((li) => {
+            li.addEventListener("click", () => pickCustomOption(li));
+            li.addEventListener("mousemove", () => {
+                /* Hover follows the mouse so keyboard + mouse stay in sync. */
+                setCustomActive(customOptions.indexOf(li));
+            });
+        });
+        document.addEventListener("click", (event) => {
+            if (customOpen && customWrap && !customWrap.contains(event.target)) {
+                closeCustomSelect();
+            }
+        });
     }
 
     /* Mobile chips mirror the hidden <select>: tapping a chip selects the
@@ -369,7 +526,11 @@
         if (!code) {
             event.preventDefault();
             ensureAlert(form.dataset.msgNocompany || "Select a distribution company first.");
-            if (companySelect) {
+            /* The native select is visually hidden — focus the visible
+               custom button instead so the user sees where to act. */
+            if (customButton) {
+                customButton.focus();
+            } else if (companySelect) {
                 companySelect.focus();
             }
             return;

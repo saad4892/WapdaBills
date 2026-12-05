@@ -75,9 +75,17 @@
     </div>
 
     <div class="bill-field">
-        <label class="field-label" for="Company" data-i18n="checker.label.company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
+        <label class="field-label" for="Company" id="company-label" data-i18n="checker.label.company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
+        @* The native <select> is the binding source of truth (the posted
+           field, still required) but it is visually hidden at every width:
+           its option list is rendered by the OS/browser and cannot be
+           themed. The visible control is the custom dropdown below
+           (button + listbox), kept in two-way sync with this select by
+           bill-checker.js. tabindex="-1" keeps the hidden select out of
+           the tab order — the button is the keyboard control. *@
         <select class="bill-select" id="Company" name="Company" required
                 data-company-select
+                tabindex="-1"
                 aria-describedby="company-help">
             <option value="" data-i18n="checker.company.placeholder">@Content.Get("home", "checker.company.placeholder", "Select provider")</option>
             @foreach (var company in DiscoCatalog.All)
@@ -92,6 +100,36 @@
                 </option>
             }
         </select>
+        <div class="company-select" id="company-select">
+            <button type="button"
+                    class="company-select__button"
+                    id="company-select-button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="company-select-list"
+                    aria-labelledby="company-label company-select-value">
+                <span class="company-select__value" id="company-select-value" data-i18n="checker.company.placeholder">@Content.Get("home", "checker.company.placeholder", "Select provider")</span>
+                <svg class="company-select__chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
+            </button>
+            <ul class="company-select__list" id="company-select-list" role="listbox" aria-labelledby="company-label" hidden>
+                @foreach (var company in DiscoCatalog.All)
+                {
+                    var isSelected = string.Equals(Model.Company, company.Code, StringComparison.OrdinalIgnoreCase);
+                    <li class="company-select__option"
+                        role="option"
+                        id="company-opt-@company.Code"
+                        data-value="@company.Code"
+                        data-region="@company.Regions[0]"
+                        data-pitc="@(company.UsesPitc ? "true" : "false")"
+                        data-short="@Content.DiscoShortName(company)"
+                        aria-selected="@(isSelected ? "true" : "false")"
+                        tabindex="-1">
+                        <span class="company-select__label">@Content.DiscoShortName(company) — @Content.Headquarters(company.Code)</span>
+                        <span class="company-select__check" aria-hidden="true">✓</span>
+                    </li>
+                }
+            </ul>
+        </div>
         @* Mobile (<1024px) company chips, server-rendered from
            DiscoCatalog.All so they stay in sync with the catalog.
            The select above stays the binding source of truth; chips
