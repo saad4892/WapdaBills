@@ -475,12 +475,11 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .brand strong { display: block; font-size: 19px; line-height: 1.1; letter-spacing: -0.02em; }
 .brand small { display: block; color: var(--ink-soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
 
-/* Brand mark (Saad's own logo file): the WAPDA crest document + yellow
-   lightning bolt, cropped square from
-   wwwroot/img/WAPDA_Bills_Energy_Portal_Logo.webp and served as
-   wwwroot/img/wapda-bills-mark.png; the <img> fills the .mark tile
-   (width/height 100%). The favicon is a tighter bolt crop of the same
-   artwork (see the <link rel="icon"> in _Layout and favicon.ico). */
+/* Brand mark (Option A, chosen by Saad): a bold white lightning bolt in
+   a rounded emerald tile. The SVG lives inline in _SiteHeader /
+   _SiteFooter with explicit fills and fills the .mark tile
+   (width/height 100%); the same mark is the favicon
+   (see the <link rel="icon"> in _Layout). */
 .mark {
     width: 40px;
     height: 40px;
@@ -492,7 +491,6 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     color: #fff;
 }
 .mark svg { display: block; }
-.mark img { display: block; width: 100%; height: 100%; border-radius: inherit; }
 
 /* Sticky glassmorphism header: translucent white + backdrop blur. */
 .site-header {
