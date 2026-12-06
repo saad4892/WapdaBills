@@ -25,6 +25,7 @@
     const trySampleBtn = document.getElementById("try-sample");
     const recentBar = document.getElementById("recent-bar");
     const recentChips = document.getElementById("recent-chips");
+    const loader = document.getElementById("bill-loader");
     const toggle = document.getElementById("search-mode-toggle");
     const toggleBtns = toggle ? Array.from(toggle.querySelectorAll("[data-search-type]")) : [];
     const chips = Array.from(document.querySelectorAll(".disco-chip[data-disco]"));
@@ -500,6 +501,20 @@
         });
     }
 
+    /* -- Bill-check loader overlay (Sample 1) --------------------------- */
+
+    function showLoader() {
+        if (loader) {
+            loader.hidden = false;
+        }
+    }
+
+    function hideLoader() {
+        if (loader) {
+            loader.hidden = true;
+        }
+    }
+
     /* -- Validation + submit ---------------------------------------------- */
 
     function ensureAlert(message) {
@@ -557,12 +572,24 @@
         }
 
         saveRecent();
+        /* Valid submit: show the Sample 1 overlay and lock the button
+           against double-submit. This REPLACES the old loading state
+           (button spinner + "Fetching live bill..." label) — the
+           overlay is the only loader now. The POST navigation hides
+           it again; pageshow below covers coming back. */
+        showLoader();
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.classList.add("is-loading");
         }
-        if (submitLabel) {
-            submitLabel.textContent = form.dataset.msgChecking || "Fetching live bill (10–20s)...";
+    });
+
+    /* A back-navigation can restore this page from the bfcache with
+       the overlay still showing and the button disabled — clear both.
+       Also fires on first load, where both are already in that state. */
+    window.addEventListener("pageshow", () => {
+        hideLoader();
+        if (submitBtn) {
+            submitBtn.disabled = false;
         }
     });
 

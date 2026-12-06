@@ -269,6 +269,32 @@ main { width: 100%; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* Bill-check loader overlay — Sample 1, exact as shown on the
+   loader-samples page (demo #ovDark): dark blurred green
+   full-screen overlay, 120×120 spinning-bolt GIF, heading +
+   sub-line. The GIF spins inside its own frames; no CSS
+   rotation is applied to it. */
+.bill-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    background: rgba(3, 40, 28, 0.9);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    color: #fff;
+    text-align: center;
+}
+.bill-loader[hidden] { display: none; }
+.bill-loader__gif { width: 120px; height: 120px; }
+.bill-loader__title { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.bill-loader__sub { margin: 0; max-width: 40ch; font-size: 0.95rem; opacity: 0.85; color: #b9d8c2; }
+
 .back {
     font-weight: 700;
     font-size: 14px;

@@ -73,6 +73,8 @@
         "checker.msg.shortid": "کسٹمر آئی ڈی درج کریں (کم از کم 8 ہندسے)۔",
         "checker.msg.shortref": "14 ہندسوں والا حوالہ نمبر درج کریں۔",
         "checker.msg.checking": "لائیو بل لایا جا رہا ہے (10–20 سیکنڈ)۔۔۔",
+        "checker.loader.title": "Bill check ho raha hai…",
+        "checker.loader.sub": "Server se bill ki details mangwayi ja rahi hain, bas chand seconds intezar karein",
         "checker.number.placeholder.refno": "مثلاً 04115111184500",
         "checker.number.placeholder.appno": "مثلاً 1234567890",
         "tab.home": "ہوم",
