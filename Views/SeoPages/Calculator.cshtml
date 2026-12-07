@@ -33,11 +33,11 @@
             <div class="calc-form__row">
                 <label class="field-label" for="calc-category">Your category</label>
                 <select class="calc-form__input" id="calc-category" name="category">
-                    <option value="unprotected" selected="@(category == "unprotected")">Unprotected — average above 200 units</option>
-                    <option value="protected" selected="@(category == "protected")">Protected — 6-month average 200 units or less</option>
+                    <option value="unprotected" selected="@(category == "unprotected")">Unprotected — over 200 units in a month in the last 6 months</option>
+                    <option value="protected" selected="@(category == "protected")">Protected — 200 units or less in each of the last 6 months</option>
                     <option value="lifeline" selected="@(category == "lifeline")">Lifeline — up to 100 units a month</option>
                 </select>
-                <p class="field-hint">Protected means your average use over the last 6 months was 200 units or less. If you used more than 200 units in a month, that month is billed unprotected.</p>
+                <p class="field-hint">Protected means you used 200 units or less in each of the last 6 months. Using 201 units in any one month makes that month's bill unprotected.</p>
             </div>
             <div class="calc-form__row">
                 <label class="field-label" for="calc-load">Sanctioned load (kW)</label>

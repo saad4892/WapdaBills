@@ -89,7 +89,7 @@ public static class TariffRates
             {
                 if (units > 200)
                 {
-                    return (null, "Protected rates apply only when the average use of the last 6 months is 200 units or less. For more than 200 units choose Unprotected.");
+                    return (null, "Protected rates apply only when you used 200 units or less in each of the last 6 months. Using 201 units in any one month makes that bill unprotected — choose Unprotected.");
                 }
 
                 var first = Math.Min(units, 100);
@@ -100,7 +100,7 @@ public static class TariffRates
                 return (new EstimateResult(
                     "Protected", units <= 100 ? "1 – 100 units" : "101 – 200 units", units <= 100 ? 10.54m : 13.01m,
                     energy, fixedCharge, energy + fixedCharge,
-                    "Protected means the 6-month average was 200 units or less. Fixed charge is per kW of sanctioned load."), null);
+                    "Protected means you used 200 units or less in each of the last 6 months. Fixed charge is per kW of sanctioned load."), null);
             }
 
             case "unprotected":

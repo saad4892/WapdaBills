@@ -102,7 +102,7 @@ public static class RegionalHubContent
             RegionKey: null,
             H1: "Kashmir and GB Electricity Bills Online Check",
             MetaTitle: "Kashmir & GB Electricity Bills Check",
-            MetaDescription: "Guidance for Azad Jammu and Kashmir and Gilgit-Baltistan electricity bill checks. AJKED sits outside the standard PITC duplicate-bill flow.",
+            MetaDescription: "Guidance for Azad Jammu and Kashmir and Gilgit-Baltistan electricity bill checks. AJKED bills are on the PITC portal (bill.pitc.com.pk/ajkbill) with an 18-digit reference number.",
             MetaKeywords: "Kashmir electricity bill, AJKED bill, GB electricity bill, Azad Kashmir bill",
             Label: "Kashmir & GB",
             IntroParagraphs:

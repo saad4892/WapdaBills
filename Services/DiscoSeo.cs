@@ -4,12 +4,14 @@ namespace WapdaBill.Services;
 /// Per-provider SEO content for the DISCO landing pages. Titles and meta
 /// descriptions follow the Phase 5 on-page plan (keyword sheet). PITC deep
 /// links use the exact pattern the bill lookup itself uses
-/// (PitcBillService: https://bill.pitc.com.pk/{slug}). Official DISCO sites
-/// are linked ONLY where verified — lesco.gov.pk, mepco.com.pk, iesco.com.pk
-/// and ke.com.pk; the rest stay null until their domains are verified, and
-/// the page falls back to the PITC portal link. No helpline numbers are
-/// invented: the universal helpline 118 plus "printed on your bill" is the
-/// only helpline wording used anywhere.
+/// (PitcBillService: https://bill.pitc.com.pk/{slug}) — all 11 verified by
+/// direct opens 7 Dec 2026, plus AJKED at /ajkbill. Official DISCO sites
+/// were all verified by direct opens 7 Dec 2026 (fesco.com.pk, gepco.com.pk,
+/// pesco.com.pk — NOT pesco.gov.pk — hazeco.com.pk, hesco.gov.pk,
+/// sepco.com.pk, qesco.com.pk, tesco.gov.pk — NOT tesco.com.pk — and
+/// ajked.gok.pk). No helpline numbers are invented: the universal helpline
+/// 118 (free, SMS 8118) plus "printed on your bill" is the only helpline
+/// wording used anywhere, except KE 99000 which ke.com.pk itself publishes.
 /// </summary>
 public sealed record DiscoSeoEntry(
     string Code,
@@ -17,7 +19,8 @@ public sealed record DiscoSeoEntry(
     string SeoDescription,
     string PitcUrl,
     string? OfficialUrl,
-    IReadOnlyList<FaqItem> Faqs);
+    IReadOnlyList<FaqItem> Faqs,
+    string? HelplineExtra = null);
 
 public static class DiscoSeo
 {
@@ -46,19 +49,19 @@ public static class DiscoSeo
             PitcPortal + "/iescobill", "https://www.iesco.com.pk", PitcFaqs("IESCO")),
         new("fesco", "FESCO Bill Online Check",
             "Check your FESCO bill online by 14-digit reference number. Covers Faisalabad, Sargodha, Jhang and Toba Tek Singh. Free duplicate bill.",
-            PitcPortal + "/fescobill", null, PitcFaqs("FESCO")),
+            PitcPortal + "/fescobill", "https://www.fesco.com.pk", PitcFaqs("FESCO")),
         new("gepco", "GEPCO Bill Online Check",
             "Check your GEPCO bill online by 14-digit reference number. Covers Gujranwala, Sialkot, Gujrat and Narowal. Free duplicate bill.",
-            PitcPortal + "/gepcobill", null, PitcFaqs("GEPCO")),
+            PitcPortal + "/gepcobill", "https://www.gepco.com.pk", PitcFaqs("GEPCO")),
         new("pesco", "PESCO Bill Online Check",
             "Check your PESCO bill online by 14-digit reference number. Covers Peshawar, Mardan, Nowshera, Swabi and Kohat. Free duplicate bill.",
-            PitcPortal + "/pescobill", null, PitcFaqs("PESCO")),
+            PitcPortal + "/pescobill", "https://www.pesco.com.pk", PitcFaqs("PESCO")),
         new("hazeco", "HAZECO Bill Online Check",
             "Check your HAZECO bill online by 14-digit reference number. Covers Abbottabad, Mansehra, Haripur and Battagram. Free duplicate bill.",
-            PitcPortal + "/hazecobill", null, PitcFaqs("HAZECO")),
+            PitcPortal + "/hazecobill", "https://www.hazeco.com.pk", PitcFaqs("HAZECO")),
         new("tesco", "TESCO Bill Online Check",
             "Check your TESCO bill online by 14-digit reference number. Covers the merged tribal districts. Free duplicate bill.",
-            PitcPortal + "/tescobill", null, PitcFaqs("TESCO")),
+            PitcPortal + "/tescobill", "https://tesco.gov.pk", PitcFaqs("TESCO")),
         new("ke", "K-Electric Bill Online Check",
             "Check your K-Electric bill online with your 13-digit account number via KE Live or SMS 8119. Covers Karachi and adjoining areas.",
             "https://ke.com.pk/bills-e-payments/", "https://www.ke.com.pk",
@@ -68,27 +71,28 @@ public static class DiscoSeo
                 new("Where is the K-Electric account number?",
                     "On the paper bill, printed as the 13-digit account number. The K-Electric 'know your bill' page shows where it sits on the bill."),
                 new("Can I pay my K-Electric bill online?",
-                    "Yes — through the K-Electric portal, bank apps, JazzCash or EasyPaisa, using the 13-digit account number.")
-            ]),
+                    "Yes — through the K-Electric portal, bank apps, JazzCash or EasyPaisa, using the 13-digit account number. You can also get the bill on WhatsApp (0348-0000118) or by SMS 8119.")
+            ],
+            "K-Electric also lists 99000 for complaints and queries (ke.com.pk)."),
         new("hesco", "HESCO Bill Online Check",
             "Check your HESCO bill online by 14-digit reference number. Covers Hyderabad, Mirpurkhas, Thatta and Badin. Free duplicate bill.",
-            PitcPortal + "/hescobill", null, PitcFaqs("HESCO")),
+            PitcPortal + "/hescobill", "https://hesco.gov.pk", PitcFaqs("HESCO")),
         new("sepco", "SEPCO Bill Online Check",
             "Check your SEPCO bill online by 14-digit reference number. Covers Sukkur, Larkana, Jacobabad and Khairpur. Free duplicate bill.",
-            PitcPortal + "/sepcobill", null, PitcFaqs("SEPCO")),
+            PitcPortal + "/sepcobill", "https://www.sepco.com.pk", PitcFaqs("SEPCO")),
         new("qesco", "QESCO Bill Online Check",
             "Check your QESCO bill online by 14-digit reference number. Covers Quetta, Khuzdar, Turbat, Sibi and Zhob. Free duplicate bill.",
-            PitcPortal + "/qescobill", null, PitcFaqs("QESCO")),
+            PitcPortal + "/qescobill", "https://www.qesco.com.pk", PitcFaqs("QESCO")),
         new("ajked", "AJKED Bill Online Check",
-            "AJKED bill guidance for Azad Jammu and Kashmir. AJKED is not on the PITC duplicate-bill portal — what to do instead, inside.",
-            PitcPortal, null,
+            "Check your AJKED bill online on the PITC portal with the 18-digit reference number. Covers Azad Jammu and Kashmir.",
+            PitcPortal + "/ajkbill", "https://ajked.gok.pk",
             [
-                new("Can I check my AJKED bill online here?",
-                    "No — AJKED bills are issued outside the PITC duplicate-bill flow, so this checker cannot open them. Use official AJK electricity channels for account and payment questions."),
+                new("Can I check my AJKED bill online?",
+                    "Yes — on the official PITC portal at bill.pitc.com.pk/ajkbill. Enter the 18-digit reference number from your AJK bill (not the 14-digit format used by the mainland DISCOs), solve the CAPTCHA, and the duplicate bill opens."),
                 new("Where do I pay an AJKED bill?",
-                    "Through the payment channels printed on the AJKED bill itself, or at the local AJK electricity office."),
+                    "You have 7 days to pay, through banks, the post office, Easypaisa, UBL Omni or HBL Konnect — the channels printed on the AJK bill itself."),
                 new("Which areas does AJKED cover?",
-                    "Azad Jammu and Kashmir.")
+                    "Azad Jammu and Kashmir. AJKED is a government department, not a DISCO, and its tariff is notified separately from the NEPRA uniform tariff.")
             ])
     ];
 
@@ -99,7 +103,7 @@ public static class DiscoSeo
 
     /// <summary>Shared, honest helpline wording — no invented numbers.</summary>
     public const string HelplineNote =
-        "The universal electricity complaint helpline is 118. Your DISCO's own helpline numbers are printed on your bill.";
+        "The universal electricity complaint helpline is 118 (free; SMS 8118). Your DISCO's own helpline numbers are printed on your bill.";
 
     /// <summary>Shared, honest payment wording.</summary>
     public const string PaymentNote =

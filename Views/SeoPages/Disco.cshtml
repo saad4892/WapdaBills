@@ -130,10 +130,14 @@
                 <h2 id="disco-help-title">@Content.DiscoShortName(company) helpline and official portal</h2>
             </div>
             <p class="section-lead">@DiscoSeo.HelplineNote</p>
+            @if (!string.IsNullOrWhiteSpace(seo?.HelplineExtra))
+            {
+                <p class="section-lead">@seo.HelplineExtra</p>
+            }
             <div class="actions">
                 @if (seo is not null)
                 {
-                    <a class="btn btn-gold" href="@seo.PitcUrl" target="_blank" rel="noopener">Open on the PITC portal →</a>
+                    <a class="btn btn-gold" href="@seo.PitcUrl" target="_blank" rel="noopener">@(company!.Code == "ke" ? "Open the K-Electric bills page →" : "Open on the PITC portal →")</a>
                 }
                 @if (!string.IsNullOrWhiteSpace(seo?.OfficialUrl))
                 {
@@ -180,20 +184,40 @@
     }
     else
     {
-        @* AJKED: no checker — guidance only (AJKED is outside the PITC flow). *@
+        @* AJKED: verified 7 Dec 2026 — AJK bills ARE on the PITC portal at
+           /ajkbill, with an 18-digit reference number (not the 14-digit
+           mainland format). This site's checker covers the 11 mainland
+           DISCOs and does not yet support the 18-digit AJK format, so the
+           page links out to the PITC AJK page instead of pretending. *@
+        <section class="inner-section" aria-labelledby="disco-ajk-check-title">
+            <div class="story-head">
+                <h2 id="disco-ajk-check-title">How to check your AJKED bill</h2>
+            </div>
+            <ol class="steps steps--numbered">
+                <li><strong>Open the PITC AJK page</strong><span>Go to bill.pitc.com.pk/ajkbill — the official PITC portal for AJK bills.</span></li>
+                <li><strong>Enter the 18-digit reference number</strong><span>It is printed on your AJK bill — 18 digits, not the 14-digit number used by the mainland DISCOs. Pick the U or R letter beside it.</span></li>
+                <li><strong>Solve the CAPTCHA and view the bill</strong><span>The duplicate bill opens from the PITC record. You have 7 days to pay.</span></li>
+            </ol>
+            <div class="actions">
+                <a class="btn btn-gold" href="https://bill.pitc.com.pk/ajkbill" target="_blank" rel="noopener">Open the PITC AJK bill page →</a>
+            </div>
+            <p class="section-lead">This site's checker covers the 11 mainland DISCOs with 14-digit reference numbers and does not yet support AJKED's 18-digit format — use the PITC link above for AJK bills.</p>
+        </section>
+
         <section class="inner-section" aria-labelledby="disco-ajk-coverage-title">
             <div class="story-head">
                 <h2 id="disco-ajk-coverage-title">AJKED coverage: Azad Jammu and Kashmir</h2>
             </div>
-            <p class="section-lead">AJKED supplies electricity across Azad Jammu and Kashmir. Its bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs, so the checker on this site cannot open them.</p>
+            <p class="section-lead">AJKED supplies electricity across Azad Jammu and Kashmir. It is a government department, not a DISCO, and its tariff is notified separately from the NEPRA uniform tariff that covers the mainland DISCOs.</p>
         </section>
 
         <section class="inner-section" aria-labelledby="disco-ajk-help-title">
             <div class="story-head">
                 <h2 id="disco-ajk-help-title">AJKED helpline and guidance</h2>
             </div>
-            <p class="section-lead">For AJK account or payment questions, use the official AJK electricity channels published locally, or the payment channels printed on the AJKED bill itself. Mainland DISCO helplines do not apply to AJKED accounts.</p>
+            <p class="section-lead">For AJK account or payment questions, use the official AJK electricity channels, or the payment channels printed on the AJKED bill itself — banks, post office, Easypaisa, UBL Omni or HBL Konnect. Mainland DISCO helplines do not apply to AJKED accounts.</p>
             <div class="actions">
+                <a class="btn btn-ghost" href="https://ajked.gok.pk" target="_blank" rel="noopener">Official AJKED site →</a>
                 <a class="btn btn-ghost" href="/kashmir-gb-electricity-bills">Kashmir &amp; GB guidance</a>
                 <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
             </div>
