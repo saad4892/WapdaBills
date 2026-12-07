@@ -49,13 +49,20 @@
                 <li data-i18n="hero.trust.4">@Content.Get("home", "hero.trust.4", "All 12 DISCOs")</li>
             </ul>
         </section>
+        @* NOTICE lives in the hero now (Saad, 2026-12-07): the instruction
+           about the 14-digit number sits under the hero text, above the
+           checker, instead of below the company table. *@
+        <div class="checker-notice" role="note">
+            <b data-i18n="notice.label">NOTICE</b>
+            <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
+        </div>
     </div>
 </div>
 
 @* Checker + companies in one row on desktop (Direction A prototype).
-   Nothing sits above the checker except the hero: the NOTICE bar and
-   the trust strip both live BELOW the checker now, so it is above the
-   fold on mobile and desktop. On mobile the two cards stack (checker
+   Nothing sits above the checker except the hero (heading + NOTICE):
+   the trust strip lives BELOW the checker, so it is above the fold
+   on mobile and desktop. On mobile the two cards stack (checker
    first), as before. *@
 <section class="home-split-section band--white" aria-label="Bill checker and companies">
     <div class="wrap">
@@ -108,10 +115,6 @@
             </article>
         </div>
             </section>
-        </div>
-        <div class="checker-notice" role="note">
-            <b data-i18n="notice.label">NOTICE</b>
-            <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
         </div>
     </div>
 </section>

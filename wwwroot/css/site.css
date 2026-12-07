@@ -2842,12 +2842,13 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
        resolves to #e9f2ea inside this desktop block. Overrides the
        section.band--white white background (higher specificity). */
     .home-split-section.band--white { background: var(--primary-light); }
-    /* The trust strip follows immediately below this section, so the
-       section needs no bottom padding: without it the NOTICE sits
-       above ~64px of empty mint before the trust strip. (Same
-       .band--white selector as the background rule: the plain
-       section.band--white padding rule outranks a bare class.) */
-    .home-split-section.band--white { padding-bottom: 0; }
+    /* The NOTICE moved into the hero (2026-12-07), so the split section
+       ends with the company table: give it a small bottom gap (24px)
+       so the table does not touch the trust strip, without the old
+       64px of empty mint. (Same .band--white selector as the
+       background rule: the plain section.band--white padding rule
+       outranks a bare class.) */
+    .home-split-section.band--white { padding-bottom: 24px; }
     .home-split .disco-hub { margin-top: 0; }
     .home-split__checker .bill-tool { margin-top: 0; max-width: none; }
     .bill-tool__head h2 { font-size: 22px; }
