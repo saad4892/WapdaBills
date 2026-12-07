@@ -8,14 +8,9 @@
     <meta name="keywords" content="@(ViewData["Keywords"] ?? Content.Get("brand", "layout.keywords", "Pakistan electricity bill, LESCO, MEPCO, FESCO, WAPDA"))" />
     <meta name="theme-color" content="#01411c" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23059669'/%3E%3Cpath d='M37 8 L17 35 H28 L24 56 L47 28 H36 Z' fill='white'/%3E%3C/svg%3E" />
-    @if (Context.Request.Path.StartsWithSegments("/admin"))
-    {
-        <meta name="robots" content="noindex, nofollow" />
-    }
-    else
-    {
-        <meta name="robots" content="index, follow" />
-    }
+    @* Robots: noindex while on the test domain (see Services/SearchIndexing.cs).
+       NoIndexMiddleware sets Context.Items["NoIndex"]; /admin is always noindex. *@
+    <meta name="robots" content="@(Context.Items["NoIndex"] is true ? "noindex, nofollow" : "index, follow")" />
     <meta property="og:title" content="@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))" />
     <meta property="og:description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
     <meta property="og:type" content="website" />

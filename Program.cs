@@ -61,6 +61,11 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
 }
 
+// Site-wide noindex while on the test domain (meta robots + X-Robots-Tag).
+// Registered before UseStaticFiles so static files are covered too.
+// Launch switch: Seo:AllowSearchIndexing in appsettings.json (see Services/SearchIndexing.cs).
+app.UseMiddleware<NoIndexMiddleware>();
+
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
