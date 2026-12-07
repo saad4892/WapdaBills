@@ -1423,6 +1423,29 @@ section.charges-band { margin-top: 0; }
     border-radius: var(--r-md);
 }
 
+/* Mobile (<=640px): the bill is a fixed 794px A4 sheet. Inside the
+   wrap (16px margins) + the shell's 14px padding + the iframe border
+   it loses ~62px at 390px, so the bill renders only ~326px wide and
+   looks pressed in from the sides ("side main ghussa hoa hai").
+   Bleed the shell edge-to-edge so the iframe is the full screen
+   width and the bill is as wide as the phone allows (scale ~0.49
+   instead of ~0.41). The heading/loading lines keep 16px side
+   padding so their text never touches the screen edge. */
+@media (max-width: 640px) {
+    .bill-shell {
+        margin-left: calc(50% - 50vw);
+        margin-right: calc(50% - 50vw);
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+    .bill-shell__head { padding-left: 16px; padding-right: 16px; }
+    .bill-loading { margin-left: 16px; margin-right: 16px; }
+    .bill-shell iframe { border: none; border-radius: 0; }
+}
+
 /* Empty / notice states */
 .empty-state {
     max-width: 640px;
