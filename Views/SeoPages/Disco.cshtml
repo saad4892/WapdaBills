@@ -2,6 +2,7 @@
 @{
     var link = (NavLink)ViewData["NavLink"]!;
     var company = ViewData["Company"] as DiscoCompany;
+    var seo = ViewData["Seo"] as DiscoSeoEntry;
     BillCheckerViewModel? vm = null;
     if (company is not null)
     {
@@ -83,6 +84,138 @@
                 }
             </ol>
         </section>
+
+        @* Provider-specific sections (Phase 5): what the bill includes,
+           payment, helpline + official portal, and FAQs. The wording is
+           per-DISCO from Services/DiscoSeo — coverage, PITC deep link and
+           official site differ per company; no helpline numbers are
+           invented (118 + "printed on your bill" only). *@
+        @if (company!.Code == "ke")
+        {
+            <section class="inner-section" aria-labelledby="disco-ke-steps-title">
+                <div class="story-head">
+                    <h2 id="disco-ke-steps-title">Check your K-Electric bill in 4 steps</h2>
+                </div>
+                <ol class="steps steps--numbered">
+                    <li><strong>Find the 13-digit account number</strong><span>It is printed on your paper bill — not the 14-digit WAPDA reference number.</span></li>
+                    <li><strong>Open KE Live</strong><span>Go to the official K-Electric bills page and enter the account number.</span></li>
+                    <li><strong>Or SMS BILL to 8119</strong><span>Register your account number once; the bill arrives by SMS.</span></li>
+                    <li><strong>Download or pay</strong><span>View the digital bill, download a copy, or pay through the portal, bank apps, JazzCash or EasyPaisa.</span></li>
+                </ol>
+            </section>
+        }
+
+        <section class="inner-section" aria-labelledby="disco-charges-title">
+            <div class="story-head">
+                <h2 id="disco-charges-title">What your @Content.DiscoShortName(company) bill includes</h2>
+            </div>
+            <p class="section-lead">@DiscoSeo.ChargesNote</p>
+            <div class="actions">
+                <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
+            </div>
+        </section>
+
+        <section class="inner-section" aria-labelledby="disco-pay-title">
+            <div class="story-head">
+                <h2 id="disco-pay-title">Pay your @Content.DiscoShortName(company) bill online</h2>
+            </div>
+            <p class="section-lead">@DiscoSeo.PaymentNote</p>
+            <div class="actions">
+                <a class="btn btn-ghost" href="/online-bill-payment">Payment guide</a>
+            </div>
+        </section>
+
+        <section class="inner-section" aria-labelledby="disco-help-title">
+            <div class="story-head">
+                <h2 id="disco-help-title">@Content.DiscoShortName(company) helpline and official portal</h2>
+            </div>
+            <p class="section-lead">@DiscoSeo.HelplineNote</p>
+            <div class="actions">
+                @if (seo is not null)
+                {
+                    <a class="btn btn-gold" href="@seo.PitcUrl" target="_blank" rel="noopener">Open on the PITC portal →</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(seo?.OfficialUrl))
+                {
+                    <a class="btn btn-ghost" href="@seo.OfficialUrl" target="_blank" rel="noopener">Official @Content.DiscoShortName(company) site →</a>
+                }
+                <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
+            </div>
+        </section>
+
+        @if (seo is not null)
+        {
+            <section class="inner-section" aria-labelledby="disco-faq-title">
+                <div class="story-head">
+                    <h2 id="disco-faq-title">@Content.DiscoShortName(company) bill FAQs</h2>
+                </div>
+                <div class="faq-list">
+                    @foreach (var item in seo.Faqs)
+                    {
+                        <details class="faq">
+                            <summary>@item.Question</summary>
+                            <p>@item.Answer</p>
+                        </details>
+                    }
+                </div>
+            </section>
+
+            <section class="inner-section" aria-labelledby="disco-more-title">
+                <div class="story-head">
+                    <h2 id="disco-more-title">More help</h2>
+                </div>
+                <ul class="link-rows">
+                    @{
+                        var regionLink = SiteNav.RegionLandings.FirstOrDefault(r => r.RegionKey == company.Regions[0]);
+                    }
+                    @if (regionLink is not null)
+                    {
+                        <li><a href="@regionLink.Href"><strong>@Content.NavTitle(regionLink)</strong><span>@Content.NavDescription(regionLink)</span></a></li>
+                    }
+                    <li><a href="/how-to-check-bill"><strong>How to check your electricity bill online</strong><span>Find your 14-digit reference number, open the PITC portal and download your duplicate bill.</span></a></li>
+                    <li><a href="/guides/which-disco-covers-your-city"><strong>Which DISCO covers your city?</strong><span>Find which distribution company supplies electricity to your city.</span></a></li>
+                </ul>
+            </section>
+        }
+    }
+    else
+    {
+        @* AJKED: no checker — guidance only (AJKED is outside the PITC flow). *@
+        <section class="inner-section" aria-labelledby="disco-ajk-coverage-title">
+            <div class="story-head">
+                <h2 id="disco-ajk-coverage-title">AJKED coverage: Azad Jammu and Kashmir</h2>
+            </div>
+            <p class="section-lead">AJKED supplies electricity across Azad Jammu and Kashmir. Its bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs, so the checker on this site cannot open them.</p>
+        </section>
+
+        <section class="inner-section" aria-labelledby="disco-ajk-help-title">
+            <div class="story-head">
+                <h2 id="disco-ajk-help-title">AJKED helpline and guidance</h2>
+            </div>
+            <p class="section-lead">For AJK account or payment questions, use the official AJK electricity channels published locally, or the payment channels printed on the AJKED bill itself. Mainland DISCO helplines do not apply to AJKED accounts.</p>
+            <div class="actions">
+                <a class="btn btn-ghost" href="/kashmir-gb-electricity-bills">Kashmir &amp; GB guidance</a>
+                <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
+            </div>
+        </section>
+
+        @if (seo is not null)
+        {
+            <section class="inner-section" aria-labelledby="disco-ajk-faq-title">
+                <div class="story-head">
+                    <h2 id="disco-ajk-faq-title">AJKED bill FAQs</h2>
+                </div>
+                <div class="faq-list">
+                    @foreach (var item in seo.Faqs)
+                    {
+                        <details class="faq">
+                            <summary>@item.Question</summary>
+                            <p>@item.Answer</p>
+                        </details>
+                    }
+                </div>
+            </section>
+        }
     }
 
     <section class="inner-section" aria-labelledby="disco-related-title">

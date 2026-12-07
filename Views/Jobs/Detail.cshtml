@@ -17,7 +17,7 @@
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {
-        <img class="article-cover" src="@Model.ImagePath" alt="" />
+        <img class="article-cover" src="@Model.ImagePath" alt="@Model.Title" />
     }
     <div class="article-body">
         @Html.Raw(PlainText.ToHtml(Model.Body))

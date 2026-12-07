@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using WapdaBill.Data;
 using WapdaBill.Services;
@@ -28,6 +29,14 @@ builder.Services.AddSingleton<ICaptchaSolver, TesseractCaptchaSolver>();
 builder.Services.AddSingleton<PitcBillService>();
 
 var app = builder.Build();
+
+// Trust the reverse proxy's X-Forwarded-Proto/For headers (aaPanel nginx
+// on the same host) so the app sees the real public scheme/host. This must
+// run first: canonical/OG/sitemap URLs depend on it.
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -61,10 +70,17 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
 }
 
+// Branded 404 page for unmatched routes (re-executes to /Home/NotFound;
+// /api/* keeps its bare status code — see HomeController.NotFound).
+app.UseStatusCodePagesWithReExecute("/Home/NotFound");
+
 // Site-wide noindex while on the test domain (meta robots + X-Robots-Tag).
 // Registered before UseStaticFiles so static files are covered too.
 // Launch switch: Seo:AllowSearchIndexing in appsettings.json (see Services/SearchIndexing.cs).
 app.UseMiddleware<NoIndexMiddleware>();
+
+// 301 trailing-slash / upper-case / /Home aliases to the canonical URL.
+app.UseMiddleware<CanonicalRedirectMiddleware>();
 
 app.UseStaticFiles();
 app.UseRouting();

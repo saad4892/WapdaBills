@@ -5,7 +5,9 @@
 <dialog class="ref-modal" id="ref-help-modal" aria-labelledby="ref-help-title">
     <div class="ref-modal__inner">
         <header class="ref-modal__head">
-            <h2 id="ref-help-title" data-i18n="refhelp.title">@Content.Get("home", "refhelp.title", "Find your reference number")</h2>
+            @* Dialog title is a <p>, not an H2: it lives in a closed dialog
+               and does not belong in the page outline. *@
+            <p class="ref-modal__title" id="ref-help-title" data-i18n="refhelp.title">@Content.Get("home", "refhelp.title", "Find your reference number")</p>
             <button type="button" class="drawer-close" id="ref-help-close" aria-label="Close">×</button>
         </header>
         <p class="ref-modal__lead" data-i18n="refhelp.lead">@Content.Get("home", "refhelp.lead", "The three numbers sit on the paper bill itself. Match the colours below to the fields on your bill.")</p>

@@ -1,6 +1,5 @@
 @model BillFetchResult
 @{
-    ViewData["Title"] = $"{Model.Company?.ShortName} bill";
     var within = string.IsNullOrWhiteSpace(Model.Summary.PayableWithin) ? "—" : "Rs " + Model.Summary.PayableWithin;
     var after = string.IsNullOrWhiteSpace(Model.Summary.PayableAfter) ? "—" : "Rs " + Model.Summary.PayableAfter;
     var code = Model.RuUsed == "R" ? "R" : "U";
@@ -15,7 +14,10 @@
             <button class="btn btn-light" id="print-bill" type="button" data-i18n="result.print">@Content.Get("bill", "result.print", "Print bill")</button>
         </div>
         <p class="eyebrow">@Content.Get("bill", "result.eyebrow", "{company} · Bill found").Replace("{company}", companyShort)</p>
-        <h1 id="result-h1">@(string.IsNullOrWhiteSpace(Model.Summary.Name) ? companyFull : Model.Summary.Name)</h1>
+        @* H1 is the company + "Duplicate Bill": the consumer's name used to
+           sit here, which put a private name in the page title area of an
+           indexable-shaped page. The name is shown below as a data row. *@
+        <h1 id="result-h1">@companyFull Duplicate Bill</h1>
         <p class="result-meta">@companyFull · Code @code · @Model.Summary.BillMonth</p>
         <div class="result-pay">
             <div class="result-pay__cell">
@@ -32,6 +34,10 @@
     </section>
 
     <dl class="result-stats">
+        <div class="result-stat">
+            <dt data-i18n="result.stat.consumer">Consumer</dt>
+            <dd class="num">@(string.IsNullOrWhiteSpace(Model.Summary.Name) ? "—" : Model.Summary.Name)</dd>
+        </div>
         <div class="result-stat">
             <dt data-i18n="result.stat.reference">@Content.Get("bill", "result.stat.reference", "Reference")</dt>
             <dd class="num">@(string.IsNullOrWhiteSpace(Model.Summary.Reference) ? Model.Number : Model.Summary.Reference)</dd>

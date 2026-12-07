@@ -105,12 +105,12 @@ public static class SiteNav
     public static IEnumerable<string> AllPublicPaths()
     {
         yield return "/";
-        yield return "/find-number";
+        // NOTE: /find-number 301-redirects to /how-to-check-bill (same
+        // content), and /careers/* is noindexed — neither belongs here.
         yield return "/resources";
         yield return "/guides";
         yield return "/faqs";
         yield return "/offices";
-        yield return "/careers";
 
         foreach (var link in DiscoLandings.Concat(RegionLandings).Concat(ToolLinks).Concat(GuideLinks).Concat(LegalLinks))
         {

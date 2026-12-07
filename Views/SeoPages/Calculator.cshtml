@@ -1,0 +1,107 @@
+@* Real bill calculator. Rates: S.R.O. 279(I)/2026 GoP-applicable table
+   (Services/TariffRates). The estimate is the BASE amount only — FCA, QTA,
+   surcharges and taxes change monthly and are not in it; the page says so. *@
+@{
+    var units = (int?)ViewData["Units"];
+    var category = (string?)ViewData["Category"] ?? "unprotected";
+    var load = (decimal?)ViewData["Load"] ?? 1m;
+    var estimate = ViewData["Estimate"] as TariffRates.EstimateResult;
+    var error = ViewData["EstimateError"] as string;
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">Calculators &amp; utilities</p>
+        <h1>Electricity Bill Calculator Pakistan</h1>
+        <p>Estimate your monthly electricity bill from the units you used. Pick your category, enter units and your sanctioned load, and the calculator applies the NEPRA residential slab rates. Then check the exact payable amount on your duplicate bill.</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/">Check electricity bill</a>
+            <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="calc-form-title">
+        <div class="story-head">
+            <h2 id="calc-form-title">Estimate your bill</h2>
+        </div>
+        <form class="calc-form" method="get" action="/bill-calculator">
+            <div class="calc-form__row">
+                <label class="field-label" for="calc-units">Units used this month</label>
+                <input class="calc-form__input" type="number" id="calc-units" name="units" min="1" max="5000" step="1" inputmode="numeric" required value="@(units?.ToString() ?? "")" placeholder="e.g. 250" />
+                <p class="field-hint">Find the units on your bill — the "Units Consumed" line — or estimate from last month.</p>
+            </div>
+            <div class="calc-form__row">
+                <label class="field-label" for="calc-category">Your category</label>
+                <select class="calc-form__input" id="calc-category" name="category">
+                    <option value="unprotected" selected="@(category == "unprotected")">Unprotected — average above 200 units</option>
+                    <option value="protected" selected="@(category == "protected")">Protected — 6-month average 200 units or less</option>
+                    <option value="lifeline" selected="@(category == "lifeline")">Lifeline — up to 100 units a month</option>
+                </select>
+                <p class="field-hint">Protected means your average use over the last 6 months was 200 units or less. If you used more than 200 units in a month, that month is billed unprotected.</p>
+            </div>
+            <div class="calc-form__row">
+                <label class="field-label" for="calc-load">Sanctioned load (kW)</label>
+                <input class="calc-form__input" type="number" id="calc-load" name="load" min="0" max="50" step="0.5" inputmode="decimal" value="@load.ToString("0.##")" />
+                <p class="field-hint">Printed on your bill or connection papers. The fixed charge is per kW of this load. If you do not know it, leave 1 kW.</p>
+            </div>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Calculate estimate</button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <p class="calc-error" role="alert">@error</p>
+        }
+
+        @if (estimate is not null && units is not null)
+        {
+            <div class="calc-result" aria-live="polite">
+                <h3>Estimated bill for @units units (@estimate.CategoryLabel)</h3>
+                <dl class="calc-result__rows">
+                    <div><dt>Slab</dt><dd>@estimate.SlabLabel at Rs @estimate.Rate.ToString("0.00") per unit</dd></div>
+                    <div><dt>Energy charge</dt><dd class="num">Rs @estimate.EnergyCharge.ToString("N0")</dd></div>
+                    <div><dt>Fixed charge</dt><dd class="num">Rs @estimate.FixedCharge.ToString("N0")</dd></div>
+                    <div class="calc-result__total"><dt>Estimated base total</dt><dd class="num">Rs @estimate.Total.ToString("N0")</dd></div>
+                </dl>
+                <p class="calc-result__note">@estimate.Note</p>
+                <p class="calc-result__note"><strong>This is a base estimate, not your final bill.</strong> Fuel price adjustment (FCA), quarterly adjustment (QTA), the FC surcharge, GST and other taxes are added on top and change every month. Your duplicate bill shows the exact payable amount — check it <a href="/">here</a>.</p>
+            </div>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="calc-rates-title">
+        <div class="story-head">
+            <h2 id="calc-rates-title">Residential slab rates used by this calculator</h2>
+        </div>
+        <p class="section-lead">Domestic connections under 5 kW. Source: @TariffRates.Source. Last checked @TariffRates.LastChecked.</p>
+        <table class="tariff-table">
+            <thead>
+                <tr><th scope="col">Category</th><th scope="col">Units a month</th><th scope="col">Rs per unit</th><th scope="col">Fixed charge (Rs per kW/month)</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in TariffRates.Table)
+                {
+                    <tr>
+                        <td>@row.Category</td>
+                        <td>@row.Units</td>
+                        <td class="num">@row.Rate.ToString("0.00")</td>
+                        <td class="num">@(row.FixedPerKw == 0 ? "None" : "Rs " + row.FixedPerKw.ToString("N0"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="section-lead">Unprotected consumers pay one rate on all units — the slab the month's total falls in. Protected and Lifeline rates are progressive within their bands. NEPRA's higher "uniform determined" rates are the cost-based figures before the government subsidy; the table above is the GoP-applicable column consumers actually pay.</p>
+    </section>
+
+    <section class="inner-section" aria-labelledby="calc-more-title">
+        <div class="story-head">
+            <h2 id="calc-more-title">More help</h2>
+        </div>
+        <ul class="link-rows">
+            <li><a href="/unit-rates-tariff"><strong>Per unit electricity tariff</strong><span>The full slab table, the protected/unprotected rule and the 200-unit limit.</span></a></li>
+            <li><a href="/peak-hours-guide"><strong>Electricity peak hours timing</strong><span>When the expensive 4-hour peak window falls, by season and by DISCO.</span></a></li>
+            <li><a href="/how-to-check-bill"><strong>How to check your electricity bill online</strong><span>Find your 14-digit reference number and download your duplicate bill.</span></a></li>
+        </ul>
+    </section>
+</div>

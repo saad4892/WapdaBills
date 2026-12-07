@@ -99,8 +99,8 @@ public class ContentSettingsService
     {
         new ContentCharge("FPA", "Fuel Price Adjustment (FPA)", "A monthly adjustment that reflects changes in generation fuel costs, applied per unit as notified for the billing period."),
         new ContentCharge("NJ", "Neelum Jhelum Surcharge (NJ)", "A surcharge linked to the Neelum–Jhelum hydropower project, shown as a separate amount on many DISCO bills."),
-        new ContentCharge("ED", "Electricity Duty", "A provincial duty calculated on electricity consumption; the exact rate depends on your province and tariff category."),
-        new ContentCharge("TV", "TV Fee", "A fixed monthly television fee collected with electricity bills where applicable, separate from energy charges."),
+        new ContentCharge("ED", "Electricity Duty (removed from bills July 2025)", "The federal government directed DISCOs to stop collecting electricity duty through bills from July 2025. If it still appears on a domestic bill, ask your DISCO about it."),
+        new ContentCharge("TV", "TV Fee (removed July 2025)", "The Rs 35 monthly PTV/TV fee was removed from electricity bills from July 2025. If it still appears on a recent bill, it is a billing error — ask your DISCO to remove the line and adjust the amount."),
         new ContentCharge("GST", "GST / Sales Tax", "Federal or provincial sales tax applied on taxable components of the bill according to current tax rules."),
         new ContentCharge("QTR", "Quarter Tariff Adjustment (QTR)", "Periodic tariff true-ups that reconcile earlier provisional rates with NEPRA-determined adjustments for the quarter."),
     }.Select((charge, index) => new ContentCharge(

@@ -22,7 +22,8 @@
 
     <section class="inner-section" aria-labelledby="guide-related-title">
         <div class="story-head">
-            <h2 id="guide-related-title">@Content.Get("tools", "guide.eyebrow", "Guides & support")</h2>
+            @* Was the eyebrow text repeated as an H2; now a distinct heading. *@
+            <h2 id="guide-related-title">@Content.Get("tools", "guide.related.heading", "More guides & support")</h2>
         </div>
         <ul class="link-rows">
             @foreach (var item in SiteNav.GuideLinks.Where(x => !string.Equals(x.Href, Context.Request.Path.Value, StringComparison.OrdinalIgnoreCase)))

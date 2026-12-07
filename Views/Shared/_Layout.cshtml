@@ -5,18 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))</title>
     <meta name="description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
-    <meta name="keywords" content="@(ViewData["Keywords"] ?? Content.Get("brand", "layout.keywords", "Pakistan electricity bill, LESCO, MEPCO, FESCO, WAPDA"))" />
     <meta name="theme-color" content="#01411c" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23059669'/%3E%3Cpath d='M37 8 L17 35 H28 L24 56 L47 28 H36 Z' fill='white'/%3E%3C/svg%3E" />
-    @* Robots: noindex while on the test domain (see Services/SearchIndexing.cs).
-       NoIndexMiddleware sets Context.Items["NoIndex"]; /admin is always noindex. *@
-    <meta name="robots" content="@(Context.Items["NoIndex"] is true ? "noindex, nofollow" : "index, follow")" />
+    @* Robots: resolved by SeoFilter into ViewData["Robots"] (test-domain
+       noindex from NoIndexMiddleware, or a per-page noindex set by the
+       action). Falls back to the middleware decision if the filter did not
+       run. The meta keywords tag was removed: it is obsolete. *@
+    <meta name="robots" content="@(ViewData["Robots"] ?? (Context.Items["NoIndex"] is true ? "noindex, nofollow" : "index, follow"))" />
     <meta property="og:title" content="@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))" />
     <meta property="og:description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="@(ViewData["OgType"] ?? "website")" />
     <meta property="og:locale" content="en_PK" />
-    <meta property="og:url" content="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" />
-    <link rel="canonical" href="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" />
+    <meta property="og:site_name" content="iWAPDA Bills" />
+    <meta property="og:image" content="@($"{SiteUrl.Origin(Context.Request)}/img/og-image.png")" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))" />
+    <meta name="twitter:description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
+    @if (ViewData["NoCanonical"] is not true)
+    {
+        <meta property="og:url" content="@SiteUrl.Canonical(Context.Request)" />
+        <link rel="canonical" href="@SiteUrl.Canonical(Context.Request)" />
+    }
+    @if (ViewData["JsonLd"] is string jsonLd)
+    {
+        @Html.Raw(jsonLd)
+    }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />

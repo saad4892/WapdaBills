@@ -1,8 +1,5 @@
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<JobListing>
-@{
-    ViewData["Title"] = "Electricity careers in Pakistan";
-}
 
 <div class="wrap">
 <section class="page-intro">
@@ -17,7 +14,7 @@
         <a class="row-item" href="/careers/@job.Id">
             @if (!string.IsNullOrWhiteSpace(job.ImagePath))
             {
-                <img class="row-item__thumb" src="@job.ImagePath" alt="" />
+                <img class="row-item__thumb" src="@job.ImagePath" alt="@job.Title" />
             }
             <span class="row-item__body">
                 <strong class="row-item__title">@job.Title</strong>

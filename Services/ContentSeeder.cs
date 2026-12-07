@@ -14,7 +14,7 @@ public static class ContentSeeder
             {
                 Id = 1,
                 SiteTitle = "Pakistan Electricity Bills | LESCO, MEPCO, FESCO and every DISCO",
-                MetaDescription = "Check a duplicate electricity bill for LESCO, MEPCO, FESCO, GEPCO, IESCO, PESCO, HAZECO, HESCO, SEPCO, QESCO and TESCO. One reference-number lookup for every WAPDA distribution company in Pakistan.",
+                MetaDescription = "Check your duplicate electricity bill online in Pakistan for LESCO, MEPCO, IESCO, K-Electric and all DISCOs. Free, fast, by reference number.",
                 MetaKeywords = "Pakistan electricity bill, LESCO bill online, MEPCO duplicate bill, FESCO bill check, IESCO bill, GEPCO bill, PESCO bill, HESCO bill, SEPCO bill, QESCO bill, TESCO bill, HAZECO bill, WAPDA reference number, K-Electric"
             });
         }

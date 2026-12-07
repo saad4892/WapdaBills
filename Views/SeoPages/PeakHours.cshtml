@@ -1,0 +1,68 @@
+@* Peak-hours page. Windows: NEPRA schedule of tariff (ex-WAPDA DISCOs) and
+   K-Electric's own tariff page (Services/TariffRates). Last checked 7 Dec 2026. *@
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">Calculators &amp; utilities</p>
+        <h1>Electricity Peak Hours Timing in Pakistan</h1>
+        <p>Peak hours are the expensive 4-hour evening window when electricity costs the most. The window moves with the season — earliest in winter, latest in summer — and K-Electric in Karachi follows its own timetable. The other 20 hours of the day are off-peak.</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/">Check electricity bill</a>
+            <a class="btn btn-ghost" href="/bill-calculator">Estimate your bill</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="peak-table-title">
+        <div class="story-head">
+            <h2 id="peak-table-title">Peak hours by season</h2>
+        </div>
+        <p class="section-lead">Ex-WAPDA DISCOs: LESCO, MEPCO, FESCO, IESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO and TESCO. Source: NEPRA schedule of tariff. Last checked @TariffRates.LastChecked.</p>
+        <table class="tariff-table">
+            <thead>
+                <tr><th scope="col">Season</th><th scope="col">Peak hours — ex-WAPDA DISCOs</th><th scope="col">Peak hours — K-Electric (Karachi)</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var w in TariffRates.PeakWindows)
+                {
+                    <tr>
+                        <td>@w.Season</td>
+                        <td>@w.ExWapda</td>
+                        <td>@w.Karachi</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="section-lead">The window applies seven days a week — there is no Sunday or holiday exemption. Pakistan does not observe daylight saving time, so the clock times stand as printed.</p>
+    </section>
+
+    <section class="inner-section" aria-labelledby="peak-rates-title">
+        <div class="story-head">
+            <h2 id="peak-rates-title">Peak vs off-peak rates (time-of-use)</h2>
+        </div>
+        <p class="section-lead">Residential time-of-use rates, Rs per unit, from @TariffRates.Source:</p>
+        <table class="tariff-table">
+            <thead>
+                <tr><th scope="col">Area</th><th scope="col">Peak (Rs/unit)</th><th scope="col">Off-peak (Rs/unit)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Ex-WAPDA DISCOs</td><td class="num">@TariffRates.TouPeakExWapda.ToString("0.00")</td><td class="num">@TariffRates.TouOffPeakExWapda.ToString("0.00")</td></tr>
+                <tr><td>K-Electric (Karachi)</td><td class="num">@TariffRates.TouPeakKarachi.ToString("0.00")</td><td class="num">@TariffRates.TouOffPeakKarachi.ToString("0.00")</td></tr>
+            </tbody>
+        </table>
+        <p class="section-lead">Time-of-use connections (sanctioned load 5 kW and above) also carry a fixed charge of Rs @TariffRates.TouFixedPerKw.ToString("N0") per kW per month.</p>
+    </section>
+
+    <section class="inner-section" aria-labelledby="peak-who-title">
+        <div class="story-head">
+            <h2 id="peak-who-title">Who pays peak rates?</h2>
+        </div>
+        <ol class="steps steps--numbered">
+            <li><strong>Only time-of-use meters</strong><span>Peak pricing touches you only if your meter records time of use — typically three-phase connections with a sanctioned load of 5 kW or more. Ordinary single-phase home meters are billed on the slab rates, not by the hour.</span></li>
+            <li><strong>Shift heavy loads</strong><span>Run the washing machine, water pump, iron and geyser outside the 4-hour peak window and those units are billed at the off-peak rate — about Rs 12 less per unit outside Karachi.</span></li>
+            <li><strong>Check your bill</strong><span>A time-of-use bill shows separate peak and off-peak unit counts. Compare them with the windows above to see where your units went.</span></li>
+        </ol>
+        <div class="actions">
+            <a class="btn btn-ghost" href="/unit-rates-tariff">Per-unit tariff slabs</a>
+        </div>
+    </section>
+</div>

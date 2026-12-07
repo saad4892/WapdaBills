@@ -1,14 +1,11 @@
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<BlogPost>
-@{
-    ViewData["Title"] = "Electricity bill guides for Pakistan";
-}
 
 <div class="wrap">
 <section class="page-intro">
     <p class="eyebrow">@Content.Get("guides", "guides.index.eyebrow", "Guides")</p>
-    <h1>@Content.Get("guides", "guides.index.heading", "Notes on bills, companies, and careers")</h1>
-    <p>@Content.Get("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and how recruitment notices should look.")</p>
+    <h1>@Content.Get("guides", "guides.index.heading", "Electricity Bill Guides for Pakistan")</h1>
+    <p>@Content.Get("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and the charges on it.")</p>
 </section>
 
 <div class="row-list">
@@ -17,7 +14,7 @@
         <a class="row-item" href="/guides/@post.Slug">
             @if (!string.IsNullOrWhiteSpace(post.ImagePath))
             {
-                <img class="row-item__thumb" src="@post.ImagePath" alt="" />
+                <img class="row-item__thumb" src="@post.ImagePath" alt="@post.Title" />
             }
             <span class="row-item__body">
                 <strong class="row-item__title">@post.Title</strong>

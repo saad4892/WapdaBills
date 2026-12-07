@@ -24,9 +24,9 @@ public static class RegionalHubContent
         new(
             PathKey: "/punjab-electricity-bills",
             RegionKey: "Punjab",
-            H1: "Punjab Electricity Bills Online Check & Distribution Companies",
-            MetaTitle: "Punjab Electricity Bills Online Check | LESCO MEPCO FESCO GEPCO IESCO",
-            MetaDescription: "Check Punjab electricity bills online. Find LESCO, MEPCO, FESCO, GEPCO and IESCO coverage, city mapping, and open a live duplicate bill.",
+            H1: "Punjab Electricity Bills Online Check",
+            MetaTitle: "Punjab Electricity Bills Online Check",
+            MetaDescription: "Check Punjab electricity bills online. Find your DISCO — LESCO, MEPCO, FESCO, GEPCO or IESCO — by city and open your duplicate bill.",
             MetaKeywords: "Punjab electricity bill online check, LESCO bill, MEPCO bill, FESCO bill, GEPCO bill, IESCO bill",
             Label: "Punjab",
             IntroParagraphs:
@@ -43,9 +43,9 @@ public static class RegionalHubContent
         new(
             PathKey: "/sindh-electricity-bills",
             RegionKey: "Sindh",
-            H1: "Sindh Electricity Bills Online Check & Distribution Companies",
-            MetaTitle: "Sindh Electricity Bills Online Check | HESCO SEPCO K-Electric",
-            MetaDescription: "Check Sindh electricity bills online for HESCO, SEPCO and K-Electric. See coverage cities and open a duplicate bill or the K-Electric portal.",
+            H1: "Sindh Electricity Bills Online Check",
+            MetaTitle: "Sindh Electricity Bills Online Check",
+            MetaDescription: "Check Sindh electricity bills online. Find your DISCO — HESCO, SEPCO or K-Electric — by city and open your duplicate bill.",
             MetaKeywords: "Sindh electricity bill online check, HESCO bill, SEPCO bill, K-Electric bill Karachi",
             Label: "Sindh",
             IntroParagraphs:
@@ -62,9 +62,9 @@ public static class RegionalHubContent
         new(
             PathKey: "/kpk-electricity-bills",
             RegionKey: "Khyber Pakhtunkhwa",
-            H1: "KPK Electricity Bills Online Check & Distribution Companies",
-            MetaTitle: "KPK Electricity Bills Online Check | PESCO HAZECO TESCO",
-            MetaDescription: "Check Khyber Pakhtunkhwa electricity bills online for PESCO, HAZECO and TESCO. Map cities to the right DISCO and open a duplicate bill.",
+            H1: "KPK Electricity Bills Online Check",
+            MetaTitle: "KPK Electricity Bills Online Check",
+            MetaDescription: "Check Khyber Pakhtunkhwa electricity bills online. Find your DISCO — PESCO, HAZECO or TESCO — by city and open your duplicate bill.",
             MetaKeywords: "KPK electricity bill online check, PESCO bill, HAZECO bill, TESCO bill",
             Label: "Khyber Pakhtunkhwa",
             IntroParagraphs:
@@ -81,9 +81,9 @@ public static class RegionalHubContent
         new(
             PathKey: "/balochistan-electricity-bills",
             RegionKey: "Balochistan",
-            H1: "Balochistan Electricity Bills Online Check & Distribution Companies",
-            MetaTitle: "Balochistan Electricity Bills Online Check | QESCO",
-            MetaDescription: "Check Balochistan electricity bills online with QESCO. See coverage cities and open a live duplicate bill with your reference number.",
+            H1: "Balochistan Electricity Bills Online Check",
+            MetaTitle: "Balochistan Electricity Bills Check",
+            MetaDescription: "Check Balochistan electricity bills online with QESCO. Find your city, then open a live duplicate bill with your reference number.",
             MetaKeywords: "Balochistan electricity bill online check, QESCO bill, Quetta electricity bill",
             Label: "Balochistan",
             IntroParagraphs:
@@ -100,9 +100,9 @@ public static class RegionalHubContent
         new(
             PathKey: "/kashmir-gb-electricity-bills",
             RegionKey: null,
-            H1: "Kashmir & GB Electricity Bills Online Check & Guidance",
-            MetaTitle: "Kashmir & GB Electricity Bills | AJKED Guidance",
-            MetaDescription: "Guidance for Azad Jammu & Kashmir and Gilgit-Baltistan electricity bill checks. AJKED sits outside the standard mainland DISCO duplicate-bill flow.",
+            H1: "Kashmir and GB Electricity Bills Online Check",
+            MetaTitle: "Kashmir & GB Electricity Bills Check",
+            MetaDescription: "Guidance for Azad Jammu and Kashmir and Gilgit-Baltistan electricity bill checks. AJKED sits outside the standard PITC duplicate-bill flow.",
             MetaKeywords: "Kashmir electricity bill, AJKED bill, GB electricity bill, Azad Kashmir bill",
             Label: "Kashmir & GB",
             IntroParagraphs:

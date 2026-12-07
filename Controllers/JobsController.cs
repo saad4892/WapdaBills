@@ -16,6 +16,10 @@ public class JobsController : Controller
     [HttpGet("/careers")]
     public async Task<IActionResult> Index()
     {
+        // Careers pages stay live for readers of the fake-job-fee guide,
+        // but they are off-topic for this site's search presence: noindex.
+        ViewData["Robots"] = "noindex, nofollow";
+        ViewData["NoCanonical"] = true;
         ViewData["Title"] = "Electricity careers in Pakistan";
         ViewData["Description"] = "Where LESCO, MEPCO, PESCO, HAZECO and PITC publish their own recruitment notices. These pages do not take applications or fees.";
         ViewData["Keywords"] = "LESCO jobs, MEPCO jobs, PESCO jobs, HAZECO jobs, PITC careers, WAPDA recruitment";
@@ -38,6 +42,8 @@ public class JobsController : Controller
         ViewData["Title"] = job.Title;
         ViewData["Description"] = string.IsNullOrWhiteSpace(job.MetaDescription) ? job.Summary : job.MetaDescription;
         ViewData["Keywords"] = job.MetaKeywords;
+        ViewData["Robots"] = "noindex, nofollow";
+        ViewData["NoCanonical"] = true;
         return View(job);
     }
 }

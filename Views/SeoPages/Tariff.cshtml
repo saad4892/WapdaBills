@@ -1,0 +1,60 @@
+@* Per-unit tariff page. Rates: S.R.O. 279(I)/2026 GoP-applicable table
+   (Services/TariffRates). No FCA/QTA figures — they change monthly. *@
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">Calculators &amp; utilities</p>
+        <h1>Per Unit Electricity Tariff in Pakistan</h1>
+        <p>Residential per-unit electricity rates in Pakistan, by slab and category. One national table applies to every DISCO and to K-Electric. Rates are dated and sourced — check your duplicate bill for the amount you actually pay.</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/bill-calculator">Estimate your bill</a>
+            <a class="btn btn-ghost" href="/">Check electricity bill</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="tariff-table-title">
+        <div class="story-head">
+            <h2 id="tariff-table-title">Residential tariff slabs — domestic, under 5 kW</h2>
+        </div>
+        <p class="section-lead">Source: @TariffRates.Source. Last checked @TariffRates.LastChecked.</p>
+        <table class="tariff-table">
+            <thead>
+                <tr><th scope="col">Category</th><th scope="col">Units a month</th><th scope="col">Rs per unit</th><th scope="col">Fixed charge (Rs per kW/month)</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in TariffRates.Table)
+                {
+                    <tr>
+                        <td>@row.Category</td>
+                        <td>@row.Units</td>
+                        <td class="num">@row.Rate.ToString("0.00")</td>
+                        <td class="num">@(row.FixedPerKw == 0 ? "None" : "Rs " + row.FixedPerKw.ToString("N0"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <section class="inner-section" aria-labelledby="tariff-rules-title">
+        <div class="story-head">
+            <h2 id="tariff-rules-title">Protected vs unprotected — the 200-unit rule</h2>
+        </div>
+        <ol class="steps steps--numbered">
+            <li><strong>Protected (up to 200 units)</strong><span>If your average use over the last 6 months was 200 units or less, you pay the protected rates: Rs 10.54 for the first 100 units, Rs 13.01 for units 101–200.</span></li>
+            <li><strong>Unprotected (above 200 units)</strong><span>Once the 6-month average passes 200 units, one unprotected rate applies to ALL units in the month — from Rs 22.44 (up to 100 units) to Rs 47.20 (above 700 units). That is why the 201st unit can jump the bill sharply.</span></li>
+            <li><strong>Lifeline (up to 100 units)</strong><span>The lowest-use domestic connections pay Rs 3.95 (up to 50 units) or Rs 7.74 (51–100 units), with no fixed charge.</span></li>
+            <li><strong>Fixed charge per kW</strong><span>Since February 2026 the fixed charge is levied per kW of sanctioned load, by slab — Rs 200 to Rs 675 per kW per month. It is printed on your bill as a separate line.</span></li>
+        </ol>
+    </section>
+
+    <section class="inner-section" aria-labelledby="tariff-extra-title">
+        <div class="story-head">
+            <h2 id="tariff-extra-title">What the slab rate does not include</h2>
+        </div>
+        <p class="section-lead">The per-unit rate is only the base. Your bill adds the fuel price adjustment (FCA) and quarterly tariff adjustment (QTA) — both change every month — the FC surcharge, GST and other taxes. Two charges that used to appear are gone: the Rs 35 TV/PTV fee and electricity duty were both removed from bills in July 2025. If either still appears on a recent bill, it is a billing error — ask your DISCO to remove it.</p>
+        <div class="actions">
+            <a class="btn btn-ghost" href="/bill-calculator">Estimate with the calculator</a>
+            <a class="btn btn-ghost" href="/peak-hours-guide">Peak hours timing</a>
+        </div>
+    </section>
+</div>

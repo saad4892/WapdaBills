@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WapdaBill.Data;
+using WapdaBill.Services;
 
 namespace WapdaBill.Controllers;
 
@@ -16,9 +17,14 @@ public class BlogController : Controller
     [HttpGet("/guides")]
     public async Task<IActionResult> Index()
     {
-        ViewData["Title"] = "Electricity bill guides for Pakistan";
-        ViewData["Description"] = "Guides for reference numbers, the U and R code, DISCO coverage, and how to avoid fake WAPDA job fees.";
+        ViewData["Title"] = "Electricity Bill Guides for Pakistan | WAPDA Bills";
+        ViewData["Description"] = "Guides for reference numbers, the U and R code, DISCO coverage, bill charges and how to avoid fake WAPDA job fees — all in one place.";
         ViewData["Keywords"] = "electricity bill guide, reference number, DISCO coverage, WAPDA jobs scam";
+        var url = SiteUrl.Canonical(Request);
+        var origin = SiteUrl.Origin(Request);
+        ViewData["JsonLd"] = JsonLd.WebPage(origin, url, "Electricity Bill Guides for Pakistan",
+            (string)ViewData["Description"]!,
+            [("Home", origin + "/"), ("Electricity Bill Guides for Pakistan", url)]);
         var posts = await _db.BlogPosts
             .Where(post => post.IsPublished)
             .OrderByDescending(post => post.PublishedAt)
@@ -38,6 +44,10 @@ public class BlogController : Controller
         ViewData["Title"] = post.Title;
         ViewData["Description"] = string.IsNullOrWhiteSpace(post.MetaDescription) ? post.Excerpt : post.MetaDescription;
         ViewData["Keywords"] = post.MetaKeywords;
+        ViewData["OgType"] = "article";
+        ViewData["JsonLd"] = JsonLd.Article(
+            SiteUrl.Canonical(Request), post.Title,
+            (string)ViewData["Description"]!, post.PublishedAt);
         return View(post);
     }
 }

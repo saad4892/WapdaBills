@@ -45,14 +45,21 @@ public class SeoPagesController : Controller
             company = DiscoCatalog.Find(link.CompanyCode);
         }
 
-        ViewData["Title"] = link.Title + " | WAPDA Bills";
-        ViewData["Description"] = company is null
-            ? $"{link.Title}. {link.Description}. Check and open your electricity bill online in Pakistan."
-            : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {company.Coverage}.";
+        // Titles/descriptions come from DiscoSeo (Phase 5 on-page plan), not
+        // from the nav title: e.g. "LESCO Bill Online Check | WAPDA Bills"
+        // while the H1 stays "LESCO Bill Online".
+        var seo = DiscoSeo.Find(link.CompanyCode ?? (link.Href == "/ajked-bill" ? "ajked" : null));
+        ViewData["Title"] = (seo?.SeoTitle ?? link.Title) + " | WAPDA Bills";
+        ViewData["Description"] = seo?.SeoDescription
+            ?? (company is null
+                ? $"{link.Title}. {link.Description}. Check and open your electricity bill online in Pakistan."
+                : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {company.Coverage}.");
         ViewData["Keywords"] = $"{link.Title}, {company?.ShortName} bill, electricity bill Pakistan, duplicate bill";
         ViewData["NavLink"] = link;
         ViewData["Company"] = company;
+        ViewData["Seo"] = seo;
         ViewData["CheckerUrl"] = SiteNav.CheckerUrl(link.CompanyCode, link.RegionKey ?? company?.Regions.FirstOrDefault());
+        SetPageJsonLd(seo?.SeoTitle ?? link.Title, (string)ViewData["Description"]!);
         return View("Disco");
     }
 
@@ -92,46 +99,65 @@ public class SeoPagesController : Controller
         ViewData["RelatedRegions"] = SiteNav.RegionLandings
             .Where(r => !string.Equals(r.Href, link.Href, StringComparison.OrdinalIgnoreCase))
             .ToArray();
+        SetPageJsonLd(hub.MetaTitle, hub.MetaDescription);
         return View("Region");
     }
 
     [HttpGet("/bill-calculator")]
-    public IActionResult BillCalculator()
+    public IActionResult BillCalculator(int? units, string? category, decimal? load)
     {
         SetMeta(
-            "Electricity Bill Estimator",
-            "Estimate your Pakistan electricity bill from units consumed. Use the official DISCO checker for the exact duplicate bill.",
+            "Electricity Bill Calculator Pakistan",
+            "Estimate your Pakistan electricity bill from units used, with DISCO selector, protected rates and a slab table. Verify on your duplicate bill.",
             "electricity bill calculator, unit estimator, Pakistan tariff");
-        return View("Tool", model: ("Bill Estimator", "Enter your units on the official company portal after estimating. This page helps you pick the right DISCO and open the live bill checker."));
+        SetPageJsonLd("Electricity Bill Calculator Pakistan", (string)ViewData["Description"]!);
+
+        // GET form: an estimate is shown only when the visitor submits units.
+        // Rates are the S.R.O. 279(I)/2026 GoP-applicable table; FCA/QTA and
+        // surcharges change monthly and are NOT in the estimate (page says so).
+        ViewData["Units"] = units;
+        ViewData["Category"] = category ?? "unprotected";
+        ViewData["Load"] = load ?? 1m;
+        if (units is not null)
+        {
+            var (result, error) = TariffRates.Estimate(units.Value, (category ?? "unprotected").ToLowerInvariant(), load ?? 1m);
+            ViewData["Estimate"] = result;
+            ViewData["EstimateError"] = error;
+        }
+
+        return View("Calculator");
     }
 
     [HttpGet("/peak-hours-guide")]
     public IActionResult PeakHours()
     {
         SetMeta(
-            "Peak Hours Timing Chart",
-            "Peak and off-peak electricity timing guidance for Pakistan distribution companies.",
+            "Electricity Peak Hours Timing Pakistan",
+            "Peak and off-peak electricity timing in Pakistan, TOU meter windows by DISCO, and how to shift load to off-peak hours to cut your bill.",
             "peak hours Pakistan, TOU timing, electricity peak hours");
-        return View("Tool", model: ("Peak Hours Timing", "Peak hours vary by company and season. Confirm the latest TOU schedule on your bill or company notice, then check your bill here."));
+        SetPageJsonLd("Electricity Peak Hours Timing Pakistan", (string)ViewData["Description"]!);
+        return View("PeakHours");
     }
 
     [HttpGet("/unit-rates-tariff")]
     public IActionResult UnitRates()
     {
         SetMeta(
-            "Per Unit Electricity Tariff",
-            "Overview of per-unit electricity tariff slabs in Pakistan. Always verify the payable amount on your official duplicate bill.",
+            "Per Unit Electricity Tariff Pakistan",
+            "Per-unit electricity tariff slabs in Pakistan, protected vs unprotected rates and the 200-unit rule. Dated and sourced to NEPRA — verify on your bill.",
             "electricity tariff Pakistan, per unit rate, NEPRA slabs");
-        return View("Tool", model: ("Unit Rates & Tariff", "Tariff slabs change with NEPRA notifications. Use this hub to reach your DISCO and open the latest payable amount from the official record."));
+        SetPageJsonLd("Per Unit Electricity Tariff Pakistan", (string)ViewData["Description"]!);
+        return View("Tariff");
     }
 
     [HttpGet("/how-to-check-bill")]
     public IActionResult HowToCheckBill()
     {
         SetMeta(
-            "Find 14-Digit Reference Number",
-            "Find the 14-digit reference number, customer ID, and U or R letter on a Pakistan electricity bill.",
+            "How to Check Electricity Bill Online",
+            "Check your electricity bill online step by step: find your 14-digit reference number, open the PITC portal and download your duplicate bill.",
             "find reference number, how to check bill, 14 digit reference");
+        SetPageJsonLd("How to Check Electricity Bill Online", (string)ViewData["Description"]!);
         return View("~/Views/Info/FindNumber.cshtml");
     }
 
@@ -139,10 +165,11 @@ public class SeoPagesController : Controller
     public IActionResult OnlinePayment()
     {
         SetMeta(
-            "Online Bill Payment Guide",
-            "How to pay Pakistan electricity bills online through banks, wallets, and company portals.",
+            "Pay Electricity Bill Online in Pakistan",
+            "How to pay your Pakistan electricity bill online: banks, JazzCash, Easypaisa and company portals — with receipts, timings and failed-payment help.",
             "online bill payment, LESCO payment, MEPCO payment");
-        return View("Guide", model: ("Online Bill Payment", new[]
+        SetPageJsonLd("Pay Electricity Bill Online in Pakistan", (string)ViewData["Description"]!);
+        return View("Guide", model: ("How to pay your electricity bill online", new[]
         {
             "Open your duplicate bill first so you have the correct payable amount and due date.",
             "Pay through your bank app, JazzCash, EasyPaisa, or the company’s published payment channels.",
@@ -154,10 +181,11 @@ public class SeoPagesController : Controller
     public IActionResult ComplaintHelpline()
     {
         SetMeta(
-            "All DISCOs Helpline Numbers",
-            "Complaint and helpline starting points for Pakistan electricity distribution companies.",
+            "Electricity Complaint Helpline Numbers",
+            "Helpline and complaint numbers for every Pakistan electricity distribution company, plus the PITC complaint portal and what to quote when you call.",
             "DISCO helpline, electricity complaint, LESCO helpline");
-        return View("Guide", model: ("DISCO Helplines", new[]
+        SetPageJsonLd("Electricity Complaint Helpline Numbers", (string)ViewData["Description"]!);
+        return View("Guide", model: ("Electricity Complaint and Helpline Numbers", new[]
         {
             "Use the company printed on your bill. Helpline numbers are published by each DISCO and may change.",
             "Have your 14-digit reference number ready before you call.",
@@ -170,8 +198,9 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "About Us",
-            "WAPDA Bills helps Pakistan consumers open electricity duplicate bills for LESCO, MEPCO, IESCO, FESCO and other DISCOs.",
+            "WAPDA Bills helps Pakistan consumers open electricity duplicate bills for LESCO, MEPCO, IESCO, FESCO and other DISCOs — free and independent.",
             "about WAPDA Bills, electricity bill checker Pakistan");
+        SetPageJsonLd("About Us", (string)ViewData["Description"]!);
         return View("About");
     }
 
@@ -185,6 +214,7 @@ public class SeoPagesController : Controller
             "Privacy Policy",
             "Privacy policy for WAPDA Bills covering AdSense cookies, logs, analytics, and bill lookup data practices.",
             "privacy policy, AdSense cookies, WAPDA Bills privacy");
+        SetPageJsonLd("Privacy Policy", (string)ViewData["Description"]!);
         return View("Privacy");
     }
 
@@ -196,8 +226,9 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "Terms & Conditions",
-            "Terms and conditions for using the WAPDA Bills electricity bill checker website.",
+            "Terms and conditions for using the WAPDA Bills electricity bill checker: permitted use, no official affiliation, bill data, and liability limits.",
             "terms and conditions, WAPDA Bills terms");
+        SetPageJsonLd("Terms & Conditions", (string)ViewData["Description"]!);
         return View("Terms");
     }
 
@@ -209,8 +240,9 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "Legal Disclaimer",
-            "Disclaimer: WAPDA Bills is a third-party helper with no official link to WAPDA, NEPRA, or any government DISCO.",
+            "Disclaimer: WAPDA Bills is a third-party helper with no official link to WAPDA, NEPRA or any government DISCO. Verify amounts on your bill.",
             "legal disclaimer, WAPDA Bills disclaimer, third party");
+        SetPageJsonLd("Legal Disclaimer", (string)ViewData["Description"]!);
         return View("Disclaimer");
     }
 
@@ -219,6 +251,7 @@ public class SeoPagesController : Controller
     {
         SetContactMeta();
         ViewData["ContactSent"] = sent;
+        SetPageJsonLd("Contact Us", (string)ViewData["Description"]!);
         return View(new ContactFormModel());
     }
 
@@ -260,7 +293,7 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "Contact Us",
-            "Contact WAPDA Bills for website feedback, privacy questions, or legal notices.",
+            "Contact WAPDA Bills for website feedback, privacy questions or legal notices. Tell us the page and what went wrong and we will look into it.",
             "contact WAPDA Bills, privacy email, electricity bill support");
         ViewData["PublicEmail"] = _config["Contact:PublicEmail"] ?? "privacy@example.com";
         ViewData["PrivacyEmail"] = _config["Contact:PrivacyEmail"] ?? _config["Contact:PublicEmail"] ?? "privacy@example.com";
@@ -271,6 +304,15 @@ public class SeoPagesController : Controller
         ViewData["Title"] = title + " | WAPDA Bills";
         ViewData["Description"] = description;
         ViewData["Keywords"] = keywords;
+    }
+
+    /// <summary>WebPage + BreadcrumbList JSON-LD for this page (Home → page).</summary>
+    private void SetPageJsonLd(string name, string description)
+    {
+        var url = SiteUrl.Canonical(Request);
+        var origin = SiteUrl.Origin(Request);
+        ViewData["JsonLd"] = JsonLd.WebPage(origin, url, name, description,
+            [("Home", origin + "/"), (name, url)]);
     }
 
     private static string? Truncate(string? value, int max) =>

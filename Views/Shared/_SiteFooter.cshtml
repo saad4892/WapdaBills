@@ -40,7 +40,10 @@
                     var triggerId = "footer-trigger-" + colIndex;
                     var columnTitle = Content.FooterColumnTitle(colIndex, column.Title);
                     <nav class="footer-col" aria-label="@columnTitle" data-footer-col>
-                        <h2 class="footer-col__title footer-col__title--desktop">@columnTitle</h2>
+                        @* Column label is a <p>, not a heading: these are nav
+                           labels, and H2s here polluted the outline of every
+                           page on the site. Styling is class-based, unchanged. *@
+                        <p class="footer-col__title footer-col__title--desktop">@columnTitle</p>
                         <button type="button"
                                 class="footer-col__trigger"
                                 id="@triggerId"

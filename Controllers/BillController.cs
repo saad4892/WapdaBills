@@ -28,6 +28,7 @@ public class BillController : Controller
         if (company is null)
         {
             form.Error = "Select a region and a company first.";
+            SetHomeMeta();
             return View("~/Views/Home/Index.cshtml", form);
         }
 
@@ -38,6 +39,11 @@ public class BillController : Controller
 
         if (!company.UsesPitc)
         {
+            // K-Electric guidance page: not a bill result, never indexed.
+            ViewData["Title"] = "K-Electric Bill | WAPDA Bills";
+            ViewData["Description"] = "K-Electric bills are not on the PITC portal. Use the 13-digit account number on the official K-Electric site, KE Live, or SMS 8119.";
+            ViewData["Robots"] = "noindex, nofollow";
+            ViewData["NoCanonical"] = true;
             return View("Ke", company);
         }
 
@@ -46,6 +52,7 @@ public class BillController : Controller
         {
             form.Error = error;
             form.SearchBy = searchBy;
+            SetHomeMeta();
             return View("~/Views/Home/Index.cshtml", form);
         }
 
@@ -56,6 +63,7 @@ public class BillController : Controller
             form.SearchBy = searchBy;
             form.Ru = ru;
             form.Error = result.Error;
+            SetHomeMeta();
             return View("~/Views/Home/Index.cshtml", form);
         }
 
@@ -68,6 +76,18 @@ public class BillController : Controller
         });
     }
 
+    /// <summary>
+    /// The error re-render shows the homepage view, so it must carry the
+    /// homepage title/description — otherwise the SeoFilter fallback title
+    /// (the generic site title) is used instead.
+    /// </summary>
+    private void SetHomeMeta()
+    {
+        ViewData["Title"] = "Check Electricity Bill Online in Pakistan | WAPDA Bills";
+        ViewData["Description"] =
+            "Check your duplicate electricity bill online in Pakistan for LESCO, MEPCO, IESCO, K-Electric and all DISCOs. Free, fast, by reference number.";
+    }
+
     [HttpGet]
     public async Task<IActionResult> Result(
         string company,
@@ -76,27 +96,44 @@ public class BillController : Controller
         string? ru,
         CancellationToken cancellationToken)
     {
+        // Personal bill pages are never indexed and never canonicalized:
+        // the URL carries a private reference number, and the H1 used to
+        // expose the consumer's name (now the company name instead).
+        ViewData["Robots"] = "noindex, nofollow";
+        ViewData["NoCanonical"] = true;
+
         var disco = DiscoCatalog.Find(company);
         if (disco is null || !disco.UsesPitc)
         {
-            return View("Missing");
+            return MissingResult("Select a company and enter a valid reference number.");
         }
 
         var searchBy = by == "appno" ? "appno" : "refno";
         if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
         {
-            return View("Missing");
+            return MissingResult("The reference number or customer ID does not look right. Check the digits and try again.");
         }
 
         var result = await _bills.GetAsync(disco, normalized, searchBy, usedRu, cancellationToken);
         if (!result.Success)
         {
-            ViewData["Message"] = result.Error;
-            return View("Missing");
+            return MissingResult(result.Error ?? "We could not open that bill. Check the number and try again.");
         }
 
+        ViewData["Title"] = $"{disco.ShortName} Duplicate Bill";
+        ViewData["Description"] = $"Duplicate {disco.ShortName} electricity bill for reference {result.Number}. Payable amount, due date and units from the official PITC record.";
         Response.Headers.CacheControl = "no-store";
         return View(result);
+    }
+
+    /// <summary>Bill-not-found renders the Missing view with a real 404 status (not a 200 soft-404).</summary>
+    private IActionResult MissingResult(string message)
+    {
+        ViewData["Title"] = "Bill not found | WAPDA Bills";
+        ViewData["Description"] = "This bill could not be opened. Check the reference number or company and try again.";
+        ViewData["Message"] = message;
+        Response.StatusCode = StatusCodes.Status404NotFound;
+        return View("Missing");
     }
 
     [HttpGet]
@@ -121,6 +158,8 @@ public class BillController : Controller
 
         var result = await _bills.GetAsync(disco, normalized, searchBy, usedRu, cancellationToken);
         Response.Headers.CacheControl = "no-store";
+        // The bill document is private data served in an iframe: never indexed.
+        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
         if (!result.Success)
         {
             return Content($"<p>{System.Net.WebUtility.HtmlEncode(result.Error)}</p>", "text/html");

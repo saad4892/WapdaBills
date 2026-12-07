@@ -1,5 +1,4 @@
 @model LookupForm
-@using System.Text.Json
 @{
     var selectedCompany = DiscoCatalog.Find(Model.Company);
     if (selectedCompany is not null)
@@ -11,27 +10,10 @@
 
     var vm = BillCheckerViewModel.From(Model, selectedCompany, DiscoCatalog.All);
 
-    var faqLd = new
-    {
-        context = "https://schema.org",
-        type = "FAQPage",
-        mainEntity = SiteContent.HomeFaqs.Select(item => new
-        {
-            type = "Question",
-            name = item.Question,
-            acceptedAnswer = new
-            {
-                type = "Answer",
-                text = item.Answer
-            }
-        }).ToArray()
-    };
-    var faqJson = JsonSerializer.Serialize(faqLd, new JsonSerializerOptions
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    }).Replace("\"context\"", "\"@context\"", StringComparison.Ordinal)
-      .Replace("\"type\"", "\"@type\"", StringComparison.Ordinal);
+    // Structured data is built by Services/JsonLd (proper "@context"/"@type"
+    // keys) — the old code built them with a string Replace on "type".
+    var faqJson = JsonLd.FaqPage(SiteContent.HomeFaqs);
+    var orgJson = JsonLd.OrganizationAndWebSite(SiteUrl.Origin(Context.Request));
 }
 
 <div class="hero-band">
@@ -46,7 +28,7 @@
                 <li data-i18n="hero.trust.1">@Content.Get("home", "hero.trust.1", "Live data from PITC")</li>
                 <li data-i18n="hero.trust.2">@Content.Get("home", "hero.trust.2", "Free, forever")</li>
                 <li data-i18n="hero.trust.3">@Content.Get("home", "hero.trust.3", "No account needed")</li>
-                <li data-i18n="hero.trust.4">@Content.Get("home", "hero.trust.4", "All 12 DISCOs")</li>
+                <li data-i18n="hero.trust.4">@Content.Get("home", "hero.trust.4", "All 13 DISCOs")</li>
             </ul>
         </section>
         @* NOTICE lives in the hero now (Saad, 2026-12-07): the instruction
@@ -123,7 +105,7 @@
 <div class="wrap">
     <section class="trust-strip" aria-label="At a glance">
         <div class="trust-strip__grid">
-            <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "12")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
+            <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
             <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
             <div class="trust-strip__cell"><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
             <div class="trust-strip__cell"><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
@@ -139,6 +121,5 @@
 
 @await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")
 
-@Html.Raw("<script type=\"application/ld+json\">")
 @Html.Raw(faqJson)
-@Html.Raw("</script>")
+@Html.Raw(orgJson)

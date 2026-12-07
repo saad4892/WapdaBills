@@ -9,7 +9,7 @@ public static class SiteContent
     public static readonly IReadOnlyList<ResourceLink> Resources =
     [
         new("Bill check", "Open the latest duplicate bill with a 14-digit reference number.", "/"),
-        new("Find number", "See where the reference number, customer ID, and U or R letter sit on a bill.", "/find-number"),
+        new("Find number", "See where the reference number, customer ID, and U or R letter sit on a bill.", "/how-to-check-bill"),
         new("Company coverage", "Match Lahore, Multan, Peshawar, Karachi, and Quetta to the right company.", "/guides/which-disco-covers-your-city"),
         new("U and R code", "Why the small letter after the reference number changes the result.", "/guides/what-u-and-r-mean-on-a-bill"),
         new("FAQs", "Short answers on duplicate bills, customer IDs, and K-Electric.", "/faqs"),

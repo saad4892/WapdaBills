@@ -194,7 +194,9 @@
     </div>
 
     <div id="ke-note" class="ke-note" hidden>
-        <h2>@Content.Get("home", "checker.ke.title", "K-Electric uses a separate system")</h2>
+        @* Title is a <p>, not an H2: this note is hidden most of the time,
+           and a hidden H2 still counts in the page outline. *@
+        <p class="ke-note__title">@Content.Get("home", "checker.ke.title", "K-Electric uses a separate system")</p>
         <p>@Content.Get("home", "checker.ke.body", "Karachi bills are not on the WAPDA or PITC portal. Use the 13-digit account number on the official K-Electric site.")</p>
         <a class="btn btn-dark" href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener" data-i18n="checker.ke.cta">@Content.Get("home", "checker.ke.cta", "Open K-Electric bills")</a>
     </div>
