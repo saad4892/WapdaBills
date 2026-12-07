@@ -19,10 +19,10 @@
         <div class="story-head">
             <h2 id="tool-all-title">@Content.Get("tools", "tool.eyebrow", "Calculators & utilities")</h2>
         </div>
-        <ul class="link-rows">
+        <ul class="tool-link-grid">
             @foreach (var item in SiteNav.ToolLinks)
             {
-                <li><a href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span></a></li>
+                <li><a class="tool-link-card" href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open &rarr;</span></a></li>
             }
         </ul>
     </section>

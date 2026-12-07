@@ -391,7 +391,15 @@ public sealed class PitcBillService
             "url(${q}" + Portal + "/",
             RegexOptions.IgnoreCase);
 
+        /* PITC's bill page ships with no viewport meta tag: opened
+           top-level on a phone it lays out at the 980px fallback width
+           and the bill is cut off on the right. The meta below makes the
+           bill use the real device width. The style net caps the app
+           shell at the iframe width even if PITC's own scaler (which
+           floors at 0.5 and centres) runs after our fit. */
         const string hook = """
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>.gbn-app-shell{max-width:100%!important}</style>
             <script>
             (function () {
               var api = "usersnap.pitc.com.pk/api/SnapsForDuplicateBill/ToDuplicate";
@@ -478,6 +486,9 @@ public sealed class PitcBillService
                 if (!targets.length) { return; }
                 var obs = new MutationObserver(function () { fitBill(); });
                 targets.forEach(function (t) { obs.observe(t, { attributes: true, attributeFilter: ["style"] }); });
+                /* If PITC re-renders the bill (tab switch, late load), new
+                   viewports can appear under the shell: re-fit then too. */
+                if (shell) { obs.observe(shell, { childList: true, subtree: true }); }
               }
               window.addEventListener("load", function () {
                 fitBill();
@@ -485,8 +496,10 @@ public sealed class PitcBillService
                 reportHeight();
                 setTimeout(function () { fitBill(); reportHeight(); }, 700);
                 setTimeout(function () { fitBill(); reportHeight(); }, 2000);
+                setTimeout(function () { fitBill(); reportHeight(); }, 4000);
               });
               window.addEventListener("resize", function () { fitBill(); });
+              window.addEventListener("orientationchange", function () { setTimeout(fitBill, 120); });
               document.querySelectorAll(".tab").forEach(function (t) {
                 t.addEventListener("click", function () {
                   setTimeout(fitBill, 60);
