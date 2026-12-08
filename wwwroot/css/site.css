@@ -1067,21 +1067,80 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .ke-note .btn, .actions .btn { width: auto; }
 .bill-tool__meta[hidden], .bill-tool__number[hidden], .ru-row[hidden], .ke-note[hidden], #pitc-fields[hidden], #pitc-meta[hidden] { display: none !important; }
 
-/* Trust stats — a ruled row, not cards. Lives below the checker now
-   (moved out of the hero so the checker is above the fold); the section
-   above already supplies the gap, so no top margin of its own. */
-.trust-strip { margin-top: 0; padding-bottom: 32px; }
+/* ---------- Trust band (Saad 2026-12-08, reference screenshot) ---------
+   Full-bleed pale-mint band directly below the checker: rounded pill
+   bar with the 3 trust items, 4 white stat cards, faint transmission
+   towers + city skyline behind, green wave at the bottom. The band
+   breaks out of .wrap (100vw trick); inner content stays .wrap wide.
+   Nothing above the band changes, so the 1366x768 above-the-fold
+   goal (form fully visible) is untouched. */
+.trust-band {
+    position: relative;
+    width: 100vw;
+    margin: 32px 0 0 calc(50% - 50vw);
+    padding-top: 64px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f3fbf3 0%, #e9f6ea 100%);
+}
+.trust-band__tower {
+    position: absolute;
+    top: 0;
+    width: 150px;
+    height: 420px;
+    color: #79c47e;
+    opacity: .5;
+    pointer-events: none;
+    z-index: 0;
+}
+.trust-band__tower--left { left: 8px; }
+.trust-band__tower--right { right: 8px; }
+.trust-band__inner { position: relative; z-index: 1; width: var(--wrap); margin-inline: auto; }
+.trust-band__skyline {
+    position: relative;
+    z-index: 0;
+    height: 30px;
+    margin-top: 28px;
+    background: url("../img/skyline.png") repeat-x bottom left;
+    background-size: auto 30px;
+    opacity: .75;
+}
+.trust-band__wave { position: relative; z-index: 0; height: 88px; margin-top: -4px; }
+.trust-band__wave svg { display: block; width: 100%; height: 100%; }
+
+/* Trust stats — 4 white cards, not a ruled row. Each card: green-tint
+   circle icon on top, big green number, description below. The pill
+   and the grid both keep side margins on desktop so the towers show
+   in the margins, like the reference. */
+.trust-strip { margin-top: 28px; padding-bottom: 0; }
 .trust-strip__grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-    border-top: 1px solid var(--line);
-    padding-top: 20px;
+    gap: 20px;
+    margin-inline: 64px;
 }
-.trust-strip__cell { min-width: 0; padding-left: 20px; border-left: 1px solid var(--line-soft); }
-.trust-strip__cell:first-child { padding-left: 0; border-left: 0; }
-.trust-strip__cell strong { display: block; font-size: 26px; letter-spacing: -0.02em; color: var(--ink); line-height: 1.15; }
-.trust-strip__cell span { color: var(--ink-soft); font-size: 13.5px; font-weight: 600; line-height: 1.4; display: block; margin-top: 2px; overflow-wrap: break-word; }
+.trust-strip__cell {
+    min-width: 0;
+    padding: 26px 18px 24px;
+    border: 1px solid var(--line);
+    border-bottom: 3px solid var(--primary);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(10, 31, 51, .06);
+    text-align: center;
+}
+.trust-strip__icon {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #e2f4e2;
+    color: var(--primary);
+}
+.trust-strip__icon svg { width: 36px; height: 36px; }
+.trust-strip__cell strong { display: block; font-size: 36px; letter-spacing: -0.02em; color: var(--blue-dark); line-height: 1.1; }
+.trust-strip__cell span { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.45; display: block; margin-top: 8px; overflow-wrap: break-word; }
 
 /* ---------- Provider directory — card grid ----------
    White cards with a monogram badge, province pill and two links.
@@ -2255,7 +2314,11 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .disco-hub__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .coverage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .trust-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    .trust-strip__cell:nth-child(3) { padding-left: 0; border-left: 0; }
+    /* Trust band on tablet and below: towers hidden (no side room),
+       pill + cards go full container width. */
+    .trust-band__tower { display: none; }
+    .home-features { margin-inline: 0; }
+    .trust-strip__grid { margin-inline: 0; }
     .faq-layout { grid-template-columns: 1fr; gap: 20px; }
     .home-stories { grid-template-columns: 1fr; gap: 40px; }
     .charges-list { grid-template-columns: 1fr; }
@@ -2437,8 +2500,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     /* minmax(0, 1fr): bare `1fr` tracks cannot shrink below their
        content's minimum size, which on narrow phones could push the
        grid wider than the viewport and clip the left column's text. */
-    .trust-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .result-stats, .stats { grid-template-columns: 1fr; }
+    /* Stat cards stack 1 across on phones (4/2/1). */
+    .trust-strip__grid { grid-template-columns: 1fr; }
     .city-list { grid-template-columns: 1fr; }
     .brand small { display: none; }
     .seo-link-list { grid-template-columns: 1fr; }
@@ -2995,8 +3058,17 @@ html[dir="rtl"] .hero-art { right: auto; left: -6px; }
 html[dir="rtl"] .nav-panel { left: auto; right: 0; }
 html[dir="rtl"] .checker-notice { border-left: 0; border-right: 4px solid #159a12; }
 html[dir="rtl"] .back-to-top { right: auto; left: 18px; }
-html[dir="rtl"] .trust-strip__cell { padding-left: 0; padding-right: 20px; border-left: 0; border-right: 1px solid var(--line-soft); }
-html[dir="rtl"] .trust-strip__cell:first-child { padding-right: 0; border-right: 0; }
+/* Trust pill in RTL: extra padding + arc move to the right edge.
+   Stat cards are symmetric (centered, full border), so they need no
+   RTL special-casing. */
+html[dir="rtl"] .home-features { padding: 20px 96px 20px 36px; }
+html[dir="rtl"] .home-features::before {
+    left: auto;
+    right: 18px;
+    border: 4px solid var(--primary);
+    border-left: 0;
+    border-radius: 0 999px 999px 0;
+}
 html[dir="rtl"] .home-feature + .home-feature { border-left: 0; border-right: 1px solid #c9dcd2; }
 html[dir="rtl"] .why-item + .why-item { border-left: 0; border-right: 1px solid #c9dcd2; }
 @media (min-width: 1024px) {
@@ -3007,9 +3079,6 @@ html[dir="rtl"] .why-item + .why-item { border-left: 0; border-right: 1px solid 
 @media (min-width: 1024px) and (max-width: 1279px) {
     html[dir="rtl"] .bill-field--company { padding-right: 0; padding-left: 18px; }
     html[dir="rtl"] .bill-tool .bill-action { padding-left: 0; padding-right: 18px; }
-}
-@media (max-width: 1023px) {
-    html[dir="rtl"] .trust-strip__cell:nth-child(3) { padding-right: 0; border-right: 0; }
 }
 @media (max-width: 860px) {
     html[dir="rtl"] .home-feature + .home-feature { border-right: 0; }
@@ -3977,7 +4046,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .home-hero h1 { font-size: var(--text-h1); }
     .home-hero__lead { margin-top: 16px; }
     .home-split-section, .home-split-section.band--white { padding-top: 20px; }
-    .home-features { margin-top: 32px; }
+    /* .trust-band carries the 32px gap above the pill now. */
     /* Prototype checker grid (spec 2026-12-08): only three rows — alert,
        the two-field row, ke-note. The tabs and District field are gone
        with their elements, and row-gap is 0: the gaps come from margins
@@ -4017,13 +4086,34 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .bill-tool .field-label { font-size: 16px; }
 }
 
-/* ---------- Features row (prototype's 3, below the checker) ------------ */
+/* ---------- Trust pill bar (prototype's 3, below the checker) ---------
+   Rounded white pill card (subtle shadow, green arc hugging the left
+   edge) holding the 3 trust items, separated by thin dividers.
+   Side margins leave room for the towers in the band margins. */
 .home-features {
-    margin: 32px 0 0;
+    margin: 0 96px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
     z-index: 2;
+    background: #fff;
+    border: 1px solid #e2efe4;
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(10, 31, 51, .08);
+    padding: 20px 36px 20px 96px;
+}
+/* Green arc hugging the pill's left edge (reference detail). */
+.home-features::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 12px;
+    bottom: 12px;
+    width: 36px;
+    border: 4px solid var(--primary);
+    border-right: 0;
+    border-radius: 999px 0 0 999px;
+    pointer-events: none;
 }
 .home-feature {
     display: flex;
@@ -4153,9 +4243,13 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .bill-tool .bill-submit--full { width: 100%; justify-content: center; }
     .bill-tool__head { flex-wrap: wrap; }
 
-    .home-features { margin: 38px 0 0; grid-template-columns: 1fr; gap: 24px; }
-    .home-feature { justify-content: flex-start; padding: 0 10px; }
-    .home-feature + .home-feature { border-left: 0; }
+    /* Trust pill stacks vertically on phones: rounded card, items
+       separated by top hairlines, arc hidden (no room for it). */
+    .trust-band { padding-top: 32px; }
+    .home-features { margin: 0; grid-template-columns: 1fr; gap: 0; border-radius: 24px; padding: 8px 20px; }
+    .home-features::before { display: none; }
+    .home-feature { justify-content: flex-start; padding: 14px 4px; }
+    .home-feature + .home-feature { border-left: 0; border-top: 1px solid #c9dcd2; }
     .home-waves { height: 118px; margin-top: 32px; }
     .page-hero { padding: 26px 6px 0; }
     .content-card, .proto-card { padding: 22px 18px 24px; border-radius: 22px; }

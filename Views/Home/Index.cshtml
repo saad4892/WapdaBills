@@ -67,6 +67,35 @@
         @* Prototype features row + trust stats sit directly below the
            checker (fix 2026-12-08, above the fold at 1440x900) — above
            the DISCO hub, not after it. *@
+        @* Trust pill + stat cards (Saad 2026-12-08, reference screenshot):
+           rounded pill bar with the 3 trust items, 4 white stat cards,
+           faint transmission towers + city skyline behind, green wave
+           at the bottom. Full-bleed mint band; content stays .wrap
+           wide. The tower shape is defined once and reused twice. *@
+        <section class="trust-band" aria-label="Service highlights">
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+                <defs>
+                    <g id="tower-shape" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M30 258 L60 34" />
+                        <path d="M110 258 L80 34" />
+                        <path d="M60 34 L70 10 L80 34" />
+                        <path d="M52 26 H88" />
+                        <path d="M8 56 H132" />
+                        <path d="M8 56 l-3 12 M132 56 l3 12" />
+                        <path d="M20 92 H120" />
+                        <path d="M32 126 H108" />
+                        <path d="M40 158 H100" />
+                        <path d="M36 190 H104" />
+                        <path d="M33 222 H107" />
+                        <path d="M42 158 L58 190 M98 158 L82 190" />
+                        <path d="M58 190 L42 222 M82 190 L98 222" />
+                        <path d="M24 258 H36 M104 258 H116" />
+                    </g>
+                </defs>
+            </svg>
+            <svg class="trust-band__tower trust-band__tower--left" viewBox="0 0 140 260" aria-hidden="true" focusable="false"><use href="#tower-shape" /></svg>
+            <svg class="trust-band__tower trust-band__tower--right" viewBox="0 0 140 260" aria-hidden="true" focusable="false"><use href="#tower-shape" /></svg>
+            <div class="trust-band__inner">
         <section class="home-features" aria-label="Service highlights">
             <div class="home-feature">
                 <span class="home-feature__icon" aria-hidden="true">
@@ -99,10 +128,19 @@
 
         <section class="trust-strip" aria-label="At a glance">
             <div class="trust-strip__grid">
-                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
-                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
-                <div class="trust-strip__cell"><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
-                <div class="trust-strip__cell"><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21 L11 4 M15 21 L13 4 M11 4 H13 M4 8 H20 M6.5 12 H17.5 M8.5 16 H15.5" /></svg></span><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.5s-7.2-6.3-7.2-11.3a7.2 7.2 0 0 1 14.4 0C19.2 15.2 12 21.5 12 21.5z" /><circle cx="12" cy="10" r="2.7" fill="#e2f4e2" /></svg></span><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.2" /><path d="M12 3.5v2.5 M9.8 3.5h4.4 M12 13.5V9.6 M12 13.5l3.4 2" /></svg></span><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="6.5" y="2.5" width="8" height="5" rx="1.2" /><path d="M4.5 7h13A2.5 2.5 0 0 1 20 9.5v8A2.5 2.5 0 0 1 17.5 20h-13A2.5 2.5 0 0 1 2 17.5v-8A2.5 2.5 0 0 1 4.5 7z" /></g><path d="M2 11.5h18" stroke="#e2f4e2" stroke-width="1.4" /><circle cx="16.5" cy="13.8" r="1.7" fill="#e2f4e2" /></svg></span><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
+            </div>
+        </section>
+            </div>
+            <div class="trust-band__skyline" aria-hidden="true"></div>
+            <div class="trust-band__wave" aria-hidden="true">
+                <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+                    <path d="M0,52 C240,90 480,104 720,88 C960,72 1200,44 1440,66 L1440,120 L0,120 Z" fill="#8ed18f" opacity=".9" />
+                    <path d="M0,78 C260,112 520,120 800,100 C1060,82 1240,66 1440,88 L1440,120 L0,120 Z" fill="#1fae2e" />
+                </svg>
             </div>
         </section>
 
