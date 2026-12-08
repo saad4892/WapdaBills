@@ -245,5 +245,20 @@
         syncFromNative();
     }
 
+    // FAQ accordions (Saad 2026-12-08): single-open — opening one item
+    // closes any other open item in the same list. Clicking the open
+    // item closes it (zero open is allowed). Applies to every
+    // .faq-list (homepage + /faqs page), which share the same markup.
+    document.querySelectorAll(".faq-list").forEach((list) => {
+        list.querySelectorAll("details.faq").forEach((item) => {
+            item.addEventListener("toggle", () => {
+                if (!item.open) return;
+                list.querySelectorAll("details.faq[open]").forEach((other) => {
+                    if (other !== item) other.open = false;
+                });
+            });
+        });
+    });
+
     document.querySelectorAll("[data-themed-select]").forEach(initThemedSelect);
 })();

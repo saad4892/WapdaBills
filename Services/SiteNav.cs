@@ -74,7 +74,7 @@ public static class SiteNav
     [
         new("discos", "DISCOs", DiscoLandings, Mega: true),
         new("regions", "By Region", RegionLandings),
-        new("tools", "Calculators & Utilities", ToolLinks),
+        new("tools", "Calculators & Utilities", ToolLinks, Mega: true),
         new("guides", "Guides & Support", GuideLinks)
     ];
 

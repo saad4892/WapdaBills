@@ -1096,8 +1096,8 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     pointer-events: none;
     z-index: 0;
 }
-.trust-band__tower--left { left: 8px; }
-.trust-band__tower--right { right: 8px; }
+.trust-band__tower--left { left: 32px; }
+.trust-band__tower--right { right: 32px; }
 .trust-band__inner { position: relative; z-index: 1; width: var(--wrap); margin-inline: auto; }
 .trust-band__skyline {
     position: relative;
@@ -1143,6 +1143,11 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     color: var(--primary);
 }
 .trust-strip__icon svg { width: 36px; height: 36px; }
+/* The description rule below (.trust-strip__cell span) outranks the
+   plain .trust-strip__icon selector and forced all four icons dark
+   navy instead of green (Saad 2026-12-08) — this higher-specificity
+   rule restores the green icon colour. */
+.trust-strip__cell .trust-strip__icon { color: var(--primary); }
 .trust-strip__cell strong { display: block; font-size: 36px; letter-spacing: -0.02em; color: var(--blue-dark); line-height: 1.1; }
 .trust-strip__cell span { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.45; display: block; margin-top: 8px; overflow-wrap: break-word; }
 
@@ -1489,7 +1494,9 @@ section.charges-band { margin-top: 0; }
 .home-faqs .faq-layout { grid-template-columns: 1fr; gap: 32px; }
 .home-faqs .faq-intro { text-align: center; }
 .home-faqs .faq-intro .actions { justify-content: center; }
-.home-faqs .faq-list { max-width: 880px; margin: 0 auto; }
+/* Homepage FAQs span the full container width like the other sections
+   (Saad 2026-12-08) — the earlier 880px centred column is removed. */
+.home-faqs .faq-list { max-width: none; margin: 0; }
 .faq-list { display: flex; flex-direction: column; gap: 8px; }
 .faq {
     background: #fff;
@@ -3089,10 +3096,8 @@ html[dir="rtl"] .back-to-top { right: auto; left: 18px; }
 html[dir="rtl"] .home-features { padding: 20px 96px 20px 36px; }
 html[dir="rtl"] .home-features::before {
     left: auto;
-    right: 18px;
-    border: 4px solid var(--primary);
-    border-left: 0;
-    border-radius: 0 999px 999px 0;
+    right: -14px;
+    transform: translateY(-50%) scaleX(-1);
 }
 html[dir="rtl"] .home-feature + .home-feature { border-left: 0; border-right: 1px solid #c9dcd2; }
 html[dir="rtl"] .why-item + .why-item { border-left: 0; border-right: 1px solid #c9dcd2; }
@@ -4127,17 +4132,19 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     box-shadow: 0 10px 30px rgba(10, 31, 51, .08);
     padding: 20px 36px 20px 96px;
 }
-/* Green arc hugging the pill's left edge (reference detail). */
+/* Green arc hugging the pill's left edge (reference detail): a smooth
+   tapered crescent as an SVG, NOT a bordered box — the border version
+   rendered as a broken detached "C" (Saad 2026-12-08). The crescent
+   bulges slightly past the pill's left edge, like the reference. */
 .home-features::before {
     content: "";
     position: absolute;
-    left: 18px;
-    top: 12px;
-    bottom: 12px;
-    width: 36px;
-    border: 4px solid var(--primary);
-    border-right: 0;
-    border-radius: 999px 0 0 999px;
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: calc(100% - 18px);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 120' preserveAspectRatio='none'%3E%3Cpath d='M44 4C18 24 8 42 8 60C8 78 18 96 44 116C24 96 14 78 14 60C14 42 24 24 44 4Z' fill='%23159a12'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
     pointer-events: none;
 }
 .home-feature {
