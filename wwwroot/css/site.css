@@ -2457,16 +2457,11 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .latest-head h2 .grad { color: #18a018; }
 .latest-lead { color: #2c4257; font-size: 17px; margin: 12px auto 0; max-width: 62ch; }
 .latest-rule { display: block; width: 56px; height: 3px; background: #159a12; border-radius: 2px; margin: 18px auto 0; }
+.latest-actions { margin-top: 20px; }
 .latest-col { margin-top: 36px; }
 /* NOTE: double class beats the later .latest-items flex rule (same
    specificity would lose on source order). */
 .latest-items.latest-items--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; }
-.latest-col-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-.latest-col-icon { width: 40px; height: 40px; border-radius: 50%; background: #dff3dc; color: #159a12; display: grid; place-items: center; flex: none; }
-.latest-col-icon svg { width: 22px; height: 22px; }
-.latest-col-head h3 { font-size: var(--text-h3); margin: 0; color: #0a1f33; }
-.latest-viewall { margin-left: auto; font-weight: 800; font-size: 15px; color: var(--primary); text-decoration: none; white-space: nowrap; }
-.latest-viewall:hover { text-decoration: underline; }
 .latest-items { display: flex; flex-direction: column; gap: 20px; }
 .latest-item { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: start; text-decoration: none; color: inherit; }
 .latest-item__img { position: relative; display: block; border-radius: 12px; overflow: hidden; }

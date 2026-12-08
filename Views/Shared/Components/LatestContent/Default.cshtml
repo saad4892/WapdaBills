@@ -10,7 +10,10 @@
    slug; an item without a mapping falls back to its DB excerpt and a
    generic guide thumbnail, so a future guide still renders. The title
    drops a trailing " | WAPDA Bills" SEO suffix (display only) so card
-   titles stay clean. Careers pages, routes and content are untouched
+   titles stay clean. Single "Guides" heading only (the centered H2);
+   the old inner column header was removed — "View all" is a centered
+   ghost button under the lead, like the FAQ's "All questions" button.
+   Careers pages, routes and content are untouched
    — only this homepage section lost the Careers column. *@
 @model LatestContentModel
 @{
@@ -53,13 +56,11 @@
                 <h2 id="latest-title" data-i18n="latest.heading">@Content.Get("home", "latest.heading", "Guides")</h2>
                 <p class="latest-lead" data-i18n="latest.lead.guides">@Content.Get("home", "latest.lead.guides", "Stay informed with helpful guides.")</p>
                 <span class="latest-rule" aria-hidden="true"></span>
+                <div class="latest-actions">
+                    <a class="btn btn-ghost" href="/guides"><span data-i18n="latest.viewall">@Content.Get("home", "latest.viewall", "View all")</span> <span aria-hidden="true">&rarr;</span></a>
+                </div>
             </div>
             <div class="latest-col">
-                <div class="latest-col-head">
-                    <span class="latest-col-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 6.5C10.6 4.9 8.4 4 6 4c-1.1 0-2.2.2-3 .6V19c.8-.4 1.9-.6 3-.6 2.4 0 4.6.9 6 2.5 1.4-1.6 3.6-2.5 6-2.5 1.1 0 2.2.2 3 .6V4.6C20.2 4.2 19.1 4 18 4c-2.4 0-4.6.9-6 2.5zm0 2.1c1.2-1.1 2.9-1.6 4.5-1.6.6 0 1.2.1 1.5.2v9.6c-.3-.1-.9-.2-1.5-.2-1.6 0-3.3.5-4.5 1.6V8.6zm-2 9.6c-1.2-1.1-2.9-1.6-4.5-1.6-.6 0-1.2.1-1.5.2V7.2c.3-.1.9-.2 1.5-.2 1.6 0 3.3.5 4.5 1.6v9.6z" /></svg></span>
-                    <h3 data-i18n="latest.guides.heading">@Content.Get("home", "latest.guides.heading", "Guides")</h3>
-                    <a class="latest-viewall" href="/guides"><span data-i18n="latest.viewall">@Content.Get("home", "latest.viewall", "View all")</span> <span aria-hidden="true">&rarr;</span></a>
-                </div>
                 <div class="latest-items latest-items--grid">
                     @foreach (var post in Model.Guides)
                     {
