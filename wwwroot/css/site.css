@@ -1108,9 +1108,16 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
    they need (100vw - 1408px) / 2 >= 78px, i.e. viewport >= 1564px.
    Saad views the site at ~1600px and the reference shows the towers
    there, so the threshold is ~1560px, not 1689px. Below that they
-   are hidden instead of being sliced by the pill. */
-.trust-band__tower--left { left: calc((100vw - 1408px) / 2 - 78px); }
-.trust-band__tower--right { right: calc((100vw - 1408px) / 2 - 78px); }
+   are hidden instead of being sliced by the pill.
+   Margin fix (Saad 2026-12-08): the old wrap-relative offset put the
+   towers at ~5px from the viewport edge at Saad's ~1573px viewport
+   (scrollbar), so they read as clipped/flush. They now sit at a
+   FIXED 32px from the viewport edge — the reference shows them
+   ~30px in — which also holds at 1600/1800px. They still clear the
+   pill (inset 96px from the wrap) and the cards (inset 64px) by a
+   wide margin at every width where they show. */
+.trust-band__tower--left { left: 32px; }
+.trust-band__tower--right { right: 32px; }
 @media (max-width: 1563px) {
     .trust-band__tower { display: none; }
 }
@@ -3121,7 +3128,7 @@ html[dir="rtl"] .back-to-top { right: auto; left: 18px; }
 html[dir="rtl"] .home-features { padding: 20px 96px 20px 36px; }
 html[dir="rtl"] .home-features::before {
     left: auto;
-    right: -14px;
+    right: -12px;
     transform: translateY(-50%) scaleX(-1);
 }
 html[dir="rtl"] .home-feature + .home-feature { border-left: 0; border-right: 1px solid #c9dcd2; }
@@ -4160,16 +4167,21 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 /* Green arc hugging the pill's left edge (reference detail): a smooth
    tapered crescent as an SVG, NOT a bordered box — the border version
    rendered as a broken detached "C" (Saad 2026-12-08). The crescent
-   bulges slightly past the pill's left edge, like the reference. */
+   bulges slightly past the pill's left edge, like the reference.
+   2nd arc fix (Saad 2026-12-08): the first crescent was too THIN
+   (~5px) and detached — a white gap showed between it and the pill.
+   This one is ~15px thick at mid-height (outer x=2, inner x=18 of
+   48) and the box sits at left:-12px, so the inner edge lands ~4px
+   INSIDE the pill: no gap, the arc merges into the pill edge. */
 .home-features::before {
     content: "";
     position: absolute;
-    left: -14px;
+    left: -12px;
     top: 50%;
     transform: translateY(-50%);
     width: 44px;
     height: calc(100% - 18px);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 120' preserveAspectRatio='none'%3E%3Cpath d='M44 4C18 24 8 42 8 60C8 78 18 96 44 116C24 96 14 78 14 60C14 42 24 24 44 4Z' fill='%23159a12'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 120' preserveAspectRatio='none'%3E%3Cpath d='M44 4 C16 24 2 42 2 60 C2 78 16 96 44 116 C26 96 18 78 18 60 C18 42 26 24 44 4Z' fill='%23159a12'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
     pointer-events: none;
 }
 .home-feature {
