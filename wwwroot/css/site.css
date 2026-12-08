@@ -824,7 +824,11 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .brand--footer small { color: #8fb0cc; }
 .footer-mission { margin: 16px 0 0; color: #a9c2d8; font-size: 15px; font-weight: 500; line-height: var(--lh-body); }
 .footer-disclaimer {
-    margin: 18px 0 0;
+    /* Full-width row at the very bottom of the footer (Saad 2026-12-08):
+       moved out of the narrow brand column; spans the whole footer
+       container below the meta row. Wording and bordered-box styling
+       unchanged. */
+    margin: 28px 0 0;
     padding: 16px 18px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: var(--r-md);
@@ -1340,7 +1344,12 @@ section.charges-band { margin-top: 0; }
    title + description + green text link right. Cards are links; the
    whole card is clickable. ---------- */
 .tools-band {
+    /* Vertical breathing room (Saad 2026-12-08): the badge was flush
+       against the band's top edge and the "View all 10 tools" button
+       flush against the bottom. 48px of padding inside the mint band
+       above the badge and below the button. Copy/cards untouched. */
     margin-top: var(--section);
+    padding: var(--section) 0;
     background: #e9f7ea;
     position: relative;
     overflow: hidden;
@@ -1412,10 +1421,11 @@ section.charges-band { margin-top: 0; }
 /* ---------- Bill anatomy (charges) — split head + two-column rows ---------- */
 /* ---------- Bill taxes & surcharges (spec 2026-12-08, reference
    screenshots): white band, "KNOW YOUR BILL" pill badge, H2 with the
-   Tariff overview button top-right, two-column grid of six items —
-   green code badge left, title + description right. Each row links to
-   /unit-rates-tariff. On mobile the rows become soft cards with a
-   green icon left, title + description, and a green arrow circle
+   Tariff overview button top-right, two-column grid of six items.
+   Items are CARDS in the Tools-card style (Saad 2026-12-08): rounded
+   white card, soft shadow, green code tile left, title + description
+   right. Each card links to /unit-rates-tariff. On mobile the cards
+   stack 1-across with a green icon left and a green arrow circle
    right. Item titles stay at 17px (list-item size, as in the
    reference) rather than the 24px section-H3 scale. */
 .charges-band { margin-top: 0; background: #fff; padding: var(--section) 0; }
@@ -1434,27 +1444,37 @@ section.charges-band { margin-top: 0; }
     margin: 0 0 16px;
 }
 .charges-badge__dot { width: 8px; height: 8px; border-radius: 50%; background: #159a12; flex: none; }
-.charges-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 36px; }
+.charges-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
 .charge-item {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    padding: 16px 0;
-    align-items: start;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px 22px;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #e3ebee;
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
     text-decoration: none;
     color: inherit;
 }
 .charge-code {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #dff3dc;
     font-weight: 800;
     font-size: 18px;
     color: #159a12;
-    line-height: 1.3;
-    padding-top: 2px;
+    line-height: 1;
 }
 .charge-icon { display: none; }
 .charge-arrow { display: none; }
 .charge-item h3 { font-size: 17px; margin-bottom: 4px; color: #0a1f33; }
 .charge-item p { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: 0; }
+.charge-item:hover { box-shadow: var(--shadow-md); }
 .charge-item:hover h3 { color: var(--primary); }
 .charge-item:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 4px; border-radius: 8px; }
 
@@ -1463,6 +1483,13 @@ section.charges-band { margin-top: 0; }
 .faq-layout { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 40px; align-items: start; }
 .faq-intro { position: static; }
 .faq-intro .actions { margin-top: 20px; }
+/* Homepage FAQs — stacked layout (Saad 2026-12-08): heading block
+   centered on top, accordion list below in a centered column. Scoped
+   to .home-faqs so the /faqs page keeps its two-column layout. */
+.home-faqs .faq-layout { grid-template-columns: 1fr; gap: 32px; }
+.home-faqs .faq-intro { text-align: center; }
+.home-faqs .faq-intro .actions { justify-content: center; }
+.home-faqs .faq-list { max-width: 880px; margin: 0 auto; }
 .faq-list { display: flex; flex-direction: column; gap: 8px; }
 .faq {
     background: #fff;
@@ -2358,11 +2385,11 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .why-card { padding: 28px 20px 32px; }
     .why-grid { grid-template-columns: 1fr; gap: 28px; }
     .why-item + .why-item { border-left: 0; }
-    .charges-list { grid-template-columns: 1fr; gap: 12px; }
+    .charges-list { grid-template-columns: 1fr; gap: 16px; }
     .charge-item {
         grid-template-columns: 52px minmax(0, 1fr) 36px;
         align-items: center;
-        background: #f2f9f2;
+        background: #fff;
         border: 1px solid #e3ebee;
         border-radius: 16px;
         padding: 14px 16px;
@@ -2430,7 +2457,10 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .latest-head h2 .grad { color: #18a018; }
 .latest-lead { color: #2c4257; font-size: 17px; margin: 12px auto 0; max-width: 62ch; }
 .latest-rule { display: block; width: 56px; height: 3px; background: #159a12; border-radius: 2px; margin: 18px auto 0; }
-.latest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 36px; }
+.latest-col { margin-top: 36px; }
+/* NOTE: double class beats the later .latest-items flex rule (same
+   specificity would lose on source order). */
+.latest-items.latest-items--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; }
 .latest-col-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
 .latest-col-icon { width: 40px; height: 40px; border-radius: 50%; background: #dff3dc; color: #159a12; display: grid; place-items: center; flex: none; }
 .latest-col-icon svg { width: 22px; height: 22px; }
@@ -2463,7 +2493,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .latest-item:hover .latest-item__cta { text-decoration: underline; }
 .latest-skyline { height: 30px; background: url("../img/skyline.png") repeat-x bottom left; background-size: auto 30px; margin-top: 40px; }
 @media (max-width: 1023px) {
-    .latest-grid { grid-template-columns: 1fr; gap: 36px; }
+    .latest-items.latest-items--grid { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (max-width: 560px) {
     .latest-item { grid-template-columns: 110px minmax(0, 1fr); gap: 14px; }

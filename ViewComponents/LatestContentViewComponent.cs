@@ -16,23 +16,21 @@ public class LatestContentViewComponent : ViewComponent
 
     public async Task<IViewComponentResult> InvokeAsync()
     {
+        // Guides only (Saad 2026-12-08): the Careers column was removed
+        // from the homepage section, so the component fetches the 6
+        // latest published guides. Same ordering as before, so the 3
+        // guides already shown stay first, followed by the next 3.
+        // JobListings are untouched — careers pages/routes still work.
         var guides = await _db.BlogPosts
             .Where(post => post.IsPublished)
             .OrderByDescending(post => post.PublishedAt)
-            .Take(3)
+            .Take(6)
             .ToListAsync();
-        var jobs = await _db.JobListings
-            .Where(job => job.IsPublished)
-            .OrderByDescending(job => job.PublishedAt)
-            .Take(3)
-            .ToListAsync();
-        return View(new LatestContentModel { Guides = guides, Jobs = jobs });
+        return View(new LatestContentModel { Guides = guides });
     }
 }
 
 public sealed class LatestContentModel
 {
     public required List<BlogPost> Guides { get; init; }
-
-    public required List<JobListing> Jobs { get; init; }
 }

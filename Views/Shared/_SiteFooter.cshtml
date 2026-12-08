@@ -23,9 +23,6 @@
                 <p class="footer-mission">
                     @Content.Get("brand", "footer.mission", "A free public utility helper that helps consumers check publicly available duplicate electricity bills online across Pakistan’s distribution companies — no account, no fee, no waiting in line.")
                 </p>
-                <p class="footer-disclaimer">
-                    @Content.Get("brand", "footer.disclaimer", "Disclaimer: This website is a privately owned informational platform created to assist consumers in checking publicly available duplicate electricity bills online. This website is NOT affiliated with, endorsed by, or connected to WAPDA, NEPRA, or any Government Distribution Company (LESCO, MEPCO, IESCO, K-Electric, PESCO, FESCO, GEPCO, HESCO, SEPCO, QESCO). All brand logos and names belong to their respective official owners.")
-                </p>
             </div>
 
             <div class="footer-grid" data-footer-accordions>
@@ -77,6 +74,10 @@
                 <a href="/careers" class="@(FooterIsActive("/careers") ? "is-on" : null)" data-i18n="footer.careers">@Content.Get("brand", "footer.meta.careers", "Careers")</a>
             </nav>
         </div>
+
+        <p class="footer-disclaimer">
+            @Content.Get("brand", "footer.disclaimer", "Disclaimer: This website is a privately owned informational platform created to assist consumers in checking publicly available duplicate electricity bills online. This website is NOT affiliated with, endorsed by, or connected to WAPDA, NEPRA, or any Government Distribution Company (LESCO, MEPCO, IESCO, K-Electric, PESCO, FESCO, GEPCO, HESCO, SEPCO, QESCO). All brand logos and names belong to their respective official owners.")
+        </p>
     </div>
 </footer>
 
