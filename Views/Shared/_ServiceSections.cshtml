@@ -51,7 +51,7 @@
         @foreach (var company in DiscoCatalog.All.Take(6))
         {
             <a class="story-card" href="/offices">
-                <span class="pill pill--blue">@SiteContent.Headquarters(company.Code)</span>
+                <span class="pill pill--green">@SiteContent.Headquarters(company.Code)</span>
                 <strong>@company.ShortName</strong>
                 <span>@company.Coverage</span>
             </a>

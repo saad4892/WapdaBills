@@ -2,8 +2,8 @@
 @model IReadOnlyList<BlogPost>
 
 <div class="wrap">
-<section class="page-intro">
-    <p class="eyebrow">@Content.Get("guides", "guides.index.eyebrow", "Guides")</p>
+<section class="page-intro page-hero">
+    <p class="eyebrow proto-eyebrow">@Content.Get("guides", "guides.index.eyebrow", "Guides")</p>
     <h1>@Content.Get("guides", "guides.index.heading", "Electricity Bill Guides for Pakistan")</h1>
     <p>@Content.Get("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and the charges on it.")</p>
 </section>
@@ -20,7 +20,7 @@
                 <strong class="row-item__title">@(string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading)</strong>
                 <span class="row-item__meta">@post.Excerpt</span>
             </span>
-            <span class="row-item__side"><span class="pill pill--blue num">@post.PublishedAt.ToString("d MMM yyyy")</span></span>
+            <span class="row-item__side"><span class="pill pill--green num">@post.PublishedAt.ToString("d MMM yyyy")</span></span>
         </a>
     }
 </div>

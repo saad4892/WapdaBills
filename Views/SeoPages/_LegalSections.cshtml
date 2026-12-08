@@ -1,5 +1,5 @@
 @model (IReadOnlyList<LegalSection> Sections, string Doc)
-<div class="legal-prose">
+<div class="legal-prose content-card">
     @foreach (var block in Content.LegalSections(Model.Doc, Model.Sections))
     {
         <section class="legal-section">

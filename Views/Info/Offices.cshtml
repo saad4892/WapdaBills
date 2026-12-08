@@ -2,15 +2,15 @@
 @model IReadOnlyList<DiscoCompany>
 
 <div class="wrap">
-<section class="page-intro">
-    <p class="eyebrow">@Content.Get("faqs", "offices.eyebrow", "Offices")</p>
+<section class="page-intro page-hero">
+    <p class="eyebrow proto-eyebrow">@Content.Get("faqs", "offices.eyebrow", "Offices")</p>
     <h1>@Content.Get("faqs", "offices.heading", "Company offices by region")</h1>
     <p>@Content.Get("faqs", "offices.lead", "Each bill names the subdivision office that serves that meter. The list below is the headquarters city and the area the company covers.")</p>
 </section>
 
 @foreach (var region in DiscoCatalog.Regions)
 {
-    <section class="office-region">
+    <section class="office-region content-card">
         <h2>@Content.RegionLabel(region)</h2>
         <div class="row-list">
             @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)))
@@ -21,7 +21,7 @@
                         <span class="row-item__meta">@Content.DiscoFullName(company)</span>
                         <span class="row-item__meta">@Content.DiscoCoverage(company)</span>
                     </span>
-                    <span class="row-item__side"><span class="pill pill--blue">@Content.Headquarters(company.Code)</span></span>
+                    <span class="row-item__side"><span class="pill pill--green">@Content.Headquarters(company.Code)</span></span>
                 </article>
             }
         </div>

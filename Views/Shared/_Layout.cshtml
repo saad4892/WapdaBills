@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))</title>
     <meta name="description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
-    <meta name="theme-color" content="#01411c" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23059669'/%3E%3Cpath d='M37 8 L17 35 H28 L24 56 L47 28 H36 Z' fill='white'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#159a12" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23159a12'/%3E%3Cpath d='M37 8 L17 35 H28 L24 56 L47 28 H36 Z' fill='white'/%3E%3C/svg%3E" />
     @* Robots: resolved by SeoFilter into ViewData["Robots"] (test-domain
        noindex from NoIndexMiddleware, or a per-page noindex set by the
        action). Falls back to the middleware decision if the filter did not
@@ -32,7 +32,9 @@
     }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+    @* Prototype font: Inter (400/500/600/700/800). Noto Nastaliq Urdu
+       stays for Urdu mode. *@
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
     <script>
         // Pre-paint language: apply the stored EN/UR choice before first
         // paint so Urdu mode never flashes English. The full dictionary
@@ -59,12 +61,12 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: { DEFAULT: '#01411c', hover: '#012d13', light: '#e9f2ea' },
-                        accent: '#1e9e4a'
+                        primary: { DEFAULT: '#159a12', hover: '#0f8a0e', light: '#dff3dc' },
+                        accent: '#18a018'
                     },
                     fontFamily: {
-                        display: ['"Public Sans"', 'sans-serif'],
-                        sans: ['Nunito', 'sans-serif']
+                        display: ['"Inter"', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
                     }
                 }
             }

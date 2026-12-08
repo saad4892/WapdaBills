@@ -8,10 +8,9 @@
     var related = ViewData["RelatedRegions"] as NavLink[] ?? Array.Empty<NavLink>();
 }
 
-<div class="region-band">
-    <div class="wrap">
-        <section class="page-intro" aria-labelledby="region-h1">
-            <p class="eyebrow">@Content.Get("regions", "region.eyebrow", "Regional electricity bills")</p>
+<div class="wrap">
+    <section class="page-intro page-hero" aria-labelledby="region-h1">
+            <p class="eyebrow proto-eyebrow">@Content.Get("regions", "region.eyebrow", "Regional electricity bills")</p>
             <h1 id="region-h1">@Content.HubH1(hub)</h1>
             @foreach (var paragraph in Content.HubIntros(hub))
             {
@@ -20,23 +19,22 @@
             <div class="actions">
                 @if (!string.IsNullOrWhiteSpace(hub.RegionKey))
                 {
-                    <a class="btn btn-gold" href="@checkerUrl">@Content.Get("regions", "region.check.cta", "Check {label} bills").Replace("{label}", Content.HubLabel(hub))</a>
+                    <a class="btn btn-gold proto-btn" href="@checkerUrl">@Content.Get("regions", "region.check.cta", "Check {label} bills").Replace("{label}", Content.HubLabel(hub))</a>
                 }
                 else
                 {
-                    <a class="btn btn-gold" href="/ajked-bill">@Content.Get("regions", "region.ajk.cta", "AJKED guidance")</a>
+                    <a class="btn btn-gold proto-btn" href="/ajked-bill">@Content.Get("regions", "region.ajk.cta", "AJKED guidance")</a>
                 }
                 <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
             </div>
-        </section>
-    </div>
+    </section>
 </div>
 
 <div class="wrap">
     <article class="region-hub">
         @if (companies.Length > 0)
         {
-            <section class="inner-section" aria-labelledby="region-discos-title">
+            <section class="inner-section content-card" aria-labelledby="region-discos-title">
                 <div class="story-head">
                     <h2 id="region-discos-title">@Content.Get("regions", "region.discos.heading", "Distribution companies in {label}").Replace("{label}", Content.HubLabel(hub))</h2>
                 </div>
@@ -67,7 +65,7 @@
 
             @if (cities.Count > 0)
             {
-                <section class="inner-section" aria-labelledby="region-cities-title">
+                <section class="inner-section content-card" aria-labelledby="region-cities-title">
                     <div class="story-head">
                         <h2 id="region-cities-title">@Content.Get("regions", "region.cities.heading", "Major cities: find your DISCO")</h2>
                     </div>
@@ -89,7 +87,7 @@
         }
         else
         {
-            <section class="inner-section" aria-labelledby="region-ajk-title">
+            <section class="inner-section content-card" aria-labelledby="region-ajk-title">
                 <div class="story-head">
                     <h2 id="region-ajk-title">@Content.Get("regions", "region.ajk.heading", "Kashmir & GB coverage")</h2>
                 </div>
@@ -119,7 +117,7 @@
 
         @if (related.Length > 0)
         {
-            <section class="inner-section" aria-labelledby="related-regions-title">
+            <section class="inner-section content-card" aria-labelledby="related-regions-title">
                 <div class="story-head">
                     <h2 id="related-regions-title">@Content.Get("regions", "region.related.heading", "Other regional portals")</h2>
                 </div>

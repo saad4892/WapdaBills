@@ -61,20 +61,20 @@
         <div class="alert" role="alert">@Model.ErrorMessage</div>
     }
 
-    <div class="bill-field">
+    <div class="bill-field bill-field--tabs">
         <div class="segmented" id="search-mode-toggle" role="group" aria-label="@Content.Get("home", "checker.mode.label", "Search by")">
             <button type="button" class="segmented-btn @(Model.SearchType == BillSearchType.ReferenceNo ? "is-on" : null)"
                     data-search-type="ReferenceNo"
                     data-i18n="checker.mode.refno"
-                    aria-pressed="@(Model.SearchType == BillSearchType.ReferenceNo ? "true" : "false")">@Content.Get("home", "checker.mode.refno", "14-Digit Reference Number")</button>
+                    aria-pressed="@(Model.SearchType == BillSearchType.ReferenceNo ? "true" : "false")"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2.2 4.6 13.4h5.2l-1.4 8.4 8.8-11.2h-5.3l1.3-8.4z" /></svg>@Content.Get("home", "checker.mode.refno", "14-Digit Reference Number")</button>
             <button type="button" class="segmented-btn @(Model.SearchType == BillSearchType.CustomerId ? "is-on" : null)"
                     data-search-type="CustomerId"
                     data-i18n="checker.mode.customerid"
-                    aria-pressed="@(Model.SearchType == BillSearchType.CustomerId ? "true" : "false")">@Content.Get("home", "checker.mode.customerid", "10-Digit Customer ID")</button>
+                    aria-pressed="@(Model.SearchType == BillSearchType.CustomerId ? "true" : "false")"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M3.5 20.5c.8-3.9 4.2-6 8.5-6s7.7 2.1 8.5 6c.1.6-.4 1-1 1h-15c-.6 0-1.1-.4-1-1z" /></svg>@Content.Get("home", "checker.mode.customerid", "10-Digit Customer ID")</button>
         </div>
     </div>
 
-    <div class="bill-field">
+    <div class="bill-field bill-field--company">
         <label class="field-label" for="Company" id="company-label" data-i18n="checker.label.company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
         @* The native <select> is the binding source of truth (the posted
            field, still required) but it is visually hidden at every width:
@@ -93,6 +93,7 @@
                 var isSelected = string.Equals(Model.Company, company.Code, StringComparison.OrdinalIgnoreCase);
                 <option value="@company.Code"
                         data-region="@company.Regions[0]"
+                        data-regions='@System.Text.Json.JsonSerializer.Serialize(company.Regions)'
                         data-pitc="@(company.UsesPitc ? "true" : "false")"
                         data-short="@Content.DiscoShortName(company)"
                         selected="@isSelected">
@@ -120,6 +121,7 @@
                         id="company-opt-@company.Code"
                         data-value="@company.Code"
                         data-region="@company.Regions[0]"
+                        data-regions='@System.Text.Json.JsonSerializer.Serialize(company.Regions)'
                         data-pitc="@(company.UsesPitc ? "true" : "false")"
                         data-short="@Content.DiscoShortName(company)"
                         aria-selected="@(isSelected ? "true" : "false")"
@@ -151,10 +153,38 @@
                 <span class="nm">@ajkedName</span>
             </a>
         </div>
-        <p class="field-hint" id="company-help" data-i18n="checker.company.hint">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
     </div>
 
-    <div class="bill-field" id="pitc-fields">
+    @* District dropdown (NEW, real and functional — Addendum 2026-12-08):
+       its options are the selected company's REAL Regions from
+       DiscoCatalog (company.Regions — e.g. IESCO has Punjab + Islamabad,
+       most have one). The site has NO per-district data, so these are
+       Regions, not districts — flagged in the theme agent's report.
+       bill-checker.js repopulates the list on company change,
+       auto-selects Regions[0], and writes the choice into the hidden
+       #Region input (the controller validates Region against
+       company.Regions). The button starts disabled until a company is
+       chosen; the field hides with the PITC fields for K-Electric. *@
+    <div class="bill-field bill-field--district" id="district-field">
+        <label class="field-label" for="district-select-button" id="district-label" data-i18n="checker.label.district">@Content.Get("home", "checker.label.district", "Select District")</label>
+        <div class="district-select" id="district-select">
+            <button type="button"
+                    class="district-select__button is-placeholder"
+                    id="district-select-button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="district-select-list"
+                    aria-labelledby="district-label district-select-value"
+                    disabled>
+                <span class="district-select__value" id="district-select-value" data-i18n="checker.district.placeholder">@Content.Get("home", "checker.district.placeholder", "Select a company first")</span>
+                <svg class="district-select__chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
+            </button>
+            <ul class="district-select__list" id="district-select-list" role="listbox" aria-labelledby="district-label" hidden>
+            </ul>
+        </div>
+    </div>
+
+    <div class="bill-field bill-field--number" id="pitc-fields">
         <div class="number-label-row">
             <label class="field-label" for="Number" data-i18n="checker.label.number">@Content.Get("home", "checker.label.number", "Reference number or consumer ID")</label>
             <button type="button" class="try-sample" id="try-sample" data-i18n="checker.trySample">@Content.Get("home", "checker.trySample", "Try Sample")</button>
@@ -176,8 +206,16 @@
         <span class="visually-hidden" id="number-help">@Content.Get("home", "checker.number.hint", "Enter the 14-digit reference number or consumer ID from your bill.")</span>
     </div>
 
-    <div class="pitc-meta bill-field" id="pitc-meta">
-        <div class="ru-pills" id="ru-row" role="radiogroup" aria-label="@Content.Get("home", "checker.code.label", "Code")" @(Model.SearchType == BillSearchType.CustomerId ? "hidden" : null)>
+    <div class="pitc-meta bill-field bill-field--meta" id="pitc-meta">
+        @* Company hint lives here now (was under the company select):
+           the desktop field row aligns company | district | number |
+           submit on one baseline, so a hint under the select would push
+           that column out of line. aria-describedby still resolves by id. *@
+        <p class="field-hint" id="company-help" data-i18n="checker.company.hint">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
+        @* is-invisible (not `hidden`): the U/R pills keep their space
+           when Customer ID mode hides them, so tab switching cannot move
+           the rows below. *@
+        <div class="ru-pills @(Model.SearchType == BillSearchType.CustomerId ? "is-invisible" : null)" id="ru-row" role="radiogroup" aria-label="@Content.Get("home", "checker.code.label", "Code")">
             <span class="ru-pills__label" data-i18n="checker.code.label">@Content.Get("home", "checker.code.label", "Code")</span>
             <label><input type="radio" name="Ru" value="" checked="@(Model.RuValue != "R")" /> <span data-i18n="checker.code.urban">U — Urban</span></label>
             <label><input type="radio" name="Ru" value="R" checked="@(Model.RuValue == "R")" /> <span data-i18n="checker.code.rural">R — Rural</span></label>

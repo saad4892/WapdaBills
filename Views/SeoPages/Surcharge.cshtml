@@ -16,17 +16,17 @@
 }
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools.surcharge", "eyebrow", "Calculators & utilities")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools.surcharge", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.surcharge", "title", "Late payment surcharge calculator")</h1>
         <p>@Content.Get("tools.surcharge", "lead", "Paying your electricity bill late adds a surcharge: 5% if you pay within 3 days after the due date, 10% from day 4. Work out exactly how much extra you will pay.")</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/">@Content.Get("tools.surcharge", "check", "Check electricity bill")</a>
+            <a class="btn btn-gold proto-btn" href="/">@Content.Get("tools.surcharge", "check", "Check electricity bill")</a>
             <a class="btn btn-ghost" href="/guides/overbilling-and-bill-correction">@Content.Get("tools.surcharge", "overbilling", "Overbilling guide")</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="surcharge-form-title">
+    <section class="inner-section content-card" aria-labelledby="surcharge-form-title">
         <div class="story-head">
             <h2 id="surcharge-form-title">@Content.Get("tools.surcharge", "form.heading", "Your bill and how late it is")</h2>
         </div>
@@ -34,17 +34,17 @@
             <div class="calc-form__row">
                 <div>
                     <label class="field-label" for="amount">Bill amount (Rs)</label>
-                    <input class="calc-form__input" id="amount" name="amount" type="number" min="1" step="0.01" inputmode="decimal" required value="@(amount?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 12554" />
+                    <input class="calc-form__input proto-input" id="amount" name="amount" type="number" min="1" step="0.01" inputmode="decimal" required value="@(amount?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 12554" />
                     <span class="field-hint">The amount payable within the due date, printed on your bill.</span>
                 </div>
                 <div>
                     <label class="field-label" for="days">Days after the due date</label>
-                    <input class="calc-form__input" id="days" name="days" type="number" min="0" max="365" step="1" inputmode="numeric" required value="@(days?.ToString())" placeholder="e.g. 5" />
+                    <input class="calc-form__input proto-input" id="days" name="days" type="number" min="0" max="365" step="1" inputmode="numeric" required value="@(days?.ToString())" placeholder="e.g. 5" />
                     <span class="field-hint">0 if you pay on the due date. Count from the day after the due date.</span>
                 </div>
             </div>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Calculate surcharge</button>
+                <button class="btn btn-gold proto-btn" type="submit">Calculate surcharge</button>
             </div>
         </form>
 
@@ -74,7 +74,7 @@
         }
     </section>
 
-    <section class="inner-section" aria-labelledby="surcharge-help-title">
+    <section class="inner-section content-card" aria-labelledby="surcharge-help-title">
         <div class="story-head">
             <h2 id="surcharge-help-title">@Content.Get("tools.surcharge", "help.heading", "How the surcharge works")</h2>
         </div>
@@ -86,7 +86,7 @@
         </ul>
     </section>
 
-    <section class="inner-section" aria-labelledby="surcharge-faq-title">
+    <section class="inner-section content-card" aria-labelledby="surcharge-faq-title">
         <div class="story-head">
             <h2 id="surcharge-faq-title">@Content.Get("tools.surcharge", "faq.heading", "Surcharge questions")</h2>
         </div>

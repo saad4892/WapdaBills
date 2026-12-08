@@ -7,44 +7,65 @@
     var city = (string?)ViewData["City"] ?? string.Empty;
     var matches = (List<WapdaBill.Services.DiscoCompany>?)ViewData["Matches"];
     var suggestions = (List<string>?)ViewData["Suggestions"];
+    var cityLabel = string.IsNullOrWhiteSpace(city) ? "Choose your city…" : city;
 }
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools.finder", "eyebrow", "Calculators & utilities")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools.finder", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.finder", "title", "Find your DISCO by city")</h1>
         <p>@Content.Get("tools.finder", "lead", "Pakistan has 13 electricity distribution companies, and each one covers specific cities and districts. Pick your city and see which company supplies your electricity — then open the right bill page.")</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/">@Content.Get("tools.finder", "check", "Check electricity bill")</a>
+            <a class="btn btn-gold proto-btn" href="/">@Content.Get("tools.finder", "check", "Check electricity bill")</a>
             <a class="btn btn-ghost" href="/guides/which-disco-covers-your-city">@Content.Get("tools.finder", "guide", "Which DISCO covers my city?")</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="finder-form-title">
+    <section class="inner-section content-card" aria-labelledby="finder-form-title">
         <div class="story-head">
             <h2 id="finder-form-title">@Content.Get("tools.finder", "form.heading", "Your city")</h2>
         </div>
         <form class="calc-form" method="get" action="/find-your-disco">
             <div class="calc-form__row">
                 <div>
-                    <label class="field-label" for="city">City or district</label>
-                    <select class="calc-form__input" id="city" name="city" required>
-                        <option value="">Choose your city…</option>
-                        @foreach (var group in cities.GroupBy(kvp => kvp.Value.First().ShortName, StringComparer.OrdinalIgnoreCase))
-                        {
-                            <optgroup label="@group.Key">
-                                @foreach (var kvp in group)
+                    <label class="field-label" id="city-label" for="city">City or district</label>
+                    @* Themed dropdown (Addendum 2026-12-08): the hidden native
+                       select stays the form's binding source of truth (with
+                       its optgroups intact); the custom panel lists the same
+                       cities flat, in the same order (wired by site.js). *@
+                    <div class="themed-select" data-themed-select data-native="#city">
+                        <select class="calc-form__input" id="city" name="city" required hidden>
+                            <option value="">Choose your city…</option>
+                            @foreach (var group in cities.GroupBy(kvp => kvp.Value.First().ShortName, StringComparer.OrdinalIgnoreCase))
+                            {
+                                <optgroup label="@group.Key">
+                                    @foreach (var kvp in group)
+                                    {
+                                        <option value="@kvp.Key" selected="@(string.Equals(city, kvp.Key, StringComparison.OrdinalIgnoreCase))">@kvp.Key</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                        <button type="button" class="themed-select__button" aria-haspopup="listbox" aria-expanded="false" aria-controls="city-list" aria-labelledby="city-label">
+                            <span class="themed-select__value" data-themed-value>@cityLabel</span>
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
+                        </button>
+                        <div class="themed-select__panel" id="city-list" role="listbox" hidden>
+                            <span class="themed-select__handle" aria-hidden="true"></span>
+                            <ul>
+                                <li class="themed-select__option" role="option" data-value="" aria-selected="@(string.IsNullOrWhiteSpace(city) ? "true" : "false")" tabindex="-1">Choose your city…</li>
+                                @foreach (var kvp in cities)
                                 {
-                                    <option value="@kvp.Key" selected="@(string.Equals(city, kvp.Key, StringComparison.OrdinalIgnoreCase))">@kvp.Key</option>
+                                    <li class="themed-select__option" role="option" data-value="@kvp.Key" aria-selected="@(string.Equals(city, kvp.Key, StringComparison.OrdinalIgnoreCase) ? "true" : "false")" tabindex="-1">@kvp.Key</li>
                                 }
-                            </optgroup>
-                        }
-                    </select>
+                            </ul>
+                        </div>
+                    </div>
                     <span class="field-hint">If your city is not listed, use the nearest big city — or check the company name printed on your bill.</span>
                 </div>
             </div>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Find my DISCO</button>
+                <button class="btn btn-gold proto-btn" type="submit">Find my DISCO</button>
             </div>
         </form>
 
@@ -86,7 +107,7 @@
         }
     </section>
 
-    <section class="inner-section" aria-labelledby="finder-help-title">
+    <section class="inner-section content-card" aria-labelledby="finder-help-title">
         <div class="story-head">
             <h2 id="finder-help-title">@Content.Get("tools.finder", "help.heading", "Why the company matters")</h2>
         </div>
@@ -98,7 +119,7 @@
         </ul>
     </section>
 
-    <section class="inner-section" aria-labelledby="finder-faq-title">
+    <section class="inner-section content-card" aria-labelledby="finder-faq-title">
         <div class="story-head">
             <h2 id="finder-faq-title">@Content.Get("tools.finder", "faq.heading", "DISCO finder questions")</h2>
         </div>

@@ -1,21 +1,21 @@
 <div class="wrap">
-    <div class="empty-state">
+    <div class="empty-state proto-card">
         <div class="empty-state__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
         </div>
-        <p class="eyebrow">@Content.Get("bill", "missing.eyebrow", "Bill")</p>
+        <p class="eyebrow proto-eyebrow">@Content.Get("bill", "missing.eyebrow", "Bill")</p>
         <h1>@Content.Get("bill", "missing.heading", "This bill could not be opened.")</h1>
         <p>@(ViewData["Message"] as string ?? Content.Get("bill", "missing.body", "Check the reference number or company and try again."))</p>
         <div class="actions">
-            <a class="btn btn-gold" asp-controller="Home" asp-action="Index" data-i18n="missing.back">@Content.Get("bill", "missing.back", "Back to search →")</a>
+            <a class="btn btn-gold proto-btn" asp-controller="Home" asp-action="Index" data-i18n="missing.back">@Content.Get("bill", "missing.back", "Back to search →")</a>
             <a class="btn btn-ghost" href="/how-to-check-bill" data-i18n="result.action.findref">@Content.Get("brand", "common.findref", "Find reference number")</a>
         </div>
     </div>
 
-    <section class="inner-section" aria-labelledby="missing-check-title">
+    <section class="inner-section content-card" aria-labelledby="missing-check-title">
         <div class="story-head">
             <div>
-                <p class="eyebrow">@Content.Get("faqs", "find.eyebrow", "Find number")</p>
+                <p class="eyebrow proto-eyebrow">@Content.Get("faqs", "find.eyebrow", "Find number")</p>
                 <h2 id="missing-check-title">@Content.Get("faqs", "find.heading", "Find the reference number on your bill")</h2>
             </div>
         </div>

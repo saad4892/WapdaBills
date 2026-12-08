@@ -12,17 +12,17 @@
 }
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools.load", "eyebrow", "Calculators & utilities")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools.load", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.load", "title", "Sanctioned load calculator")</h1>
         <p>@Content.Get("tools.load", "lead", "Add up everything connected in your home — fans, ACs, fridge, pump, geyser — and see your total connected load in kW and the sanctioned load you should ask for.")</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/appliance-electricity-calculator">@Content.Get("tools.load", "appliance", "Appliance calculator")</a>
+            <a class="btn btn-gold proto-btn" href="/appliance-electricity-calculator">@Content.Get("tools.load", "appliance", "Appliance calculator")</a>
             <a class="btn btn-ghost" href="/guides/new-electricity-connection-pakistan">@Content.Get("tools.load", "connection", "New connection guide")</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="load-form-title">
+    <section class="inner-section content-card" aria-labelledby="load-form-title">
         <div class="story-head">
             <h2 id="load-form-title">@Content.Get("tools.load", "form.heading", "Your appliances")</h2>
             <p>@Content.Get("tools.load", "form.note", "Wattages are typical values — check the rating plate on your own appliance and change the number if it differs. Set quantity to 0 for appliances you do not have.")</p>
@@ -45,7 +45,7 @@
                 </tbody>
             </table>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Calculate connected load</button>
+                <button class="btn btn-gold proto-btn" type="submit">Calculate connected load</button>
             </div>
         </form>
 
@@ -65,7 +65,7 @@
         }
     </section>
 
-    <section class="inner-section" aria-labelledby="load-help-title">
+    <section class="inner-section content-card" aria-labelledby="load-help-title">
         <div class="story-head">
             <h2 id="load-help-title">@Content.Get("tools.load", "help.heading", "What sanctioned load means")</h2>
         </div>
@@ -77,7 +77,7 @@
         </ul>
     </section>
 
-    <section class="inner-section" aria-labelledby="load-faq-title">
+    <section class="inner-section content-card" aria-labelledby="load-faq-title">
         <div class="story-head">
             <h2 id="load-faq-title">@Content.Get("tools.load", "faq.heading", "Sanctioned load questions")</h2>
         </div>

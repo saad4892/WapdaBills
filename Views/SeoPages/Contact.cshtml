@@ -12,8 +12,8 @@
 }
 
 <div class="wrap">
-    <section class="page-intro">
-        <p class="eyebrow">@Content.Get("legal", "legal.eyebrow", "Legal & policy")</p>
+    <section class="page-intro page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("legal", "legal.eyebrow", "Legal & policy")</p>
         <h1>@Content.Get("contact", "contact.heading", "Contact Us")</h1>
         <p class="section-lead">
             @Content.Get("contact", "contact.lead", "Use this form for website feedback, privacy questions, or legal notices about WAPDA Bills. For bill disputes, outages, or meter issues, contact your DISCO directly.")
@@ -21,7 +21,7 @@
     </section>
 
     <div class="contact-layout">
-        <aside class="contact-info" aria-label="Email contacts">
+        <aside class="contact-info content-card" aria-label="Email contacts">
             <h2>@Content.Get("contact", "contact.privacy.heading", "Privacy & legal email")</h2>
             <p>@Content.Get("contact", "contact.privacy.text", "Dedicated address for privacy and legal queries:")</p>
             <p><a class="contact-email" href="mailto:@privacyEmail">@privacyEmail</a></p>
@@ -33,7 +33,7 @@
             }
         </aside>
 
-        <div class="contact-form-wrap">
+        <div class="contact-form-wrap content-card">
             @if (sent)
             {
                 <div class="saved" role="status">@Content.Get("contact", "contact.thanks", "Thank you. Your message was received.")</div>
@@ -48,13 +48,13 @@
 
                 <div class="bill-tool__field">
                     <label class="field-label" asp-for="Name"></label>
-                    <input class="bill-number" asp-for="Name" autocomplete="name" />
+                    <input class="bill-number proto-input" asp-for="Name" autocomplete="name" />
                     <span class="field-error" asp-validation-for="Name"></span>
                 </div>
 
                 <div class="bill-tool__field">
                     <label class="field-label" asp-for="Email"></label>
-                    <input class="bill-number" asp-for="Email" autocomplete="email" inputmode="email" />
+                    <input class="bill-number proto-input" asp-for="Email" autocomplete="email" inputmode="email" />
                     <span class="field-error" asp-validation-for="Email"></span>
                 </div>
 
@@ -64,12 +64,12 @@
                     <span class="field-error" asp-validation-for="Message"></span>
                 </div>
 
-                <button class="btn btn-gold bill-submit" type="submit">@Content.Get("contact", "contact.submit", "Send message")</button>
+                <button class="btn btn-gold proto-btn bill-submit" type="submit">@Content.Get("contact", "contact.submit", "Send message")</button>
             </form>
         </div>
     </div>
 
-    <section class="contact-legal" aria-labelledby="contact-legal-title">
+    <section class="contact-legal content-card" aria-labelledby="contact-legal-title">
         <h2 id="contact-legal-title">@Content.Get("legal", "legal.rail.heading", "Legal pages")</h2>
         @await Html.PartialAsync("_LegalNav")
     </section>

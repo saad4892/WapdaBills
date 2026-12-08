@@ -19,17 +19,17 @@
 }
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools.compare", "eyebrow", "Calculators & utilities")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools.compare", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.compare", "title", "Compare your electricity bills")</h1>
         <p>@Content.Get("tools.compare", "lead", "Two bills, side by side: how much the units and the amount changed, and the likely reasons — a slab jump, more usage, or an estimated reading.")</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/bill-calculator">@Content.Get("tools.compare", "calculator", "Bill calculator")</a>
+            <a class="btn btn-gold proto-btn" href="/bill-calculator">@Content.Get("tools.compare", "calculator", "Bill calculator")</a>
             <a class="btn btn-ghost" href="/guides/overbilling-and-bill-correction">@Content.Get("tools.compare", "overbilling", "Overbilling guide")</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="compare-form-title">
+    <section class="inner-section content-card" aria-labelledby="compare-form-title">
         <div class="story-head">
             <h2 id="compare-form-title">@Content.Get("tools.compare", "form.heading", "Your two bills")</h2>
         </div>
@@ -37,25 +37,25 @@
             <div class="calc-form__row">
                 <div>
                     <label class="field-label" for="units1">Earlier bill — units</label>
-                    <input class="calc-form__input" id="units1" name="units1" type="number" min="1" max="5000" step="1" inputmode="numeric" required value="@(units1?.ToString())" placeholder="e.g. 210" />
+                    <input class="calc-form__input proto-input" id="units1" name="units1" type="number" min="1" max="5000" step="1" inputmode="numeric" required value="@(units1?.ToString())" placeholder="e.g. 210" />
                 </div>
                 <div>
                     <label class="field-label" for="amount1">Earlier bill — amount (Rs)</label>
-                    <input class="calc-form__input" id="amount1" name="amount1" type="number" min="0" step="0.01" inputmode="decimal" required value="@(amount1?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 8500" />
+                    <input class="calc-form__input proto-input" id="amount1" name="amount1" type="number" min="0" step="0.01" inputmode="decimal" required value="@(amount1?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 8500" />
                 </div>
             </div>
             <div class="calc-form__row">
                 <div>
                     <label class="field-label" for="units2">Later bill — units</label>
-                    <input class="calc-form__input" id="units2" name="units2" type="number" min="1" max="5000" step="1" inputmode="numeric" required value="@(units2?.ToString())" placeholder="e.g. 260" />
+                    <input class="calc-form__input proto-input" id="units2" name="units2" type="number" min="1" max="5000" step="1" inputmode="numeric" required value="@(units2?.ToString())" placeholder="e.g. 260" />
                 </div>
                 <div>
                     <label class="field-label" for="amount2">Later bill — amount (Rs)</label>
-                    <input class="calc-form__input" id="amount2" name="amount2" type="number" min="0" step="0.01" inputmode="decimal" required value="@(amount2?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 11400" />
+                    <input class="calc-form__input proto-input" id="amount2" name="amount2" type="number" min="0" step="0.01" inputmode="decimal" required value="@(amount2?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 11400" />
                 </div>
             </div>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Compare bills</button>
+                <button class="btn btn-gold proto-btn" type="submit">Compare bills</button>
             </div>
         </form>
 
@@ -91,7 +91,7 @@
 
     @if (compared)
     {
-        <section class="inner-section" aria-labelledby="compare-why-title">
+        <section class="inner-section content-card" aria-labelledby="compare-why-title">
             <div class="story-head">
                 <h2 id="compare-why-title">@Content.Get("tools.compare", "why.heading", "Likely reasons — things to check")</h2>
             </div>
@@ -126,7 +126,7 @@
         </section>
     }
 
-    <section class="inner-section" aria-labelledby="compare-faq-title">
+    <section class="inner-section content-card" aria-labelledby="compare-faq-title">
         <div class="story-head">
             <h2 id="compare-faq-title">@Content.Get("tools.compare", "faq.heading", "Bill comparison questions")</h2>
         </div>

@@ -5,17 +5,17 @@
 @model (string Heading, string Body)
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools", "tool.eyebrow", "Calculators & utilities")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools", "tool.eyebrow", "Calculators & utilities")</p>
         <h1>@Model.Heading</h1>
         <p>@Model.Body</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/">@Content.Get("tools", "tool.check", "Check electricity bill")</a>
+            <a class="btn btn-gold proto-btn" href="/">@Content.Get("tools", "tool.check", "Check electricity bill")</a>
             <a class="btn btn-ghost" href="/unit-rates-tariff">@Content.Get("tools", "tool.tariff", "Tariff overview")</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="tool-all-title">
+    <section class="inner-section content-card" aria-labelledby="tool-all-title">
         <div class="story-head">
             @* Was the eyebrow text repeated as an H2; now a distinct heading. *@
             <h2 id="tool-all-title">@Content.Get("tools", "tool.all.heading", "Explore the tools")</h2>
@@ -28,7 +28,7 @@
         </ul>
     </section>
 
-    <section class="inner-section" aria-labelledby="tool-disco-title">
+    <section class="inner-section content-card" aria-labelledby="tool-disco-title">
         <div class="story-head">
             <h2 id="tool-disco-title">@Content.Get("tools", "tool.jump", "Jump to a DISCO")</h2>
         </div>

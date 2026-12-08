@@ -7,20 +7,26 @@
     var problems = (List<string>?)ViewData["Problems"];
     var isValid = (bool?)ViewData["IsValid"] == true;
     var checked_ = problems is not null;
+    var letterLabel = letter switch
+    {
+        "U" => "U — Urban",
+        "R" => "R — Rural",
+        _ => "Choose…"
+    };
 }
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools.reference", "eyebrow", "Calculators & utilities")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools.reference", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.reference", "title", "Reference number validator")</h1>
         <p>@Content.Get("tools.reference", "lead", "A Pakistan electricity reference number is 14 digits, plus a letter — U for urban or R for rural. Check yours here before you search, and find exactly what is wrong if it does not work.")</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/">@Content.Get("tools.reference", "check", "Check electricity bill")</a>
+            <a class="btn btn-gold proto-btn" href="/">@Content.Get("tools.reference", "check", "Check electricity bill")</a>
             <a class="btn btn-ghost" href="/guides/check-bill-without-reference-number">@Content.Get("tools.reference", "noref", "No reference number?")</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="ref-form-title">
+    <section class="inner-section content-card" aria-labelledby="ref-form-title">
         <div class="story-head">
             <h2 id="ref-form-title">@Content.Get("tools.reference", "form.heading", "Your reference number")</h2>
         </div>
@@ -28,21 +34,38 @@
             <div class="calc-form__row">
                 <div>
                     <label class="field-label" for="reference">Reference number (14 digits)</label>
-                    <input class="calc-form__input" id="reference" name="reference" type="text" inputmode="numeric" autocomplete="off" required value="@reference" placeholder="e.g. 04115111184500" maxlength="20" />
+                    <input class="calc-form__input proto-input" id="reference" name="reference" type="text" inputmode="numeric" autocomplete="off" required value="@reference" placeholder="e.g. 04115111184500" maxlength="20" />
                     <span class="field-hint">Digits only — spaces and dashes are ignored. Do not type the U/R letter inside the number.</span>
                 </div>
                 <div>
-                    <label class="field-label" for="letter">Letter (U or R)</label>
-                    <select class="calc-form__input" id="letter" name="letter" required>
-                        <option value="" selected="@(string.IsNullOrEmpty(letter))">Choose…</option>
-                        <option value="U" selected="@(letter == "U")">U — Urban</option>
-                        <option value="R" selected="@(letter == "R")">R — Rural</option>
-                    </select>
+                    <label class="field-label" id="letter-label" for="letter">Letter (U or R)</label>
+                    @* Themed dropdown (Addendum 2026-12-08): the hidden native
+                       select stays the form's binding source of truth; the
+                       custom control only presents it (wired by site.js). *@
+                    <div class="themed-select" data-themed-select data-native="#letter">
+                        <select class="calc-form__input" id="letter" name="letter" required hidden>
+                            <option value="" selected="@(string.IsNullOrEmpty(letter))">Choose…</option>
+                            <option value="U" selected="@(letter == "U")">U — Urban</option>
+                            <option value="R" selected="@(letter == "R")">R — Rural</option>
+                        </select>
+                        <button type="button" class="themed-select__button" aria-haspopup="listbox" aria-expanded="false" aria-controls="letter-list" aria-labelledby="letter-label">
+                            <span class="themed-select__value" data-themed-value>@letterLabel</span>
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
+                        </button>
+                        <div class="themed-select__panel" id="letter-list" role="listbox" hidden>
+                            <span class="themed-select__handle" aria-hidden="true"></span>
+                            <ul>
+                                <li class="themed-select__option" role="option" data-value="" aria-selected="@(string.IsNullOrEmpty(letter) ? "true" : "false")" tabindex="-1">Choose…</li>
+                                <li class="themed-select__option" role="option" data-value="U" aria-selected="@(letter == "U" ? "true" : "false")" tabindex="-1">U — Urban</li>
+                                <li class="themed-select__option" role="option" data-value="R" aria-selected="@(letter == "R" ? "true" : "false")" tabindex="-1">R — Rural</li>
+                            </ul>
+                        </div>
+                    </div>
                     <span class="field-hint">Printed with the number on your bill.</span>
                 </div>
             </div>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Validate my number</button>
+                <button class="btn btn-gold proto-btn" type="submit">Validate my number</button>
             </div>
         </form>
 
@@ -64,14 +87,14 @@
                 <p><strong>Format looks correct:</strong> @reference@letter — 14 digits plus the letter @letter.</p>
                 <p class="field-hint">@Content.Get("tools.reference", "result.note", "This checks the format only. It does not confirm the number exists, or which company it belongs to — for that, check the bill. If the checker says the number is not found, first confirm you picked the right company.")</p>
                 <div class="actions">
-                    <a class="btn btn-gold" href="/">Check this bill now</a>
+                    <a class="btn btn-gold proto-btn" href="/">Check this bill now</a>
                     <a class="btn btn-ghost" href="/find-your-disco">Find my DISCO</a>
                 </div>
             </div>
         }
     </section>
 
-    <section class="inner-section" aria-labelledby="ref-help-title">
+    <section class="inner-section content-card" aria-labelledby="ref-help-title">
         <div class="story-head">
             <h2 id="ref-help-title">@Content.Get("tools.reference", "help.heading", "What the number is — and is not")</h2>
         </div>
@@ -83,7 +106,7 @@
         </ul>
     </section>
 
-    <section class="inner-section" aria-labelledby="ref-faq-title">
+    <section class="inner-section content-card" aria-labelledby="ref-faq-title">
         <div class="story-head">
             <h2 id="ref-faq-title">@Content.Get("tools.reference", "faq.heading", "Reference number questions")</h2>
         </div>

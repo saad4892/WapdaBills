@@ -16,17 +16,16 @@
     }
 }
 
-<div class="hero-band hero-band--disco">
-    <div class="wrap">
-        <section class="page-intro seo-landing">
-            <p class="eyebrow" data-i18n="disco.landing.eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
+<div class="wrap">
+    <section class="page-intro seo-landing page-hero">
+            <p class="eyebrow proto-eyebrow" data-i18n="disco.landing.eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
             <h1>@Content.NavTitle(link)</h1>
             <p>@Content.NavDescription(link)</p>
             @if (company is null)
             {
                 <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.")</p>
                 <div class="actions">
-                    <a class="btn btn-gold" href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
+                    <a class="btn btn-gold proto-btn" href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
                 </div>
             }
         </section>
@@ -46,13 +45,12 @@
                 @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
             </section>
         }
-    </div>
 </div>
 
 <div class="wrap">
     @if (company is not null && vm is not null)
     {
-        <section class="inner-section" aria-labelledby="disco-coverage-title">
+        <section class="inner-section content-card" aria-labelledby="disco-coverage-title">
             <div class="story-head">
                 <h2 id="disco-coverage-title" data-i18n="disco.landing.coverage">@Content.Get("providers", "disco.coverage", "Coverage:")</h2>
             </div>
@@ -67,10 +65,10 @@
             </ul>
         </section>
 
-        <section class="inner-section" aria-labelledby="disco-how-title">
+        <section class="inner-section content-card" aria-labelledby="disco-how-title">
             <div class="story-head">
                 <div>
-                    <p class="eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
+                    <p class="eyebrow proto-eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
                     <h2 id="disco-how-title">@Content.Get("sections", "how.heading", "How to view & download your online electricity bill")</h2>
                 </div>
             </div>
@@ -92,7 +90,7 @@
            invented (118 + "printed on your bill" only). *@
         @if (company!.Code == "ke")
         {
-            <section class="inner-section" aria-labelledby="disco-ke-steps-title">
+            <section class="inner-section content-card" aria-labelledby="disco-ke-steps-title">
                 <div class="story-head">
                     <h2 id="disco-ke-steps-title">Check your K-Electric bill in 4 steps</h2>
                 </div>
@@ -105,7 +103,7 @@
             </section>
         }
 
-        <section class="inner-section" aria-labelledby="disco-charges-title">
+        <section class="inner-section content-card" aria-labelledby="disco-charges-title">
             <div class="story-head">
                 <h2 id="disco-charges-title">What your @Content.DiscoShortName(company) bill includes</h2>
             </div>
@@ -115,7 +113,7 @@
             </div>
         </section>
 
-        <section class="inner-section" aria-labelledby="disco-pay-title">
+        <section class="inner-section content-card" aria-labelledby="disco-pay-title">
             <div class="story-head">
                 <h2 id="disco-pay-title">Pay your @Content.DiscoShortName(company) bill online</h2>
             </div>
@@ -125,7 +123,7 @@
             </div>
         </section>
 
-        <section class="inner-section" aria-labelledby="disco-help-title">
+        <section class="inner-section content-card" aria-labelledby="disco-help-title">
             <div class="story-head">
                 <h2 id="disco-help-title">@Content.DiscoShortName(company) helpline and official portal</h2>
             </div>
@@ -137,7 +135,7 @@
             <div class="actions">
                 @if (seo is not null)
                 {
-                    <a class="btn btn-gold" href="@seo.PitcUrl" target="_blank" rel="noopener">@(company!.Code == "ke" ? "Open the K-Electric bills page →" : "Open on the PITC portal →")</a>
+                    <a class="btn btn-gold proto-btn" href="@seo.PitcUrl" target="_blank" rel="noopener">@(company!.Code == "ke" ? "Open the K-Electric bills page →" : "Open on the PITC portal →")</a>
                 }
                 @if (!string.IsNullOrWhiteSpace(seo?.OfficialUrl))
                 {
@@ -149,7 +147,7 @@
 
         @if (seo is not null)
         {
-            <section class="inner-section" aria-labelledby="disco-faq-title">
+            <section class="inner-section content-card" aria-labelledby="disco-faq-title">
                 <div class="story-head">
                     <h2 id="disco-faq-title">@Content.DiscoShortName(company) bill FAQs</h2>
                 </div>
@@ -164,7 +162,7 @@
                 </div>
             </section>
 
-            <section class="inner-section" aria-labelledby="disco-more-title">
+            <section class="inner-section content-card" aria-labelledby="disco-more-title">
                 <div class="story-head">
                     <h2 id="disco-more-title">More help</h2>
                 </div>
@@ -189,7 +187,7 @@
            mainland format). This site's checker covers the 11 mainland
            DISCOs and does not yet support the 18-digit AJK format, so the
            page links out to the PITC AJK page instead of pretending. *@
-        <section class="inner-section" aria-labelledby="disco-ajk-check-title">
+        <section class="inner-section content-card" aria-labelledby="disco-ajk-check-title">
             <div class="story-head">
                 <h2 id="disco-ajk-check-title">How to check your AJKED bill</h2>
             </div>
@@ -199,19 +197,18 @@
                 <li><strong>Solve the CAPTCHA and view the bill</strong><span>The duplicate bill opens from the PITC record. You have 7 days to pay.</span></li>
             </ol>
             <div class="actions">
-                <a class="btn btn-gold" href="https://bill.pitc.com.pk/ajkbill" target="_blank" rel="noopener">Open the PITC AJK bill page →</a>
+                <a class="btn btn-gold proto-btn" href="https://bill.pitc.com.pk/ajkbill" target="_blank" rel="noopener">Open the PITC AJK bill page →</a>
             </div>
-            <p class="section-lead">This site's checker covers the 11 mainland DISCOs with 14-digit reference numbers and does not yet support AJKED's 18-digit format — use the PITC link above for AJK bills.</p>
         </section>
 
-        <section class="inner-section" aria-labelledby="disco-ajk-coverage-title">
+        <section class="inner-section content-card" aria-labelledby="disco-ajk-coverage-title">
             <div class="story-head">
                 <h2 id="disco-ajk-coverage-title">AJKED coverage: Azad Jammu and Kashmir</h2>
             </div>
             <p class="section-lead">AJKED supplies electricity across Azad Jammu and Kashmir. It is a government department, not a DISCO, and its tariff is notified separately from the NEPRA uniform tariff that covers the mainland DISCOs.</p>
         </section>
 
-        <section class="inner-section" aria-labelledby="disco-ajk-help-title">
+        <section class="inner-section content-card" aria-labelledby="disco-ajk-help-title">
             <div class="story-head">
                 <h2 id="disco-ajk-help-title">AJKED helpline and guidance</h2>
             </div>
@@ -225,7 +222,7 @@
 
         @if (seo is not null)
         {
-            <section class="inner-section" aria-labelledby="disco-ajk-faq-title">
+            <section class="inner-section content-card" aria-labelledby="disco-ajk-faq-title">
                 <div class="story-head">
                     <h2 id="disco-ajk-faq-title">AJKED bill FAQs</h2>
                 </div>
@@ -242,7 +239,7 @@
         }
     }
 
-    <section class="inner-section" aria-labelledby="disco-related-title">
+    <section class="inner-section content-card" aria-labelledby="disco-related-title">
         <div class="story-head">
             <h2 id="disco-related-title" data-i18n="disco.landing.related">@Content.Get("providers", "disco.related", "Related DISCOs")</h2>
             <a href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>

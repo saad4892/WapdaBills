@@ -1,83 +1,89 @@
 /* ==========================================================================
-   iWAPDA Bills — design system v4 (responsive: Direction A desktop
-   >=1024px + Direction B mobile <1024px). Base = mobile-first B
-   (Nunito, app green #1e9e4a); the v4 block near the end of this file
-   repoints the tokens and restyles components for A at >=1024px.
+   iWAPDA Bills — design system v5 (prototype theme, Saad-approved
+   2026-12-08). Source of truth = the homepage prototype
+   (~/workspace/your_files/iwapda-bills-homepage-prototype/):
+   Inter, prototype greens (#159a12 / #18a018 / #0f7d0e), green button
+   + brand gradients, mint gradient background with soft radial blobs,
+   white pill header, 26px checker card. The old v4 Direction A/B
+   split is retired: the tokens below ARE the prototype tokens at every
+   width, and the v4 >=1024px :root block near the end of this file is
+   neutralised to the same values. The "Prototype theme (v5)" section at
+   the very end of this file overrides the v4 component rules for the
+   header, hero, checker, footer and tab bar.
    Legacy variable names are kept as aliases so every other page
    (result, admin, blog, legal, guides) re-skins to the new palette
-   without touching its markup. Flat colours only — no gradients, no
-   glows, no glass. Tailwind Play CDN runs with preflight disabled; the
-   border rule below restores Tailwind's border behaviour for its
-   utilities. JS hooks from nav.js / bill-checker.js are preserved
-   (.is-open, .is-on, .is-scrolled, .is-hidden, .is-loading, .alert, etc.).
+   without touching its markup. Tailwind Play CDN runs with preflight
+   disabled; the border rule below restores Tailwind's border behaviour
+   for its utilities. JS hooks from nav.js / bill-checker.js are
+   preserved (.is-open, .is-on, .is-scrolled, .is-hidden, .is-loading,
+   .alert, etc.).
    ========================================================================== */
 
 :root {
-    /* v4 tokens — base = Direction B (mobile-first). The v4 block near
-       the end of this file repoints these to Direction A at >=1024px. */
-    --pk-green: #01411c;         /* Pakistan green — Direction A primary */
-    --pk-green-dark: #012d13;    /* Pakistan green, hover/darker */
-    --app-green: #1e9e4a;        /* bright green — Direction B primary */
-    --app-green-deep: #14743a;   /* deep green — B accents, chip initials */
-    --app-green-amount: #14532d; /* darkest green — B receipt amount */
-    --app-ink: #17301d;          /* B body ink */
-    --app-tint: #eefaf0;         /* B light tint */
-    --app-chip-line: #e0e9e1;    /* B chip/input borders */
-    --app-muted: #4c6a53;        /* B field labels */
-    --app-faint: #7b8f7f;        /* B hints, tab-bar links */
-    --a-ink: #1b1b1b;            /* A body ink */
-    --a-muted: #5a5a5a;          /* A muted text */
-    --a-table-head: #e9f2ea;     /* A table header bg */
-    --a-table-line: #c9d4cb;     /* A table cell borders */
-    --a-box-line: #8a9a8e;       /* A box borders */
-    --a-input-line: #767676;     /* A input borders */
-    --a-notice: #f2f7f2;         /* A notice bg */
-    --due-bg: #fef3c7;           /* B due-date pill bg (the only amber) */
-    --due-text: #92400e;         /* B due-date pill text */
+    /* Prototype tokens — Inter + prototype greens at every width. */
+    --pk-green: #159a12;         /* prototype active green */
+    --pk-green-dark: #0f8a0e;    /* prototype hover green */
+    --app-green: #159a12;        /* bright green — primary */
+    --app-green-deep: #0f8a0e;   /* deep green — accents, chip initials */
+    --app-green-amount: #0a1f33; /* darkest — headings / amounts */
+    --app-ink: #0b2239;          /* body ink */
+    --app-tint: #dff3dc;         /* badge pill bg */
+    --app-chip-line: #dde6ea;    /* chip/input borders */
+    --app-muted: #2c4257;        /* field labels / secondary text */
+    --app-faint: #33475c;        /* hints, muted text */
+    --a-ink: #0a1f33;            /* headings */
+    --a-muted: #2c4257;          /* secondary text */
+    --a-table-head: #e9f2ea;     /* table header bg */
+    --a-table-line: #dde6ea;     /* table cell borders */
+    --a-box-line: #dde6ea;       /* box borders */
+    --a-input-line: #dde6ea;     /* input borders */
+    --a-notice: #dff3dc;         /* notice tint */
+    --due-bg: #fef3c7;           /* due-date pill bg (the only amber) */
+    --due-text: #92400e;         /* due-date pill text */
 
-    /* Spec tokens — the source of truth (B values at base) */
-    --primary: #1e9e4a;          /* primary actions, brand */
-    --primary-hover: #17853d;
-    --primary-light: #eefaf0;    /* soft tint — badges, pills */
-    --hero-band: #1e9e4a;        /* B green header block */
-    --accent: #f59e0b;           /* warm amber — modal callout 2 only */
-    --bg-body: #f5f8f5;          /* B screen background */
+    /* Spec tokens — the source of truth (prototype values) */
+    --primary: #159a12;          /* primary actions, brand */
+    --primary-hover: #0f8a0e;
+    --primary-light: #dff3dc;    /* soft tint — badges, pills */
+    --hero-band: transparent;    /* hero sits on the mint body */
+    --accent: #18a018;           /* headline highlight green */
+    --bg-body: #eef8ee;          /* mint page background */
     --bg-surface: #ffffff;       /* pure white elevated cards */
-    --border-subtle: #e0e9e1;
-    --text-main: #17301d;
-    --text-muted: #4c6a53;
+    --border-subtle: #dde6ea;
+    --text-main: #0b2239;
+    --text-muted: #2c4257;
 
     /* Legacy aliases — same values, old names */
-    --ink: #17301d;              /* headings, brand, dark bands */
-    --ink-soft: #4c6a53;         /* body copy */
-    --ink-faint: #7b8f7f;        /* captions, helper text */
-    --blue: #1e9e4a;             /* the one accent: links, primary actions */
-    --blue-dark: #14743a;        /* accent hover */
-    --blue-50: #eefaf0;          /* accent tint */
-    --blue-100: #e9f6ec;         /* focus ring / tint */
-    --sky-100: #eefaf0;          /* soft tint — hero */
-    --sky-200: #e9f6ec;          /* deeper tint — hovers on tinted surfaces */
-    --green: #1e9e4a;            /* success / verified only */
-    --green-50: #eefaf0;
+    --ink: #0a1f33;              /* headings, brand, dark bands */
+    --ink-soft: #2c4257;         /* body copy */
+    --ink-faint: #33475c;        /* captions, helper text */
+    --blue: #159a12;             /* the one accent: links, primary actions */
+    --blue-dark: #0f7d0e;        /* accent hover */
+    --blue-50: #eaf7ea;          /* accent tint */
+    --blue-100: #dff3dc;         /* focus ring / tint */
+    --sky-100: #eef8ee;          /* soft tint — hero */
+    --sky-200: #dff3dc;          /* deeper tint — hovers on tinted surfaces */
+    --green: #159a12;            /* success / verified only */
+    --green-50: #dff3dc;
     --amber-50: #fffbeb;
     --amber-line: #fde68a;
-    --paper: #f5f8f5;            /* page background */
+    --paper: #eef8ee;            /* page background */
     --card: #ffffff;
-    --line: #e0e9e1;             /* borders */
-    --line-soft: #edf3ed;        /* hairlines */
+    --line: #dde6ea;             /* borders */
+    --line-soft: #e3ebee;        /* hairlines */
     --danger: #b3261e;
     --danger-bg: #fef2f2;
     --danger-line: #fecaca;
 
-    /* Type scale — Nunito body + headings (B); Public Sans at >=1024px */
-    --text-display: clamp(34px, 4.2vw, 44px);
-    --text-h1: clamp(30px, 3.6vw, 38px);
+    /* Type scale — Inter body + headings; prototype H1 clamp */
+    --text-display: clamp(46px, 5.1vw, 78px);
+    --text-h1: clamp(38px, 4vw, 52px);
     --text-h2: clamp(24px, 2.6vw, 30px);
     --text-h3: 18px;
     --text-body: 16px;
     --text-small: 14px;
     --text-caption: 12.5px;
-    --lh-tight: 1.12;
+    --lh-tight: 1.06;
     --lh-heading: 1.2;
     --lh-body: 1.6;
     --lh-small: 1.55;
@@ -91,24 +97,24 @@
     --s-6: 64px;
     --section: var(--s-6);
 
-    /* Shape — B radii; A repoints these to 0 at >=1024px.
-       999px only for chips/pills. */
-    --r-sm: 10px;
+    /* Shape — prototype radii (checker 26, nav pill 24, buttons/tabs
+       14, inputs 12). 999px only for chips/pills. */
+    --r-sm: 12px;
     --r-md: 14px;
-    --r-lg: 22px;
+    --r-lg: 26px;
 
-    /* Elevation — restrained, no glow */
-    --shadow-sm: 0 1px 2px rgba(16, 46, 24, 0.06), 0 2px 8px rgba(16, 46, 24, 0.05);
-    --shadow-md: 0 8px 22px rgba(16, 46, 24, 0.12);
-    --shadow-xl: 0 8px 22px rgba(16, 46, 24, 0.12);
+    /* Elevation — prototype shadows */
+    --shadow-sm: 0 2px 8px rgba(11, 60, 30, 0.05), 0 10px 34px rgba(11, 60, 30, 0.08);
+    --shadow-md: 0 22px 48px rgba(11, 60, 30, 0.16), 0 3px 10px rgba(11, 60, 30, 0.08);
+    --shadow-xl: 0 22px 50px rgba(11, 60, 30, 0.10), 0 3px 10px rgba(11, 60, 30, 0.05);
 
-    /* Layout — ONE container width for header, footer and content.
-       B: app-like centred column (~480px); A: full width at >=1024px. */
-    --wrap: min(480px, calc(100% - 32px));
+    /* Layout — ONE container width for header, footer and content:
+       the prototype page is 1472px incl. 32px side padding. */
+    --wrap: min(1408px, calc(100% - 28px));
     --header-h: 64px;
     --header-h-mobile: 60px;
 
-    font-family: "Nunito", "Segoe UI", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--text-main);
     background: var(--bg-body);
 }
@@ -128,11 +134,20 @@
 [hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; }
+/* Never allow horizontal scroll (mobile app effect); `clip` — unlike
+   `hidden` — does not create a scroll container, so the sticky header
+   keeps working. */
+html, body { overflow-x: clip; }
 
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--paper);
+    /* Prototype mint gradient + three soft radial blobs, site-wide. */
+    background:
+        radial-gradient(900px 520px at 88% -6%, rgba(167, 230, 178, .55), rgba(167, 230, 178, 0) 62%),
+        radial-gradient(760px 520px at -8% 30%, rgba(196, 240, 205, .5), rgba(196, 240, 205, 0) 60%),
+        radial-gradient(1000px 600px at 55% 115%, rgba(178, 235, 190, .45), rgba(178, 235, 190, 0) 62%),
+        linear-gradient(180deg, #f4fbf4 0%, #eef8ee 55%, #e9f6ea 100%);
     font-size: var(--text-body);
     line-height: var(--lh-body);
     -webkit-font-smoothing: antialiased;
@@ -141,7 +156,7 @@ body {
 body.nav-open { overflow: hidden; }
 
 h1, h2, h3, .brand strong {
-    font-family: "Nunito", "Segoe UI", sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: var(--lh-heading);
@@ -246,13 +261,14 @@ main { width: 100%; }
     cursor: pointer;
     border: 1px solid transparent;
 }
-.btn:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
-/* Primary — flat emerald, pill-shaped (class name kept from the old theme). */
-.btn-gold { background: var(--primary); color: #fff; border-color: var(--primary); border-radius: 999px; }
-.btn-gold:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-.btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); border-radius: 999px; }
-.btn-dark:hover { background: #1e293b; }
-.btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); border-radius: 999px; }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(21, 154, 18, 0.15); }
+/* Primary — prototype green gradient, radius 14px (class name kept
+   from the old theme; used everywhere). */
+.btn-gold { background: linear-gradient(180deg, #1cab17, #118f10); color: #fff; border-color: transparent; border-radius: 14px; box-shadow: 0 10px 22px rgba(17, 143, 16, 0.30); }
+.btn-gold:hover { filter: brightness(1.05); border-color: transparent; }
+.btn-dark { background: #0a1f33; color: #fff; border-color: #0a1f33; border-radius: 14px; }
+.btn-dark:hover { background: #12283f; }
+.btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); border-radius: 14px; }
 .btn-ghost:hover { border-color: var(--ink); }
 /* Light — white button for use on dark bands. */
 .btn-light { background: #fff; border-color: #fff; color: var(--ink); }
@@ -1064,8 +1080,10 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
    White cards with a monogram badge, province pill and two links.
    The region filter (site.js) still toggles .is-hidden per card. */
 .disco-hub { margin-top: var(--section); }
-/* Homepage split (base = mobile): checker above companies, stacked.
-   The desktop media query turns it into the two-column row. */
+/* Homepage (theme fix 2026-12-08): checker full-width above the
+   companies hub, stacked at every width. The old two-column
+   home-split was removed — it squeezed the checker to ~562px at
+   1440px and collapsed its 4-field grid. */
 .home-split-section { padding-top: var(--section); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
 .filter-chip {
@@ -1932,7 +1950,10 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
    before the input — the two must never crowd the field. */
 .number-label-row {
     display: flex;
-    align-items: center;
+    /* flex-end (theme fix 2026-12-08): the label's bottom must line up
+       with the company/district labels' bottoms. center left it 12px
+       high whenever the Try Sample button made the row taller. */
+    align-items: flex-end;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 12px;
@@ -2719,39 +2740,43 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
    Direction A — desktop >=1024px
    ========================================================================== */
 @media (min-width: 1024px) {
+    /* v5 neutralisation: the prototype tokens are the same at every
+       width — the old v4 block repointed them (incl. radii to 0).
+       Kept as a block so the component rules below it still apply;
+       the values here MUST match the :root tokens above. */
     :root {
-        --primary: #01411c;
-        --primary-hover: #012d13;
-        --primary-light: #e9f2ea;
-        --hero-band: #ffffff;
-        --bg-body: #ffffff;
-        --text-main: #1b1b1b;
-        --text-muted: #5a5a5a;
-        --ink: #1b1b1b;
-        --ink-soft: #5a5a5a;
-        --ink-faint: #5a5a5a;
-        --blue: #01411c;
-        --blue-dark: #012d13;
-        --blue-50: #e9f2ea;
-        --blue-100: #e9f2ea;
-        --sky-100: #e9f2ea;
-        --sky-200: #d9ecdd;
-        --green: #01411c;
-        --green-50: #e9f2ea;
-        --paper: #ffffff;
-        --line: #c9d4cb;
-        --line-soft: #e9f2ea;
-        --border-subtle: #c9d4cb;
-        --r-sm: 0;
-        --r-md: 0;
-        --r-lg: 0;
-        --shadow-sm: 0 1px 2px rgba(27, 27, 27, 0.06);
-        --shadow-md: 0 8px 24px rgba(27, 27, 27, 0.1);
-        --shadow-xl: none;
-        --wrap: min(1160px, calc(100% - 40px));
-        font-family: "Public Sans", Arial, sans-serif;
+        --primary: #159a12;
+        --primary-hover: #0f8a0e;
+        --primary-light: #dff3dc;
+        --hero-band: transparent;
+        --bg-body: #eef8ee;
+        --text-main: #0b2239;
+        --text-muted: #2c4257;
+        --ink: #0a1f33;
+        --ink-soft: #2c4257;
+        --ink-faint: #33475c;
+        --blue: #159a12;
+        --blue-dark: #0f7d0e;
+        --blue-50: #eaf7ea;
+        --blue-100: #dff3dc;
+        --sky-100: #eef8ee;
+        --sky-200: #dff3dc;
+        --green: #159a12;
+        --green-50: #dff3dc;
+        --paper: #eef8ee;
+        --line: #dde6ea;
+        --line-soft: #e3ebee;
+        --border-subtle: #dde6ea;
+        --r-sm: 12px;
+        --r-md: 14px;
+        --r-lg: 26px;
+        --shadow-sm: 0 2px 8px rgba(11, 60, 30, 0.05), 0 10px 34px rgba(11, 60, 30, 0.08);
+        --shadow-md: 0 22px 48px rgba(11, 60, 30, 0.16), 0 3px 10px rgba(11, 60, 30, 0.08);
+        --shadow-xl: 0 22px 50px rgba(11, 60, 30, 0.10), 0 3px 10px rgba(11, 60, 30, 0.05);
+        --wrap: min(1408px, calc(100% - 64px));
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     }
-    h1, h2, h3, .brand strong { font-family: "Public Sans", Arial, sans-serif; }
+    h1, h2, h3, .brand strong { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
 
     /* Language toggle: square on A */
     .lang-toggle { border-color: #fff; border-radius: 0; }
@@ -2856,10 +2881,10 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
         max-width: 768px;
     }
     .disco-check .bill-tool { margin-top: 0; }
-    /* Homepage split: checker + companies in one row (Direction A).
-       Checker ~5/12, companies table ~7/12; both start at the same top
-       edge, aligned under the full-width NOTICE. */
-    .home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+    /* Homepage (theme fix 2026-12-08): the two-column home-split is
+       gone — checker full-width, companies hub below it (its base
+       margin-top: var(--section) now applies). The rules below keep
+       the section's pale tint and small bottom gap. */
     /* Pale mint tint behind the checker row (desktop only) — reads as
        almost-white with a faint green hint. Uses the live token, which
        resolves to #e9f2ea inside this desktop block. Overrides the
@@ -2872,8 +2897,6 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
        background rule: the plain section.band--white padding rule
        outranks a bare class.) */
     .home-split-section.band--white { padding-bottom: 24px; }
-    .home-split .disco-hub { margin-top: 0; }
-    .home-split__checker .bill-tool { margin-top: 0; max-width: none; }
     .bill-tool__head h2 { font-size: 22px; }
     .bill-tool .field-label {
         font-size: 13.5px;
@@ -3077,3 +3100,869 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
 .calc-result__total { border-bottom: none; }
 .calc-result__total dt, .calc-result__total dd { font-size: 18px; color: var(--ink); }
 .calc-result__note { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+
+/* ==========================================================================
+   Prototype theme (v5) — Saad-approved homepage prototype, 2026-12-08.
+   This section is LAST in the file on purpose: it overrides the v4
+   base/desktop rules for the header, hero, checker, footer and tab bar,
+   and provides the shared .proto-* classes the pages agent builds on.
+   Motion anywhere here is transform/opacity only, 180–220ms ease.
+   ========================================================================== */
+
+/* ---------- Shared classes (pages agent: use only these + existing) --- */
+.proto-card {
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 22px 50px rgba(11, 60, 30, .10), 0 3px 10px rgba(11, 60, 30, .05);
+    padding: 28px 32px;
+}
+.proto-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(180deg, #1cab17, #118f10);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    border: 0;
+    border-radius: 14px;
+    padding: 17px 26px;
+    min-height: 56px;
+    box-shadow: 0 10px 22px rgba(17, 143, 16, .30);
+    text-decoration: none;
+    cursor: pointer;
+}
+.proto-btn:hover { filter: brightness(1.05); }
+.proto-badge, .proto-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #dff3dc;
+    color: #12283f;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 10px 20px 10px 16px;
+    border-radius: 999px;
+}
+.proto-badge::before, .proto-eyebrow::before {
+    content: "";
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #159a12;
+    flex: none;
+}
+/* Inner-page hero: badge + H1 + lead on the mint background. */
+.page-hero { position: relative; padding: 34px 40px 0; }
+.page-hero h1 {
+    margin: 22px 0 0;
+    font-size: clamp(38px, 4.4vw, 60px);
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -.028em;
+    color: #0a1f33;
+    max-width: 820px;
+}
+.page-hero h1 .grad { color: #18a018; }
+.page-hero__lead, .page-hero > p:not(.proto-badge):not(.proto-eyebrow) {
+    margin: 26px 0 0;
+    font-size: clamp(17px, 1.45vw, 21.5px);
+    color: #2c4257;
+    max-width: 64ch;
+}
+/* White card for inner-page content blocks. */
+.content-card {
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: 0 22px 50px rgba(11, 60, 30, .10), 0 3px 10px rgba(11, 60, 30, .05);
+    padding: 28px 32px;
+}
+/* 58px inputs, 1.5px #dde6ea border, radius 12px, green focus ring. */
+.proto-input, .proto-select {
+    width: 100%;
+    height: 58px;
+    border: 1.5px solid #dde6ea;
+    border-radius: 12px;
+    background: #fff;
+    color: #12283f;
+    font-size: 17px;
+    padding: 0 18px;
+    outline: none;
+}
+.proto-input:focus, .proto-select:focus {
+    border-color: #159a12;
+    box-shadow: 0 0 0 3px rgba(21, 154, 18, .15);
+}
+.proto-input::placeholder { color: #9db0bd; }
+.proto-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312283f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 19px 19px;
+}
+
+/* ---------- Header: one white pill (prototype .nav) ------------------- */
+.site-header {
+    position: sticky;
+    top: 16px;
+    z-index: 200;
+    height: auto;
+    width: var(--wrap);
+    margin: 28px auto 0;
+    background: #fff;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 10px 34px rgba(11, 60, 30, .08), 0 2px 8px rgba(11, 60, 30, .05);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.site-header__inner {
+    position: relative;
+    width: auto;
+    margin: 0;
+    height: auto;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 18px 28px;
+}
+.brand strong { color: #0a1f33; font-size: 22px; }
+.brand small { color: #33475c; font-size: 14.5px; font-weight: 500; }
+/* Option A bold-bolt mark, prototype green gradient. */
+.mark {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+    border-radius: 13px;
+    background: linear-gradient(160deg, #1cab17, #0f8a0e);
+    box-shadow: 0 6px 14px rgba(15, 138, 14, .28);
+}
+.mark svg { width: 30px; height: 30px; }
+
+.primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 44px;
+    margin: 0 auto;
+}
+.primary-nav__link, .nav-trigger {
+    color: #12283f;
+    font-size: 17px;
+    font-weight: 500;
+    padding: 8px 2px;
+    min-height: 40px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+    border-right: 0;
+}
+.primary-nav__link:hover, .primary-nav__link:focus-visible,
+.nav-trigger:hover, .nav-trigger[aria-expanded="true"], .nav-trigger:focus-visible {
+    color: #0f7d0e;
+    background: transparent;
+    outline: none;
+}
+/* Active link: green + bold + 3px underline bar (prototype). */
+.primary-nav__link.is-on, .nav-trigger.is-on {
+    color: #159a12;
+    font-weight: 700;
+    background: transparent;
+    box-shadow: none;
+    position: relative;
+}
+.primary-nav__link.is-on::after, .nav-trigger.is-on::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 3px;
+    border-radius: 3px;
+    background: #159a12;
+}
+/* Dropdown panels: white, radius 16px, prototype .menu shadow. */
+.nav-panel {
+    top: calc(100% + 12px);
+    left: 0;
+    min-width: 216px;
+    padding: 8px;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 22px 48px rgba(11, 60, 30, .16), 0 3px 10px rgba(11, 60, 30, .08);
+}
+.nav-panel--mega { padding: 8px; border: 0; border-radius: 16px; box-shadow: 0 22px 48px rgba(11, 60, 30, .16), 0 3px 10px rgba(11, 60, 30, .08); }
+.mega-link, .dropdown-list a { border-radius: 10px; }
+.mega-link:hover, .mega-link.is-on, .mega-link:focus-visible,
+.dropdown-list a:hover, .dropdown-list a.is-on, .dropdown-list a:focus-visible {
+    background: #eaf7ea;
+    outline: none;
+}
+.mega-link.is-on strong, .dropdown-list a.is-on strong { color: #0f7d0e; }
+.mega-link:hover strong, .dropdown-list a:hover strong { color: #0f7d0e; }
+.mega-link:hover span, .dropdown-list a:hover span { color: #0f7d0e; }
+
+.lang-toggle {
+    border: 1px solid #dde6ea;
+    border-radius: 999px;
+    background: #fff;
+    color: #12283f;
+    margin-left: 0;
+}
+.lang-toggle__btn { color: #33475c; }
+.lang-toggle__btn.is-on { background: #dff3dc; color: #0f7d0e; }
+
+.header-cta { display: inline-flex; margin-left: 0; }
+.header-cta .btn { min-height: 56px; padding: 15px 26px; font-size: 17px; font-weight: 600; border-radius: 14px; }
+.nav-toggle {
+    border: 1px solid #dde6ea;
+    background: #fff;
+    margin-left: 0;
+}
+.nav-toggle__bars span { background: #0a1f33; }
+
+/* ---------- Homepage hero (prototype top) ------------------------------ */
+.hero-band { background: transparent; border-bottom: 0; }
+/* 48px bottom padding + the min-height guard in the ≥1024px block
+   below: the absolute art used to run over the NOTICE (art bottom
+   616 vs notice top 508 at 1440px). The hero must stay tall enough
+   that the art clears the notice even if an admin-shortened
+   headline/lead makes the text column shorter. */
+.home-hero { position: relative; padding: 34px 40px 48px; max-width: none; }
+/* Eyebrow renders as the prototype badge pill (#dff3dc + green dot). */
+.home-hero .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #dff3dc;
+    color: #12283f;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    padding: 10px 20px 10px 16px;
+    border-radius: 999px;
+    margin: 0 0 22px;
+}
+.home-hero .eyebrow::before {
+    content: "";
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #159a12;
+    flex: none;
+}
+.home-hero h1 {
+    font-size: clamp(46px, 5.1vw, 78px);
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -.028em;
+    color: #0a1f33;
+    max-width: 820px;
+    position: relative;
+    z-index: 2;
+    margin: 0;
+}
+.home-hero h1 .grad { color: #18a018; }
+.home-hero__lead {
+    font-size: clamp(17px, 1.45vw, 21.5px);
+    color: #2c4257;
+    margin: 26px 0 0;
+    max-width: 820px;
+    position: relative;
+    z-index: 2;
+}
+/* Hero art (theme fix 2026-12-08): was min(668px, 46vw) = 662×490 at
+   1440px, overlapping the NOTICE. Now min(560px, 38vw) = 547×405 at
+   1440px, 389×288 at 1024px — still prominent, bottom clears the
+   notice (see .home-hero padding + min-height guard). */
+.hero-art {
+    position: absolute;
+    right: -6px;
+    top: 6px;
+    width: min(560px, 38vw);
+    z-index: 1;
+    pointer-events: none;
+}
+.hero-art img { display: block; width: 100%; height: auto; }
+
+/* NOTICE stays in the hero above the checker (Saad, 2026-12-07),
+   restyled to the clean design: white card, green left rule. */
+.checker-notice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid #e3ebee;
+    border-left: 4px solid #159a12;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #2c4257;
+    margin: 38px 40px 0;
+    box-shadow: 0 10px 34px rgba(11, 60, 30, .06);
+}
+.checker-notice b { color: #0f7d0e; white-space: nowrap; }
+
+/* ---------- Checker card = prototype .checker -------------------------- */
+.home-split-section { padding-top: 38px; padding-bottom: 24px; background: transparent; }
+/* (0,2,0) beats the base `section.band--white` padding shorthand. */
+.home-split-section.band--white { padding-top: 38px; padding-bottom: 24px; background: transparent; }
+.bill-tool {
+    margin: 0;
+    max-width: none;
+    padding: 28px 32px 32px;
+    border: 0;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 22px 50px rgba(11, 60, 30, .10), 0 3px 10px rgba(11, 60, 30, .05);
+}
+.disco-check .bill-tool { margin-top: 0; }
+.bill-tool__head h2 { font-size: 22px; color: #0a1f33; }
+.bill-tool__head p { color: #2c4257; }
+.pill--green { background: #dff3dc; border-color: #c4e6c0; color: #0f7d0e; }
+
+/* Checker field labels: prototype 17px bold #0e2438 (not uppercase). */
+.bill-tool .field-label {
+    font-size: 17px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: normal;
+    color: #0e2438;
+    margin-bottom: 13px;
+}
+/* Checker inputs + custom dropdown buttons: 58px, 1.5px #dde6ea,
+   radius 12px, green focus ring (prototype checker fields). */
+.bill-tool .bill-number,
+.company-select__button,
+.district-select__button {
+    height: 58px;
+    min-height: 58px;
+    border: 1.5px solid #dde6ea;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 17px;
+    font-weight: 500;
+    padding: 0 18px;
+    color: #12283f;
+}
+.bill-tool .bill-number {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    letter-spacing: 0.02em;
+}
+.bill-tool .bill-number:focus,
+.company-select__button:focus-visible, .company-select__button.is-open,
+.district-select__button:focus-visible, .district-select__button.is-open {
+    outline: none;
+    border-color: #159a12;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(21, 154, 18, .15);
+}
+.bill-tool .field-hint { color: #33475c; font-size: 13px; font-weight: 600; }
+/* The number label sits in .number-label-row with Try Sample: kill
+   its 13px bottom margin here (the base .number-label-row rule
+   loses to .bill-tool .field-label on source order) so the label's
+   bottom lines up with the company/district labels' bottoms. */
+.bill-tool .number-label-row .field-label { margin-bottom: 0; }
+/* Placeholder = prototype #9db0bd (theme fix 2026-12-08): the base
+   rule paints it --ink-faint (#33475c), which reads as a prefilled
+   value. .proto-input already uses #9db0bd; this covers the checker
+   #Number and any other .number input. Same specificity as the base
+   rule, later in the file, so it wins. */
+.number::placeholder, .bill-number::placeholder { color: #9db0bd; }
+
+/* Tabs = prototype .tab: inactive #eef2f4, active green gradient.
+   Buttons never change size when toggled, so switching tabs cannot
+   move the content below them. */
+.bill-tool .segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+}
+.bill-tool .segmented-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    border: 0;
+    border-radius: 14px;
+    padding: 16px 28px;
+    font-size: 17.5px;
+    font-weight: 600;
+    background: #eef2f4;
+    color: #12283f;
+    min-height: 56px;
+    white-space: normal;
+    line-height: 1.3;
+    text-align: center;
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.bill-tool .segmented-btn svg { width: 21px; height: 21px; flex: none; }
+.bill-tool .segmented-btn.is-on {
+    background: linear-gradient(180deg, #1cab17, #118f10);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(17, 143, 16, .28);
+}
+.bill-tool .segmented-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(21, 154, 18, .15); }
+
+/* U/R pills keep their space when hidden (visibility, not display):
+   switching Reference No. / Customer ID must not shift the rows below. */
+.ru-pills.is-invisible { visibility: hidden; }
+.bill-tool .ru-pills label { border-radius: 999px; border-color: #dde6ea; }
+.bill-tool .ru-pills label:has(input:checked) {
+    background: linear-gradient(180deg, #1cab17, #118f10);
+    border-color: transparent;
+    color: #fff;
+}
+
+/* Submit: prototype .btn-check — 64px, 19px 600, green gradient. */
+.bill-tool .bill-submit--full { min-height: 64px; font-size: 19px; font-weight: 600; padding: 0 34px; white-space: nowrap; }
+.bill-tool .bill-submit--full:hover { background: linear-gradient(180deg, #1cab17, #118f10); filter: brightness(1.05); }
+
+/* ---------- Themed dropdown panels (company + district) ---------------
+   Rounded 16px, mint/white, green hover #eaf7ea/#0f7d0e, green selected,
+   soft shadow. Motion is transform/opacity only, 200ms ease; the JS
+   adds .is-open a frame after un-hiding so the transition can run,
+   and re-hides 200ms after closing. */
+.company-select__button, .district-select__button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: start;
+    cursor: pointer;
+    font-weight: 600;
+}
+.company-select__button:hover, .district-select__button:hover { border-color: #159a12; }
+.company-select__value, .district-select__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.company-select__button.is-placeholder .company-select__value,
+.district-select__button.is-placeholder .district-select__value { color: #9db0bd; font-weight: 500; }
+.company-select__chevron, .district-select__chevron {
+    flex: none;
+    color: #159a12;
+    transition: transform .2s ease;
+}
+.company-select__button.is-open .company-select__chevron,
+.district-select__button.is-open .district-select__chevron { transform: rotate(180deg); }
+.company-select__button:disabled, .district-select__button:disabled {
+    background: #f4f8f4;
+    color: #7b8f7f;
+    cursor: not-allowed;
+}
+.company-select__list, .district-select__list {
+    border: 0;
+    border-radius: 16px;
+    padding: 8px;
+    background: #fff;
+    box-shadow: 0 22px 48px rgba(11, 60, 30, .16), 0 3px 10px rgba(11, 60, 30, .08);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s ease, transform .2s ease;
+}
+.company-select__list.is-open, .district-select__list.is-open { opacity: 1; transform: translateY(0); }
+.company-select__option, .district-select__option {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: #16304a;
+}
+.company-select__option:hover, .company-select__option.is-active,
+.district-select__option:hover, .district-select__option.is-active {
+    background: #eaf7ea;
+    color: #0f7d0e;
+}
+.company-select__option[aria-selected="true"],
+.district-select__option[aria-selected="true"] {
+    background: #eaf7ea;
+    color: #0f7d0e;
+    font-weight: 700;
+}
+.company-select__check, .district-select__check { color: #159a12; }
+.district-select__label { flex: 1 1 auto; min-width: 0; }
+
+/* Mobile DISCO chips: prototype greens (were hardcoded #1e9e4a). */
+.disco-chip .ini { background: #eaf7ea; color: #0f7d0e; }
+.disco-chip.on { border-color: #159a12; background: #dff3dc; }
+.disco-chip.on .ini { background: #159a12; color: #fff; }
+.disco-chip:focus-visible { outline: 2px solid #159a12; outline-offset: 2px; }
+
+/* ---------- Generic themed select (pages agent markup) ---------------
+   Wrapper: <div class="themed-select" data-themed-select
+   data-native="#IdOfNativeSelect"> — the hidden native <select> stays
+   the form's binding source of truth; this control only presents it.
+   Wired by the ONE initializer in wwwroot/js/site.js. */
+.themed-select { position: relative; }
+.themed-select > select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+.themed-select__button {
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 44px 0 18px;
+    border: 1.5px solid #dde6ea;
+    border-radius: 12px;
+    background: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    color: #12283f;
+    text-align: start;
+    cursor: pointer;
+    position: relative;
+}
+.themed-select__button:hover { border-color: #159a12; }
+.themed-select__button:focus-visible, .themed-select__button.is-open {
+    outline: none;
+    border-color: #159a12;
+    box-shadow: 0 0 0 3px rgba(21, 154, 18, .15);
+}
+.themed-select__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.themed-select__button.is-placeholder .themed-select__value { color: #9db0bd; font-weight: 500; }
+.themed-select__chevron {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 19px;
+    height: 19px;
+    color: #12283f;
+    pointer-events: none;
+    transition: transform .2s ease;
+}
+.themed-select__button.is-open .themed-select__chevron { transform: translateY(-50%) rotate(180deg); }
+.themed-select__panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    margin: 0;
+    padding: 6px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 22px 48px rgba(11, 60, 30, .16), 0 3px 10px rgba(11, 60, 30, .08);
+    max-height: 288px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #159a12 transparent;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s ease, transform .2s ease;
+}
+.themed-select__panel.is-open { opacity: 1; transform: translateY(0); }
+.themed-select__panel ul { list-style: none; margin: 0; padding: 0; }
+.themed-select__handle { display: none; }
+.themed-select__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #16304a;
+    cursor: pointer;
+}
+.themed-select__option:hover, .themed-select__option.is-active { background: #eaf7ea; color: #0f7d0e; }
+.themed-select__option[aria-selected="true"] { background: #eaf7ea; color: #0f7d0e; font-weight: 700; }
+
+/* Shared dimmed backdrop for mobile bottom sheets (created by JS,
+   #dropdown-backdrop). Desktop anchored panels never use it. */
+.dropdown-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 390;
+    background: rgba(11, 31, 51, .45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+}
+.dropdown-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+/* ---------- Desktop checker grid: company | district | number | submit */
+@media (min-width: 1024px) {
+    /* Hero height guard (theme fix 2026-12-08): border-box min-height
+       = art height (min(560px, 38vw) × 500/676) + 28px, so the
+       absolute art's bottom always clears the NOTICE below the hero
+       (notice margin-top 38px) even if the headline/lead is short.
+       At 1440px this is 433px; at 1024px the text column is taller
+       anyway, so it does not bite. */
+    .home-hero { min-height: calc(min(560px, 38vw) * 0.74 + 28px); }
+    .bill-tool {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) auto;
+        column-gap: 26px;
+        row-gap: 22px;
+        align-items: end;
+        grid-template-areas:
+            "head head head head"
+            "alert alert alert alert"
+            "tabs tabs tabs tabs"
+            "company district number action"
+            "meta meta meta meta"
+            "note note note note"
+            "hint hint hint hint"
+            "recent recent recent recent";
+    }
+    .bill-tool__head { grid-area: head; margin-bottom: 0; }
+    .bill-tool > .alert { grid-area: alert; margin-bottom: 0; }
+    .bill-field--tabs { grid-area: tabs; }
+    .bill-field--company { grid-area: company; }
+    .bill-field--district { grid-area: district; }
+    #pitc-fields { grid-area: number; }
+    #pitc-meta { grid-area: meta; }
+    #ke-note { grid-area: note; }
+    .bill-tool .bill-action { grid-area: action; margin-top: 0; display: flex; flex-direction: column; gap: 10px; }
+    .bill-action .checker-save { margin-bottom: 0; white-space: nowrap; }
+    .bill-tool__hint { grid-area: hint; margin: 0; }
+    .recent-bar { grid-area: recent; margin-top: 0; }
+    .bill-tool > .bill-field { margin-bottom: 0; }
+    /* The meta row keeps its height when the U/R pills hide in
+       Customer ID mode, so nothing below it shifts. */
+    #pitc-meta { min-height: 46px; }
+}
+
+/* 1024–1279px (theme fix 2026-12-08): the full-width checker is
+   narrower here, so tighten the field-row gaps and the submit
+   padding to keep the company/district labels and values from
+   wrapping into slivers. The action column is capped at 240px —
+   otherwise the no-wrap "Save reference number" label (the
+   column's widest max-content) eats the field columns — and the
+   save label is allowed to wrap to two lines inside it. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .bill-tool { column-gap: 18px; }
+    .bill-tool .bill-submit--full { padding: 0 22px; font-size: 17px; }
+    .bill-tool .bill-action { max-width: 240px; }
+    .bill-action .checker-save { white-space: normal; line-height: 1.35; }
+    .bill-tool .field-label { font-size: 16px; }
+}
+
+/* ---------- Features row (prototype's 3, below the checker) ------------ */
+.home-features {
+    margin: 44px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: relative;
+    z-index: 2;
+}
+.home-feature {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    justify-content: center;
+    padding: 6px 20px;
+    min-width: 0;
+}
+.home-feature + .home-feature { border-left: 1px solid #c9dcd2; }
+.home-feature__icon {
+    width: 58px;
+    height: 58px;
+    flex: none;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #1cab17, #0f8a0e);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 16px rgba(15, 138, 14, .26);
+}
+.home-feature__icon svg { width: 30px; height: 30px; }
+.home-feature__icon--plain { background: none; box-shadow: none; }
+.home-feature__icon--plain svg { width: 54px; height: 54px; }
+.home-feature__title {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0e2438;
+    line-height: 1.2;
+}
+
+/* ---------- Waves (homepage bottom only) ------------------------------- */
+.home-waves { height: 140px; margin-top: 56px; pointer-events: none; }
+.home-waves svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- Footer: deep ink navy (prototype heading ink) -------------- */
+.site-footer { background: #0a1f33; color: #c6d6e6; }
+.brand--footer .mark {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+    border-radius: 13px;
+    background: linear-gradient(160deg, #1cab17, #0f8a0e);
+    box-shadow: 0 6px 14px rgba(15, 138, 14, .28);
+}
+.brand--footer small { color: #9db8cf; }
+.footer-mission { color: #c6d6e6; }
+.footer-disclaimer { color: #9db8cf; border-color: rgba(255, 255, 255, .16); }
+.footer-col a { color: #c6d6e6; }
+.footer-meta p { color: #9db8cf; }
+.back-to-top {
+    background: linear-gradient(180deg, #1cab17, #118f10);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 10px 24px rgba(17, 143, 16, .4);
+}
+.back-to-top:hover { background: linear-gradient(180deg, #1cab17, #118f10); filter: brightness(1.05); }
+.back-to-top:focus-visible { outline: 3px solid #a7f3d0; outline-offset: 2px; }
+/* Leftover hardcoded v4 greens on shared chrome. */
+.ref-bill__head { background: #0a1f33; }
+.region-band { background: #0a1f33; }
+
+/* ---------- Mobile tab bar: white, safe-area, green active ------------- */
+.mobile-tabbar {
+    background: #fff;
+    border-top: 1px solid #e3ebee;
+    box-shadow: 0 -8px 24px rgba(11, 60, 30, .08);
+}
+.mobile-tabbar a { color: #33475c; min-height: 56px; }
+.mobile-tabbar a.on { color: #159a12; }
+
+/* ---------- Desktop nav breakpoint (contract: mobile ≤860px) ------------ */
+@media (min-width: 861px) {
+    .primary-nav { display: flex; }
+    .nav-toggle { display: none; }
+    .header-cta { display: inline-flex; }
+}
+@media (max-width: 1180px) {
+    .primary-nav { gap: 26px; }
+    .primary-nav__link, .nav-trigger { font-size: 15.5px; }
+    .brand small { display: none; }
+}
+
+/* ---------- Mobile app effect (≤860px) --------------------------------- */
+@media (max-width: 860px) {
+    :root { --wrap: min(1408px, calc(100% - 28px)); }
+    .site-header { top: 10px; margin: 12px auto 0; border-radius: 20px; }
+    /* Tight spacing so brand + lang toggle + hamburger fit in one row
+       at 375px without overflowing the pill (measured: 46 + 10 + ~108
+       + ~92 + 48 + 2×10 gaps = ~314px vs 319px of content width). */
+    .site-header__inner { min-height: 0; padding: 12px; gap: 10px; }
+    .mark { width: 46px; height: 46px; flex-basis: 46px; border-radius: 11px; }
+    .brand strong { font-size: 17px; white-space: nowrap; }
+    .lang-toggle__btn { padding: 6px 11px; }
+    .primary-nav, .header-cta { display: none; }
+    .lang-toggle { margin-left: auto; }
+    .nav-toggle { display: inline-flex; margin-left: 0; }
+
+    .home-hero { padding: 26px 6px 0; }
+    .home-hero h1 { font-size: clamp(38px, 10.5vw, 52px); }
+    .home-hero .eyebrow { font-size: 14.5px; padding: 9px 16px 9px 14px; }
+    .hero-art {
+        position: relative;
+        right: auto;
+        top: auto;
+        width: min(520px, 100%);
+        margin: 18px auto -6px;
+    }
+    .checker-notice { margin: 26px 6px 0; }
+    .home-split-section { padding-top: 26px; }
+    .bill-tool { margin: 0; padding: 22px 18px 24px; border-radius: 22px; }
+    .bill-tool .bill-number,
+    .company-select__button,
+    .district-select__button { font-size: 16px; }
+    .bill-tool .segmented-btn { flex: 1 1 100%; justify-content: center; font-size: 16px; padding: 15px 16px; }
+    .bill-tool .bill-submit--full { width: 100%; justify-content: center; }
+    .bill-tool__head { flex-wrap: wrap; }
+
+    .home-features { margin: 38px 0 0; grid-template-columns: 1fr; gap: 24px; }
+    .home-feature { justify-content: flex-start; padding: 0 10px; }
+    .home-feature + .home-feature { border-left: 0; }
+    .home-waves { height: 118px; margin-top: 40px; }
+    .page-hero { padding: 26px 6px 0; }
+    .content-card, .proto-card { padding: 22px 18px 24px; border-radius: 22px; }
+
+    /* Dropdowns open as app-style bottom sheets: fixed to the bottom,
+       radius 20px 20px 0 0, grab-handle bar, dimmed backdrop (JS adds
+       #dropdown-backdrop.is-open). Slides up via transform only. */
+    .company-select__list, .district-select__list, .themed-select__panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        z-index: 400;
+        max-height: 70vh;
+        border-radius: 20px 20px 0 0;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+        transform: translateY(102%);
+    }
+    .company-select__list.is-open, .district-select__list.is-open,
+    .themed-select__panel.is-open { transform: translateY(0); }
+    /* Grab handle: ::before on the <ul> lists, the real span on the
+       generic <div> panel — same look. */
+    .company-select__list::before, .district-select__list::before,
+    .themed-select__panel::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: #d5e2d8;
+        margin: 6px auto 8px;
+    }
+    .themed-select__handle {
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: #d5e2d8;
+        margin: 6px auto 8px;
+    }
+    /* The generic panel's ::before would double the handle — hide it;
+       the span is the handle there. */
+    .themed-select__panel::before { display: none; }
+    .company-select__option, .district-select__option, .themed-select__option {
+        min-height: 48px;
+        padding: 13px 14px;
+    }
+}
+
+/* Very narrow phones (≤400px): shrink the compact header further so
+   brand + lang toggle + hamburger still fit in one row. */
+@media (max-width: 400px) {
+    .site-header__inner { padding: 10px; gap: 8px; }
+    .mark { width: 42px; height: 42px; flex-basis: 42px; }
+    .brand strong { font-size: 16px; }
+    .lang-toggle__btn { padding: 6px 10px; }
+}
+
+/* Company hint now lives in the meta row — no top margin there, it
+   aligns with the pills and the help link. */
+#pitc-meta .field-hint { margin-top: 0; }
+
+/* Mobile hero band (≤1023px) keeps Direction B white text on the green
+   band: the unconditional prototype rules above paint ink/green text,
+   which is unreadable on green ("electricity bill" green-on-green).
+   Same specificity as the prototype rules, later in the file, so this
+   wins below 1024px; desktop (≥1024px) keeps the prototype ink text. */
+@media (max-width: 1023px) {
+    .home-hero h1 { color: #fff; }
+    .home-hero h1 .grad { color: #fff; }
+    .home-hero__lead { color: #d8f3de; }
+}

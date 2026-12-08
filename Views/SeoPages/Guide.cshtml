@@ -2,8 +2,8 @@
 @model (string Heading, string[] Steps)
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools", "guide.eyebrow", "Guides & support")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools", "guide.eyebrow", "Guides & support")</p>
         <h1>@Model.Heading</h1>
     </section>
 
@@ -15,12 +15,12 @@
     </ol>
 
     <div class="actions">
-        <a class="btn btn-gold" href="/">@Content.Get("brand", "common.checkbill", "Check bill")</a>
+        <a class="btn btn-gold proto-btn" href="/">@Content.Get("brand", "common.checkbill", "Check bill")</a>
         <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
         <a class="btn btn-ghost" href="/offices">@Content.Get("tools", "guide.offices", "Offices")</a>
     </div>
 
-    <section class="inner-section" aria-labelledby="guide-related-title">
+    <section class="inner-section content-card" aria-labelledby="guide-related-title">
         <div class="story-head">
             @* Was the eyebrow text repeated as an H2; now a distinct heading. *@
             <h2 id="guide-related-title">@Content.Get("tools", "guide.related.heading", "More guides & support")</h2>

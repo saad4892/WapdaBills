@@ -11,20 +11,26 @@
     var estimate = (TariffRates.EstimateResult?)ViewData["Estimate"];
     var error = (string?)ViewData["EstimateError"];
     var submitted = (bool?)ViewData["Submitted"] == true;
+    var categoryLabel = category switch
+    {
+        "protected" => "Protected (200 units or less in each of the last 6 months)",
+        "lifeline" => "Lifeline (50 units or less)",
+        _ => "Unprotected (most homes)"
+    };
 }
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">@Content.Get("tools.appliance", "eyebrow", "Calculators & utilities")</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">@Content.Get("tools.appliance", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.appliance", "title", "Appliance electricity calculator")</h1>
         <p>@Content.Get("tools.appliance", "lead", "Pick the appliances you use, set how many hours a day each one runs, and see how many units they use in a month — and what that costs on your bill.")</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/bill-calculator">@Content.Get("tools.appliance", "calculator", "Bill calculator")</a>
+            <a class="btn btn-gold proto-btn" href="/bill-calculator">@Content.Get("tools.appliance", "calculator", "Bill calculator")</a>
             <a class="btn btn-ghost" href="/sanctioned-load-calculator">@Content.Get("tools.appliance", "load", "Sanctioned load calculator")</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="appliance-form-title">
+    <section class="inner-section content-card" aria-labelledby="appliance-form-title">
         <div class="story-head">
             <h2 id="appliance-form-title">@Content.Get("tools.appliance", "form.heading", "Your appliances")</h2>
             <p>@Content.Get("tools.appliance", "form.note", "Wattages are typical values — check the rating plate on your own appliance and change the number if it differs. Set quantity to 0 for appliances you do not have.")</p>
@@ -48,21 +54,38 @@
             </table>
             <div class="calc-form__row">
                 <div>
-                    <label class="field-label" for="category">Consumer category</label>
-                    <select class="calc-form__input" id="category" name="category">
-                        <option value="unprotected" selected="@(category == "unprotected")">Unprotected (most homes)</option>
-                        <option value="protected" selected="@(category == "protected")">Protected (200 units or less in each of the last 6 months)</option>
-                        <option value="lifeline" selected="@(category == "lifeline")">Lifeline (50 units or less)</option>
-                    </select>
+                    <label class="field-label" id="category-label" for="category">Consumer category</label>
+                    @* Themed dropdown (Addendum 2026-12-08): the hidden native
+                       select stays the form's binding source of truth; the
+                       custom control only presents it (wired by site.js). *@
+                    <div class="themed-select" data-themed-select data-native="#category">
+                        <select class="calc-form__input" id="category" name="category" hidden>
+                            <option value="unprotected" selected="@(category == "unprotected")">Unprotected (most homes)</option>
+                            <option value="protected" selected="@(category == "protected")">Protected (200 units or less in each of the last 6 months)</option>
+                            <option value="lifeline" selected="@(category == "lifeline")">Lifeline (50 units or less)</option>
+                        </select>
+                        <button type="button" class="themed-select__button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-list" aria-labelledby="category-label">
+                            <span class="themed-select__value" data-themed-value>@categoryLabel</span>
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
+                        </button>
+                        <div class="themed-select__panel" id="category-list" role="listbox" hidden>
+                            <span class="themed-select__handle" aria-hidden="true"></span>
+                            <ul>
+                                <li class="themed-select__option" role="option" data-value="unprotected" aria-selected="@(category == "unprotected" ? "true" : "false")" tabindex="-1">Unprotected (most homes)</li>
+                                <li class="themed-select__option" role="option" data-value="protected" aria-selected="@(category == "protected" ? "true" : "false")" tabindex="-1">Protected (200 units or less in each of the last 6 months)</li>
+                                <li class="themed-select__option" role="option" data-value="lifeline" aria-selected="@(category == "lifeline" ? "true" : "false")" tabindex="-1">Lifeline (50 units or less)</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label class="field-label" for="load">Sanctioned load (kW)</label>
-                    <input class="calc-form__input" id="load" name="load" type="number" min="1" max="100" step="1" inputmode="decimal" value="@load.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                    <input class="calc-form__input proto-input" id="load" name="load" type="number" min="1" max="100" step="1" inputmode="decimal" value="@load.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
                     <span class="field-hint">On your bill as sanctioned load. Usually 1–5 kW for a home.</span>
                 </div>
             </div>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Calculate units &amp; cost</button>
+                <button class="btn btn-gold proto-btn" type="submit">Calculate units &amp; cost</button>
             </div>
         </form>
 
@@ -100,7 +123,7 @@
         }
     </section>
 
-    <section class="inner-section" aria-labelledby="appliance-help-title">
+    <section class="inner-section content-card" aria-labelledby="appliance-help-title">
         <div class="story-head">
             <h2 id="appliance-help-title">@Content.Get("tools.appliance", "help.heading", "How the numbers work")</h2>
         </div>
@@ -112,7 +135,7 @@
         </ul>
     </section>
 
-    <section class="inner-section" aria-labelledby="appliance-faq-title">
+    <section class="inner-section content-card" aria-labelledby="appliance-faq-title">
         <div class="story-head">
             <h2 id="appliance-faq-title">@Content.Get("tools.appliance", "faq.heading", "Appliance calculator questions")</h2>
         </div>

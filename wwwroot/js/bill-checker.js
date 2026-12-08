@@ -40,6 +40,17 @@
     const customOptions = customList
         ? Array.from(customList.querySelectorAll(".company-select__option"))
         : [];
+
+    /* District dropdown (Regions, not districts — the site has no
+       per-district data). Button + listbox mirroring the company
+       control; its options are rebuilt from the selected company's
+       data-regions JSON whenever the company changes. */
+    const districtField = document.getElementById("district-field");
+    const districtWrap = document.getElementById("district-select");
+    const districtButton = document.getElementById("district-select-button");
+    const districtValue = document.getElementById("district-select-value");
+    const districtList = document.getElementById("district-select-list");
+    let districtOptions = [];
     let recentOpened = false;
 
     const modal = document.getElementById("ref-help-modal");
@@ -91,7 +102,10 @@
             numberInput.value = digitsOnly(numberInput.value).slice(0, max);
         }
         if (ruRow) {
-            ruRow.hidden = mode === "CustomerId";
+            /* Visibility, not `hidden`: the pills keep their space in
+               Customer ID mode so tab switching cannot move the rows
+               below them. */
+            ruRow.classList.toggle("is-invisible", mode === "CustomerId");
         }
         toggleBtns.forEach((btn) => {
             const on = btn.dataset.searchType === mode;
@@ -157,14 +171,19 @@
         const code = option && option.value ? option.value : "";
         const isPitc = !code || (option && option.dataset.pitc === "true");
 
-        if (regionInput && option && option.dataset.region) {
-            regionInput.value = option.dataset.region;
-        }
+        /* Region is owned by syncDistrict() now: it rebuilds the
+           district list from the company's data-regions JSON, keeps the
+           current region when it is still valid for that company, and
+           otherwise falls back to Regions[0]. */
+        syncDistrict();
         if (keNote) {
             keNote.hidden = isPitc;
         }
         if (pitcFields) {
             pitcFields.hidden = !isPitc && !!code;
+        }
+        if (districtField) {
+            districtField.hidden = !isPitc && !!code;
         }
         if (pitcMeta) {
             pitcMeta.hidden = !isPitc && !!code;
@@ -207,6 +226,35 @@
 
     let customOpen = false;
     let customActive = -1;
+    let customHideTimer = null;
+
+    /* Shared dimmed backdrop for the mobile bottom sheets (created once,
+       reused by the company + district dropdowns and by the generic
+       themed selects in site.js, which looks the same element up by id).
+       Only shown at <=860px; desktop anchored panels never use it. */
+    function dropdownBackdrop() {
+        let el = document.getElementById("dropdown-backdrop");
+        if (!el) {
+            el = document.createElement("div");
+            el.id = "dropdown-backdrop";
+            el.className = "dropdown-backdrop";
+            el.setAttribute("aria-hidden", "true");
+            document.body.appendChild(el);
+            el.addEventListener("click", () => {
+                closeCustomSelect();
+                closeDistrictSelect();
+            });
+        }
+        return el;
+    }
+
+    function syncDropdownBackdrop() {
+        const anyOpen =
+            customOpen || districtOpen ||
+            !!document.querySelector(".themed-select__panel.is-open");
+        const mobile = window.matchMedia("(max-width: 860px)").matches;
+        dropdownBackdrop().classList.toggle("is-open", anyOpen && mobile);
+    }
 
     function setCustomActive(index, { focus = false } = {}) {
         if (customOptions.length === 0) {
@@ -228,13 +276,18 @@
             return;
         }
         customOpen = true;
+        clearTimeout(customHideTimer);
         customList.hidden = false;
+        /* A frame after un-hiding so the transform/opacity transition
+           in site.css can run (200ms ease). */
+        requestAnimationFrame(() => customList.classList.add("is-open"));
         customButton.classList.add("is-open");
         customButton.setAttribute("aria-expanded", "true");
         const selected = customOptions.findIndex(
             (li) => li.getAttribute("aria-selected") === "true"
         );
         setCustomActive(selected >= 0 ? selected : 0, { focus: focusList });
+        syncDropdownBackdrop();
     }
 
     function closeCustomSelect({ focusButton = false } = {}) {
@@ -242,10 +295,19 @@
             return;
         }
         customOpen = false;
-        customList.hidden = true;
+        customList.classList.remove("is-open");
         customButton.classList.remove("is-open");
         customButton.setAttribute("aria-expanded", "false");
         customOptions.forEach((li) => li.classList.remove("is-active"));
+        /* Re-hide only after the 200ms close transition finishes; the
+           flag guard covers reopening mid-transition. */
+        clearTimeout(customHideTimer);
+        customHideTimer = setTimeout(() => {
+            if (!customOpen) {
+                customList.hidden = true;
+            }
+        }, 200);
+        syncDropdownBackdrop();
         if (focusButton) {
             customButton.focus();
         }
@@ -320,6 +382,209 @@
         document.addEventListener("click", (event) => {
             if (customOpen && customWrap && !customWrap.contains(event.target)) {
                 closeCustomSelect();
+            }
+        });
+    }
+
+    /* -- District dropdown (Regions, not districts) ---------------------- */
+
+    let districtOpen = false;
+    let districtActive = -1;
+    let districtHideTimer = null;
+
+    /* The selected company's regions, from the hidden select option's
+       data-regions JSON (falls back to the single data-region). */
+    function parseRegions(option) {
+        if (!option) {
+            return [];
+        }
+        if (option.dataset.regions) {
+            try {
+                const parsed = JSON.parse(option.dataset.regions);
+                if (Array.isArray(parsed)) {
+                    return parsed.filter((r) => typeof r === "string" && r);
+                }
+            } catch {
+                /* Malformed JSON — fall through to data-region. */
+            }
+        }
+        return option.dataset.region ? [option.dataset.region] : [];
+    }
+
+    function setDistrictActive(index, { focus = false } = {}) {
+        if (districtOptions.length === 0) {
+            return;
+        }
+        districtActive = (index + districtOptions.length) % districtOptions.length;
+        districtOptions.forEach((li, i) => {
+            const on = i === districtActive;
+            li.classList.toggle("is-active", on);
+            li.tabIndex = on ? 0 : -1;
+            if (on && focus) {
+                li.focus();
+            }
+        });
+    }
+
+    function openDistrictSelect({ focusList = false } = {}) {
+        if (!districtWrap || !districtButton || !districtList || districtOpen || districtButton.disabled) {
+            return;
+        }
+        districtOpen = true;
+        clearTimeout(districtHideTimer);
+        districtList.hidden = false;
+        requestAnimationFrame(() => districtList.classList.add("is-open"));
+        districtButton.classList.add("is-open");
+        districtButton.setAttribute("aria-expanded", "true");
+        const selected = districtOptions.findIndex(
+            (li) => li.getAttribute("aria-selected") === "true"
+        );
+        setDistrictActive(selected >= 0 ? selected : 0, { focus: focusList });
+        syncDropdownBackdrop();
+    }
+
+    function closeDistrictSelect({ focusButton = false } = {}) {
+        if (!districtWrap || !districtButton || !districtList || !districtOpen) {
+            return;
+        }
+        districtOpen = false;
+        districtList.classList.remove("is-open");
+        districtButton.classList.remove("is-open");
+        districtButton.setAttribute("aria-expanded", "false");
+        districtOptions.forEach((li) => li.classList.remove("is-active"));
+        clearTimeout(districtHideTimer);
+        districtHideTimer = setTimeout(() => {
+            if (!districtOpen) {
+                districtList.hidden = true;
+            }
+        }, 200);
+        syncDropdownBackdrop();
+        if (focusButton) {
+            districtButton.focus();
+        }
+    }
+
+    function pickDistrictOption(li) {
+        if (!li || !regionInput) {
+            return;
+        }
+        regionInput.value = li.dataset.value;
+        districtOptions.forEach((item) => {
+            item.setAttribute("aria-selected", item === li ? "true" : "false");
+        });
+        if (districtValue) {
+            districtValue.textContent = li.dataset.value;
+        }
+        if (districtButton) {
+            districtButton.classList.remove("is-placeholder");
+        }
+        closeDistrictSelect({ focusButton: true });
+    }
+
+    /* Rebuilds the district list from the selected company's Regions,
+       keeps the current region when it is still valid for that company,
+       otherwise auto-selects Regions[0], and writes the choice into the
+       hidden #Region input (the controller validates Region against
+       company.Regions and defaults to Regions[0]). Called from
+       syncCompany(), so every company change flows through here. */
+    function syncDistrict() {
+        if (!districtList || !districtButton) {
+            return;
+        }
+        const regions = parseRegions(selectedOption());
+        districtList.innerHTML = "";
+        districtOptions = regions.map((region) => {
+            const li = document.createElement("li");
+            li.className = "district-select__option";
+            li.setAttribute("role", "option");
+            li.id = "district-opt-" + region.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+            li.dataset.value = region;
+            li.setAttribute("aria-selected", "false");
+            li.tabIndex = -1;
+            const label = document.createElement("span");
+            label.className = "district-select__label";
+            label.textContent = region;
+            li.appendChild(label);
+            const check = document.createElement("span");
+            check.className = "district-select__check";
+            check.setAttribute("aria-hidden", "true");
+            check.textContent = "✓";
+            li.appendChild(check);
+            li.addEventListener("click", () => pickDistrictOption(li));
+            li.addEventListener("mousemove", () => {
+                setDistrictActive(districtOptions.indexOf(li));
+            });
+            districtList.appendChild(li);
+            return li;
+        });
+        const current = regionInput ? regionInput.value : "";
+        const chosen = regions.includes(current) ? current : (regions[0] || "");
+        if (regionInput) {
+            regionInput.value = chosen;
+        }
+        districtButton.disabled = regions.length === 0;
+        if (districtValue) {
+            districtValue.textContent = chosen || districtValue.textContent;
+        }
+        districtButton.classList.toggle("is-placeholder", !chosen);
+        districtOptions.forEach((li) => {
+            li.setAttribute("aria-selected", li.dataset.value === chosen ? "true" : "false");
+        });
+    }
+
+    if (districtButton && districtList) {
+        districtButton.addEventListener("click", () => {
+            if (districtOpen) {
+                closeDistrictSelect();
+            } else {
+                openDistrictSelect();
+            }
+        });
+        districtButton.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                openDistrictSelect({ focusList: true });
+                if (event.key === "ArrowUp") {
+                    setDistrictActive(districtOptions.length - 1, { focus: true });
+                }
+            } else if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (districtOpen) {
+                    closeDistrictSelect();
+                } else {
+                    openDistrictSelect();
+                }
+            } else if (event.key === "Escape" && districtOpen) {
+                event.preventDefault();
+                closeDistrictSelect();
+            }
+        });
+        districtList.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setDistrictActive(districtActive + 1, { focus: true });
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setDistrictActive(districtActive - 1, { focus: true });
+            } else if (event.key === "Home") {
+                event.preventDefault();
+                setDistrictActive(0, { focus: true });
+            } else if (event.key === "End") {
+                event.preventDefault();
+                setDistrictActive(districtOptions.length - 1, { focus: true });
+            } else if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                pickDistrictOption(districtOptions[districtActive]);
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                closeDistrictSelect({ focusButton: true });
+            } else if (event.key === "Tab") {
+                closeDistrictSelect();
+            }
+        });
+        document.addEventListener("click", (event) => {
+            if (districtOpen && districtWrap && !districtWrap.contains(event.target)) {
+                closeDistrictSelect();
             }
         });
     }

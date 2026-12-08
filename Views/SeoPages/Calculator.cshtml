@@ -7,45 +7,68 @@
     var load = (decimal?)ViewData["Load"] ?? 1m;
     var estimate = ViewData["Estimate"] as TariffRates.EstimateResult;
     var error = ViewData["EstimateError"] as string;
+    var categoryLabel = category switch
+    {
+        "protected" => "Protected — 200 units or less in each of the last 6 months",
+        "lifeline" => "Lifeline — up to 100 units a month",
+        _ => "Unprotected — over 200 units in a month in the last 6 months"
+    };
 }
 
 <div class="wrap">
-    <section class="page-intro seo-landing">
-        <p class="eyebrow">Calculators &amp; utilities</p>
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">Calculators &amp; utilities</p>
         <h1>Electricity Bill Calculator Pakistan</h1>
         <p>Estimate your monthly electricity bill from the units you used. Pick your category, enter units and your sanctioned load, and the calculator applies the NEPRA residential slab rates. Then check the exact payable amount on your duplicate bill.</p>
         <div class="actions">
-            <a class="btn btn-gold" href="/">Check electricity bill</a>
+            <a class="btn btn-gold proto-btn" href="/">Check electricity bill</a>
             <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
         </div>
     </section>
 
-    <section class="inner-section" aria-labelledby="calc-form-title">
+    <section class="inner-section content-card" aria-labelledby="calc-form-title">
         <div class="story-head">
             <h2 id="calc-form-title">Estimate your bill</h2>
         </div>
         <form class="calc-form" method="get" action="/bill-calculator">
             <div class="calc-form__row">
                 <label class="field-label" for="calc-units">Units used this month</label>
-                <input class="calc-form__input" type="number" id="calc-units" name="units" min="1" max="5000" step="1" inputmode="numeric" required value="@(units?.ToString() ?? "")" placeholder="e.g. 250" />
+                <input class="calc-form__input proto-input" type="number" id="calc-units" name="units" min="1" max="5000" step="1" inputmode="numeric" required value="@(units?.ToString() ?? "")" placeholder="e.g. 250" />
                 <p class="field-hint">Find the units on your bill — the "Units Consumed" line — or estimate from last month.</p>
             </div>
             <div class="calc-form__row">
-                <label class="field-label" for="calc-category">Your category</label>
-                <select class="calc-form__input" id="calc-category" name="category">
-                    <option value="unprotected" selected="@(category == "unprotected")">Unprotected — over 200 units in a month in the last 6 months</option>
-                    <option value="protected" selected="@(category == "protected")">Protected — 200 units or less in each of the last 6 months</option>
-                    <option value="lifeline" selected="@(category == "lifeline")">Lifeline — up to 100 units a month</option>
-                </select>
+                <label class="field-label" id="calc-category-label" for="calc-category">Your category</label>
+                @* Themed dropdown (Addendum 2026-12-08): the hidden native
+                   select stays the form's binding source of truth; the
+                   custom control only presents it (wired by site.js). *@
+                <div class="themed-select" data-themed-select data-native="#calc-category">
+                    <select class="calc-form__input" id="calc-category" name="category" hidden>
+                        <option value="unprotected" selected="@(category == "unprotected")">Unprotected — over 200 units in a month in the last 6 months</option>
+                        <option value="protected" selected="@(category == "protected")">Protected — 200 units or less in each of the last 6 months</option>
+                        <option value="lifeline" selected="@(category == "lifeline")">Lifeline — up to 100 units a month</option>
+                    </select>
+                    <button type="button" class="themed-select__button" aria-haspopup="listbox" aria-expanded="false" aria-controls="calc-category-list" aria-labelledby="calc-category-label">
+                        <span class="themed-select__value" data-themed-value>@categoryLabel</span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
+                    </button>
+                    <div class="themed-select__panel" id="calc-category-list" role="listbox" hidden>
+                        <span class="themed-select__handle" aria-hidden="true"></span>
+                        <ul>
+                            <li class="themed-select__option" role="option" data-value="unprotected" aria-selected="@(category == "unprotected" ? "true" : "false")" tabindex="-1">Unprotected — over 200 units in a month in the last 6 months</li>
+                            <li class="themed-select__option" role="option" data-value="protected" aria-selected="@(category == "protected" ? "true" : "false")" tabindex="-1">Protected — 200 units or less in each of the last 6 months</li>
+                            <li class="themed-select__option" role="option" data-value="lifeline" aria-selected="@(category == "lifeline" ? "true" : "false")" tabindex="-1">Lifeline — up to 100 units a month</li>
+                        </ul>
+                    </div>
+                </div>
                 <p class="field-hint">Protected means you used 200 units or less in each of the last 6 months. Using 201 units in any one month makes that month's bill unprotected.</p>
             </div>
             <div class="calc-form__row">
                 <label class="field-label" for="calc-load">Sanctioned load (kW)</label>
-                <input class="calc-form__input" type="number" id="calc-load" name="load" min="0" max="50" step="0.5" inputmode="decimal" value="@load.ToString("0.##")" />
+                <input class="calc-form__input proto-input" type="number" id="calc-load" name="load" min="0" max="50" step="0.5" inputmode="decimal" value="@load.ToString("0.##")" />
                 <p class="field-hint">Printed on your bill or connection papers. The fixed charge is per kW of this load. If you do not know it, leave 1 kW.</p>
             </div>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Calculate estimate</button>
+                <button class="btn btn-gold proto-btn" type="submit">Calculate estimate</button>
             </div>
         </form>
 
@@ -70,7 +93,7 @@
         }
     </section>
 
-    <section class="inner-section" aria-labelledby="calc-rates-title">
+    <section class="inner-section content-card" aria-labelledby="calc-rates-title">
         <div class="story-head">
             <h2 id="calc-rates-title">Residential slab rates used by this calculator</h2>
         </div>
@@ -94,7 +117,7 @@
         <p class="section-lead">Unprotected consumers pay one rate on all units — the slab the month's total falls in. Protected and Lifeline rates are progressive within their bands. NEPRA's higher "uniform determined" rates are the cost-based figures before the government subsidy; the table above is the GoP-applicable column consumers actually pay.</p>
     </section>
 
-    <section class="inner-section" aria-labelledby="calc-more-title">
+    <section class="inner-section content-card" aria-labelledby="calc-more-title">
         <div class="story-head">
             <h2 id="calc-more-title">More help</h2>
         </div>
