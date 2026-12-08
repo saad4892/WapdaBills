@@ -1,45 +1,110 @@
+@* Guides & Careers — Latest Updates (spec 2026-12-08, reference screenshot).
+   Two columns (Guides / Careers), 3 items each: thumbnail left with a
+   green date badge (the REAL PublishedAt, rendered as HTML — the cropped
+   thumbnails carry no date), title + description + green "Read More" pill
+   right, faint green skyline strip at the section bottom.
+   Data-driven: the component still renders the 3 latest published guides
+   and jobs. Thumbnails + the short reference descriptions are mapped by
+   guide slug / job organisation; an item without a mapping falls back to
+   its DB excerpt/summary and a generic thumbnail, so a future guide or
+   job still renders. *@
 @model LatestContentModel
+@{
+    var guideText = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["how-to-read-your-electricity-bill"] = "Know your bill details including units, taxes and charges in simple steps.",
+        ["protected-vs-unprotected-consumers"] = "Understand the difference and your rights as a consumer in Pakistan.",
+        ["check-bill-without-reference-number"] = "Learn how to check your electricity bill without a reference number.",
+    };
+    var guideThumb = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["how-to-read-your-electricity-bill"] = "guide-bill.png",
+        ["protected-vs-unprotected-consumers"] = "guide-house.png",
+        ["check-bill-without-reference-number"] = "guide-checklist.png",
+    };
+    var jobText = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["LESCO"] = "Find the latest recruitment information and job opportunities at LESCO.",
+        ["MEPCO"] = "Stay updated with MEPCO career opportunities and recruitment process.",
+        ["PESCO and HAZECO"] = "Get complete details about PESCO and HAZECO job vacancies.",
+    };
+    var jobThumb = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["LESCO"] = "career-hiring.png",
+        ["MEPCO"] = "career-mepco.png",
+        ["PESCO and HAZECO"] = "career-pesco.png",
+    };
+}
 
 @if (Model.Guides.Count > 0 || Model.Jobs.Count > 0)
 {
-    <section class="home-stories">
-        @if (Model.Guides.Count > 0)
-        {
-            <div class="story-block">
-                <div class="story-head">
-                    <h2>@Content.Get("home", "latest.guides.heading", "Guides")</h2>
-                    <a href="/guides" data-i18n="latest.viewall">@Content.Get("home", "latest.viewall", "View all")</a>
-                </div>
-                <div class="card-grid">
-                    @foreach (var post in Model.Guides)
-                    {
-                        <a class="story-card" href="/guides/@post.Slug">
-                            <span class="pill pill--blue num">@post.PublishedAt.ToString("d MMM yyyy")</span>
-                            <strong>@(string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading)</strong>
-                            <span>@post.Excerpt</span>
-                        </a>
-                    }
-                </div>
+    <section class="latest-band" aria-labelledby="latest-title">
+        <div class="wrap">
+            <div class="latest-head">
+                <p class="latest-badge"><span class="latest-badge__dot" aria-hidden="true"></span><span data-i18n="latest.eyebrow">@Content.Get("home", "latest.eyebrow", "Latest Updates")</span></p>
+                <h2 id="latest-title"><span data-i18n="latest.heading.before">@Content.Get("home", "latest.heading.before", "Guides &")</span> <span class="grad" data-i18n="latest.heading.highlight">@Content.Get("home", "latest.heading.highlight", "Careers")</span></h2>
+                <p class="latest-lead" data-i18n="latest.lead">@Content.Get("home", "latest.lead", "Stay informed with helpful guides and explore career opportunities with us.")</p>
+                <span class="latest-rule" aria-hidden="true"></span>
             </div>
-        }
-        @if (Model.Jobs.Count > 0)
-        {
-            <div class="story-block">
-                <div class="story-head">
-                    <h2>@Content.Get("home", "latest.careers.heading", "Careers")</h2>
-                    <a href="/careers" data-i18n="latest.viewall">@Content.Get("home", "latest.viewall", "View all")</a>
-                </div>
-                <div class="card-grid">
-                    @foreach (var job in Model.Jobs)
-                    {
-                        <a class="story-card" href="/careers/@job.Id">
-                            <span class="pill">@job.Organization</span>
-                            <strong>@job.Title</strong>
-                            <span>@job.Summary</span>
-                        </a>
-                    }
-                </div>
+            <div class="latest-grid">
+                @if (Model.Guides.Count > 0)
+                {
+                    <div class="latest-col">
+                        <div class="latest-col-head">
+                            <span class="latest-col-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 6.5C10.6 4.9 8.4 4 6 4c-1.1 0-2.2.2-3 .6V19c.8-.4 1.9-.6 3-.6 2.4 0 4.6.9 6 2.5 1.4-1.6 3.6-2.5 6-2.5 1.1 0 2.2.2 3 .6V4.6C20.2 4.2 19.1 4 18 4c-2.4 0-4.6.9-6 2.5zm0 2.1c1.2-1.1 2.9-1.6 4.5-1.6.6 0 1.2.1 1.5.2v9.6c-.3-.1-.9-.2-1.5-.2-1.6 0-3.3.5-4.5 1.6V8.6zm-2 9.6c-1.2-1.1-2.9-1.6-4.5-1.6-.6 0-1.2.1-1.5.2V7.2c.3-.1.9-.2 1.5-.2 1.6 0 3.3.5 4.5 1.6v9.6z" /></svg></span>
+                            <h3 data-i18n="latest.guides.heading">@Content.Get("home", "latest.guides.heading", "Guides")</h3>
+                            <a class="latest-viewall" href="/guides"><span data-i18n="latest.viewall">@Content.Get("home", "latest.viewall", "View all")</span> <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                        <div class="latest-items">
+                            @foreach (var post in Model.Guides)
+                            {
+                                var thumb = guideThumb.TryGetValue(post.Slug, out var t) ? t : "guide-bill.png";
+                                var text = guideText.TryGetValue(post.Slug, out var d) ? d : post.Excerpt;
+                                <a class="latest-item" href="/guides/@post.Slug">
+                                    <span class="latest-item__img">
+                                        <img src="~/img/@thumb" alt="" loading="lazy" />
+                                        <span class="latest-item__date">@post.PublishedAt.ToString("d MMM yyyy")</span>
+                                    </span>
+                                    <span class="latest-item__body">
+                                        <strong>@(string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading)</strong>
+                                        <span>@text</span>
+                                        <span class="latest-item__cta"><span data-i18n="latest.readmore">Read More</span> <span aria-hidden="true">&rarr;</span></span>
+                                    </span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (Model.Jobs.Count > 0)
+                {
+                    <div class="latest-col">
+                        <div class="latest-col-head">
+                            <span class="latest-col-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4zm2 0h2V4h-2v2z" /></svg></span>
+                            <h3 data-i18n="latest.careers.heading">@Content.Get("home", "latest.careers.heading", "Careers")</h3>
+                            <a class="latest-viewall" href="/careers"><span data-i18n="latest.viewall">@Content.Get("home", "latest.viewall", "View all")</span> <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                        <div class="latest-items">
+                            @foreach (var job in Model.Jobs)
+                            {
+                                var thumb = jobThumb.TryGetValue(job.Organization, out var t) ? t : "career-hiring.png";
+                                var text = jobText.TryGetValue(job.Organization, out var d) ? d : job.Summary;
+                                <a class="latest-item" href="/careers/@job.Id">
+                                    <span class="latest-item__img">
+                                        <img src="~/img/@thumb" alt="" loading="lazy" />
+                                        <span class="latest-item__date">@job.PublishedAt.ToString("d MMM yyyy")</span>
+                                    </span>
+                                    <span class="latest-item__body">
+                                        <strong>@job.Title</strong>
+                                        <span>@text</span>
+                                        <span class="latest-item__cta"><span data-i18n="latest.readmore">Read More</span> <span aria-hidden="true">&rarr;</span></span>
+                                    </span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
             </div>
-        }
+        </div>
+        <div class="latest-skyline" aria-hidden="true"></div>
     </section>
 }

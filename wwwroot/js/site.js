@@ -54,7 +54,7 @@
 
     function syncDropdownBackdrop() {
         const anyOpen = !!document.querySelector(
-            ".themed-select__panel.is-open, .company-select__list.is-open, .district-select__list.is-open"
+            ".themed-select__panel.is-open, .company-select__list.is-open"
         );
         const mobile = window.matchMedia("(max-width: 860px)").matches;
         dropdownBackdrop().classList.toggle("is-open", anyOpen && mobile);

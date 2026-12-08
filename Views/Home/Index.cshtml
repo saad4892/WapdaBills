@@ -149,6 +149,44 @@
     </div>
 </section>
 
+@* Why Choose iWAPDA Bills (spec 2026-12-08, reference screenshot):
+   heading with short green rules on both sides, on the page
+   background; then a pale mint card holding the lead + four features
+   with green circle icons. Placed after the DISCO hub, below the
+   fold, so it cannot push the search form down. *@
+<section class="why-band" aria-labelledby="why-title">
+    <div class="wrap">
+        <div class="why-head">
+            <h2 id="why-title"><span data-i18n="why.heading.before">@Content.Get("home", "why.heading.before", "Why Choose")</span> <span class="grad" data-i18n="why.heading.highlight">@Content.Get("home", "why.heading.highlight", "iWAPDA")</span> <span data-i18n="why.heading.after">@Content.Get("home", "why.heading.after", "Bills?")</span></h2>
+        </div>
+        <div class="why-card">
+            <p class="why-lead" data-i18n="why.lead">@Content.Get("home", "why.lead", "A fast, reliable and easy way to check your electricity bill online")</p>
+            <div class="why-grid">
+                <div class="why-item">
+                    <span class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="currentColor" d="M13.2 2.2 4.6 13.4h5.2l-1.4 8.4 8.8-11.2h-5.3l1.3-8.4z" /></svg></span>
+                    <h3 data-i18n="why.1.title">@Content.Get("home", "why.1.title", "Instant Result")</h3>
+                    <p data-i18n="why.1.text">@Content.Get("home", "why.1.text", "Get your bill details in seconds, no waiting.")</p>
+                </div>
+                <div class="why-item">
+                    <span class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="currentColor" d="M12 2l7 3v6c0 5-3.4 8.6-7 10-3.6-1.4-7-5-7-10V5l7-3z" /><path d="M8.7 12.3l2.4 2.4 4.2-4.6" stroke="#dff3dc" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                    <h3 data-i18n="why.2.title">@Content.Get("home", "why.2.title", "100% Secure")</h3>
+                    <p data-i18n="why.2.text">@Content.Get("home", "why.2.text", "Your data is safe and protected with us.")</p>
+                </div>
+                <div class="why-item">
+                    <span class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="currentColor" d="M4 3h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H8v-2h3v-2H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v9h14V5H5z" /><circle cx="9.5" cy="9" r="1" fill="#dff3dc" /><circle cx="14.5" cy="9" r="1" fill="#dff3dc" /><path d="M9 12.5c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5" stroke="#dff3dc" stroke-width="1.4" fill="none" stroke-linecap="round" /></svg></span>
+                    <h3 data-i18n="why.3.title">@Content.Get("home", "why.3.title", "Easy to Use")</h3>
+                    <p data-i18n="why.3.text">@Content.Get("home", "why.3.text", "A simple and user-friendly way to check your bill.")</p>
+                </div>
+                <div class="why-item">
+                    <span class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z" /></svg></span>
+                    <h3 data-i18n="why.4.title">@Content.Get("home", "why.4.title", "Available 24/7")</h3>
+                    <p data-i18n="why.4.text">@Content.Get("home", "why.4.text", "Check your bill anytime, anywhere.")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 @await Html.PartialAsync("~/Views/Home/_HomeSections.cshtml")
 
 <div class="wrap">

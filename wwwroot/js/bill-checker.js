@@ -1,9 +1,14 @@
 /* iWAPDA Bills — bill checker (v3).
    Modular ES6+ vanilla JavaScript, zero jQuery. Drives the shared
-   _BillChecker form by id: search-mode toggle, digit counter, input
-   sanitisation, localStorage recent searches, company sync, loading
-   state, and the reference-guide modal. No-ops on pages without the
-   form (the file loads site-wide from _Layout). */
+   _BillChecker form by id: input sanitisation, localStorage recent
+   searches, company sync, loading state, and the reference-guide
+   modal. No-ops on pages without the form (the file loads site-wide
+   from _Layout).
+   Two-field form (spec 2026-12-08): Distribution Company + Reference
+   Number only — no tabs, no District field, no checkboxes. Region is
+   derived from the selected company's Regions (syncRegion) and posted
+   through the hidden #Region input; U/R stays a hidden field and the
+   backend tries R automatically. */
 (() => {
     const form = document.getElementById("bill-form");
     if (!form) {
@@ -14,9 +19,6 @@
     const companySelect = document.getElementById("Company");
     const searchByInput = document.getElementById("SearchBy");
     const numberInput = document.getElementById("Number");
-    const numberLabel = document.getElementById("number-label");
-    const counter = document.getElementById("digit-counter");
-    const ruRow = document.getElementById("ru-row");
     const keNote = document.getElementById("ke-note");
     const pitcFields = document.getElementById("pitc-fields");
     const pitcMeta = document.getElementById("pitc-meta");
@@ -27,9 +29,6 @@
     const recentBar = document.getElementById("recent-bar");
     const recentChips = document.getElementById("recent-chips");
     const loader = document.getElementById("bill-loader");
-    const toggle = document.getElementById("search-mode-toggle");
-    const toggleBtns = toggle ? Array.from(toggle.querySelectorAll("[data-search-type]")) : [];
-    const chips = Array.from(document.querySelectorAll(".disco-chip[data-disco]"));
     const recentEmpty = document.getElementById("recent-empty");
 
     /* Custom provider dropdown (themed button + listbox). The native
@@ -42,16 +41,6 @@
         ? Array.from(customList.querySelectorAll(".company-select__option"))
         : [];
 
-    /* District dropdown (Regions, not districts — the site has no
-       per-district data). Button + listbox mirroring the company
-       control; its options are rebuilt from the selected company's
-       data-regions JSON whenever the company changes. */
-    const districtField = document.getElementById("district-field");
-    const districtWrap = document.getElementById("district-select");
-    const districtButton = document.getElementById("district-select-button");
-    const districtValue = document.getElementById("district-select-value");
-    const districtList = document.getElementById("district-select-list");
-    let districtOptions = [];
     let recentOpened = false;
 
     const modal = document.getElementById("ref-help-modal");
@@ -62,94 +51,19 @@
 
     const STORAGE_KEY = "iwapda.recent";
     const MAX_RECENT = 6;
-    const SAMPLE_NUMBER = form.dataset.sampleNumber || "14151123456789";
+    const MAX_DIGITS = 14; // Reference Number only (spec 2026-12-08).
 
     const digitCount = (value) => String(value || "").replace(/\D/g, "").length;
     const digitsOnly = (value) => String(value || "").replace(/\D/g, "");
-
-    const modeMax = (mode) => (mode === "CustomerId" ? 10 : 14);
-    const modeSearchBy = (mode) => (mode === "CustomerId" ? "appno" : "refno");
-
-    function currentMode() {
-        return searchByInput && searchByInput.value === "appno" ? "CustomerId" : "ReferenceNo";
-    }
-
-    /* -- Digit counter -------------------------------------------------- */
-
-    function updateCounter() {
-        if (!numberInput || !counter) {
-            return;
-        }
-        const max = modeMax(currentMode());
-        const count = Math.min(digitCount(numberInput.value), max);
-        counter.textContent = `${count} / ${max} digits`;
-        counter.classList.toggle("is-full", count >= max);
-    }
-
-    /* -- Search-mode toggle ---------------------------------------------- */
-
-    /* Prototype mode-aware number label: refno "Enter 14-Digit Reference
-       Number", customer ID "Enter 10-Digit Customer ID". Only when the
-       language is English — in Urdu the i18n dictionary owns the label
-       text ("حوالہ نمبر"), so never overwrite it here. */
-    function syncNumberLabel() {
-        if (!numberLabel) {
-            return;
-        }
-        if (document.documentElement.lang === "ur") {
-            return;
-        }
-        const label = currentMode() === "CustomerId"
-            ? numberLabel.dataset.labelAppno
-            : numberLabel.dataset.labelRefno;
-        if (label) {
-            numberLabel.textContent = label;
-        }
-    }
-
-    function setMode(mode, { truncate = true } = {}) {
-        if (!searchByInput || !numberInput) {
-            return;
-        }
-        searchByInput.value = modeSearchBy(mode);
-        const max = modeMax(mode);
-        numberInput.maxLength = max;
-        numberInput.placeholder =
-            mode === "CustomerId"
-                ? numberInput.dataset.placeholderAppno || "10-digit customer ID"
-                : numberInput.dataset.placeholderRefno || "14-digit reference number";
-        syncNumberLabel();
-        if (truncate && digitCount(numberInput.value) > max) {
-            numberInput.value = digitsOnly(numberInput.value).slice(0, max);
-        }
-        if (ruRow) {
-            /* Visibility, not `hidden`: the pills keep their space in
-               Customer ID mode so tab switching cannot move the rows
-               below them. */
-            ruRow.classList.toggle("is-invisible", mode === "CustomerId");
-        }
-        toggleBtns.forEach((btn) => {
-            const on = btn.dataset.searchType === mode;
-            btn.classList.toggle("is-on", on);
-            btn.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        updateCounter();
-    }
-
-    toggleBtns.forEach((btn) => {
-        btn.addEventListener("click", () => setMode(btn.dataset.searchType));
-    });
 
     /* -- Input sanitisation ---------------------------------------------- */
 
     if (numberInput) {
         numberInput.addEventListener("input", () => {
-            const max = modeMax(currentMode());
-            const clean = digitsOnly(numberInput.value).slice(0, max);
+            const clean = digitsOnly(numberInput.value).slice(0, MAX_DIGITS);
             if (clean !== numberInput.value) {
                 numberInput.value = clean;
             }
-            updateCounter();
         });
         numberInput.addEventListener("paste", (event) => {
             const text = (event.clipboardData || window.clipboardData || {}).getData?.("text") || "";
@@ -157,24 +71,11 @@
                 return;
             }
             event.preventDefault();
-            const max = modeMax(currentMode());
-            const clean = digitsOnly(text).slice(0, max);
+            const clean = digitsOnly(text).slice(0, MAX_DIGITS);
             const start = numberInput.selectionStart ?? numberInput.value.length;
             const end = numberInput.selectionEnd ?? numberInput.value.length;
-            const next = (digitsOnly(numberInput.value.slice(0, start)) + clean + digitsOnly(numberInput.value.slice(end))).slice(0, max);
+            const next = (digitsOnly(numberInput.value.slice(0, start)) + clean + digitsOnly(numberInput.value.slice(end))).slice(0, MAX_DIGITS);
             numberInput.value = next;
-            updateCounter();
-        });
-    }
-
-    if (trySampleBtn) {
-        trySampleBtn.addEventListener("click", () => {
-            setMode("ReferenceNo");
-            if (numberInput) {
-                numberInput.value = SAMPLE_NUMBER;
-                updateCounter();
-                numberInput.focus();
-            }
         });
     }
 
@@ -192,19 +93,17 @@
         const code = option && option.value ? option.value : "";
         const isPitc = !code || (option && option.dataset.pitc === "true");
 
-        /* Region is owned by syncDistrict() now: it rebuilds the
-           district list from the company's data-regions JSON, keeps the
-           current region when it is still valid for that company, and
-           otherwise falls back to Regions[0]. */
-        syncDistrict();
+        /* Region is owned by syncRegion() now: it keeps the current
+           region when it is still valid for that company, and otherwise
+           falls back to Regions[0], writing into the hidden #Region
+           input. The controller validates Region against
+           company.Regions and also defaults to Regions[0]. */
+        syncRegion();
         if (keNote) {
             keNote.hidden = isPitc;
         }
         if (pitcFields) {
             pitcFields.hidden = !isPitc && !!code;
-        }
-        if (districtField) {
-            districtField.hidden = !isPitc && !!code;
         }
         if (pitcMeta) {
             pitcMeta.hidden = !isPitc && !!code;
@@ -214,7 +113,6 @@
             const keLabel = form.dataset.labelKe || "Open K-Electric";
             submitLabel.textContent = !code || isPitc ? checkLabel : keLabel;
         }
-        syncChips();
         syncCustomSelect();
     }
 
@@ -250,9 +148,9 @@
     let customHideTimer = null;
 
     /* Shared dimmed backdrop for the mobile bottom sheets (created once,
-       reused by the company + district dropdowns and by the generic
-       themed selects in site.js, which looks the same element up by id).
-       Only shown at <=860px; desktop anchored panels never use it. */
+       reused by the company dropdown and by the generic themed selects
+       in site.js, which looks the same element up by id). Only shown
+       at <=860px; desktop anchored panels never use it. */
     function dropdownBackdrop() {
         let el = document.getElementById("dropdown-backdrop");
         if (!el) {
@@ -263,7 +161,6 @@
             document.body.appendChild(el);
             el.addEventListener("click", () => {
                 closeCustomSelect();
-                closeDistrictSelect();
             });
         }
         return el;
@@ -271,7 +168,7 @@
 
     function syncDropdownBackdrop() {
         const anyOpen =
-            customOpen || districtOpen ||
+            customOpen ||
             !!document.querySelector(".themed-select__panel.is-open");
         const mobile = window.matchMedia("(max-width: 860px)").matches;
         dropdownBackdrop().classList.toggle("is-open", anyOpen && mobile);
@@ -407,11 +304,7 @@
         });
     }
 
-    /* -- District dropdown (Regions, not districts) ---------------------- */
-
-    let districtOpen = false;
-    let districtActive = -1;
-    let districtHideTimer = null;
+    /* -- Region (derived, no visible field) ---------------------------- */
 
     /* The selected company's regions, from the hidden select option's
        data-regions JSON (falls back to the single data-region). */
@@ -432,221 +325,23 @@
         return option.dataset.region ? [option.dataset.region] : [];
     }
 
-    function setDistrictActive(index, { focus = false } = {}) {
-        if (districtOptions.length === 0) {
-            return;
-        }
-        districtActive = (index + districtOptions.length) % districtOptions.length;
-        districtOptions.forEach((li, i) => {
-            const on = i === districtActive;
-            li.classList.toggle("is-active", on);
-            li.tabIndex = on ? 0 : -1;
-            if (on && focus) {
-                li.focus();
-            }
-        });
-    }
-
-    function openDistrictSelect({ focusList = false } = {}) {
-        if (!districtWrap || !districtButton || !districtList || districtOpen || districtButton.disabled) {
-            return;
-        }
-        districtOpen = true;
-        clearTimeout(districtHideTimer);
-        districtList.hidden = false;
-        requestAnimationFrame(() => districtList.classList.add("is-open"));
-        districtButton.classList.add("is-open");
-        districtButton.setAttribute("aria-expanded", "true");
-        const selected = districtOptions.findIndex(
-            (li) => li.getAttribute("aria-selected") === "true"
-        );
-        setDistrictActive(selected >= 0 ? selected : 0, { focus: focusList });
-        syncDropdownBackdrop();
-    }
-
-    function closeDistrictSelect({ focusButton = false } = {}) {
-        if (!districtWrap || !districtButton || !districtList || !districtOpen) {
-            return;
-        }
-        districtOpen = false;
-        districtList.classList.remove("is-open");
-        districtButton.classList.remove("is-open");
-        districtButton.setAttribute("aria-expanded", "false");
-        districtOptions.forEach((li) => li.classList.remove("is-active"));
-        clearTimeout(districtHideTimer);
-        districtHideTimer = setTimeout(() => {
-            if (!districtOpen) {
-                districtList.hidden = true;
-            }
-        }, 200);
-        syncDropdownBackdrop();
-        if (focusButton) {
-            districtButton.focus();
-        }
-    }
-
-    function pickDistrictOption(li) {
-        if (!li || !regionInput) {
-            return;
-        }
-        regionInput.value = li.dataset.value;
-        districtOptions.forEach((item) => {
-            item.setAttribute("aria-selected", item === li ? "true" : "false");
-        });
-        if (districtValue) {
-            districtValue.textContent = li.dataset.value;
-        }
-        if (districtButton) {
-            districtButton.classList.remove("is-placeholder");
-        }
-        closeDistrictSelect({ focusButton: true });
-    }
-
-    /* Rebuilds the district list from the selected company's Regions,
-       keeps the current region when it is still valid for that company,
-       otherwise auto-selects Regions[0], and writes the choice into the
-       hidden #Region input (the controller validates Region against
-       company.Regions and defaults to Regions[0]). Called from
-       syncCompany(), so every company change flows through here. */
-    function syncDistrict() {
-        if (!districtList || !districtButton) {
-            return;
-        }
+    /* Keeps the current region when it is still valid for the selected
+       company, otherwise falls back to Regions[0], and writes the
+       choice into the hidden #Region input. Called from syncCompany(),
+       so every company change flows through here. A ?region= deep link
+       that is still valid for the chosen company survives. */
+    function syncRegion() {
         const regions = parseRegions(selectedOption());
-        districtList.innerHTML = "";
-        districtOptions = regions.map((region) => {
-            const li = document.createElement("li");
-            li.className = "district-select__option";
-            li.setAttribute("role", "option");
-            li.id = "district-opt-" + region.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-            li.dataset.value = region;
-            li.setAttribute("aria-selected", "false");
-            li.tabIndex = -1;
-            const label = document.createElement("span");
-            label.className = "district-select__label";
-            label.textContent = region;
-            li.appendChild(label);
-            const check = document.createElement("span");
-            check.className = "district-select__check";
-            check.setAttribute("aria-hidden", "true");
-            check.textContent = "✓";
-            li.appendChild(check);
-            li.addEventListener("click", () => pickDistrictOption(li));
-            li.addEventListener("mousemove", () => {
-                setDistrictActive(districtOptions.indexOf(li));
-            });
-            districtList.appendChild(li);
-            return li;
-        });
         const current = regionInput ? regionInput.value : "";
         const chosen = regions.includes(current) ? current : (regions[0] || "");
         if (regionInput) {
             regionInput.value = chosen;
         }
-        districtButton.disabled = regions.length === 0;
-        if (districtValue) {
-            districtValue.textContent = chosen || districtValue.textContent;
-        }
-        districtButton.classList.toggle("is-placeholder", !chosen);
-        districtOptions.forEach((li) => {
-            li.setAttribute("aria-selected", li.dataset.value === chosen ? "true" : "false");
-        });
     }
-
-    if (districtButton && districtList) {
-        districtButton.addEventListener("click", () => {
-            if (districtOpen) {
-                closeDistrictSelect();
-            } else {
-                openDistrictSelect();
-            }
-        });
-        districtButton.addEventListener("keydown", (event) => {
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                event.preventDefault();
-                openDistrictSelect({ focusList: true });
-                if (event.key === "ArrowUp") {
-                    setDistrictActive(districtOptions.length - 1, { focus: true });
-                }
-            } else if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                if (districtOpen) {
-                    closeDistrictSelect();
-                } else {
-                    openDistrictSelect();
-                }
-            } else if (event.key === "Escape" && districtOpen) {
-                event.preventDefault();
-                closeDistrictSelect();
-            }
-        });
-        districtList.addEventListener("keydown", (event) => {
-            if (event.key === "ArrowDown") {
-                event.preventDefault();
-                setDistrictActive(districtActive + 1, { focus: true });
-            } else if (event.key === "ArrowUp") {
-                event.preventDefault();
-                setDistrictActive(districtActive - 1, { focus: true });
-            } else if (event.key === "Home") {
-                event.preventDefault();
-                setDistrictActive(0, { focus: true });
-            } else if (event.key === "End") {
-                event.preventDefault();
-                setDistrictActive(districtOptions.length - 1, { focus: true });
-            } else if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                pickDistrictOption(districtOptions[districtActive]);
-            } else if (event.key === "Escape") {
-                event.preventDefault();
-                closeDistrictSelect({ focusButton: true });
-            } else if (event.key === "Tab") {
-                closeDistrictSelect();
-            }
-        });
-        document.addEventListener("click", (event) => {
-            if (districtOpen && districtWrap && !districtWrap.contains(event.target)) {
-                closeDistrictSelect();
-            }
-        });
-    }
-
-    /* Mobile chips mirror the hidden <select>: tapping a chip selects the
-       company and dispatches `change`, so syncCompany() stays the single
-       behavior owner (KE note, placeholders, maxlength, submit label). */
-    function syncChips() {
-        if (!companySelect || chips.length === 0) {
-            return;
-        }
-        const code = (companySelect.value || "").toLowerCase();
-        chips.forEach((chip) => {
-            const on = chip.dataset.disco.toLowerCase() === code;
-            chip.classList.toggle("on", on);
-            chip.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-    }
-
-    chips.forEach((chip) => {
-        chip.addEventListener("click", () => {
-            if (!companySelect) {
-                return;
-            }
-            const match = Array.from(companySelect.options).find(
-                (opt) => opt.value.toLowerCase() === chip.dataset.disco.toLowerCase()
-            );
-            if (!match) {
-                return;
-            }
-            companySelect.value = match.value;
-            companySelect.dispatchEvent(new Event("change", { bubbles: true }));
-        });
-    });
 
     /* Re-read the (possibly translated) dataset labels when the language
-       changes — i18n.js swaps form.dataset.* before dispatching. The
-       number label is re-applied too: i18n restores the captured English
-       label, which is the refno text even in Customer ID mode. */
+       changes — i18n.js swaps form.dataset.* before dispatching. */
     window.addEventListener("iwapda:lang-changed", syncCompany);
-    window.addEventListener("iwapda:lang-changed", syncNumberLabel);
 
     if (companySelect) {
         companySelect.addEventListener("change", syncCompany);
@@ -671,15 +366,18 @@
         }
     }
 
+    /* Ru is a hidden field now (spec 2026-12-08): read/write it
+       directly. The backend tries R automatically when U fails. */
     function ruValue() {
-        const checked = form.querySelector('input[name="Ru"]:checked');
-        return checked && checked.value === "R" ? "R" : "U";
+        const input = form.querySelector('input[name="Ru"]');
+        return input && input.value === "R" ? "R" : "U";
     }
 
     function setRu(value) {
-        form.querySelectorAll('input[name="Ru"]').forEach((radio) => {
-            radio.checked = radio.value === (value === "R" ? "R" : "");
-        });
+        const input = form.querySelector('input[name="Ru"]');
+        if (input) {
+            input.value = value === "R" ? "R" : "U";
+        }
     }
 
     function saveRecent() {
@@ -775,10 +473,8 @@
                         syncCompany();
                     }
                 }
-                setMode(entry.searchBy === "appno" ? "CustomerId" : "ReferenceNo", { truncate: false });
                 if (numberInput) {
-                    numberInput.value = digitsOnly(entry.number).slice(0, modeMax(currentMode()));
-                    updateCounter();
+                    numberInput.value = digitsOnly(entry.number).slice(0, MAX_DIGITS);
                 }
                 setRu(entry.ru || "U");
                 form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -845,15 +541,9 @@
         }
 
         const digits = digitCount(numberInput ? numberInput.value : "");
-        const mode = searchByInput ? searchByInput.value : "refno";
-        const needed = mode === "appno" ? 8 : 14;
-        if (digits < needed) {
+        if (digits < MAX_DIGITS) {
             event.preventDefault();
-            ensureAlert(
-                mode === "appno"
-                    ? form.dataset.msgShortid || "Enter a customer ID (at least 8 digits)."
-                    : form.dataset.msgShortref || "Enter the 14-digit reference number."
-            );
+            ensureAlert(form.dataset.msgShortref || "Enter the 14-digit reference number.");
             if (numberInput) {
                 numberInput.focus();
             }
@@ -977,10 +667,6 @@
     })();
 
     syncCompany();
-    setMode(currentMode(), { truncate: false });
-    if (saveCheckbox) {
-        saveCheckbox.checked = loadRecent().length > 0;
-    }
     renderRecent();
 })();
 

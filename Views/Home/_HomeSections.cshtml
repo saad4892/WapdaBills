@@ -4,6 +4,17 @@
     var toolCards = Content.ToolCards();
     var charges = Content.Charges();
     var toolHrefs = new[] { "/bill-calculator", "/peak-hours-guide", "/unit-rates-tariff" };
+    // Mobile list icons for the six charges (desktop shows the green code
+    // badge instead). Order matches Content.Charges(): FPA, NJ, ED, TV, GST, QTR.
+    var chargeIcons = new[]
+    {
+        "<svg viewBox='0 0 24 24' width='28' height='28' aria-hidden='true'><path fill='currentColor' d='M12 2.7c3.2 4.1 6.3 7 6.3 10.6a6.3 6.3 0 1 1-12.6 0C5.7 9.7 8.8 6.8 12 2.7z'/></svg>",
+        "<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><path d='M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0'/><path d='M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0'/><path d='M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0'/></svg>",
+        "<svg viewBox='0 0 24 24' width='28' height='28' aria-hidden='true'><path fill='currentColor' d='M12 2.5l7.5 3v5.2c0 5-3.4 8.4-7.5 9.8-4.1-1.4-7.5-4.8-7.5-9.8V5.5l7.5-3z'/></svg>",
+        "<svg viewBox='0 0 24 24' width='28' height='28' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='12' rx='2'/><path d='M9 21h6M12 17v4'/></svg>",
+        "<svg viewBox='0 0 24 24' width='28' height='28' aria-hidden='true'><text x='12' y='18' text-anchor='middle' font-size='17' font-weight='800' fill='currentColor'>%</text></svg>",
+        "<svg viewBox='0 0 24 24' width='28' height='28' aria-hidden='true'><path fill='currentColor' d='M4 20v-8h3.5v8H4zm6.2 0V5h3.5v15h-3.5zm6.3 0v-5h3.5v5h-3.5z'/></svg>",
+    };
 }
 
 <section class="how-band" aria-labelledby="how-check-title">
@@ -26,38 +37,29 @@
     </div>
 </section>
 
-<section class="service-band tools-band band--white" aria-labelledby="tools-title">
+<section class="service-band tools-band" aria-labelledby="tools-title">
     <div class="wrap">
         <div class="section-head">
-            <p class="eyebrow proto-eyebrow" data-i18n="sections.tools.eyebrow">@Content.Get("sections", "tools.eyebrow", "Tools & calculators")</p>
-            <h2 id="tools-title" data-i18n="sections.tools.heading">@Content.Get("sections", "tools.heading", "Understand the bill before you pay it")</h2>
+            <p class="tools-badge"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#159a12" /><path d="M12 10.5v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" /><circle cx="12" cy="7.5" r="1.3" fill="#fff" /></svg><span data-i18n="sections.tools.eyebrow">@Content.Get("sections", "tools.eyebrow", "Tools & calculators")</span></p>
+            <h2 id="tools-title"><span data-i18n="sections.tools.heading.before">@Content.Get("sections", "tools.heading.before", "Understand the")</span> <span class="grad" data-i18n="sections.tools.heading.highlight">@Content.Get("sections", "tools.heading.highlight", "bill")</span> <span data-i18n="sections.tools.heading.after">@Content.Get("sections", "tools.heading.after", "before you pay it")</span></h2>
             <p class="section-lead" data-i18n="sections.tools.lead">@Content.Get("sections", "tools.lead", "Estimate the amount, know when peak rates apply, and see the tariff slabs that decide your payable.")</p>
         </div>
-        <div class="tool-grid">
+        <div class="tools-grid">
             @for (var i = 0; i < toolCards.Count; i++)
             {
-                <a class="tool-card" href="@toolHrefs[i]">
-                    <span class="tool-icon" aria-hidden="true">
-                        @if (i == 0)
-                        {
-                            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h4V7H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>
-                        }
-                        else if (i == 1)
-                        {
-                            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z"/></svg>
-                        }
-                        else
-                        {
-                            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>
-                        }
+                var toolImg = i == 0 ? "tool-bill.png" : i == 1 ? "tool-clock.png" : "tool-chart.png";
+                <a class="tools-card" href="@toolHrefs[i]">
+                    <span class="tools-card__img"><img src="~/img/@toolImg" alt="" width="285" height="320" loading="lazy" /></span>
+                    <span class="tools-card__divider" aria-hidden="true"></span>
+                    <span class="tools-card__body">
+                        <h3>@toolCards[i].Title</h3>
+                        <span>@toolCards[i].Text</span>
+                        <span class="tools-card__cta">@toolCards[i].Cta</span>
                     </span>
-                    <strong>@toolCards[i].Title</strong>
-                    <span>@toolCards[i].Text</span>
-                    <span class="tool-cta">@toolCards[i].Cta</span>
                 </a>
             }
         </div>
-        <div class="actions" style="margin-top: 16px;">
+        <div class="actions">
             <a class="btn btn-ghost" href="/tools">@Content.Get("sections", "tools.all", "View all 10 tools →")</a>
         </div>
     </div>
@@ -67,8 +69,8 @@
     <div class="wrap">
         <div class="section-head section-head--split">
             <div>
-                <p class="eyebrow proto-eyebrow" data-i18n="sections.charges.eyebrow">@Content.Get("sections", "charges.eyebrow", "Know your bill")</p>
-                <h2 id="charges-title" data-i18n="sections.charges.heading">@Content.Get("sections", "charges.heading", "Understanding your electricity bill taxes & surcharges")</h2>
+                <p class="charges-badge"><span class="charges-badge__dot" aria-hidden="true"></span><span data-i18n="sections.charges.eyebrow">@Content.Get("sections", "charges.eyebrow", "Know your bill")</span></p>
+                <h2 id="charges-title" data-i18n="sections.charges.heading">@Content.Get("sections", "charges.heading", "Understand your bill: taxes and surcharges")</h2>
                 <p class="section-lead" data-i18n="sections.charges.lead">@Content.Get("sections", "charges.lead", "Pakistani utility bills often include more than energy charges. These common line items explain why the payable amount differs from a simple units × rate calculation.")</p>
             </div>
             <div class="actions">
@@ -76,15 +78,18 @@
             </div>
         </div>
         <div class="charges-list">
-            @foreach (var charge in charges)
+            @for (var i = 0; i < charges.Count; i++)
             {
-                <article class="charge-item">
-                    <span class="charge-icon" aria-hidden="true">@charge.Abbr</span>
-                    <div>
+                var charge = charges[i];
+                <a class="charge-item" href="/unit-rates-tariff">
+                    <span class="charge-code" aria-hidden="true">@charge.Abbr</span>
+                    <span class="charge-icon" aria-hidden="true">@Html.Raw(chargeIcons[i % chargeIcons.Length])</span>
+                    <div class="charge-body">
                         <h3>@charge.Title</h3>
                         <p>@charge.Text</p>
                     </div>
-                </article>
+                    <span class="charge-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15M13 6l6 6-6 6" /></svg></span>
+                </a>
             }
         </div>
     </div>

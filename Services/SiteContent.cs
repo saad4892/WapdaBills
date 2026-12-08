@@ -34,10 +34,10 @@ public static class SiteContent
     [
         new(
             "How can I check my electricity bill online without a reference number?",
-            "Use the Consumer ID / customer ID printed on the bill if the 14-digit reference number is missing. Select your DISCO, enter the customer ID, and tap Check Bill. If neither number is available, contact your DISCO helpline or subdivision office printed on a previous bill."),
+            "If the 14-digit reference number is missing, use the Consumer ID printed on the bill on the official PITC portal (bill.pitc.com.pk) — this site's checker needs the 14-digit reference number. If neither number is available, contact your DISCO helpline or subdivision office printed on a previous bill."),
         new(
             "What is the difference between Reference Number and Consumer ID?",
-            "The reference number is a 14-digit account key used across most WAPDA/PITC DISCOs. The consumer ID (customer ID) is a shorter account number, usually 8–10 digits, shown near the top of the bill. Both can open a duplicate bill on this site; enter whichever you have."),
+            "The reference number is a 14-digit account key used across most WAPDA/PITC DISCOs. The consumer ID (customer ID) is a shorter account number, usually 8–10 digits, shown near the top of the bill. This site's checker uses the 14-digit reference number; the consumer ID works on the official PITC portal."),
         new(
             "Can I pay my duplicate bill online via JazzCash or EasyPaisa?",
             "Yes. After you open the duplicate bill, pay the payable amount through JazzCash, EasyPaisa, bank apps, or your DISCO’s published payment channels using the same reference number. This website does not collect payments."),
