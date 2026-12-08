@@ -1089,7 +1089,11 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .trust-band__tower {
     position: absolute;
     top: 0;
-    width: 120px;
+    /* Narrowed to fit the ~96px side margins at a 1600px viewport
+       (Saad 2026-12-08): 70px wide keeps the drawn tower's
+       proportions (viewBox 140x260, meet-fit renders 70x130,
+       vertically centred in the 340px box as before). */
+    width: 70px;
     height: 340px;
     /* Faint watermark only (Saad 2026-12-08, 2nd rework): the old
        #79c47e at opacity .5 read as solid green and the 150px towers
@@ -1100,12 +1104,14 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     z-index: 0;
 }
 /* Towers live ONLY where they fit fully in the side margin, clear of
-   the content column: wrap is 1408px, tower is 120px + 12px gap, so
-   they need (100vw - 1408px) / 2 >= 132px, i.e. viewport >= 1689px.
-   Below that they are hidden instead of being sliced by the pill. */
-.trust-band__tower--left { left: calc((100vw - 1408px) / 2 - 132px); }
-.trust-band__tower--right { right: calc((100vw - 1408px) / 2 - 132px); }
-@media (max-width: 1688px) {
+   the content column: wrap is 1408px, tower is 70px + 8px gap, so
+   they need (100vw - 1408px) / 2 >= 78px, i.e. viewport >= 1564px.
+   Saad views the site at ~1600px and the reference shows the towers
+   there, so the threshold is ~1560px, not 1689px. Below that they
+   are hidden instead of being sliced by the pill. */
+.trust-band__tower--left { left: calc((100vw - 1408px) / 2 - 78px); }
+.trust-band__tower--right { right: calc((100vw - 1408px) / 2 - 78px); }
+@media (max-width: 1563px) {
     .trust-band__tower { display: none; }
 }
 .trust-band__inner { position: relative; z-index: 1; width: var(--wrap); margin-inline: auto; }
