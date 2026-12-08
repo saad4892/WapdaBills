@@ -1089,15 +1089,25 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .trust-band__tower {
     position: absolute;
     top: 0;
-    width: 150px;
-    height: 420px;
-    color: #79c47e;
-    opacity: .5;
+    width: 120px;
+    height: 340px;
+    /* Faint watermark only (Saad 2026-12-08, 2nd rework): the old
+       #79c47e at opacity .5 read as solid green and the 150px towers
+       collided with the pill/cards at desktop widths. */
+    color: #a9d6ab;
+    opacity: .18;
     pointer-events: none;
     z-index: 0;
 }
-.trust-band__tower--left { left: 32px; }
-.trust-band__tower--right { right: 32px; }
+/* Towers live ONLY where they fit fully in the side margin, clear of
+   the content column: wrap is 1408px, tower is 120px + 12px gap, so
+   they need (100vw - 1408px) / 2 >= 132px, i.e. viewport >= 1689px.
+   Below that they are hidden instead of being sliced by the pill. */
+.trust-band__tower--left { left: calc((100vw - 1408px) / 2 - 132px); }
+.trust-band__tower--right { right: calc((100vw - 1408px) / 2 - 132px); }
+@media (max-width: 1688px) {
+    .trust-band__tower { display: none; }
+}
 .trust-band__inner { position: relative; z-index: 1; width: var(--wrap); margin-inline: auto; }
 .trust-band__skyline {
     position: relative;
@@ -1135,19 +1145,28 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .trust-strip__icon {
     display: grid;
     place-items: center;
-    width: 68px;
-    height: 68px;
+    /* 2nd rework (Saad 2026-12-08): icons were small — the 36px SVG
+       in a 68px circle left the visible glyph at ~0.35 of the circle.
+       Circle 76px + SVG 50px with glyphs drawn to fill ~80% of their
+       viewBox puts the visible icon at ~0.55 of the circle, as in the
+       reference. Grid centering keeps every glyph dead-center. */
+    width: 76px;
+    height: 76px;
     margin: 0 auto 14px;
     border-radius: 50%;
     background: #e2f4e2;
     color: var(--primary);
 }
-.trust-strip__icon svg { width: 36px; height: 36px; }
+.trust-strip__icon svg { width: 50px; height: 50px; }
 /* The description rule below (.trust-strip__cell span) outranks the
    plain .trust-strip__icon selector and forced all four icons dark
    navy instead of green (Saad 2026-12-08) — this higher-specificity
-   rule restores the green icon colour. */
-.trust-strip__cell .trust-strip__icon { color: var(--primary); }
+   rule restores the green icon colour. It ALSO restores display:grid:
+   the same .trust-strip__cell span rule (0,1,1) was overriding the
+   icon's display:grid (0,1,0) with display:block, so place-items
+   never applied and every SVG sat at the TOP of its circle (~13px
+   high — Saad's "center main bhi nhn hain", 2nd rework 2026-12-08). */
+.trust-strip__cell .trust-strip__icon { color: var(--primary); display: grid; place-items: center; }
 .trust-strip__cell strong { display: block; font-size: 36px; letter-spacing: -0.02em; color: var(--blue-dark); line-height: 1.1; }
 .trust-strip__cell span { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.45; display: block; margin-top: 8px; overflow-wrap: break-word; }
 
