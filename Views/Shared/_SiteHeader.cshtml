@@ -38,7 +38,7 @@
             @foreach (var menu in SiteNav.PrimaryMenus)
             {
                 var panelId = "menu-" + menu.Id;
-                <div class="nav-item @(menu.Mega ? "nav-item--mega" : null)" data-nav-item>
+                <div class="nav-item @(menu.Mega ? "nav-item--mega" : null) @(menu.AnchorEnd ? "nav-item--end" : null)" data-nav-item>
                     <button type="button"
                             class="nav-trigger @(IsMenuActive(menu) ? "is-on" : null)"
                             id="trigger-@menu.Id"

@@ -7,7 +7,7 @@ public sealed record NavLink(
     string? CompanyCode = null,
     string? RegionKey = null);
 
-public sealed record NavGroup(string Id, string Label, IReadOnlyList<NavLink> Links, bool Mega = false);
+public sealed record NavGroup(string Id, string Label, IReadOnlyList<NavLink> Links, bool Mega = false, bool AnchorEnd = false);
 
 public sealed record FooterColumn(string Title, IReadOnlyList<NavLink> Links);
 
@@ -74,7 +74,7 @@ public static class SiteNav
     [
         new("discos", "DISCOs", DiscoLandings, Mega: true),
         new("regions", "By Region", RegionLandings),
-        new("tools", "Calculators & Utilities", ToolLinks, Mega: true),
+        new("tools", "Calculators & Utilities", ToolLinks, Mega: true, AnchorEnd: true),
         new("guides", "Guides & Support", GuideLinks)
     ];
 
