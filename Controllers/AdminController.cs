@@ -220,6 +220,7 @@ public class AdminController : Controller
     public async Task<IActionResult> EditGuide(int? id, BlogPost input, IFormFile? cover, bool removeImage)
     {
         input.Title = input.Title.Trim();
+        input.Heading = input.Heading?.Trim();
         input.Excerpt = input.Excerpt.Trim();
         input.Body = input.Body.Trim();
         input.MetaDescription = input.MetaDescription.Trim();
@@ -259,6 +260,7 @@ public class AdminController : Controller
         {
             post = await _db.BlogPosts.FindAsync(input.Id) ?? throw new InvalidOperationException();
             post.Title = input.Title;
+            post.Heading = input.Heading;
             post.Slug = input.Slug;
             post.Excerpt = input.Excerpt;
             post.Body = input.Body;

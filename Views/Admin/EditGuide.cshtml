@@ -14,13 +14,15 @@
             <input type="hidden" asp-for="ImagePath" />
             <label class="field-label" asp-for="Title"></label>
             <input class="number" asp-for="Title" />
+            <label class="field-label" asp-for="Heading">Page heading (H1 — leave blank to use the title)</label>
+            <input class="number" asp-for="Heading" />
             <label class="field-label" asp-for="Slug">Address</label>
             <input class="number" asp-for="Slug" placeholder="Filled from the title if left blank" />
             <label class="field-label" asp-for="Excerpt"></label>
             <textarea class="number text-area" asp-for="Excerpt" rows="3"></textarea>
             <label class="field-label" asp-for="Body"></label>
             <textarea class="number text-area" asp-for="Body" rows="14"></textarea>
-            <p class="hint">Separate paragraphs with a blank line. Start a line with ## for a heading, or - for a bullet.</p>
+            <p class="hint">Separate paragraphs with a blank line. Start a line with ## for a heading, - for a bullet, or 1. for a numbered step. Use [text](/page) for a link and **text** for bold.</p>
             <label class="field-label" asp-for="MetaDescription">Search description</label>
             <textarea class="number text-area" asp-for="MetaDescription" rows="3"></textarea>
             <label class="field-label" asp-for="MetaKeywords">Keywords</label>

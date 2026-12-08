@@ -1,0 +1,95 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Wattages come from Admin → Content ("tools.appliance", watts.&lt;key&gt;) with the
+   verified typical-wattage table as fallback; the user can edit every wattage.
+   Recommended sanctioned load = total connected load rounded up to the next whole kW. *@
+@using WapdaBill.Services
+@{
+    var rows = (List<LoadRow>?)ViewData["Rows"] ?? new();
+    var totalWatts = (decimal?)ViewData["TotalWatts"] ?? 0m;
+    var totalKw = (decimal?)ViewData["TotalKw"] ?? 0m;
+    var recommendedKw = (int?)ViewData["RecommendedKw"] ?? 0;
+    var submitted = (bool?)ViewData["Submitted"] == true;
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.load", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.load", "title", "Sanctioned load calculator")</h1>
+        <p>@Content.Get("tools.load", "lead", "Add up everything connected in your home — fans, ACs, fridge, pump, geyser — and see your total connected load in kW and the sanctioned load you should ask for.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/appliance-electricity-calculator">@Content.Get("tools.load", "appliance", "Appliance calculator")</a>
+            <a class="btn btn-ghost" href="/guides/new-electricity-connection-pakistan">@Content.Get("tools.load", "connection", "New connection guide")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="load-form-title">
+        <div class="story-head">
+            <h2 id="load-form-title">@Content.Get("tools.load", "form.heading", "Your appliances")</h2>
+            <p>@Content.Get("tools.load", "form.note", "Wattages are typical values — check the rating plate on your own appliance and change the number if it differs. Set quantity to 0 for appliances you do not have.")</p>
+        </div>
+        <form class="calc-form" method="get" action="/sanctioned-load-calculator">
+            <table class="tariff-table">
+                <thead>
+                    <tr><th>Appliance</th><th>Watts</th><th>Quantity</th><th>Load (W)</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr>
+                            <td>@row.Name</td>
+                            <td><input class="calc-form__input" name="watts_@row.Key" type="number" min="1" max="10000" step="1" inputmode="numeric" value="@row.Watts.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="Watts for @row.Name" /></td>
+                            <td><input class="calc-form__input" name="qty_@row.Key" type="number" min="0" max="50" step="1" inputmode="numeric" value="@row.Quantity" aria-label="Quantity of @row.Name" /></td>
+                            <td>@row.TotalWatts.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Calculate connected load</button>
+            </div>
+        </form>
+
+        @if (submitted && totalWatts > 0)
+        {
+            <div class="calc-result" role="status">
+                <dl class="calc-result__rows">
+                    <div><dt>Total connected load</dt><dd>@totalWatts.ToString("N0") W (@totalKw.ToString("N2") kW)</dd></div>
+                </dl>
+                <p class="calc-result__total">Recommended sanctioned load <strong>@recommendedKw kW</strong></p>
+                <p class="field-hint">@Content.Get("tools.load", "result.note", "Sanctioned load is given in whole kW, so the total is rounded up. This is the load your connection should cover if everything runs at once. In practice not everything runs together — but the sanctioned load must still cover the highest load you actually use at one time.")</p>
+            </div>
+        }
+        else if (submitted)
+        {
+            <p class="calc-error" role="alert">Set a quantity above 0 for at least one appliance.</p>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="load-help-title">
+        <div class="story-head">
+            <h2 id="load-help-title">@Content.Get("tools.load", "help.heading", "What sanctioned load means")</h2>
+        </div>
+        <p>@Content.Get("tools.load", "help.text", "Sanctioned load is the maximum load your connection is allowed to carry, printed on your bill in kW. It decides your fixed charge every month, and it decides who can approve your connection: up to 15 kW is approved by the SDO, larger loads go higher. It also caps your solar system — a solar system cannot be bigger than your sanctioned load. If your real load is higher than the sanctioned load, apply for a load extension at your DISCO office instead of running the extra load.")</p>
+        <ul class="link-rows">
+            <li><a href="/guides/new-electricity-connection-pakistan"><strong>New electricity connection</strong><span>Documents, demand notice and who approves which load.</span></a></li>
+            <li><a href="/solar-savings-calculator"><strong>Solar savings calculator</strong><span>Size a solar system within your sanctioned load.</span></a></li>
+            <li><a href="/appliance-electricity-calculator"><strong>Appliance electricity calculator</strong><span>Same appliances, monthly units and cost.</span></a></li>
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="load-faq-title">
+        <div class="story-head">
+            <h2 id="load-faq-title">@Content.Get("tools.load", "faq.heading", "Sanctioned load questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.load", "faq.1.q", "Where is my sanctioned load written?")</dt>
+                <dd>@Content.Get("tools.load", "faq.1.a", "On your electricity bill, in the connection details — usually printed as “sanctioned load” in kW. Most homes have 1 to 5 kW.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.load", "faq.2.q", "Do I need sanctioned load for every appliance I own, even ones I rarely use?")</dt>
+                <dd>@Content.Get("tools.load", "faq.2.a", "The sanctioned load must cover the highest load you actually run at one time. An appliance you never run together with the rest does not need to be counted at full value — but if in doubt, count it, because running above your sanctioned load can damage the meter and the wiring.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

@@ -15,7 +15,7 @@
                     {
                         <a class="story-card" href="/guides/@post.Slug">
                             <span class="pill pill--blue num">@post.PublishedAt.ToString("d MMM yyyy")</span>
-                            <strong>@post.Title</strong>
+                            <strong>@(string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading)</strong>
                             <span>@post.Excerpt</span>
                         </a>
                     }

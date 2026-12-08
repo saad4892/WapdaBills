@@ -1,0 +1,115 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Units and amounts are computed server-side from TariffRates (S.R.O. 279(I)/2026),
+   the same rates as the bill calculator. *@
+@{
+    var previous = (int?)ViewData["Previous"];
+    var current = (int?)ViewData["Current"];
+    var category = (string?)ViewData["Category"] ?? "unprotected";
+    var load = (decimal?)ViewData["Load"] ?? 1m;
+    var units = (int?)ViewData["Units"];
+    var estimate = (TariffRates.EstimateResult?)ViewData["Estimate"];
+    var error = (string?)ViewData["EstimateError"];
+    var zeroUnits = (bool?)ViewData["ZeroUnits"] == true;
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.meter", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.meter", "title", "Meter reading calculator")</h1>
+        <p>@Content.Get("tools.meter", "lead", "Read the two numbers off your electricity meter — the previous reading and the current reading — and work out how many units you used and roughly what the bill will be.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/">@Content.Get("tools.meter", "check", "Check electricity bill")</a>
+            <a class="btn btn-ghost" href="/bill-calculator">@Content.Get("tools.meter", "calculator", "Bill calculator")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="meter-form-title">
+        <div class="story-head">
+            <h2 id="meter-form-title">@Content.Get("tools.meter", "form.heading", "Your meter readings")</h2>
+        </div>
+        <form class="calc-form" method="get" action="/meter-reading-calculator">
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="previous">Previous reading</label>
+                    <input class="calc-form__input" id="previous" name="previous" type="number" min="0" step="1" inputmode="numeric" required value="@(previous?.ToString())" placeholder="e.g. 12345" />
+                    <span class="field-hint">The reading on your last bill, or the last reading you noted.</span>
+                </div>
+                <div>
+                    <label class="field-label" for="current">Current reading</label>
+                    <input class="calc-form__input" id="current" name="current" type="number" min="0" step="1" inputmode="numeric" required value="@(current?.ToString())" placeholder="e.g. 12645" />
+                    <span class="field-hint">The reading on your meter right now.</span>
+                </div>
+            </div>
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="category">Consumer category</label>
+                    <select class="calc-form__input" id="category" name="category">
+                        <option value="unprotected" selected="@(category == "unprotected")">Unprotected (most homes)</option>
+                        <option value="protected" selected="@(category == "protected")">Protected (200 units or less in each of the last 6 months)</option>
+                        <option value="lifeline" selected="@(category == "lifeline")">Lifeline (50 units or less)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="load">Sanctioned load (kW)</label>
+                    <input class="calc-form__input" id="load" name="load" type="number" min="1" max="100" step="1" inputmode="decimal" value="@load.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                    <span class="field-hint">On your bill as sanctioned load. Usually 1–5 kW for a home.</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Calculate units &amp; bill</button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <p class="calc-error" role="alert">@error</p>
+        }
+        else if (zeroUnits)
+        {
+            <div class="calc-result" role="status">
+                <p><strong>0 units used.</strong> The two readings are the same, so no electricity was used between them — there is no energy charge for this period.</p>
+            </div>
+        }
+        else if (estimate is not null && units is not null)
+        {
+            <div class="calc-result" role="status">
+                <p><strong>@units.Value units</strong> used (@previous → @current).</p>
+                <dl class="calc-result__rows">
+                    <div><dt>Slab</dt><dd>@estimate.SlabLabel at Rs @estimate.Rate.ToString("0.00") per unit</dd></div>
+                    <div><dt>Energy charges</dt><dd>Rs @estimate.EnergyCharge.ToString("N0")</dd></div>
+                    <div><dt>Fixed charges</dt><dd>Rs @estimate.FixedCharge.ToString("N0")</dd></div>
+                </dl>
+                <p class="calc-result__total">Estimated base total <strong>Rs @estimate.Total.ToString("N0")</strong></p>
+                <p class="field-hint">@Content.Get("tools.meter", "result.note", "This is an estimate from the tariff slabs (S.R.O. 279(I)/2026). Your actual bill also depends on the month's fuel price adjustment and quarterly adjustment, and on whether the reading was actual or estimated.")</p>
+            </div>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="meter-help-title">
+        <div class="story-head">
+            <h2 id="meter-help-title">@Content.Get("tools.meter", "help.heading", "Actual reading or estimated reading?")</h2>
+        </div>
+        <p>@Content.Get("tools.meter", "help.text", "If the meter reader could not reach your meter, your bill may show an estimated reading instead of the real one. Compare the reading printed on your bill with the number on your meter: if the bill reading is higher than the meter, you have been billed for units you did not use — raise a correction with your DISCO or through the PITC complaint portal.")</p>
+        <ul class="link-rows">
+            <li><a href="/guides/overbilling-and-bill-correction"><strong>Overbilling? Correct your electricity bill</strong><span>Meter reading errors, estimated bills and slab errors — and how to raise a correction.</span></a></li>
+            <li><a href="/guides/how-to-read-your-electricity-bill"><strong>How to read your electricity bill</strong><span>Where the meter reading sits on the bill, line by line.</span></a></li>
+            <li><a href="/unit-rates-tariff"><strong>Unit rates / tariff</strong><span>The slab rates used for this estimate.</span></a></li>
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="meter-faq-title">
+        <div class="story-head">
+            <h2 id="meter-faq-title">@Content.Get("tools.meter", "faq.heading", "Meter reading questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.meter", "faq.1.q", "Where do I find the previous reading?")</dt>
+                <dd>@Content.Get("tools.meter", "faq.1.a", "On your last bill, in the meter reading section — the current reading of the previous month becomes the previous reading of this month.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.meter", "faq.2.q", "What if my meter shows a lower number than last month?")</dt>
+                <dd>@Content.Get("tools.meter", "faq.2.a", "A meter reading never goes down on its own. Either the numbers were read wrong, or the meter was replaced. Ask your DISCO office and do not pay a bill based on a wrong reading.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

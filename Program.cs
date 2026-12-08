@@ -42,6 +42,33 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.EnsureCreatedAsync();
+    // BlogPosts gained a Heading (H1 override) column after the table was
+    // created. EnsureCreated only builds missing tables, so add the column
+    // to existing databases here. Fresh databases get it from the model.
+    var connection = db.Database.GetDbConnection();
+    var openedHere = connection.State == System.Data.ConnectionState.Closed;
+    if (openedHere)
+    {
+        await connection.OpenAsync();
+    }
+    try
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('BlogPosts') WHERE name = 'Heading'";
+        var hasHeading = Convert.ToInt64(await command.ExecuteScalarAsync()) > 0;
+        if (!hasHeading)
+        {
+            command.CommandText = "ALTER TABLE \"BlogPosts\" ADD COLUMN \"Heading\" TEXT";
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+    finally
+    {
+        if (openedHere)
+        {
+            await connection.CloseAsync();
+        }
+    }
     await db.Database.ExecuteSqlRawAsync("""
         CREATE TABLE IF NOT EXISTS "ContactMessages" (
             "Id" INTEGER NOT NULL CONSTRAINT "PK_ContactMessages" PRIMARY KEY AUTOINCREMENT,

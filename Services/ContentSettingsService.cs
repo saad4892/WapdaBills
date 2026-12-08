@@ -39,6 +39,26 @@ public class ContentSettingsService
         return fallback;
     }
 
+    /// <summary>
+    /// One editable number (invariant culture, so "8.13" parses the same on
+    /// any server). Returns <paramref name="fallback"/> when the stored value
+    /// is missing, blank, or not a number.
+    /// </summary>
+    public decimal GetDecimal(string group, string key, decimal fallback)
+    {
+        var raw = Get(group, key, string.Empty);
+        return decimal.TryParse(raw, System.Globalization.NumberStyles.Number,
+            System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : fallback;
+    }
+
+    /// <summary>Like <see cref="GetDecimal"/> but for whole numbers.</summary>
+    public int GetInt(string group, string key, int fallback)
+    {
+        var raw = Get(group, key, string.Empty);
+        return int.TryParse(raw, System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : fallback;
+    }
+
     /// <summary>All stored values for one group (admin form), keyed by key.</summary>
     public IReadOnlyDictionary<string, string> GetGroup(string group)
     {
@@ -232,7 +252,11 @@ public class ContentSettingsService
         }
 
         var slug = link.Href.Trim('/').ToLowerInvariant();
-        if (slug is "bill-calculator" or "peak-hours-guide" or "unit-rates-tariff")
+        if (slug is "bill-calculator" or "peak-hours-guide" or "unit-rates-tariff"
+            or "appliance-electricity-calculator" or "solar-savings-calculator"
+            or "late-payment-surcharge-calculator" or "meter-reading-calculator"
+            or "find-your-disco" or "sanctioned-load-calculator"
+            or "reference-number-validator" or "bill-comparison")
         {
             return $"nav.tool.{slug}.{field}";
         }

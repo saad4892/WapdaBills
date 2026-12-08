@@ -1,0 +1,116 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   City data comes from DiscoCatalog coverage — the same table behind the
+   which-DISCO guide and region pages. A city can be covered by more than one
+   company (for example where service areas overlap); all matches are shown. *@
+@{
+    var cities = (Dictionary<string, List<WapdaBill.Services.DiscoCompany>>?)ViewData["Cities"] ?? new();
+    var city = (string?)ViewData["City"] ?? string.Empty;
+    var matches = (List<WapdaBill.Services.DiscoCompany>?)ViewData["Matches"];
+    var suggestions = (List<string>?)ViewData["Suggestions"];
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.finder", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.finder", "title", "Find your DISCO by city")</h1>
+        <p>@Content.Get("tools.finder", "lead", "Pakistan has 13 electricity distribution companies, and each one covers specific cities and districts. Pick your city and see which company supplies your electricity — then open the right bill page.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/">@Content.Get("tools.finder", "check", "Check electricity bill")</a>
+            <a class="btn btn-ghost" href="/guides/which-disco-covers-your-city">@Content.Get("tools.finder", "guide", "Which DISCO covers my city?")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="finder-form-title">
+        <div class="story-head">
+            <h2 id="finder-form-title">@Content.Get("tools.finder", "form.heading", "Your city")</h2>
+        </div>
+        <form class="calc-form" method="get" action="/find-your-disco">
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="city">City or district</label>
+                    <select class="calc-form__input" id="city" name="city" required>
+                        <option value="">Choose your city…</option>
+                        @foreach (var group in cities.GroupBy(kvp => kvp.Value.First().ShortName, StringComparer.OrdinalIgnoreCase))
+                        {
+                            <optgroup label="@group.Key">
+                                @foreach (var kvp in group)
+                                {
+                                    <option value="@kvp.Key" selected="@(string.Equals(city, kvp.Key, StringComparison.OrdinalIgnoreCase))">@kvp.Key</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <span class="field-hint">If your city is not listed, use the nearest big city — or check the company name printed on your bill.</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Find my DISCO</button>
+            </div>
+        </form>
+
+        @if (matches is not null)
+        {
+            <div class="calc-result" role="status">
+                @if (matches.Count == 1)
+                {
+                    <p><strong>@city</strong> is covered by <strong>@matches[0].ShortName</strong> (@matches[0].Code.ToUpperInvariant()).</p>
+                }
+                else
+                {
+                    <p><strong>@city</strong> is listed under more than one company. Check the company name printed on your bill to pick the right one:</p>
+                }
+                <ul class="link-rows">
+                    @foreach (var company in matches)
+                    {
+                        var landing = SiteNav.DiscoLandings.FirstOrDefault(l => string.Equals(l.CompanyCode, company.Code, StringComparison.OrdinalIgnoreCase))?.Href ?? "/" + company.Code.ToLowerInvariant() + "-bill";
+                        <li><a href="@landing"><strong>@company.ShortName (@company.Code.ToUpperInvariant())</strong><span>@company.Coverage</span></a></li>
+                    }
+                </ul>
+                @if (matches.Count > 1)
+                {
+                    <p class="field-hint">@Content.Get("tools.finder", "result.multiple", "Service areas can overlap at district boundaries. The company name printed on your bill is the final answer.")</p>
+                }
+            </div>
+        }
+        else if (suggestions is not null)
+        {
+            <div class="calc-result" role="status">
+                <p>No exact match for “@city”. Did you mean:</p>
+                <ul>
+                    @foreach (var name in suggestions)
+                    {
+                        <li><a href="/find-your-disco?city=@Uri.EscapeDataString(name)">@name</a></li>
+                    }
+                </ul>
+            </div>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="finder-help-title">
+        <div class="story-head">
+            <h2 id="finder-help-title">@Content.Get("tools.finder", "help.heading", "Why the company matters")</h2>
+        </div>
+        <p>@Content.Get("tools.finder", "help.text", "Your bill lives with one company only. A reference number from LESCO will not open under MEPCO, and the same number can exist in two companies. That is why the checker asks for the company first — pick the wrong one and the bill simply will not be found.")</p>
+        <ul class="link-rows">
+            <li><a href="/guides/which-disco-covers-your-city"><strong>Which DISCO covers my city?</strong><span>The full city-by-city table for all 13 companies.</span></a></li>
+            <li><a href="/reference-number-validator"><strong>Reference number validator</strong><span>Check your 14-digit reference format before you search.</span></a></li>
+            <li><a href="/guides/check-bill-without-reference-number"><strong>Check bill without a reference number</strong><span>Use your customer ID on the PITC portal.</span></a></li>
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="finder-faq-title">
+        <div class="story-head">
+            <h2 id="finder-faq-title">@Content.Get("tools.finder", "faq.heading", "DISCO finder questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.finder", "faq.1.q", "My city shows two companies. Which one is mine?")</dt>
+                <dd>@Content.Get("tools.finder", "faq.1.a", "Look at the company name printed on your bill — that is the one. District boundaries sometimes overlap in the published coverage lists, so the bill is the final answer.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.finder", "faq.2.q", "I live in Karachi. Which company is it?")</dt>
+                <dd>@Content.Get("tools.finder", "faq.2.a", "Karachi is supplied by K-Electric. Its bills use a 13-digit account number, not the 14-digit reference number the other companies use.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

@@ -6,6 +6,9 @@ public class BlogPost
 
     public string Title { get; set; } = "";
 
+    /// <summary>On-page H1. When empty the Title is used (existing guides).</summary>
+    public string? Heading { get; set; }
+
     public string Slug { get; set; } = "";
 
     public string Excerpt { get; set; } = "";

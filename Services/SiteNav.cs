@@ -43,7 +43,15 @@ public static class SiteNav
     [
         new("Electricity Bill Estimator", "/bill-calculator", "Estimate units and payable amount"),
         new("Peak Hours Timing Chart", "/peak-hours-guide", "Peak and off-peak timing guide"),
-        new("Per Unit Electricity Tariff", "/unit-rates-tariff", "Tariff slabs and unit rates")
+        new("Per Unit Electricity Tariff", "/unit-rates-tariff", "Tariff slabs and unit rates"),
+        new("Appliance Electricity Calculator", "/appliance-electricity-calculator", "What each appliance costs to run every month"),
+        new("Solar Savings Calculator", "/solar-savings-calculator", "Size a solar system and estimate your savings"),
+        new("Late Payment Surcharge Calculator", "/late-payment-surcharge-calculator", "Work out the surcharge on a late bill"),
+        new("Meter Reading Calculator", "/meter-reading-calculator", "Units and estimate from two meter readings"),
+        new("Find Your DISCO", "/find-your-disco", "Which electricity company covers your city"),
+        new("Sanctioned Load Calculator", "/sanctioned-load-calculator", "Total connected load and recommended sanctioned load"),
+        new("Reference Number Validator", "/reference-number-validator", "Check your 14-digit reference number format"),
+        new("Bill Comparison", "/bill-comparison", "Compare two bills side by side")
     ];
 
     public static readonly IReadOnlyList<NavLink> GuideLinks =
@@ -89,7 +97,8 @@ public static class SiteNav
             new("Per Unit Electricity Tariff", "/unit-rates-tariff"),
             new("Online Bill Payment Guide", "/online-bill-payment"),
             new("Find Reference Number Guide", "/how-to-check-bill"),
-            new("All DISCOs Helpline Numbers", "/complaint-helpline")
+            new("All DISCOs Helpline Numbers", "/complaint-helpline"),
+            new("All Calculators & Tools", "/tools")
         ]),
         new("Regional Utility Portals",
         [
@@ -108,6 +117,7 @@ public static class SiteNav
         // NOTE: /find-number 301-redirects to /how-to-check-bill (same
         // content), and /careers/* is noindexed — neither belongs here.
         yield return "/resources";
+        yield return "/tools";
         yield return "/guides";
         yield return "/faqs";
         yield return "/offices";

@@ -6,7 +6,7 @@
         <a class="back" href="/guides">&larr; @Content.Get("guides", "guides.detail.back", "All guides")</a>
     </div>
     <p class="eyebrow">@Content.Get("guides", "guides.detail.eyebrow", "Guide")</p>
-    <h1>@Model.Title</h1>
+    <h1>@(string.IsNullOrWhiteSpace(Model.Heading) ? Model.Title : Model.Heading)</h1>
     <div class="article-meta-row">
         <span class="pill pill--blue num">@Model.PublishedAt.ToString("d MMMM yyyy")</span>
     </div>

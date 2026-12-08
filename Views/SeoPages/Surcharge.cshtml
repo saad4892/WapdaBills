@@ -1,0 +1,104 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Rule (verified): NEPRA tariff terms, decision 11 July 2024 (TRF-100), and
+   K-Electric FAQ citing S.R.O. 1035 (from 1 Oct 2024) — no surcharge on or
+   before the due date; 5% within 3 days after; 10% from day 4; worked out on
+   the billed electricity charges excluding taxes, duties and fuel adjustment.
+   Rates are Admin-editable ("tools.surcharge"). *@
+@{
+    var amount = (decimal?)ViewData["Amount"];
+    var days = (int?)ViewData["Days"];
+    var rate = (decimal?)ViewData["Rate"];
+    var surcharge = (decimal?)ViewData["Surcharge"];
+    var total = (decimal?)ViewData["Total"];
+    var graceDays = (int?)ViewData["GraceDays"] ?? 3;
+    var error = (string?)ViewData["SurchargeError"];
+    var computed = rate is not null && surcharge is not null && total is not null;
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.surcharge", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.surcharge", "title", "Late payment surcharge calculator")</h1>
+        <p>@Content.Get("tools.surcharge", "lead", "Paying your electricity bill late adds a surcharge: 5% if you pay within 3 days after the due date, 10% from day 4. Work out exactly how much extra you will pay.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/">@Content.Get("tools.surcharge", "check", "Check electricity bill")</a>
+            <a class="btn btn-ghost" href="/guides/overbilling-and-bill-correction">@Content.Get("tools.surcharge", "overbilling", "Overbilling guide")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="surcharge-form-title">
+        <div class="story-head">
+            <h2 id="surcharge-form-title">@Content.Get("tools.surcharge", "form.heading", "Your bill and how late it is")</h2>
+        </div>
+        <form class="calc-form" method="get" action="/late-payment-surcharge-calculator">
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="amount">Bill amount (Rs)</label>
+                    <input class="calc-form__input" id="amount" name="amount" type="number" min="1" step="0.01" inputmode="decimal" required value="@(amount?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 12554" />
+                    <span class="field-hint">The amount payable within the due date, printed on your bill.</span>
+                </div>
+                <div>
+                    <label class="field-label" for="days">Days after the due date</label>
+                    <input class="calc-form__input" id="days" name="days" type="number" min="0" max="365" step="1" inputmode="numeric" required value="@(days?.ToString())" placeholder="e.g. 5" />
+                    <span class="field-hint">0 if you pay on the due date. Count from the day after the due date.</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Calculate surcharge</button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <p class="calc-error" role="alert">@error</p>
+        }
+        else if (computed)
+        {
+            <div class="calc-result" role="status">
+                @if (rate!.Value == 0m)
+                {
+                    <p><strong>No surcharge.</strong> Paying on or before the due date adds nothing extra.</p>
+                }
+                else
+                {
+                    <dl class="calc-result__rows">
+                        <div><dt>Bill amount</dt><dd>Rs @amount!.Value.ToString("N2")</dd></div>
+                        <div><dt>Days late</dt><dd>@days!.Value @(days.Value == 1 ? "day" : "days") — @(days.Value <= graceDays ? $"within {graceDays} days" : "more than 3 days") after the due date</dd></div>
+                        <div><dt>Surcharge rate</dt><dd>@rate.Value.ToString("N0")%</dd></div>
+                        <div><dt>Late payment surcharge</dt><dd>Rs @surcharge!.Value.ToString("N2")</dd></div>
+                    </dl>
+                    <p class="calc-result__total">Total to pay <strong>Rs @total!.Value.ToString("N2")</strong></p>
+                }
+                <p class="field-hint">@Content.Get("tools.surcharge", "result.note", "The official surcharge is worked out on the billed electricity charges only — without taxes, duties and fuel adjustment — so the real surcharge on your bill is usually a little lower than this figure. Your bill prints both payable amounts (within the due date, and after it); the difference between them is the exact surcharge.")</p>
+            </div>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="surcharge-help-title">
+        <div class="story-head">
+            <h2 id="surcharge-help-title">@Content.Get("tools.surcharge", "help.heading", "How the surcharge works")</h2>
+        </div>
+        <p>@Content.Get("tools.surcharge", "help.text", "The surcharge is a single charge, not a daily one: 5% if you pay in full within 3 days after the due date, and 10% from day 4 onwards. It does not keep growing day by day after that. It is charged on the electricity charges — the cost of the units, fixed charge and adjustments — without GST, income tax, duties and fuel adjustment. The new structure applies from 1 October 2024 (S.R.O. 1035); before that, a flat 10% applied. If the due date is extended, no surcharge applies for the extended period.")</p>
+        <ul class="link-rows">
+            <li><a href="/guides/electricity-bill-installment-plan"><strong>Electricity bill installment plan</strong><span>Pay a large bill in installments instead of paying late.</span></a></li>
+            <li><a href="/guides/how-to-read-your-electricity-bill"><strong>How to read your electricity bill</strong><span>Where the two payable amounts are printed.</span></a></li>
+            <li><a href="/bill-calculator"><strong>Bill calculator</strong><span>Estimate your bill from units.</span></a></li>
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="surcharge-faq-title">
+        <div class="story-head">
+            <h2 id="surcharge-faq-title">@Content.Get("tools.surcharge", "faq.heading", "Surcharge questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.surcharge", "faq.1.q", "Is the surcharge charged every day I am late?")</dt>
+                <dd>@Content.Get("tools.surcharge", "faq.1.a", "No. It is a one-time charge: 5% for the first 3 days after the due date, then 10%. Paying 10 days late costs the same surcharge as paying 4 days late — but the bill can still be disconnected if it stays unpaid.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.surcharge", "faq.2.q", "Why is the surcharge on my bill lower than this calculator says?")</dt>
+                <dd>@Content.Get("tools.surcharge", "faq.2.a", "Because the official surcharge is worked out on the electricity charges only, without taxes, duties and fuel adjustment. This calculator uses the full bill amount you enter, so it is slightly high. The amount printed on your bill is the one to pay.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

@@ -1,0 +1,130 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Wattages come from Admin → Content ("tools.appliance", watts.&lt;key&gt;) with the
+   verified typical-wattage table as fallback; the user can edit every wattage.
+   Costs use TariffRates (S.R.O. 279(I)/2026), the same rates as the bill calculator. *@
+@using WapdaBill.Services
+@{
+    var rows = (List<ApplianceRow>?)ViewData["Rows"] ?? new();
+    var category = (string?)ViewData["Category"] ?? "unprotected";
+    var load = (decimal?)ViewData["Load"] ?? 1m;
+    var totalUnits = (decimal?)ViewData["TotalUnits"] ?? 0m;
+    var estimate = (TariffRates.EstimateResult?)ViewData["Estimate"];
+    var error = (string?)ViewData["EstimateError"];
+    var submitted = (bool?)ViewData["Submitted"] == true;
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.appliance", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.appliance", "title", "Appliance electricity calculator")</h1>
+        <p>@Content.Get("tools.appliance", "lead", "Pick the appliances you use, set how many hours a day each one runs, and see how many units they use in a month — and what that costs on your bill.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/bill-calculator">@Content.Get("tools.appliance", "calculator", "Bill calculator")</a>
+            <a class="btn btn-ghost" href="/sanctioned-load-calculator">@Content.Get("tools.appliance", "load", "Sanctioned load calculator")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="appliance-form-title">
+        <div class="story-head">
+            <h2 id="appliance-form-title">@Content.Get("tools.appliance", "form.heading", "Your appliances")</h2>
+            <p>@Content.Get("tools.appliance", "form.note", "Wattages are typical values — check the rating plate on your own appliance and change the number if it differs. Set quantity to 0 for appliances you do not have.")</p>
+        </div>
+        <form class="calc-form" method="get" action="/appliance-electricity-calculator">
+            <table class="tariff-table">
+                <thead>
+                    <tr><th>Appliance</th><th>Watts</th><th>Hours / day</th><th>Quantity</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr>
+                            <td>@row.Name</td>
+                            <td><input class="calc-form__input" name="watts_@row.Key" type="number" min="1" max="10000" step="1" inputmode="numeric" value="@row.Watts.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="Watts for @row.Name" /></td>
+                            <td><input class="calc-form__input" name="hours_@row.Key" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="@row.Hours.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="Hours per day for @row.Name" /></td>
+                            <td><input class="calc-form__input" name="qty_@row.Key" type="number" min="0" max="50" step="1" inputmode="numeric" value="@row.Quantity" aria-label="Quantity of @row.Name" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="category">Consumer category</label>
+                    <select class="calc-form__input" id="category" name="category">
+                        <option value="unprotected" selected="@(category == "unprotected")">Unprotected (most homes)</option>
+                        <option value="protected" selected="@(category == "protected")">Protected (200 units or less in each of the last 6 months)</option>
+                        <option value="lifeline" selected="@(category == "lifeline")">Lifeline (50 units or less)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="load">Sanctioned load (kW)</label>
+                    <input class="calc-form__input" id="load" name="load" type="number" min="1" max="100" step="1" inputmode="decimal" value="@load.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                    <span class="field-hint">On your bill as sanctioned load. Usually 1–5 kW for a home.</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Calculate units &amp; cost</button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <p class="calc-error" role="alert">@error</p>
+        }
+        else if (submitted && totalUnits > 0 && estimate is not null)
+        {
+            <div class="calc-result" role="status">
+                <p><strong>@totalUnits.ToString("N1") units a month</strong> from your appliances.</p>
+                <table class="tariff-table">
+                    <thead>
+                        <tr><th>Appliance</th><th>Units / month</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in rows.Where(r => r.Quantity > 0 && r.MonthlyUnits > 0))
+                        {
+                            <tr><td>@row.Name × @row.Quantity (@row.Watts.ToString("N0") W, @row.Hours.ToString("N1") h/day)</td><td>@row.MonthlyUnits.ToString("N1")</td></tr>
+                        }
+                    </tbody>
+                </table>
+                <dl class="calc-result__rows">
+                    <div><dt>Slab</dt><dd>@estimate.SlabLabel at Rs @estimate.Rate.ToString("0.00") per unit</dd></div>
+                    <div><dt>Energy charges</dt><dd>Rs @estimate.EnergyCharge.ToString("N0")</dd></div>
+                    <div><dt>Fixed charges</dt><dd>Rs @estimate.FixedCharge.ToString("N0")</dd></div>
+                </dl>
+                <p class="calc-result__total">Estimated base total <strong>Rs @estimate.Total.ToString("N0")</strong></p>
+                <p class="field-hint">@Content.Get("tools.appliance", "result.note", "This is an estimate from the tariff slabs (S.R.O. 279(I)/2026). Your actual bill also depends on the month's fuel price adjustment and quarterly adjustment. For fridges and air conditioners the watts are the power while the compressor runs, and the hours are the hours it actually runs — not the hours it is switched on.")</p>
+            </div>
+        }
+        else if (submitted)
+        {
+            <p class="calc-error" role="alert">Set a quantity above 0 for at least one appliance.</p>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="appliance-help-title">
+        <div class="story-head">
+            <h2 id="appliance-help-title">@Content.Get("tools.appliance", "help.heading", "How the numbers work")</h2>
+        </div>
+        <p>@Content.Get("tools.appliance", "help.text", "Monthly units for one appliance are watts × hours a day × 30 days ÷ 1,000. A ceiling fan at 80 watts for 12 hours a day uses about 29 units a month; a 1.5-ton inverter AC at 1,200 watts for 8 hours uses about 288 units. The cost then follows the same slab rates as the bill calculator — so the more units you add, the higher the rate on every unit for unprotected consumers.")</p>
+        <ul class="link-rows">
+            <li><a href="/bill-calculator"><strong>Bill calculator</strong><span>Estimate your bill from units.</span></a></li>
+            <li><a href="/sanctioned-load-calculator"><strong>Sanctioned load calculator</strong><span>Same appliances, total connected load in kW.</span></a></li>
+            <li><a href="/unit-rates-tariff"><strong>Unit rates / tariff</strong><span>The slab rates used for this estimate.</span></a></li>
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="appliance-faq-title">
+        <div class="story-head">
+            <h2 id="appliance-faq-title">@Content.Get("tools.appliance", "faq.heading", "Appliance calculator questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.appliance", "faq.1.q", "Why does my fridge not use 150 watts all day?")</dt>
+                <dd>@Content.Get("tools.appliance", "faq.1.a", "150 watts is the power while the compressor runs. The compressor switches on and off, so a fridge runs about 8 to 12 effective hours out of 24 — that is why the default is 10 hours a day, about 45 units a month.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.appliance", "faq.2.q", "My AC is 1.5 ton but the watts on its plate are different. Which number do I use?")</dt>
+                <dd>@Content.Get("tools.appliance", "faq.2.a", "Use the number on your own appliance's rating plate — it is always better than a typical value. Inverter ACs also use less once the room is cool, so their average watts are lower than the plate figure.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

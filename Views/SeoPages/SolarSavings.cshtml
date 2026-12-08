@@ -1,0 +1,155 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Assumptions are Admin-editable ("tools.solar") and printed on the page:
+   generation per kW per day, export rate (NAEPP), system cost per kW.
+   Bills with/without solar use TariffRates (S.R.O. 279(I)/2026). Net billing
+   under NEPRA (Prosumer) Regulations 2026 (S.R.O. 251(I)/2026): imports at
+   the normal tariff, exports credited at NAEPP. *@
+@{
+    var units = (int?)ViewData["Units"];
+    var category = (string?)ViewData["Category"] ?? "unprotected";
+    var load = (decimal?)ViewData["Load"] ?? 1m;
+    var selfUse = (decimal?)ViewData["SelfUse"] ?? 60m;
+    var size = (decimal?)ViewData["Size"];
+    var cost = (decimal?)ViewData["Cost"];
+    var sanctionedLoad = (decimal?)ViewData["SanctionedLoad"];
+    var genPerKwDay = (decimal?)ViewData["GenPerKwDay"] ?? 4.0m;
+    var exportRate = (decimal?)ViewData["ExportRate"] ?? 8.13m;
+    var defaultCostPerKw = (decimal?)ViewData["DefaultCostPerKw"] ?? 130000m;
+    var exportRateLabel = (string?)ViewData["ExportRateLabel"] ?? string.Empty;
+    var recommended = (decimal?)ViewData["RecommendedSize"];
+    var systemSize = (decimal?)ViewData["SystemSize"];
+    var generation = (decimal?)ViewData["Generation"];
+    var selfConsumed = (decimal?)ViewData["SelfConsumed"];
+    var exported = (decimal?)ViewData["Exported"];
+    var imports = (decimal?)ViewData["Imports"];
+    var billWithout = (TariffRates.EstimateResult?)ViewData["BillWithout"];
+    var billWith = (TariffRates.EstimateResult?)ViewData["BillWith"];
+    var exportCredit = (decimal?)ViewData["ExportCredit"];
+    var monthlySaving = (decimal?)ViewData["MonthlySaving"];
+    var systemCost = (decimal?)ViewData["SystemCost"];
+    var costPerKw = (decimal?)ViewData["CostPerKw"];
+    var paybackYears = (decimal?)ViewData["PaybackYears"];
+    var sizeCapped = (bool?)ViewData["SizeCapped"] == true;
+    var computed = units is not null && units > 0 && recommended is not null;
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.solar", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.solar", "title", "Solar savings calculator")</h1>
+        <p>@Content.Get("tools.solar", "lead", "Enter your monthly units and see what size solar system you need, how much it generates, what you save every month under net billing, and how fast it pays for itself.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/guides/solar-net-metering-pakistan">@Content.Get("tools.solar", "guide", "Solar net metering guide")</a>
+            <a class="btn btn-ghost" href="/sanctioned-load-calculator">@Content.Get("tools.solar", "load", "Sanctioned load calculator")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="solar-form-title">
+        <div class="story-head">
+            <h2 id="solar-form-title">@Content.Get("tools.solar", "form.heading", "Your usage")</h2>
+        </div>
+        <form class="calc-form" method="get" action="/solar-savings-calculator">
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="units">Monthly units (kWh)</label>
+                    <input class="calc-form__input" id="units" name="units" type="number" min="1" max="5000" step="1" inputmode="numeric" required value="@(units?.ToString())" placeholder="e.g. 400" />
+                    <span class="field-hint">From your bill — the units you use in a month.</span>
+                </div>
+                <div>
+                    <label class="field-label" for="category">Consumer category</label>
+                    <select class="calc-form__input" id="category" name="category">
+                        <option value="unprotected" selected="@(category == "unprotected")">Unprotected (most homes)</option>
+                        <option value="protected" selected="@(category == "protected")">Protected (200 units or less in each of the last 6 months)</option>
+                        <option value="lifeline" selected="@(category == "lifeline")">Lifeline (50 units or less)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="selfUse">Solar you use yourself (%)</label>
+                    <input class="calc-form__input" id="selfUse" name="selfUse" type="number" min="0" max="100" step="5" inputmode="decimal" value="@selfUse.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                    <span class="field-hint">Share of solar generation used at home. Using it yourself saves more than exporting it.</span>
+                </div>
+                <div>
+                    <label class="field-label" for="sanctionedLoad">Sanctioned load (kW, optional)</label>
+                    <input class="calc-form__input" id="sanctionedLoad" name="sanctionedLoad" type="number" min="1" max="100" step="1" inputmode="decimal" value="@(sanctionedLoad?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 5" />
+                    <span class="field-hint">Your system cannot be bigger than this (NEPRA rule).</span>
+                </div>
+            </div>
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="size">System size (kW, optional)</label>
+                    <input class="calc-form__input" id="size" name="size" type="number" min="0.5" max="100" step="0.5" inputmode="decimal" value="@(size?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="Leave blank to size it for you" />
+                    <span class="field-hint">Leave blank and the calculator recommends a size.</span>
+                </div>
+                <div>
+                    <label class="field-label" for="cost">Quoted system price (Rs, optional)</label>
+                    <input class="calc-form__input" id="cost" name="cost" type="number" min="0" step="1000" inputmode="numeric" value="@(cost?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="Leave blank to use Rs 130,000/kW" />
+                    <span class="field-hint">Your installer's quote. Blank uses the typical Rs 130,000 per kW.</span>
+                </div>
+            </div>
+            <input type="hidden" name="load" value="@load.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Calculate solar savings</button>
+            </div>
+        </form>
+
+        @if (computed)
+        {
+            <div class="calc-result" role="status">
+                <dl class="calc-result__rows">
+                    <div><dt>Recommended system size</dt><dd>@recommended!.Value.ToString("N1") kW @(size is not null && size > 0 ? $"(you entered {systemSize!.Value.ToString("N1")} kW)" : "")</dd></div>
+                    <div><dt>Monthly generation</dt><dd>@generation!.Value.ToString("N0") units (@genPerKwDay.ToString("N2") kWh/kW/day)</dd></div>
+                    <div><dt>Used at home</dt><dd>@selfConsumed!.Value.ToString("N0") units (@selfUse.ToString("N0")%)</dd></div>
+                    <div><dt>Exported to the grid</dt><dd>@exported!.Value.ToString("N0") units at Rs @exportRate.ToString("N2") = Rs @exportCredit!.Value.ToString("N2") credit</dd></div>
+                    <div><dt>Still bought from the grid</dt><dd>@imports!.Value.ToString("N0") units</dd></div>
+                    <div><dt>Bill without solar</dt><dd>@(billWithout is null ? "—" : "Rs " + billWithout.Total.ToString("N2"))</dd></div>
+                    <div><dt>Bill with solar (imports only)</dt><dd>@(billWith is null ? "Rs 0 + fixed charges — see the note below" : "Rs " + billWith.Total.ToString("N2"))</dd></div>
+                </dl>
+                <p class="calc-result__total">Estimated saving <strong>@(monthlySaving is null ? "—" : "Rs " + monthlySaving.Value.ToString("N2") + " / month")</strong></p>
+                @if (systemCost is not null && paybackYears is not null)
+                {
+                    <p>System cost <strong>Rs @systemCost.Value.ToString("N0")</strong> (@costPerKw!.Value.ToString("N0") Rs/kW) — simple payback <strong>@paybackYears.Value.ToString("N1") years</strong>.</p>
+                }
+                @if (sizeCapped)
+                {
+                    <p class="calc-error" role="alert">This system (@systemSize!.Value.ToString("N1") kW) is bigger than your sanctioned load (@sanctionedLoad!.Value.ToString("N0") kW). Under NEPRA rules a solar system cannot be bigger than the sanctioned load — apply for a load extension first, or choose a smaller system.</p>
+                }
+                <p class="field-hint">@Content.Get("tools.solar", "result.note", "This is an estimate. Generation varies by season — summer makes far more than winter — and by shade, panel angle and dust. The bill with solar is the tariff estimate for the units you still buy; fixed charges still apply even when imports are near zero.")</p>
+            </div>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="solar-assumptions-title">
+        <div class="story-head">
+            <h2 id="solar-assumptions-title">@Content.Get("tools.solar", "assumptions.heading", "Assumptions used")</h2>
+        </div>
+        <ul>
+            <li><strong>Generation:</strong> @genPerKwDay.ToString("N2") kWh per kW per day (Pakistan average; Lahore 3.85, Karachi 4.38, Islamabad 3.82 — SolarGuide/NASA POWER climatology, corroborated by PVGIS). Monthly generation = size × @genPerKwDay.ToString("N2") × 365 ÷ 12.</li>
+            <li><strong>Export rate:</strong> @exportRateLabel</li>
+            <li><strong>System cost:</strong> Rs @defaultCostPerKw.ToString("N0") per kW installed (typical range Rs 105,000–160,000 per kW, on-grid residential, excluding batteries). Enter your own quote for a payback based on your price.</li>
+            <li><strong>Net billing:</strong> since 9 February 2026, new solar connections are on net billing (NEPRA (Prosumer) Regulations 2026) — imports at your normal tariff, exports credited at NAEPP. The old one-for-one net metering rate (~Rs 25/unit) applies only to existing agreements until they expire.</li>
+        </ul>
+        <ul class="link-rows">
+            <li><a href="/guides/solar-net-metering-pakistan"><strong>Solar net metering in Pakistan</strong><span>How net billing works and how to apply.</span></a></li>
+            <li><a href="/sanctioned-load-calculator"><strong>Sanctioned load calculator</strong><span>Your system cannot exceed your sanctioned load.</span></a></li>
+            <li><a href="/bill-calculator"><strong>Bill calculator</strong><span>Estimate your bill from units.</span></a></li>
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="solar-faq-title">
+        <div class="story-head">
+            <h2 id="solar-faq-title">@Content.Get("tools.solar", "faq.heading", "Solar savings questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.solar", "faq.1.q", "Why is using solar myself worth more than exporting it?")</dt>
+                <dd>@Content.Get("tools.solar", "faq.1.a", "Because every unit you use yourself replaces a unit you would buy at Rs 22 to Rs 47, while every unit you export earns only the NAEPP rate (Rs 8.13 per unit in Apr–Jun 2026). Running washing machines, pumps and geysers in the daytime pushes more of your solar into self-use.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.solar", "faq.2.q", "Will my bill become zero with solar?")</dt>
+                <dd>@Content.Get("tools.solar", "faq.2.a", "Almost never. Fixed charges still apply every month, and in winter the system makes far less than in summer, so you still buy units from the grid. Solar cuts the bill a lot — it rarely removes it.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

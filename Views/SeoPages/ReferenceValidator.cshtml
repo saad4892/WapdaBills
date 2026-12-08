@@ -1,0 +1,101 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   This tool checks the FORMAT of a reference number only — it does not confirm
+   the number exists or which DISCO it belongs to. *@
+@{
+    var reference = (string?)ViewData["Reference"] ?? string.Empty;
+    var letter = (string?)ViewData["Letter"] ?? string.Empty;
+    var problems = (List<string>?)ViewData["Problems"];
+    var isValid = (bool?)ViewData["IsValid"] == true;
+    var checked_ = problems is not null;
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.reference", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.reference", "title", "Reference number validator")</h1>
+        <p>@Content.Get("tools.reference", "lead", "A Pakistan electricity reference number is 14 digits, plus a letter — U for urban or R for rural. Check yours here before you search, and find exactly what is wrong if it does not work.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/">@Content.Get("tools.reference", "check", "Check electricity bill")</a>
+            <a class="btn btn-ghost" href="/guides/check-bill-without-reference-number">@Content.Get("tools.reference", "noref", "No reference number?")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="ref-form-title">
+        <div class="story-head">
+            <h2 id="ref-form-title">@Content.Get("tools.reference", "form.heading", "Your reference number")</h2>
+        </div>
+        <form class="calc-form" method="get" action="/reference-number-validator">
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="reference">Reference number (14 digits)</label>
+                    <input class="calc-form__input" id="reference" name="reference" type="text" inputmode="numeric" autocomplete="off" required value="@reference" placeholder="e.g. 04115111184500" maxlength="20" />
+                    <span class="field-hint">Digits only — spaces and dashes are ignored. Do not type the U/R letter inside the number.</span>
+                </div>
+                <div>
+                    <label class="field-label" for="letter">Letter (U or R)</label>
+                    <select class="calc-form__input" id="letter" name="letter" required>
+                        <option value="" selected="@(string.IsNullOrEmpty(letter))">Choose…</option>
+                        <option value="U" selected="@(letter == "U")">U — Urban</option>
+                        <option value="R" selected="@(letter == "R")">R — Rural</option>
+                    </select>
+                    <span class="field-hint">Printed with the number on your bill.</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Validate my number</button>
+            </div>
+        </form>
+
+        @if (checked_ && !isValid && problems is not null)
+        {
+            <div class="calc-result" role="alert">
+                <p><strong>Not a valid reference number yet.</strong></p>
+                <ul>
+                    @foreach (var problem in problems)
+                    {
+                        <li>@problem</li>
+                    }
+                </ul>
+            </div>
+        }
+        else if (checked_ && isValid)
+        {
+            <div class="calc-result" role="status">
+                <p><strong>Format looks correct:</strong> @reference@letter — 14 digits plus the letter @letter.</p>
+                <p class="field-hint">@Content.Get("tools.reference", "result.note", "This checks the format only. It does not confirm the number exists, or which company it belongs to — for that, check the bill. If the checker says the number is not found, first confirm you picked the right company.")</p>
+                <div class="actions">
+                    <a class="btn btn-gold" href="/">Check this bill now</a>
+                    <a class="btn btn-ghost" href="/find-your-disco">Find my DISCO</a>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="inner-section" aria-labelledby="ref-help-title">
+        <div class="story-head">
+            <h2 id="ref-help-title">@Content.Get("tools.reference", "help.heading", "What the number is — and is not")</h2>
+        </div>
+        <p>@Content.Get("tools.reference", "help.text", "The 14-digit reference number is printed at the top of every electricity bill, with a U or R next to it. The letter says urban or rural — it is not part of the 14 digits. The number itself does not tell you the company: use the company name printed on the bill, or the DISCO finder if you are not sure.")</p>
+        <ul class="link-rows">
+            <li><a href="/guides/how-to-find-electricity-reference-number"><strong>How to find your reference number</strong><span>Where the number sits on the bill, and what to do if you lost the bill.</span></a></li>
+            <li><a href="/guides/check-bill-without-reference-number"><strong>Check bill without a reference number</strong><span>Use your customer ID on the PITC portal — CNIC alone does not work.</span></a></li>
+            <li><a href="/find-your-disco"><strong>Find your DISCO</strong><span>Which company covers your city.</span></a></li>
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="ref-faq-title">
+        <div class="story-head">
+            <h2 id="ref-faq-title">@Content.Get("tools.reference", "faq.heading", "Reference number questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.reference", "faq.1.q", "My number has 13 digits. Is it wrong?")</dt>
+                <dd>@Content.Get("tools.reference", "faq.1.a", "A mainland DISCO reference number has exactly 14 digits. Count again — a digit is often missed when copying. AJK (AJKED) bills use a different format: 18 digits.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.reference", "faq.2.q", "The format is right but the checker says “not found”. What now?")</dt>
+                <dd>@Content.Get("tools.reference", "faq.2.a", "Check two things: the company you picked, and the U/R letter. A number from one company will not open under another. If both are right, the bill may not be uploaded yet — try again, or ask your DISCO office.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

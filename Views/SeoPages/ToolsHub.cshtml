@@ -1,0 +1,39 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   The hub lists all 10 tools: the bill checker plus the 9 calculators. *@
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.hub", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.hub", "title", "Electricity bill tools")</h1>
+        <p>@Content.Get("tools.hub", "lead", "Free tools for your Pakistan electricity bill: check the live bill, estimate the amount, work out what your appliances cost, size a solar system, and more. Every calculation uses the current NEPRA tariff slabs where money is involved.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/">@Content.Get("tools.hub", "check", "Check electricity bill")</a>
+            <a class="btn btn-ghost" href="/bill-calculator">@Content.Get("tools.hub", "calculator", "Bill calculator")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="hub-calculators-title">
+        <div class="story-head">
+            <h2 id="hub-calculators-title">@Content.Get("tools.hub", "calculators.heading", "Calculators")</h2>
+        </div>
+        <ul class="tool-link-grid">
+            <li><a class="tool-link-card" href="/"><strong>Electricity Bill Checker</strong><span>Open your live duplicate bill by 14-digit reference number</span><span class="tool-link-go">Open &rarr;</span></a></li>
+            @foreach (var item in SiteNav.ToolLinks)
+            {
+                <li><a class="tool-link-card" href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open &rarr;</span></a></li>
+            }
+        </ul>
+    </section>
+
+    <section class="inner-section" aria-labelledby="hub-guides-title">
+        <div class="story-head">
+            <h2 id="hub-guides-title">@Content.Get("tools.hub", "guides.heading", "Guides that go with the tools")</h2>
+        </div>
+        <ul class="link-rows">
+            <li><a href="/guides/how-to-read-your-electricity-bill"><strong>How to read your electricity bill</strong><span>Every line on the bill, explained.</span></a></li>
+            <li><a href="/guides/overbilling-and-bill-correction"><strong>Overbilling? Correct your electricity bill</strong><span>Check readings and raise a correction.</span></a></li>
+            <li><a href="/guides/check-bill-without-reference-number"><strong>Check bill without a reference number</strong><span>Use your customer ID on the PITC portal.</span></a></li>
+            <li><a href="/guides/which-disco-covers-your-city"><strong>Which DISCO covers my city?</strong><span>The full city-by-city table.</span></a></li>
+            <li><a href="/guides/solar-net-metering-pakistan"><strong>Solar net metering in Pakistan</strong><span>How net billing works after solar is installed.</span></a></li>
+        </ul>
+    </section>
+</div>

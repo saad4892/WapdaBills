@@ -1,0 +1,144 @@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Differences and percentages are computed server-side from the two bills the
+   user enters. The "likely reasons" are checks to make, not a diagnosis. *@
+@{
+    var units1 = (int?)ViewData["Units1"];
+    var amount1 = (decimal?)ViewData["Amount1"];
+    var units2 = (int?)ViewData["Units2"];
+    var amount2 = (decimal?)ViewData["Amount2"];
+    var unitsDiff = (int?)ViewData["UnitsDiff"];
+    var amountDiff = (decimal?)ViewData["AmountDiff"];
+    var unitsPct = (decimal?)ViewData["UnitsPct"];
+    var amountPct = (decimal?)ViewData["AmountPct"];
+    var rate1 = (decimal?)ViewData["Rate1"];
+    var rate2 = (decimal?)ViewData["Rate2"];
+    var error = (string?)ViewData["CompareError"];
+    var compared = unitsDiff is not null && amountDiff is not null;
+    string Signed(decimal value, string format) => (value >= 0 ? "+" : "") + value.ToString(format);
+    string SignedInt(int value) => (value >= 0 ? "+" : "") + value.ToString("N0");
+}
+
+<div class="wrap">
+    <section class="page-intro seo-landing">
+        <p class="eyebrow">@Content.Get("tools.compare", "eyebrow", "Calculators & utilities")</p>
+        <h1>@Content.Get("tools.compare", "title", "Compare your electricity bills")</h1>
+        <p>@Content.Get("tools.compare", "lead", "Two bills, side by side: how much the units and the amount changed, and the likely reasons — a slab jump, more usage, or an estimated reading.")</p>
+        <div class="actions">
+            <a class="btn btn-gold" href="/bill-calculator">@Content.Get("tools.compare", "calculator", "Bill calculator")</a>
+            <a class="btn btn-ghost" href="/guides/overbilling-and-bill-correction">@Content.Get("tools.compare", "overbilling", "Overbilling guide")</a>
+        </div>
+    </section>
+
+    <section class="inner-section" aria-labelledby="compare-form-title">
+        <div class="story-head">
+            <h2 id="compare-form-title">@Content.Get("tools.compare", "form.heading", "Your two bills")</h2>
+        </div>
+        <form class="calc-form" method="get" action="/bill-comparison">
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="units1">Earlier bill — units</label>
+                    <input class="calc-form__input" id="units1" name="units1" type="number" min="1" max="5000" step="1" inputmode="numeric" required value="@(units1?.ToString())" placeholder="e.g. 210" />
+                </div>
+                <div>
+                    <label class="field-label" for="amount1">Earlier bill — amount (Rs)</label>
+                    <input class="calc-form__input" id="amount1" name="amount1" type="number" min="0" step="0.01" inputmode="decimal" required value="@(amount1?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 8500" />
+                </div>
+            </div>
+            <div class="calc-form__row">
+                <div>
+                    <label class="field-label" for="units2">Later bill — units</label>
+                    <input class="calc-form__input" id="units2" name="units2" type="number" min="1" max="5000" step="1" inputmode="numeric" required value="@(units2?.ToString())" placeholder="e.g. 260" />
+                </div>
+                <div>
+                    <label class="field-label" for="amount2">Later bill — amount (Rs)</label>
+                    <input class="calc-form__input" id="amount2" name="amount2" type="number" min="0" step="0.01" inputmode="decimal" required value="@(amount2?.ToString(System.Globalization.CultureInfo.InvariantCulture))" placeholder="e.g. 11400" />
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Compare bills</button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <p class="calc-error" role="alert">@error</p>
+        }
+        else if (compared)
+        {
+            <div class="calc-result" role="status">
+                <dl class="calc-result__rows">
+                    <div><dt>Units</dt><dd>@units1!.Value → @units2!.Value (@SignedInt(unitsDiff!.Value) units, @(unitsPct!.Value >= 0 ? "+" : "")@unitsPct!.Value.ToString("N1")%)</dd></div>
+                    <div><dt>Amount</dt><dd>Rs @amount1!.Value.ToString("N2") → Rs @amount2!.Value.ToString("N2") (@Signed(amountDiff!.Value, "N2"), @(amountPct is null ? "—" : (amountPct.Value >= 0 ? "+" : "") + amountPct.Value.ToString("N1") + "%"))</dd></div>
+                    <div><dt>Effective rate per unit</dt><dd>Rs @rate1!.Value.ToString("N2") → Rs @rate2!.Value.ToString("N2")</dd></div>
+                </dl>
+                <p class="calc-result__total">
+                    @if (amountDiff!.Value > 0)
+                    {
+                        <span>Your bill went up by <strong>Rs @amountDiff.Value.ToString("N2")</strong>.</span>
+                    }
+                    else if (amountDiff.Value < 0)
+                    {
+                        <span>Your bill went down by <strong>Rs @Math.Abs(amountDiff.Value).ToString("N2")</strong>.</span>
+                    }
+                    else
+                    {
+                        <span>Your bill amount is unchanged.</span>
+                    }
+                </p>
+            </div>
+        }
+    </section>
+
+    @if (compared)
+    {
+        <section class="inner-section" aria-labelledby="compare-why-title">
+            <div class="story-head">
+                <h2 id="compare-why-title">@Content.Get("tools.compare", "why.heading", "Likely reasons — things to check")</h2>
+            </div>
+            <ul>
+                @if (unitsDiff!.Value > 0)
+                {
+                    <li><strong>More units used.</strong> @Content.Get("tools.compare", "why.more.units", "Hotter weather, a new appliance, or longer running hours are the usual cause. Compare the meter readings on the two bills to confirm the units are real.")</li>
+                }
+                else if (unitsDiff.Value < 0)
+                {
+                    <li><strong>Fewer units used.</strong> @Content.Get("tools.compare", "why.fewer.units", "Less usage lowers the bill — but if the amount did not fall as much, fixed charges and the slab you sit in still apply.")</li>
+                }
+                else
+                {
+                    <li><strong>Same units, different amount.</strong> @Content.Get("tools.compare", "why.same.units", "When units do not change but the amount does, the cause is usually the month's fuel price adjustment, a quarterly adjustment, or a tariff change — not your usage.")</li>
+                }
+                @if (rate2!.Value > rate1!.Value + 0.5m)
+                {
+                    <li><strong>Higher rate per unit.</strong> @Content.Get("tools.compare", "why.rate.up", "The average rate rose, which usually means you crossed into a higher slab: for unprotected consumers every unit is charged at the higher slab rate once the total crosses the threshold.")</li>
+                }
+                @if (unitsDiff.Value > 0 && amountPct is not null && unitsPct!.Value > 0 && amountPct.Value > unitsPct.Value + 5m)
+                {
+                    <li><strong>Amount rose faster than units.</strong> @Content.Get("tools.compare", "why.faster", "When the amount rises much faster than the units, a slab jump is the first thing to check — see the tariff page for the slab boundaries.")</li>
+                }
+                <li><strong>Estimated reading?</strong> @Content.Get("tools.compare", "why.estimated", "If either bill was based on an estimated reading instead of the real meter reading, the units on that bill may be wrong. Compare the printed reading with your meter.")</li>
+            </ul>
+            <ul class="link-rows">
+                <li><a href="/guides/overbilling-and-bill-correction"><strong>Overbilling? Correct your electricity bill</strong><span>How to check readings and raise a correction.</span></a></li>
+                <li><a href="/unit-rates-tariff"><strong>Unit rates / tariff</strong><span>Slab boundaries and rates.</span></a></li>
+                <li><a href="/meter-reading-calculator"><strong>Meter reading calculator</strong><span>Work out units from two meter readings.</span></a></li>
+            </ul>
+        </section>
+    }
+
+    <section class="inner-section" aria-labelledby="compare-faq-title">
+        <div class="story-head">
+            <h2 id="compare-faq-title">@Content.Get("tools.compare", "faq.heading", "Bill comparison questions")</h2>
+        </div>
+        <dl class="faq-list">
+            <div>
+                <dt>@Content.Get("tools.compare", "faq.1.q", "My units went down but my bill went up. How?")</dt>
+                <dd>@Content.Get("tools.compare", "faq.1.a", "Fixed charges apply every month regardless of usage, and the fuel price adjustment and quarterly adjustment change every month. A small drop in units can be wiped out by a higher adjustment — or the earlier bill may have been based on an estimated (low) reading.")</dd>
+            </div>
+            <div>
+                <dt>@Content.Get("tools.compare", "faq.2.q", "What is the “effective rate per unit”?")</dt>
+                <dd>@Content.Get("tools.compare", "faq.2.a", "The bill amount divided by the units. It is a simple way to see whether you are paying more per unit than before — because of a slab jump, not because the units went up.")</dd>
+            </div>
+        </dl>
+    </section>
+</div>

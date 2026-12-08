@@ -157,6 +157,23 @@ public static class ContentSeeder
 
         await db.SaveChangesAsync();
 
+        // The 7 guides approved 2026-12-08 (keyword map §8). Unlike the block
+        // above, which only seeds when the table is empty, this inserts any of
+        // the 7 whose slug is missing — so the live DB gains exactly 7 rows on
+        // the deploy restart (4 -> 11 BlogPosts). Existing rows are untouched.
+        var existingSlugs = db.BlogPosts
+            .AsNoTracking()
+            .Select(post => post.Slug)
+            .ToHashSet(StringComparer.Ordinal);
+        var newGuides = GuideSeedData.NewGuides(DateTime.UtcNow)
+            .Where(post => !existingSlugs.Contains(post.Slug))
+            .ToList();
+        if (newGuides.Count > 0)
+        {
+            db.BlogPosts.AddRange(newGuides);
+            await db.SaveChangesAsync();
+        }
+
         await SeedContentSettingsAsync(db);
     }
 
