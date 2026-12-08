@@ -69,7 +69,7 @@
                     </dl>
                     <p class="calc-result__total">Total to pay <strong>Rs @total!.Value.ToString("N2")</strong></p>
                 }
-                <p class="field-hint">@Content.Get("tools.surcharge", "result.note", "The official surcharge is worked out on the billed electricity charges only — without taxes, duties and fuel adjustment — so the real surcharge on your bill is usually a little lower than this figure. Your bill prints both payable amounts (within the due date, and after it); the difference between them is the exact surcharge.")</p>
+                <p class="field-hint">@Content.Get("tools.surcharge", "result.note", "The official surcharge is worked out on the billed amount excluding government taxes and duties; whether the fuel adjustment is included is not settled in the published wording. So the real surcharge on your bill is usually a little lower than this figure. Your bill prints both payable amounts (within the due date, and after it); the difference between them is the exact surcharge.")</p>
             </div>
         }
     </section>
@@ -78,7 +78,7 @@
         <div class="story-head">
             <h2 id="surcharge-help-title">@Content.Get("tools.surcharge", "help.heading", "How the surcharge works")</h2>
         </div>
-        <p>@Content.Get("tools.surcharge", "help.text", "The surcharge is a single charge, not a daily one: 5% if you pay in full within 3 days after the due date, and 10% from day 4 onwards. It does not keep growing day by day after that. It is charged on the electricity charges — the cost of the units, fixed charge and adjustments — without GST, income tax, duties and fuel adjustment. The new structure applies from 1 October 2024 (S.R.O. 1035); before that, a flat 10% applied. If the due date is extended, no surcharge applies for the extended period.")</p>
+        <p>@Content.Get("tools.surcharge", "help.text", "The rate depends only on when you pay: 5% if you pay in full within 3 days after the due date, and 10% from day 4 onwards. A part-payment does not avoid it — the bill must be paid in full by the due date. The published rules do not say clearly whether the surcharge is charged again if the bill stays unpaid into later months, so the amount printed on your bill is the final word. It is charged on the billed amount excluding government taxes and duties; whether the fuel adjustment is included is not settled in the published wording. The new structure applies from 1 October 2024 (K-Electric FAQ, citing S.R.O. 1035). If the due date is extended, no surcharge applies for the extended period.")</p>
         <ul class="link-rows">
             <li><a href="/guides/electricity-bill-installment-plan"><strong>Electricity bill installment plan</strong><span>Pay a large bill in installments instead of paying late.</span></a></li>
             <li><a href="/guides/how-to-read-your-electricity-bill"><strong>How to read your electricity bill</strong><span>Where the two payable amounts are printed.</span></a></li>
@@ -93,11 +93,11 @@
         <dl class="faq-list">
             <div>
                 <dt>@Content.Get("tools.surcharge", "faq.1.q", "Is the surcharge charged every day I am late?")</dt>
-                <dd>@Content.Get("tools.surcharge", "faq.1.a", "No. It is a one-time charge: 5% for the first 3 days after the due date, then 10%. Paying 10 days late costs the same surcharge as paying 4 days late — but the bill can still be disconnected if it stays unpaid.")</dd>
+                <dd>@Content.Get("tools.surcharge", "faq.1.a", "The rate does not grow day by day: it is 5% for the first 3 days after the due date, then 10%. Whether it is charged again if the bill stays unpaid into later months is not confirmed in the published rules — the amount printed on your bill is the one to pay. Either way, an unpaid bill can still be disconnected.")</dd>
             </div>
             <div>
                 <dt>@Content.Get("tools.surcharge", "faq.2.q", "Why is the surcharge on my bill lower than this calculator says?")</dt>
-                <dd>@Content.Get("tools.surcharge", "faq.2.a", "Because the official surcharge is worked out on the electricity charges only, without taxes, duties and fuel adjustment. This calculator uses the full bill amount you enter, so it is slightly high. The amount printed on your bill is the one to pay.")</dd>
+                <dd>@Content.Get("tools.surcharge", "faq.2.a", "Because the official surcharge is worked out on the billed amount excluding government taxes and duties, without the fuel adjustment in most readings of the rule. This calculator uses the full bill amount you enter, so it is slightly high. The amount printed on your bill is the one to pay.")</dd>
             </div>
         </dl>
     </section>

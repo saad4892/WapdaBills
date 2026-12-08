@@ -504,14 +504,18 @@ public class SeoPagesController : Controller
     }
 
     /// <summary>
-    /// Late payment surcharge calculator. Rule verified against NEPRA's tariff
-    /// terms (decision 11 July 2024, TRF-100) and K-Electric's FAQ citing
-    /// S.R.O. 1035 (from 1 Oct 2024): no surcharge on or before the due date;
-    /// 5% if paid in full within 3 days after the due date; 10% from day 4.
-    /// The surcharge is worked out on the billed electricity charges excluding
-    /// taxes, duties and fuel adjustment — so the tool says so plainly and
-    /// uses the amount the user enters, with the bill's own printed amounts as
-    /// the final word. Rates are Admin-editable ("tools.surcharge").
+    /// Late payment surcharge calculator. Rule verified against K-Electric's
+    /// "Know Your Bill" FAQ (directly read) and NEPRA tariff determinations
+    /// (wording as in the 7 Jan 2026 determinations, per checkbillsonline):
+    /// no surcharge on or before the due date; 5% if paid in full within 3
+    /// days after the due date; 10% from day 4; base = billed amount
+    /// excluding government taxes and duties. Two points are NOT settled in
+    /// the published wording and the page says so: whether the fuel
+    /// adjustment sits in the base, and whether the surcharge is charged
+    /// again on later arrears. The S.R.O. 1035 number is as cited by KE's
+    /// FAQ via secondary pages (not independently verified from the SRO).
+    /// A part-payment does not avoid the surcharge. Rates are
+    /// Admin-editable ("tools.surcharge").
     /// </summary>
     [HttpGet("/late-payment-surcharge-calculator")]
     public IActionResult SurchargeCalculator(decimal? amount, int? days)
