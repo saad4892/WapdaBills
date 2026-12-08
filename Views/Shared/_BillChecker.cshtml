@@ -7,18 +7,17 @@
    landing), above the checker, so it can span the full width. *@
 @model BillCheckerViewModel
 @{
-    // v3 labels. The stored v2 defaults ("Check Bill", "● Live",
+    // v3 labels. The stored v2 defaults ("Check Bill",
     // "Checking bill...") are treated as "never customised", so the new
     // spec labels show on existing databases; any admin edit still wins.
+    // (The checker-head block — heading, intro, LIVE pill — is no longer
+    // rendered: the approved prototype has the tabs first in the card.
+    // The checker.heading / checker.intro / checker.live ContentSettings
+    // values are kept in the database, only the rendering is gone.)
     var submitLabel = Content.Get("home", "checker.submit", "Check Duplicate Bill →");
     if (submitLabel == "Check Bill")
     {
         submitLabel = "Check Duplicate Bill →";
-    }
-    var liveLabel = Content.Get("home", "checker.live", "● LIVE DISCO SERVER");
-    if (liveLabel == "● Live")
-    {
-        liveLabel = "● LIVE DISCO SERVER";
     }
     var checkingLabel = Content.Get("home", "checker.msg.checking", "Fetching live bill (10–20s)...");
     if (checkingLabel == "Checking bill...")
@@ -47,14 +46,6 @@
     @Html.AntiForgeryToken()
     <input type="hidden" name="Region" id="Region" value="@Model.Region" />
     <input type="hidden" name="SearchBy" id="SearchBy" value="@Model.SearchBy" />
-
-    <div class="bill-tool__head">
-        <div>
-            <h2 data-i18n="checker.heading">@Content.Get("home", "checker.heading", "Check your bill in 4 steps")</h2>
-            <p data-i18n="checker.intro">@Content.Get("home", "checker.intro", "Pick your distribution company, enter the number from your bill, and see the live duplicate.")</p>
-        </div>
-        <span class="pill pill--green">@liveLabel</span>
-    </div>
 
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
     {
