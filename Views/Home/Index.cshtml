@@ -10,6 +10,27 @@
 
     var vm = BillCheckerViewModel.From(Model, selectedCompany, DiscoCatalog.All);
 
+    // Prototype trust titles (fix 2026-12-08): the stored v2 values
+    // ("Live data from PITC" etc.) are treated as "never customised",
+    // so the prototype titles show on existing databases; any admin
+    // edit still wins. The .sub keys are new, so their fallbacks
+    // render as-is.
+    var trust1 = Content.Get("home", "hero.trust.1", "Live Data");
+    if (trust1 == "Live data from PITC")
+    {
+        trust1 = "Live Data";
+    }
+    var trust2 = Content.Get("home", "hero.trust.2", "Free Service");
+    if (trust2 == "Free, forever")
+    {
+        trust2 = "Free Service";
+    }
+    var trust3 = Content.Get("home", "hero.trust.3", "No Account Needed");
+    if (trust3 == "No account needed")
+    {
+        trust3 = "No Account Needed";
+    }
+
     // Structured data is built by Services/JsonLd (proper "@context"/"@type"
     // keys) — the old code built them with a string Replace on "type".
     var faqJson = JsonLd.FaqPage(SiteContent.HomeFaqs);
@@ -28,13 +49,10 @@
                 <img src="~/img/hero-illustration.png" alt="" />
             </div>
         </section>
-        @* NOTICE lives in the hero now (Saad, 2026-12-07): the instruction
-           about the 14-digit number sits under the hero text, above the
-           checker, instead of below the company table. *@
-        <div class="checker-notice" role="note">
-            <b data-i18n="notice.label">NOTICE</b>
-            <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
-        </div>
+        @* NOTICE removed from the homepage hero (Saad, 2026-12-08):
+           the notice text stays in ContentSettings (notice.label /
+           notice.text) and still renders on DISCO landing pages — only
+           this homepage rendering is gone, so it is reversible. *@
     </div>
 </div>
 
@@ -46,6 +64,48 @@
 <section class="home-split-section band--white" aria-label="Bill checker and companies">
     <div class="wrap">
         @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
+        @* Prototype features row + trust stats sit directly below the
+           checker (fix 2026-12-08, above the fold at 1440x900) — above
+           the DISCO hub, not after it. *@
+        <section class="home-features" aria-label="Service highlights">
+            <div class="home-feature">
+                <span class="home-feature__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="#fff"><path d="M13.2 2.2 4.6 13.4h5.2l-1.4 8.4 8.8-11.2h-5.3l1.3-8.4z" /></svg>
+                </span>
+                <span class="home-feature__text">
+                    <span class="home-feature__title" data-i18n="hero.trust.1">@trust1</span>
+                    <span class="home-feature__sub" data-i18n="hero.trust.1.sub">@Content.Get("home", "hero.trust.1.sub", "From PITC")</span>
+                </span>
+            </div>
+            <div class="home-feature">
+                <span class="home-feature__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 5.6v6c0 5-3.4 8.3-8 9.6C7.4 19.9 4 16.6 4 11.6v-6L12 2.8z" /><path d="m8.6 11.8 2.4 2.4 4.4-4.6" /></svg>
+                </span>
+                <span class="home-feature__text">
+                    <span class="home-feature__title" data-i18n="hero.trust.2">@trust2</span>
+                    <span class="home-feature__sub" data-i18n="hero.trust.2.sub">@Content.Get("home", "hero.trust.2.sub", "Forever")</span>
+                </span>
+            </div>
+            <div class="home-feature">
+                <span class="home-feature__icon home-feature__icon--plain" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#159a12" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15" /><rect x="3" y="14" width="4.4" height="6.4" rx="2.1" fill="#159a12" stroke="none" /><rect x="16.6" y="14" width="4.4" height="6.4" rx="2.1" fill="#159a12" stroke="none" /><path d="M19.5 20.4c-.6 1.3-2 2-4.2 2H13" /></svg>
+                </span>
+                <span class="home-feature__text">
+                    <span class="home-feature__title" data-i18n="hero.trust.3">@trust3</span>
+                    <span class="home-feature__sub" data-i18n="hero.trust.3.sub">@Content.Get("home", "hero.trust.3.sub", "Check anytime")</span>
+                </span>
+            </div>
+        </section>
+
+        <section class="trust-strip" aria-label="At a glance">
+            <div class="trust-strip__grid">
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
+                <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
+                <div class="trust-strip__cell"><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
+                <div class="trust-strip__cell"><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
+            </div>
+        </section>
+
         <section class="disco-hub" aria-labelledby="disco-hub-title">
         <div class="section-head">
             <p class="eyebrow" data-i18n="disco.eyebrow">@Content.Get("home", "disco.eyebrow", "Your provider")</p>
@@ -60,13 +120,6 @@
             }
             <button type="button" class="filter-chip" data-filter="Kashmir" data-i18n="disco.filter.kashmir">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB")</button>
         </div>
-        @* Desktop (≥1024px) companies table header. The cards below are
-           laid out as table rows by CSS at that width; this is the
-           "Company | Coverage Area" header row for them. *@
-        <div class="disco-table-head" aria-hidden="true">
-            <span data-i18n="table.company">Company</span>
-            <span data-i18n="table.coverage">Coverage Area</span>
-        </div>
         <div class="disco-hub__grid" id="disco-grid">
             @foreach (var company in DiscoCatalog.All)
             {
@@ -76,62 +129,25 @@
                 var ajked = SiteNav.DiscoLandings.First(x => x.Href == "/ajked-bill");
             }
             <article class="disco-card" data-regions="Kashmir">
-                <a class="disco-card__main" href="@ajked.Href">
-                    <span class="disco-mono" aria-hidden="true">A</span>
-                    <span class="disco-card__text">
-                        <strong>@Content.Get("home", "disco.ajked.name", "AJKED")</strong>
-                        <span class="full">@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")</span>
-                        <span>@Content.Get("home", "disco.ajked.coverage", "Azad Kashmir")</span>
-                    </span>
+                <a class="disco-card__media" href="@ajked.Href" aria-label="@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")">
+                    <span class="disco-logo"><img src="~/img/discos/ajked.jpg" alt="@Content.Get("home", "disco.ajked.name", "AJKED") logo" /></span>
                 </a>
-                <span class="disco-card__region">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB").ToUpperInvariant()</span>
+                <div class="disco-card__body">
+                    <h3 class="disco-card__name"><a href="@ajked.Href">@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")</a></h3>
+                    <p class="disco-card__desc">@Content.Get("home", "disco.ajked.coverage", "Azad Kashmir")</p>
+                </div>
                 <div class="disco-card__foot">
-                    <a class="disco-card__check" href="@ajked.Href"><span data-i18n="disco.card.learn">@Content.Get("home", "disco.ajked.learn", "Learn more")</span> <span aria-hidden="true">&rarr;</span></a>
+                    @* AJKED is not a standard 14-digit checker flow (18-digit
+                       PITC reference), so per the cards spec it keeps the
+                       "Learn more" label to its landing page, not a
+                       "Check bill" checker CTA. *@
+                    <a class="disco-card__check" href="@ajked.Href"><span data-i18n="disco.card.learn">@Content.Get("home", "disco.card.learn", "Learn more")</span> <span aria-hidden="true">&rarr;</span></a>
                 </div>
             </article>
         </div>
         </section>
     </div>
 </section>
-
-@* Prototype features row (below the checker): icon + the stored
-   hero.trust.1/2/3 values as the feature TITLE, single line, no
-   invented sub-text. trust.4 ("All 13 DISCOs") is not repeated here —
-   the trust strip below already states the 13 companies. *@
-<div class="wrap">
-    <section class="home-features" aria-label="Service highlights">
-        <div class="home-feature">
-            <span class="home-feature__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="#fff"><path d="M13.2 2.2 4.6 13.4h5.2l-1.4 8.4 8.8-11.2h-5.3l1.3-8.4z" /></svg>
-            </span>
-            <span class="home-feature__title" data-i18n="hero.trust.1">@Content.Get("home", "hero.trust.1", "Live data from PITC")</span>
-        </div>
-        <div class="home-feature">
-            <span class="home-feature__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 5.6v6c0 5-3.4 8.3-8 9.6C7.4 19.9 4 16.6 4 11.6v-6L12 2.8z" /><path d="m8.6 11.8 2.4 2.4 4.4-4.6" /></svg>
-            </span>
-            <span class="home-feature__title" data-i18n="hero.trust.2">@Content.Get("home", "hero.trust.2", "Free, forever")</span>
-        </div>
-        <div class="home-feature">
-            <span class="home-feature__icon home-feature__icon--plain" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#159a12" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15" /><rect x="3" y="14" width="4.4" height="6.4" rx="2.1" fill="#159a12" stroke="none" /><rect x="16.6" y="14" width="4.4" height="6.4" rx="2.1" fill="#159a12" stroke="none" /><path d="M19.5 20.4c-.6 1.3-2 2-4.2 2H13" /></svg>
-            </span>
-            <span class="home-feature__title" data-i18n="hero.trust.3">@Content.Get("home", "hero.trust.3", "No account needed")</span>
-        </div>
-    </section>
-</div>
-
-@* Trust stats, below the checker so the checker stays above the fold. *@
-<div class="wrap">
-    <section class="trust-strip" aria-label="At a glance">
-        <div class="trust-strip__grid">
-            <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
-            <div class="trust-strip__cell"><strong class="num">@Content.Get("home", "trust.2.value", "5")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Regions — Punjab, Sindh, KPK, Balochistan & Islamabad")</span></div>
-            <div class="trust-strip__cell"><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
-            <div class="trust-strip__cell"><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
-        </div>
-    </section>
-</div>
 
 @await Html.PartialAsync("~/Views/Home/_HomeSections.cshtml")
 

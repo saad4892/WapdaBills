@@ -1,29 +1,46 @@
-@* One DISCO directory card: monogram badge, acronym, full name, province
-   badge, covered-cities preview, and the two SEO links. Used by the
-   homepage hub and the DISCO landing related grid. *@
+@* One DISCO card: the DISCO's real logo in a circle, full company name,
+   short coverage description, and a green "Check bill" CTA. Used by the
+   homepage hub and the DISCO landing related grid. The logo file comes
+   from DiscoCompany.Logo (wwwroot/img/discos/); a missing logo falls
+   back to a circular monogram. The media + name link to the landing
+   page; the CTA opens the checker for that DISCO. *@
 @model DiscoCompany
 @{
     var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == Model.Code);
     var href = landing?.Href ?? SiteNav.CheckerUrl(Model.Code, Model.Regions[0]);
     var checkHref = SiteNav.CheckerUrl(Model.Code, Model.Regions[0]) + "#bill-form";
-    var regionBadge = Model.Regions[0] switch
-    {
-        "Khyber Pakhtunkhwa" => "KPK",
-        var region => region.ToUpperInvariant()
-    };
+    var shortName = Content.DiscoShortName(Model);
+    var fullName = Content.DiscoFullName(Model);
 }
 <article class="disco-card" data-regions="@string.Join("|", Model.Regions)">
-    <a class="disco-card__main" href="@href">
-        <span class="disco-mono" aria-hidden="true">@Content.DiscoShortName(Model)[0]</span>
-        <span class="disco-card__text">
-            <strong>@Content.DiscoShortName(Model)</strong>
-            <span class="full">@Content.DiscoFullName(Model)</span>
-            <span>@Content.DiscoCoverage(Model)</span>
-        </span>
+    <a class="disco-card__media" href="@href" aria-label="@fullName">
+        @if (!string.IsNullOrWhiteSpace(Model.Logo))
+        {
+            <span class="disco-logo"><img src="~/img/discos/@Model.Logo" alt="@shortName logo" loading="lazy" /></span>
+        }
+        else
+        {
+            <span class="disco-logo disco-logo--mono" aria-hidden="true">@shortName[0]</span>
+        }
     </a>
-    <span class="disco-card__region">@regionBadge</span>
+    <div class="disco-card__body">
+        <h3 class="disco-card__name"><a href="@href">@fullName</a></h3>
+        <p class="disco-card__desc">@Content.DiscoCoverage(Model)</p>
+        @* Outside-PITC note (spec 2026-12-08): only K-Electric carries a
+           Note — its 13-digit account is not on the PITC portal — so the
+           card says so and links out to the official KE bills page
+           instead of letting the checker imply a standard flow. The
+           text is admin-editable (providers / disco.ke.note). *@
+        @if (!string.IsNullOrWhiteSpace(Model.Note))
+        {
+            <p class="disco-card__note">@Content.Get("providers", $"disco.{Model.Code}.note", Model.Note)</p>
+            @if (!string.IsNullOrWhiteSpace(Model.ExternalUrl))
+            {
+                <a class="disco-card__external" href="@Model.ExternalUrl" target="_blank" rel="noopener">@(new Uri(Model.ExternalUrl).Host) <span aria-hidden="true">&nearr;</span></a>
+            }
+        }
+    </div>
     <div class="disco-card__foot">
         <a class="disco-card__check" href="@checkHref"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check bill")</span> <span aria-hidden="true">&rarr;</span></a>
-        <a class="disco-card__info" href="@href" data-i18n="disco.card.learn">@Content.Get("home", "disco.card.learn", "Learn more")</a>
     </div>
 </article>

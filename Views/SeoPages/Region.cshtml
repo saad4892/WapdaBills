@@ -44,19 +44,25 @@
                         var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == company.Code);
                         var landingHref = landing?.Href ?? SiteNav.CheckerUrl(company.Code, hub.RegionKey);
                         var checkHref = SiteNav.CheckerUrl(company.Code, hub.RegionKey);
-                        <article class="disco-card">
-                            <a class="disco-card__main" href="@landingHref">
-                                <span class="disco-mono" aria-hidden="true">@Content.DiscoShortName(company)[0]</span>
-                                <span class="disco-card__text">
-                                    <strong>@Content.DiscoShortName(company)</strong>
-                                    <span class="full">@Content.DiscoFullName(company)</span>
-                                    <span>@Content.DiscoCoverage(company)</span>
-                                </span>
+                        var shortName = Content.DiscoShortName(company);
+                        var fullName = Content.DiscoFullName(company);
+                        <article class="disco-card" data-regions="@string.Join("|", company.Regions)">
+                            <a class="disco-card__media" href="@landingHref" aria-label="@fullName">
+                                @if (!string.IsNullOrWhiteSpace(company.Logo))
+                                {
+                                    <span class="disco-logo"><img src="~/img/discos/@company.Logo" alt="@shortName logo" loading="lazy" /></span>
+                                }
+                                else
+                                {
+                                    <span class="disco-logo disco-logo--mono" aria-hidden="true">@shortName[0]</span>
+                                }
                             </a>
-                            <span class="disco-card__region">@hub.RegionKey</span>
+                            <div class="disco-card__body">
+                                <h3 class="disco-card__name"><a href="@landingHref">@fullName</a></h3>
+                                <p class="disco-card__desc">@Content.DiscoCoverage(company)</p>
+                            </div>
                             <div class="disco-card__foot">
                                 <a class="disco-card__check" href="@checkHref#bill-form">@Content.Get("brand", "common.checkbill", "Check bill") <span aria-hidden="true">&rarr;</span></a>
-                                <a class="disco-card__info" href="@landingHref">@Content.Get("regions", "region.card.page", "{name} page").Replace("{name}", Content.DiscoShortName(company))</a>
                             </div>
                         </article>
                     }

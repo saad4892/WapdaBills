@@ -14,10 +14,42 @@
     // rendered: the approved prototype has the tabs first in the card.
     // The checker.heading / checker.intro / checker.live ContentSettings
     // values are kept in the database, only the rendering is gone.)
-    var submitLabel = Content.Get("home", "checker.submit", "Check Duplicate Bill →");
-    if (submitLabel == "Check Bill")
+    //
+    // Prototype labels (fix 2026-12-08): the checker card matches the
+    // approved prototype exactly — "Select DISCO" / "Select District" /
+    // "Enter 14-Digit Reference Number" / "Check Bill →". The same
+    // never-customised mapping is applied to each stored v2 default, so
+    // the prototype text shows on existing databases; any admin edit
+    // still wins.
+    var submitLabel = Content.Get("home", "checker.submit", "Check Bill →");
+    if (submitLabel == "Check Bill" || submitLabel == "Check Duplicate Bill →")
     {
-        submitLabel = "Check Duplicate Bill →";
+        submitLabel = "Check Bill →";
+    }
+    var companyLabel = Content.Get("home", "checker.label.company", "Select DISCO");
+    if (companyLabel == "Distribution company")
+    {
+        companyLabel = "Select DISCO";
+    }
+    var companyPlaceholder = Content.Get("home", "checker.company.placeholder", "Select DISCO");
+    if (companyPlaceholder == "Select provider")
+    {
+        companyPlaceholder = "Select DISCO";
+    }
+    var numberLabel = Content.Get("home", "checker.label.number", "Enter 14-Digit Reference Number");
+    if (numberLabel == "Reference number or consumer ID")
+    {
+        numberLabel = "Enter 14-Digit Reference Number";
+    }
+    var placeholderRefno = Content.Get("home", "checker.number.placeholder.refno", "e.g. 12345-6789012-3");
+    if (placeholderRefno == "14151123456789")
+    {
+        placeholderRefno = "e.g. 12345-6789012-3";
+    }
+    var placeholderAppno = Content.Get("home", "checker.number.placeholder.appno", "e.g. 1234567890");
+    if (placeholderAppno == "1234567890")
+    {
+        placeholderAppno = "e.g. 1234567890";
     }
     var checkingLabel = Content.Get("home", "checker.msg.checking", "Fetching live bill (10–20s)...");
     if (checkingLabel == "Checking bill...")
@@ -25,10 +57,9 @@
         checkingLabel = "Fetching live bill (10–20s)...";
     }
 
-    var refDigits = new string((Model.ReferenceNumber ?? "").Where(char.IsDigit).ToArray()).Length;
     var numberPlaceholder = Model.SearchType == BillSearchType.CustomerId
-        ? Content.Get("home", "checker.number.placeholder.appno", "1234567890")
-        : Content.Get("home", "checker.number.placeholder.refno", "14151123456789");
+        ? placeholderAppno
+        : placeholderRefno;
     // Chip initials: first two letters of the short name (skips the "-"
     // in "K-Electric", so KE renders "KE", not "K-").
     Func<string, string> chipInitials = name => new string(name.Where(char.IsLetter).Take(2).ToArray());
@@ -41,11 +72,14 @@
       data-msg-shortref="@Content.Get("home", "checker.msg.shortref", "Enter the 14-digit reference number.")"
       data-msg-checking="@checkingLabel"
       data-label-check="@submitLabel"
-      data-label-ke="@Content.Get("home", "checker.submit.ke", "Open K-Electric")"
-      data-sample-number="14151123456789">
+      data-label-ke="@Content.Get("home", "checker.submit.ke", "Open K-Electric")">
     @Html.AntiForgeryToken()
     <input type="hidden" name="Region" id="Region" value="@Model.Region" />
     <input type="hidden" name="SearchBy" id="SearchBy" value="@Model.SearchBy" />
+    @* U/R is a hidden field now (prototype card has no pills): the
+       server auto-tries R when the reference does not match, so the
+       submitted value is the model's default. *@
+    <input type="hidden" name="Ru" value="@Model.RuValue" />
 
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
     {
@@ -66,7 +100,7 @@
     </div>
 
     <div class="bill-field bill-field--company">
-        <label class="field-label" for="Company" id="company-label" data-i18n="checker.label.company">@Content.Get("home", "checker.label.company", "Distribution company")</label>
+        <label class="field-label" for="Company" id="company-label" data-i18n="checker.label.company">@companyLabel</label>
         @* The native <select> is the binding source of truth (the posted
            field, still required) but it is visually hidden at every width:
            its option list is rendered by the OS/browser and cannot be
@@ -76,9 +110,8 @@
            the tab order — the button is the keyboard control. *@
         <select class="bill-select" id="Company" name="Company" required
                 data-company-select
-                tabindex="-1"
-                aria-describedby="company-help">
-            <option value="" data-i18n="checker.company.placeholder">@Content.Get("home", "checker.company.placeholder", "Select provider")</option>
+                tabindex="-1">
+            <option value="" data-i18n="checker.company.placeholder">@companyPlaceholder</option>
             @foreach (var company in DiscoCatalog.All)
             {
                 var isSelected = string.Equals(Model.Company, company.Code, StringComparison.OrdinalIgnoreCase);
@@ -100,7 +133,7 @@
                     aria-expanded="false"
                     aria-controls="company-select-list"
                     aria-labelledby="company-label company-select-value">
-                <span class="company-select__value" id="company-select-value" data-i18n="checker.company.placeholder">@Content.Get("home", "checker.company.placeholder", "Select provider")</span>
+                <span class="company-select__value" id="company-select-value" data-i18n="checker.company.placeholder">@companyPlaceholder</span>
                 <svg class="company-select__chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
             </button>
             <ul class="company-select__list" id="company-select-list" role="listbox" aria-labelledby="company-label" hidden>
@@ -167,7 +200,7 @@
                     aria-controls="district-select-list"
                     aria-labelledby="district-label district-select-value"
                     disabled>
-                <span class="district-select__value" id="district-select-value" data-i18n="checker.district.placeholder">@Content.Get("home", "checker.district.placeholder", "Select a company first")</span>
+                <span class="district-select__value" id="district-select-value" data-i18n="checker.district.placeholder">@Content.Get("home", "checker.district.placeholder", "Select District")</span>
                 <svg class="district-select__chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 9l6 6 6-6z" /></svg>
             </button>
             <ul class="district-select__list" id="district-select-list" role="listbox" aria-labelledby="district-label" hidden>
@@ -176,10 +209,12 @@
     </div>
 
     <div class="bill-field bill-field--number" id="pitc-fields">
-        <div class="number-label-row">
-            <label class="field-label" for="Number" data-i18n="checker.label.number">@Content.Get("home", "checker.label.number", "Reference number or consumer ID")</label>
-            <button type="button" class="try-sample" id="try-sample" data-i18n="checker.trySample">@Content.Get("home", "checker.trySample", "Try Sample")</button>
-        </div>
+        @* Mode-aware label (prototype): refno "Enter 14-Digit Reference
+           Number", customer ID "Enter 10-Digit Customer ID". bill-checker.js
+           switches it from data-label-refno/appno when the language is
+           English; in Urdu the i18n dictionary owns the text. *@
+        <label class="field-label" for="Number" id="number-label" data-i18n="checker.label.number"
+               data-label-refno="@numberLabel" data-label-appno="Enter 10-Digit Customer ID">@numberLabel</label>
         <div class="number-wrap">
             <input class="number bill-number num"
                    id="Number"
@@ -189,38 +224,19 @@
                    autocomplete="off"
                    maxlength="@Model.MaxDigits"
                    placeholder="@numberPlaceholder"
-                   data-placeholder-refno="@Content.Get("home", "checker.number.placeholder.refno", "14151123456789")"
-                   data-placeholder-appno="@Content.Get("home", "checker.number.placeholder.appno", "1234567890")"
+                   data-placeholder-refno="@placeholderRefno"
+                   data-placeholder-appno="@placeholderAppno"
                    aria-describedby="number-help" />
-            <span class="digit-counter" id="digit-counter" aria-live="polite">@refDigits / @Model.MaxDigits digits</span>
         </div>
         <span class="visually-hidden" id="number-help">@Content.Get("home", "checker.number.hint", "Enter the 14-digit reference number or consumer ID from your bill.")</span>
     </div>
 
-    <div class="pitc-meta bill-field bill-field--meta" id="pitc-meta">
-        @* Company hint lives here now (was under the company select):
-           the desktop field row aligns company | district | number |
-           submit on one baseline, so a hint under the select would push
-           that column out of line. aria-describedby still resolves by id. *@
-        <p class="field-hint" id="company-help" data-i18n="checker.company.hint">@Content.Get("home", "checker.company.hint", "Choose the company printed on your bill.")</p>
-        @* is-invisible (not `hidden`): the U/R pills keep their space
-           when Customer ID mode hides them, so tab switching cannot move
-           the rows below. *@
-        <div class="ru-pills @(Model.SearchType == BillSearchType.CustomerId ? "is-invisible" : null)" id="ru-row" role="radiogroup" aria-label="@Content.Get("home", "checker.code.label", "Code")">
-            <span class="ru-pills__label" data-i18n="checker.code.label">@Content.Get("home", "checker.code.label", "Code")</span>
-            <label><input type="radio" name="Ru" value="" checked="@(Model.RuValue != "R")" /> <span data-i18n="checker.code.urban">U — Urban</span></label>
-            <label><input type="radio" name="Ru" value="R" checked="@(Model.RuValue == "R")" /> <span data-i18n="checker.code.rural">R — Rural</span></label>
-        </div>
-        <button type="button"
-                class="text-link"
-                id="ref-help-open"
-                aria-haspopup="dialog"
-                aria-controls="ref-help-modal"
-                aria-describedby="number-help"
-                data-i18n="checker.refhelp.link">
-            @Content.Get("home", "checker.refhelp.link", "Where can I find my reference number?")
-        </button>
-    </div>
+    @* Prototype card has no meta row: the company hint, the U/R pills
+       and the "Where can I find my reference number?" link are removed
+       from the visible form. U/R is a hidden field (above); the help
+       link's modal stays in the page markup but is no longer opened
+       from the checker. The ContentSettings values are kept, so the
+       removal is reversible. *@
 
     <div id="ke-note" class="ke-note" hidden>
         @* Title is a <p>, not an H2: this note is hidden most of the time,
@@ -231,21 +247,10 @@
     </div>
 
     <div class="bill-action">
-        <label class="checker-save" for="save-ref" data-i18n="checker.save">
-            <input type="checkbox" id="save-ref" />
-            @Content.Get("home", "checker.save", "Save reference number on this device")
-        </label>
         <button class="btn btn-gold bill-submit bill-submit--full" id="open-bill" type="submit">
+            <svg class="bill-submit__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" /></svg>
             <span id="submit-label" data-i18n="checker.submit">@submitLabel</span>
         </button>
-    </div>
-
-    <p class="hint bill-tool__hint" data-i18n="checker.hint">@Content.Get("home", "checker.hint", "Fetching a bill can take 10–20 seconds. If U does not match, R is tried automatically.")</p>
-
-    <div class="recent-bar" id="recent-bar" hidden>
-        <p class="recent-bar__label" data-i18n="checker.recent">@Content.Get("home", "checker.recent", "Recent searches")</p>
-        <div class="recent-chips" id="recent-chips"></div>
-        <p class="recent-empty" id="recent-empty" hidden data-i18n="checker.recent.empty">No recent searches yet.</p>
     </div>
 </form>
 

@@ -255,16 +255,15 @@
                 else
                 {
                     <article class="disco-card" data-regions="Kashmir">
-                        <a class="disco-card__main" href="@item.Href">
-                            <span class="disco-mono" aria-hidden="true">A</span>
-                            <span class="disco-card__text">
-                                <strong>@Content.NavTitle(item)</strong>
-                                <span class="full">@Content.NavDescription(item)</span>
-                            </span>
+                        <a class="disco-card__media" href="@item.Href" aria-label="@Content.NavTitle(item)">
+                            <span class="disco-logo"><img src="~/img/discos/ajked.jpg" alt="AJKED logo" loading="lazy" /></span>
                         </a>
-                        <span class="disco-card__region">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB").ToUpperInvariant()</span>
+                        <div class="disco-card__body">
+                            <h3 class="disco-card__name"><a href="@item.Href">@Content.NavTitle(item)</a></h3>
+                            <p class="disco-card__desc">@Content.NavDescription(item)</p>
+                        </div>
                         <div class="disco-card__foot">
-                            <a class="disco-card__info" href="@item.Href">@Content.Get("home", "disco.card.learn", "Learn more")</a>
+                            <a class="disco-card__check" href="@item.Href"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check bill")</span> <span aria-hidden="true">&rarr;</span></a>
                         </div>
                     </article>
                 }

@@ -14,6 +14,7 @@
     const companySelect = document.getElementById("Company");
     const searchByInput = document.getElementById("SearchBy");
     const numberInput = document.getElementById("Number");
+    const numberLabel = document.getElementById("number-label");
     const counter = document.getElementById("digit-counter");
     const ruRow = document.getElementById("ru-row");
     const keNote = document.getElementById("ke-note");
@@ -87,6 +88,25 @@
 
     /* -- Search-mode toggle ---------------------------------------------- */
 
+    /* Prototype mode-aware number label: refno "Enter 14-Digit Reference
+       Number", customer ID "Enter 10-Digit Customer ID". Only when the
+       language is English — in Urdu the i18n dictionary owns the label
+       text ("حوالہ نمبر"), so never overwrite it here. */
+    function syncNumberLabel() {
+        if (!numberLabel) {
+            return;
+        }
+        if (document.documentElement.lang === "ur") {
+            return;
+        }
+        const label = currentMode() === "CustomerId"
+            ? numberLabel.dataset.labelAppno
+            : numberLabel.dataset.labelRefno;
+        if (label) {
+            numberLabel.textContent = label;
+        }
+    }
+
     function setMode(mode, { truncate = true } = {}) {
         if (!searchByInput || !numberInput) {
             return;
@@ -98,6 +118,7 @@
             mode === "CustomerId"
                 ? numberInput.dataset.placeholderAppno || "10-digit customer ID"
                 : numberInput.dataset.placeholderRefno || "14-digit reference number";
+        syncNumberLabel();
         if (truncate && digitCount(numberInput.value) > max) {
             numberInput.value = digitsOnly(numberInput.value).slice(0, max);
         }
@@ -621,8 +642,11 @@
     });
 
     /* Re-read the (possibly translated) dataset labels when the language
-       changes — i18n.js swaps form.dataset.* before dispatching. */
+       changes — i18n.js swaps form.dataset.* before dispatching. The
+       number label is re-applied too: i18n restores the captured English
+       label, which is the refno text even in Customer ID mode. */
     window.addEventListener("iwapda:lang-changed", syncCompany);
+    window.addEventListener("iwapda:lang-changed", syncNumberLabel);
 
     if (companySelect) {
         companySelect.addEventListener("change", syncCompany);

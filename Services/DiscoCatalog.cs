@@ -14,6 +14,10 @@ public sealed class DiscoCompany
 
     public required string Coverage { get; init; }
 
+    /// <summary>Logo file under wwwroot/img/discos/ (real DISCO logo,
+    /// sourced from the official site). Null renders a monogram.</summary>
+    public string? Logo { get; init; }
+
     public string? Slug { get; init; }
 
     public required string Color { get; init; }
@@ -45,6 +49,7 @@ public static class DiscoCatalog
             FullName = "Lahore Electric Supply Company",
             Regions = ["Punjab"],
             Coverage = "Lahore, Kasur, Sheikhupura, Nankana Sahib, Okara",
+            Logo = "lesco.png",
             Slug = "lescobill",
             Color = "#c45c26"
         },
@@ -55,6 +60,7 @@ public static class DiscoCatalog
             FullName = "Gujranwala Electric Power Company",
             Regions = ["Punjab"],
             Coverage = "Gujranwala, Sialkot, Gujrat, Narowal, Hafizabad, Mandi Bahauddin",
+            Logo = "gepco.png",
             Slug = "gepcobill",
             Color = "#1f7a4d"
         },
@@ -65,6 +71,7 @@ public static class DiscoCatalog
             FullName = "Faisalabad Electric Supply Company",
             Regions = ["Punjab"],
             Coverage = "Faisalabad, Sargodha, Jhang, Toba Tek Singh, Chiniot, Mianwali, Khushab, Bhakkar",
+            Logo = "fesco.png",
             Slug = "fescobill",
             Color = "#b45309"
         },
@@ -75,6 +82,7 @@ public static class DiscoCatalog
             FullName = "Islamabad Electric Supply Company",
             Regions = ["Punjab", "Islamabad"],
             Coverage = "Islamabad, Rawalpindi, Attock, Jhelum, Chakwal",
+            Logo = "iesco.png",
             Slug = "iescobill",
             Color = "#1d4e89"
         },
@@ -85,6 +93,7 @@ public static class DiscoCatalog
             FullName = "Multan Electric Power Company",
             Regions = ["Punjab"],
             Coverage = "Multan, Bahawalpur, Bahawalnagar, Rahim Yar Khan, D.G. Khan, Muzaffargarh, Vehari, Sahiwal",
+            Logo = "mepco.png",
             Slug = "mepcobill",
             Color = "#9f1239"
         },
@@ -95,6 +104,7 @@ public static class DiscoCatalog
             FullName = "Hazara Electric Supply Company",
             Regions = ["Khyber Pakhtunkhwa"],
             Coverage = "Abbottabad, Mansehra, Haripur, Battagram, Kohistan",
+            Logo = "hazeco.jpg",
             Slug = "hazecobill",
             Color = "#0369a1"
         },
@@ -105,6 +115,7 @@ public static class DiscoCatalog
             FullName = "Peshawar Electric Supply Company",
             Regions = ["Khyber Pakhtunkhwa"],
             Coverage = "Peshawar, Mardan, Charsadda, Nowshera, Swabi, Kohat, Bannu, D.I. Khan",
+            Logo = "pesco.svg",
             Slug = "pescobill",
             Color = "#0f766e"
         },
@@ -115,6 +126,7 @@ public static class DiscoCatalog
             FullName = "Tribal Electric Supply Company",
             Regions = ["Khyber Pakhtunkhwa"],
             Coverage = "Merged tribal districts",
+            Logo = "tesco.png",
             Slug = "tescobill",
             Color = "#6d28d9"
         },
@@ -125,6 +137,7 @@ public static class DiscoCatalog
             FullName = "Hyderabad Electric Supply Company",
             Regions = ["Sindh"],
             Coverage = "Hyderabad, Mirpurkhas, Shaheed Benazirabad, Thatta, Badin",
+            Logo = "hesco.png",
             Slug = "hescobill",
             Color = "#b45309"
         },
@@ -135,6 +148,7 @@ public static class DiscoCatalog
             FullName = "Sukkur Electric Power Company",
             Regions = ["Sindh"],
             Coverage = "Sukkur, Larkana, Jacobabad, Shikarpur, Khairpur",
+            Logo = "sepco.png",
             Slug = "sepcobill",
             Color = "#0e7490"
         },
@@ -145,6 +159,7 @@ public static class DiscoCatalog
             FullName = "K-Electric",
             Regions = ["Sindh"],
             Coverage = "Karachi and adjoining areas",
+            Logo = "ke.png",
             Color = "#15803d",
             ExternalUrl = "https://ke.com.pk/bills-e-payments/",
             Note = "K-Electric is outside WAPDA billing. Its 13-digit account number is not on the PITC portal."
@@ -156,6 +171,7 @@ public static class DiscoCatalog
             FullName = "Quetta Electric Supply Company",
             Regions = ["Balochistan"],
             Coverage = "Quetta, Khuzdar, Turbat, Sibi, Loralai, Zhob",
+            Logo = "qesco.png",
             Slug = "qescobill",
             Color = "#a16207"
         }
