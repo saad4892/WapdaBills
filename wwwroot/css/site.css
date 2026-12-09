@@ -4720,9 +4720,38 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 }
 .assistant-widget.panel-open .assistant-widget__bubble { display: none; }
 @keyframes bubbleIn { to { opacity: 1; transform: none; } }
-/* Click greeting: the character bounces and waves while the panel opens. */
+/* Click greeting: the character bounces and waves while the panel opens,
+   with electric shockwave rings + a glow flash around it, Kineto-style. */
 .assistant-widget__fab.greeting .char-btn { animation: fabGreet 0.8s ease; }
 .assistant-widget__fab.greeting .arm-r { animation: armWave 0.8s ease; }
+.assistant-widget__fab.greeting::before,
+.assistant-widget__fab.greeting::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 3px solid var(--lime);
+    pointer-events: none;
+    z-index: 3;
+    animation: shockRing 0.8s ease-out forwards;
+}
+.assistant-widget__fab.greeting::after {
+    border-color: var(--primary);
+    animation-delay: 0.12s;
+}
+.assistant-widget__fab.greeting .char-svg { animation: greetGlow 0.8s ease; }
+@keyframes shockRing {
+    0% { transform: scale(0.45); opacity: 0.95; }
+    100% { transform: scale(2); opacity: 0; }
+}
+@keyframes shockRingMobile {
+    0% { transform: scale(0.45); opacity: 0.95; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes greetGlow {
+    0%, 100% { filter: drop-shadow(0 8px 14px rgba(4, 61, 34, 0.28)); }
+    35% { filter: drop-shadow(0 0 22px rgba(155, 225, 93, 0.95)) drop-shadow(0 0 6px rgba(255, 184, 0, 0.8)); }
+}
 @keyframes fabGreet {
     0% { transform: translateY(0) rotate(0); }
     30% { transform: translateY(-12px) rotate(-4deg); }
@@ -4740,21 +4769,6 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .assistant-widget__fab .meter-dost .ground-shadow,
 .assistant-widget__fab .meter-dost .meter-speech,
 .assistant-widget__fab .meter-dost .meter-status { display: none; }
-/* Green presence dot on the launcher. */
-.assistant-widget__fab::after {
-    content: "";
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--primary);
-    border: 2.5px solid #fff;
-    box-shadow: 0 0 0 2px rgba(21, 154, 18, 0.25);
-    z-index: 5;
-    pointer-events: none;
-}
 /* The back-to-top circle shares the bottom-right corner on desktop, so
    it rides above the launcher instead of colliding with it. */
 body.has-assistant-widget .back-to-top { bottom: 120px; }
@@ -4803,7 +4817,6 @@ body.has-assistant-widget .back-to-top { bottom: 120px; }
 /* RTL: mirror the launcher and the panel to the bottom-left, same as
    the back-to-top rule above. */
 html[dir="rtl"] .assistant-widget__fab { right: auto; left: 16px; }
-html[dir="rtl"] .assistant-widget__fab::after { right: auto; left: -4px; }
 html[dir="rtl"] .assistant-widget__bubble {
     right: auto;
     left: 104px;
@@ -4837,6 +4850,9 @@ html[dir="rtl"] .assistant-widget__panel {
         max-width: 200px;
         font-size: 13px;
     }
+    /* Smaller shockwave on mobile so the rings stay inside the viewport. */
+    .assistant-widget__fab.greeting::before,
+    .assistant-widget__fab.greeting::after { animation-name: shockRingMobile; }
     .assistant-widget__panel {
         left: 0;
         right: 0;

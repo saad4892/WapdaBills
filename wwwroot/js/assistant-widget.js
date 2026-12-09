@@ -42,7 +42,7 @@
             fab.classList.remove("greeting");
             void fab.offsetWidth; /* restart the animation */
             fab.classList.add("greeting");
-            setTimeout(function () { fab.classList.remove("greeting"); }, 850);
+            setTimeout(function () { fab.classList.remove("greeting"); }, 1000);
         }
         if (isOpen()) close(); else open();
     });
