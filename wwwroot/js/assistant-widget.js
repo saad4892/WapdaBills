@@ -18,6 +18,7 @@
 
     function open() {
         panel.classList.add("is-open");
+        widget.classList.add("panel-open");
         panel.setAttribute("aria-hidden", "false");
         fabBtn.setAttribute("aria-expanded", "true");
         /* Desktop only: focus the input. On mobile the keyboard would
@@ -27,6 +28,7 @@
 
     function close() {
         panel.classList.remove("is-open");
+        widget.classList.remove("panel-open");
         panel.setAttribute("aria-hidden", "true");
         fabBtn.setAttribute("aria-expanded", "false");
     }
@@ -34,6 +36,14 @@
     fabBtn.setAttribute("aria-expanded", "false");
     fabBtn.setAttribute("aria-controls", "assistantWidgetPanel");
     fabBtn.addEventListener("click", function () {
+        /* Greeting: the character bounces and waves while the panel opens. */
+        var fab = document.getElementById("assistantWidgetFab");
+        if (fab) {
+            fab.classList.remove("greeting");
+            void fab.offsetWidth; /* restart the animation */
+            fab.classList.add("greeting");
+            setTimeout(function () { fab.classList.remove("greeting"); }, 850);
+        }
         if (isOpen()) close(); else open();
     });
     if (closeBtn) closeBtn.addEventListener("click", close);

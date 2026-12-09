@@ -34,6 +34,7 @@
         "nav.close": "مینیو بند کریں",
         "nav.assistant": "اے آئی اسسٹنٹ",
         "assistant.meter.hello": "السلام علیکم! میں میٹر دوست ہوں — آپ کا بجلی بل اسسٹنٹ۔",
+        "assistant.widget.hello": "ہائے! میں میٹر دوست ہوں — آج میں آپ کی کیا مدد کر سکتا ہوں؟",
         "assistant.meter.status": "حالت",
         "assistant.hero.eyebrow": "سمارٹ بجلی اسسٹنٹ",
         "assistant.hero.h1": "اپنے سمارٹ بجلی اسسٹنٹ سے ملیں",

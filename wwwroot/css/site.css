@@ -4675,14 +4675,65 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     border-radius: 0;
     overflow: visible;
 }
-/* Mini meter button: white rounded card with a green ring, so the small
-   character reads as a launcher instead of page art. */
+/* Mini meter button: NO background box — the character floats cleanly
+   on the page, Kineto-style, with only a soft drop shadow for depth. */
 .assistant-widget__fab .meter-dost .char-btn {
     width: 72px;
-    background: #fff;
-    border: 2px solid var(--primary);
-    border-radius: 20px;
-    box-shadow: 0 8px 24px rgba(4, 61, 34, 0.28);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.assistant-widget__fab .meter-dost .char-svg {
+    filter: drop-shadow(0 8px 14px rgba(4, 61, 34, 0.28));
+}
+/* Greeting speech bubble beside the character, Kineto-style: green
+   bubble, white text, tail pointing at the character. Pops in shortly
+   after load; hides while the chat panel is open. */
+.assistant-widget__bubble {
+    position: fixed;
+    right: 104px;
+    bottom: 34px;
+    z-index: 600;
+    max-width: 230px;
+    padding: 10px 14px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 600;
+    border-radius: 16px 16px 4px 16px;
+    box-shadow: 0 8px 22px rgba(4, 61, 34, 0.3);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+    animation: bubbleIn 0.45s ease 0.7s forwards;
+}
+.assistant-widget__bubble::after {
+    content: "";
+    position: absolute;
+    right: -7px;
+    bottom: 14px;
+    border: 8px solid transparent;
+    border-left-color: var(--primary);
+    border-right: 0;
+}
+.assistant-widget.panel-open .assistant-widget__bubble { display: none; }
+@keyframes bubbleIn { to { opacity: 1; transform: none; } }
+/* Click greeting: the character bounces and waves while the panel opens. */
+.assistant-widget__fab.greeting .char-btn { animation: fabGreet 0.8s ease; }
+.assistant-widget__fab.greeting .arm-r { animation: armWave 0.8s ease; }
+@keyframes fabGreet {
+    0% { transform: translateY(0) rotate(0); }
+    30% { transform: translateY(-12px) rotate(-4deg); }
+    60% { transform: translateY(0) rotate(3deg); }
+    100% { transform: translateY(0) rotate(0); }
+}
+@keyframes armWave {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-38deg); }
+    50% { transform: rotate(-8deg); }
+    75% { transform: rotate(-32deg); }
 }
 .assistant-widget__fab .meter-dost .halo,
 .assistant-widget__fab .meter-dost .particles,
@@ -4753,6 +4804,18 @@ body.has-assistant-widget .back-to-top { bottom: 120px; }
    the back-to-top rule above. */
 html[dir="rtl"] .assistant-widget__fab { right: auto; left: 16px; }
 html[dir="rtl"] .assistant-widget__fab::after { right: auto; left: -4px; }
+html[dir="rtl"] .assistant-widget__bubble {
+    right: auto;
+    left: 104px;
+    border-radius: 16px 16px 16px 4px;
+}
+html[dir="rtl"] .assistant-widget__bubble::after {
+    right: auto;
+    left: -7px;
+    border: 8px solid transparent;
+    border-right-color: var(--primary);
+    border-left: 0;
+}
 html[dir="rtl"] .assistant-widget__panel {
     right: auto;
     left: 16px;
@@ -4767,6 +4830,12 @@ html[dir="rtl"] .assistant-widget__panel {
     .assistant-widget__fab {
         right: 14px;
         bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    .assistant-widget__bubble {
+        right: 100px;
+        bottom: calc(96px + env(safe-area-inset-bottom));
+        max-width: 200px;
+        font-size: 13px;
     }
     .assistant-widget__panel {
         left: 0;
@@ -4791,5 +4860,6 @@ html[dir="rtl"] .assistant-widget__panel {
     }
     .assistant-widget__panel.is-open ~ .assistant-widget__fab { display: none; }
     html[dir="rtl"] .assistant-widget__fab { right: auto; left: 14px; }
+    html[dir="rtl"] .assistant-widget__bubble { right: auto; left: 100px; }
     html[dir="rtl"] .assistant-widget__panel { left: 0; right: 0; }
 }
