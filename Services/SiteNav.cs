@@ -98,6 +98,7 @@ public static class SiteNav
             new("Online Bill Payment Guide", "/online-bill-payment"),
             new("Find Reference Number Guide", "/how-to-check-bill"),
             new("All DISCOs Helpline Numbers", "/complaint-helpline"),
+            new("AI Bill Assistant", "/assistant"),
             new("All Calculators & Tools", "/tools")
         ]),
         new("Regional Utility Portals",

@@ -1,0 +1,37 @@
+@model List<ToolImageItem>
+
+<div class="wrap">
+    <section class="page-card admin-card">
+        <p class="eyebrow">Admin</p>
+        <h1>Tool images</h1>
+        <p>Each card on the <a href="/tools">Tools page</a> shows an illustration. Upload a new one here to replace it — JPG, PNG, or WebP, under 2 MB. Tick “Use shipped image” to go back to the built-in art.</p>
+        @if (TempData["Saved"] is string saved)
+        {
+            <div class="saved" role="status">@saved</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert" asp-validation-summary="All"></div>
+        }
+        <form method="post" enctype="multipart/form-data" action="/admin/tools">
+            @Html.AntiForgeryToken()
+            @foreach (var item in Model)
+            {
+                <div class="admin-tool-row">
+                    <img class="admin-thumb" src="@item.ImageUrl" alt="" />
+                    <div class="admin-tool-meta">
+                        <strong>@item.Title</strong>
+                        <span class="hint">@item.Href</span>
+                        <label class="field-label" for="image_@item.Slug">New image</label>
+                        <input id="image_@item.Slug" name="image_@item.Slug" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                        <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Use shipped image</label>
+                    </div>
+                </div>
+            }
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Save tool images</button>
+                <a class="btn btn-ghost" href="/admin">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>

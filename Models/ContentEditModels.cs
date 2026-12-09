@@ -25,3 +25,6 @@ public class ContentGroupForm
 
     public List<ContentFieldForm> Fields { get; set; } = [];
 }
+
+/// <summary>One tool on the Admin → Tools screen: its card image.</summary>
+public sealed record ToolImageItem(string Slug, string Title, string Href, string ImageUrl);

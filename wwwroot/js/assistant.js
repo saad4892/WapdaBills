@@ -1,0 +1,293 @@
+/* iWAPDA Bills — AI Assistant chat client (/assistant).
+   Plain fetch JSON to /api/assistant/chat. No framework. The mascot state
+   lives on #meterDost (data-state); the server only hints success/error —
+   listening / thinking / responding are driven here from real activity. */
+(function () {
+    "use strict";
+
+    var CONV_KEY = "iwapda.assistant.conversation";
+    var messagesEl = document.getElementById("assistantMessages");
+    var formEl = document.getElementById("assistantForm");
+    var inputEl = document.getElementById("assistantInput");
+    var sendBtn = document.getElementById("assistantSend");
+    var chipsEl = document.getElementById("assistantChips");
+    var meterEl = document.getElementById("meterDost");
+    var speechEl = document.getElementById("meterSpeech");
+    var stateLabelEl = document.getElementById("meterStateLabel");
+    var tapBtn = document.getElementById("meterTap");
+    if (!messagesEl || !formEl || !inputEl) return;
+
+    var conversationId = null;
+    try { conversationId = localStorage.getItem(CONV_KEY); } catch (e) { /* storage unavailable */ }
+    var busy = false;
+    var settleTimer = null;
+    var typingTimer = null;
+
+    var STATE_LINES = {
+        en: {
+            idle: "Assalam-o-Alaikum! Main Meter Dost hoon — aapka electricity bill assistant.",
+            listening: "Ji, bataiye — main sun raha hoon.",
+            thinking: "Ek minute… maloomat dhoondh raha hoon.",
+            responding: "Ye rahi aapki maloomat!",
+            success: "Mil gaya! Aapka bill tayyar hai.",
+            error: "Oh ho, bill nahi mila. Dobara check karte hain?"
+        },
+        ur: {
+            idle: "السلام علیکم! میں میٹر دوست ہوں — آپ کا بجلی بل اسسٹنٹ۔",
+            listening: "جی، بتائیے — میں سن رہا ہوں۔",
+            thinking: "ایک منٹ… معلومات ڈھونڈ رہا ہوں۔",
+            responding: "یہ رہی آپ کی معلومات!",
+            success: "مل گیا! آپ کا بل تیار ہے۔",
+            error: "اوہ، بل نہیں ملا۔ دوبارہ چیک کرتے ہیں؟"
+        }
+    };
+
+    var WELCOME = {
+        en: "Assalam-o-Alaikum! I am Meter Dost, your electricity bill assistant. Tell me your company (for example LESCO) and the 14-digit reference number from the top of your bill — or tap a quick action below.",
+        ur: "السلام علیکم! میں میٹر دوست ہوں، آپ کا بجلی بل اسسٹنٹ۔ مجھے اپنی کمپنی (مثال کے طور پر LESCO) اور بل کے اوپر سے 14 ہندسوں والا حوالہ نمبر بتائیں — یا نیچے سے کوئی شارٹ کٹ دبائیں۔"
+    };
+
+    function pageLang() {
+        var lang = document.documentElement.lang || "en";
+        return lang === "ur" ? "ur" : "en";
+    }
+
+    function lines() { return STATE_LINES[pageLang()] || STATE_LINES.en; }
+
+    function setState(name, opts) {
+        opts = opts || {};
+        if (!meterEl) return;
+        if (["idle", "listening", "thinking", "responding", "success", "error"].indexOf(name) === -1) name = "idle";
+        meterEl.setAttribute("data-state", name);
+        if (stateLabelEl) stateLabelEl.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+        if (speechEl) speechEl.textContent = opts.speech || lines()[name] || lines().idle;
+        if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+        if (opts.settleAfter) {
+            settleTimer = setTimeout(function () {
+                if (meterEl.getAttribute("data-state") === name) setState("idle");
+            }, opts.settleAfter);
+        }
+    }
+
+    /* Energy particles (12 per stage), same as the approved preview. */
+    (function particles() {
+        var box = meterEl ? meterEl.querySelector(".particles") : null;
+        if (!box) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        for (var i = 0; i < 12; i++) {
+            var p = document.createElement("span");
+            var kind = i % 4 === 0 ? " bolt" : (i % 3 === 0 ? " green" : "");
+            p.className = "particle" + kind;
+            var size = kind ? 9 + Math.random() * 8 : 4 + Math.random() * 5;
+            p.style.width = size + "px";
+            p.style.height = (kind ? size * 1.5 : size) + "px";
+            p.style.left = (6 + Math.random() * 88) + "%";
+            p.style.animationDuration = (4.5 + Math.random() * 4) + "s";
+            p.style.animationDelay = (-Math.random() * 7) + "s";
+            box.appendChild(p);
+        }
+    })();
+
+    function scrollDown() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function linkify(text) {
+        return text.replace(/(https?:\/\/[^\s]+)/g, function (url) {
+            var safe = url.replace(/"/g, "&quot;");
+            return '<a href="' + safe + '" target="_blank" rel="noopener">' + safe + "</a>";
+        });
+    }
+
+    function addBubble(text, who, lang) {
+        var div = document.createElement("div");
+        div.className = "assistant-msg assistant-msg--" + who;
+        if (lang) div.setAttribute("dir", lang === "ur" ? "rtl" : "ltr");
+        div.innerHTML = linkify(escapeHtml(text));
+        messagesEl.appendChild(div);
+        scrollDown();
+        return div;
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    function addTyping() {
+        var div = document.createElement("div");
+        div.className = "assistant-msg assistant-msg--assistant assistant-typing";
+        div.setAttribute("aria-label", "Meter Dost is typing");
+        div.innerHTML = '<span></span><span></span><span></span>';
+        messagesEl.appendChild(div);
+        scrollDown();
+        return div;
+    }
+
+    /* Bill card: only the eight real backend fields, empty ones hidden.
+       PayableAfter is the total payable AFTER the due date — never labelled
+       "surcharge". "View full bill" goes to the existing /Bill/Result page. */
+    var FIELD_LABELS = {
+        en: {
+            Name: "Consumer name", Reference: "Reference number", ConsumerId: "Consumer ID",
+            BillMonth: "Bill month", DueDate: "Due date",
+            PayableWithin: "Payable within due date", PayableAfter: "Payable after due date",
+            Units: "Units used", viewFull: "View full bill"
+        },
+        ur: {
+            Name: "صارف کا نام", Reference: "حوالہ نمبر", ConsumerId: "کنزیومر آئی ڈی",
+            BillMonth: "بل کا مہینہ", DueDate: "Due date",
+            PayableWithin: "Due date کے اندر قابل ادائیگی", PayableAfter: "Due date کے بعد قابل ادائیگی",
+            Units: "استعمال شدہ یونٹ", viewFull: "مکمل بل دیکھیں"
+        }
+    };
+
+    function addBillCard(card) {
+        var labels = FIELD_LABELS[pageLang()] || FIELD_LABELS.en;
+        var rows = "";
+        var fields = [
+            ["Name", card.name, false], ["Reference", card.reference, false],
+            ["ConsumerId", card.consumerId, false], ["BillMonth", card.billMonth, false],
+            ["DueDate", card.dueDate, true],
+            ["PayableWithin", card.payableWithin ? "Rs " + card.payableWithin : "", true],
+            ["PayableAfter", card.payableAfter ? "Rs " + card.payableAfter : "", false],
+            ["Units", card.units, false]
+        ];
+        fields.forEach(function (f) {
+            var key = f[0], value = f[1] || "", strong = f[2];
+            if (!value) return; // empty backend field: hidden, never rendered
+            rows += '<div class="assistant-bill__row' + (strong ? " is-strong" : "") + '">' +
+                '<span>' + escapeHtml(labels[key] || key) + '</span>' +
+                '<strong>' + escapeHtml(value) + "</strong></div>";
+        });
+        var cardEl = document.createElement("div");
+        cardEl.className = "assistant-bill";
+        cardEl.innerHTML =
+            '<div class="assistant-bill__head"><span>' + escapeHtml(card.providerName || "Electricity bill") + "</span></div>" +
+            rows +
+            (card.resultUrl
+                ? '<a class="assistant-bill__link" href="' + escapeHtml(card.resultUrl) + '">' + escapeHtml(labels.viewFull) + " &rarr;</a>"
+                : "");
+        messagesEl.appendChild(cardEl);
+        scrollDown();
+    }
+
+    function typeReply(text, lang, done) {
+        var bubble = addBubble("", "assistant", lang);
+        var i = 0;
+        var step = Math.max(1, Math.floor(text.length / 90));
+        var timer = setInterval(function () {
+            i += step;
+            bubble.innerHTML = linkify(escapeHtml(text.slice(0, i)));
+            scrollDown();
+            if (i >= text.length) {
+                clearInterval(timer);
+                bubble.innerHTML = linkify(escapeHtml(text));
+                scrollDown();
+                if (done) done();
+            }
+        }, 14);
+    }
+
+    function send(text) {
+        if (busy) return;
+        var message = (text || "").trim();
+        if (!message) return;
+        busy = true;
+        sendBtn.disabled = true;
+        inputEl.value = "";
+        addBubble(message, "user", null);
+        setState("thinking");
+        var typing = addTyping();
+
+        var lang = pageLang();
+        fetch("/api/assistant/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ conversationId: conversationId, message: message, lang: lang })
+        })
+            .then(function (res) {
+                if (!res.ok) return res.json().then(function (body) {
+                    throw new Error((body && body.error) || ("Request failed: " + res.status));
+                });
+                return res.json();
+            })
+            .then(function (data) {
+                if (typing.parentNode) typing.parentNode.removeChild(typing);
+                if (data.conversationId) {
+                    conversationId = data.conversationId;
+                    try { localStorage.setItem(CONV_KEY, conversationId); } catch (e) { /* ignore */ }
+                }
+                setState("responding");
+                typeReply(data.reply || "", data.lang || lang, function () {
+                    if (data.billCard) addBillCard(data.billCard);
+                    if (data.mascotState === "success") {
+                        setState("success", { settleAfter: 4500 });
+                    } else if (data.mascotState === "error") {
+                        setState("error", { settleAfter: 4500 });
+                    } else {
+                        setState("idle");
+                    }
+                });
+                if (data.quickReplies && data.quickReplies.length) renderChips(data.quickReplies);
+            })
+            .catch(function (err) {
+                if (typing.parentNode) typing.parentNode.removeChild(typing);
+                setState("error", { settleAfter: 4500 });
+                addBubble(err.message || "Something went wrong. Please try again.", "assistant", lang);
+            })
+            .finally(function () {
+                busy = false;
+                sendBtn.disabled = false;
+                inputEl.focus();
+            });
+    }
+
+    function renderChips(chips) {
+        if (!chipsEl) return;
+        chipsEl.innerHTML = "";
+        chips.forEach(function (chip) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = chip;
+            b.setAttribute("data-chip", chip);
+            chipsEl.appendChild(b);
+        });
+    }
+
+    formEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        send(inputEl.value);
+    });
+
+    chipsEl.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-chip]");
+        if (btn) send(btn.getAttribute("data-chip"));
+    });
+
+    inputEl.addEventListener("input", function () {
+        if (busy) return;
+        setState("listening");
+        if (typingTimer) clearTimeout(typingTimer);
+        typingTimer = setTimeout(function () {
+            if (meterEl.getAttribute("data-state") === "listening") setState("idle");
+        }, 2500);
+    });
+
+    inputEl.addEventListener("focus", function () {
+        if (!busy && inputEl.value.trim()) setState("listening");
+    });
+
+    if (tapBtn) {
+        tapBtn.addEventListener("click", function () {
+            if (busy) return;
+            setState("responding", { settleAfter: 2600 });
+        });
+    }
+
+    /* Welcome message on load; idle loop runs on its own. */
+    addBubble(WELCOME[pageLang()] || WELCOME.en, "assistant", pageLang());
+    setState("idle");
+})();

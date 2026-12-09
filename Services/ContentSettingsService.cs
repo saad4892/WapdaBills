@@ -226,6 +226,38 @@ public class ContentSettingsService
         return key is null ? link.Description ?? "" : Get("providers", key, link.Description ?? "");
     }
 
+    /// <summary>Tool card image, resolved from Site Content ("providers",
+    /// nav.tool.&lt;slug&gt;.image) with a shipped illustration as fallback,
+    /// so Admin can replace any tool image without a deploy.</summary>
+    public string NavImage(NavLink link)
+    {
+        var slug = ToolSlug(link);
+        var key = slug is null ? null : $"nav.tool.{slug}.image";
+        var fallback = slug is null ? "/img/tools/bill-checker.png" : $"/img/tools/{slug}.png";
+        return key is null ? fallback : Get("providers", key, fallback);
+    }
+
+    private static string? ToolSlug(NavLink link)
+    {
+        var slug = link.Href.Trim('/').ToLowerInvariant();
+        if (slug.Length == 0)
+        {
+            return "bill-checker";
+        }
+
+        return slug is "bill-calculator" or "peak-hours-guide" or "unit-rates-tariff"
+            or "appliance-electricity-calculator" or "solar-savings-calculator"
+            or "late-payment-surcharge-calculator" or "meter-reading-calculator"
+            or "find-your-disco" or "sanctioned-load-calculator"
+            or "reference-number-validator" or "bill-comparison"
+            ? slug
+            : null;
+    }
+
+    /// <summary>Tool slug for a tool link (or "bill-checker" for the home
+    /// checker card); null when the link is not one of the 12 tools.</summary>
+    public static string? ToolSlugFor(NavLink link) => ToolSlug(link);
+
     public string FooterColumnTitle(int index, string fallback) =>
         Get("providers", $"footer.col{index}.title", fallback);
 

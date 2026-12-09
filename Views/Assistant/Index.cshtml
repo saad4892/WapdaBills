@@ -1,0 +1,52 @@
+@* AI Electricity Bill Assistant — dedicated page. Meter Dost is permanently
+   visible beside the conversation (never a floating button). Chat is plain
+   fetch JSON to /api/assistant/chat; see wwwroot/js/assistant.js. *@
+<div class="assistant-page">
+    <section class="assistant-hero">
+        <p class="eyebrow assistant-eyebrow"><span class="assistant-dot" aria-hidden="true"></span><span data-i18n="assistant.hero.eyebrow">Smart Electricity Assistant</span></p>
+        <h1 data-i18n="assistant.hero.h1">Meet Your Smart Electricity Assistant</h1>
+        <p class="assistant-lead" data-i18n="assistant.hero.lead">Your electricity bill, explained in seconds. Just tell Meter Dost what you need — in English, Urdu, or Roman Urdu — and he will fetch your real bill from the official record.</p>
+    </section>
+
+    <div class="assistant-grid">
+        <aside class="assistant-mascot" aria-label="Meter Dost">
+            @await Html.PartialAsync("_MeterDost")
+            <ul class="assistant-points">
+                <li data-i18n="assistant.point.1">Real bills only — straight from the official PITC record.</li>
+                <li data-i18n="assistant.point.2">No account needed. No fee.</li>
+                <li data-i18n="assistant.point.3">English, Urdu, or Roman Urdu — your choice.</li>
+            </ul>
+        </aside>
+
+        <section class="assistant-chat" aria-label="Conversation">
+            <div class="assistant-chat__head">
+                <strong data-i18n="assistant.chat.title">Chat with Meter Dost</strong>
+                <span class="assistant-chat__hint" data-i18n="assistant.chat.hint">Bill check takes 10–20 seconds.</span>
+            </div>
+
+            <div class="assistant-messages" id="assistantMessages" aria-live="polite"></div>
+
+            <div class="assistant-chips" id="assistantChips" role="group" aria-label="Quick actions">
+                <button type="button" data-chip="Check My Bill" data-i18n="assistant.chip.bill">Check My Bill</button>
+                <button type="button" data-chip="Find Due Date" data-i18n="assistant.chip.due">Find Due Date</button>
+                <button type="button" data-chip="Understand My Bill" data-i18n="assistant.chip.understand">Understand My Bill</button>
+                <button type="button" data-chip="Download My Bill" data-i18n="assistant.chip.download">Download My Bill</button>
+            </div>
+
+            <form class="assistant-form" id="assistantForm" autocomplete="off">
+                <label class="visually-hidden" for="assistantInput" data-i18n="assistant.input.label">Type your message</label>
+                <input id="assistantInput" name="message" type="text" maxlength="2000"
+                       placeholder="Type your message… e.g. LESCO 04115111184500"
+                       data-i18n-ph="assistant.input.ph" />
+                <button type="submit" class="btn btn-gold" id="assistantSend">
+                    <span data-i18n="assistant.send">Send</span> <span aria-hidden="true">&rarr;</span>
+                </button>
+            </form>
+            <p class="assistant-note" data-i18n="assistant.note">Meter Dost only shows what the official bill record returns. He never invents amounts, dates, or payment status.</p>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/assistant.js" asp-append-version="true"></script>
+}

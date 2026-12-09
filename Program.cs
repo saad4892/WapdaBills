@@ -27,6 +27,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<ICaptchaSolver, TesseractCaptchaSolver>();
 builder.Services.AddSingleton<PitcBillService>();
+builder.Services.AddSingleton<GeminiProvider>();
+builder.Services.AddScoped<AssistantConversationService>();
 
 var app = builder.Build();
 

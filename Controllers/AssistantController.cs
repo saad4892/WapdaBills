@@ -1,0 +1,64 @@
+using Microsoft.AspNetCore.Mvc;
+using WapdaBill.Models;
+using WapdaBill.Services;
+
+namespace WapdaBill.Controllers;
+
+/// <summary>
+/// AI Electricity Bill Assistant: the /assistant page and the JSON chat API.
+/// The page is a thin chat UI (noindex, like bill results). The API is
+/// anonymous, body-capped, and rate-limited; bill lookup goes through the
+/// conversation service, which only calls PitcBillService.GetAsync().
+/// </summary>
+public class AssistantController : Controller
+{
+    private readonly AssistantConversationService _assistant;
+
+    public AssistantController(AssistantConversationService assistant)
+    {
+        _assistant = assistant;
+    }
+
+    [HttpGet("/assistant")]
+    public IActionResult Index()
+    {
+        // Thin chat content — never indexed, never canonicalized.
+        ViewData["Title"] = "AI Electricity Bill Assistant | WAPDA Bills";
+        ViewData["Description"] = "Meet Meter Dost, your smart electricity bill assistant. Check your bill, find the due date, or understand your bill — in English, Urdu, or Roman Urdu.";
+        ViewData["Robots"] = "noindex, nofollow";
+        ViewData["NoCanonical"] = true;
+        return View();
+    }
+
+    [HttpPost("/api/assistant/chat")]
+    [IgnoreAntiforgeryToken]
+    [RequestSizeLimit(8192)]
+    public async Task<IActionResult> Chat([FromBody] AssistantChatRequest? request, CancellationToken cancellationToken)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Message))
+        {
+            return BadRequest(new { error = "Send a message to start." });
+        }
+
+        if (request.Message.Length > 2000)
+        {
+            return BadRequest(new { error = "Message is too long. Keep it under 2000 characters." });
+        }
+
+        // The reverse proxy (aaPanel nginx) sets X-Forwarded-For; the
+        // ForwardedHeaders middleware in Program.cs makes RemoteIpAddress
+        // the real client IP.
+        var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        try
+        {
+            var response = await _assistant.HandleAsync(request, clientIp, cancellationToken);
+            return new JsonResult(response);
+        }
+        catch (AssistantLimitException ex)
+        {
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return new JsonResult(new { error = ex.Message });
+        }
+    }
+}

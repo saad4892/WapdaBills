@@ -34,6 +34,7 @@
 
         <nav class="primary-nav" id="primary-nav" aria-label="Primary">
             <a class="primary-nav__link @(IsActive("/") ? "is-on" : null)" href="/" data-i18n="nav.home">@Content.Get("brand", "nav.home", "Home")</a>
+            <a class="primary-nav__link @(IsActive("/assistant") ? "is-on" : null)" href="/assistant" data-i18n="nav.assistant">AI Assistant</a>
 
             @foreach (var menu in SiteNav.PrimaryMenus)
             {
@@ -133,6 +134,7 @@
     <nav class="mobile-nav" aria-label="Mobile">
         <a class="btn btn-gold mobile-nav__cta" href="@ctaHref" data-i18n="nav.mobile.check">@Content.Get("brand", "nav.mobile.check", "Check bill →")</a>
         <a class="mobile-nav__link @(IsActive("/") ? "is-on" : null)" href="/" data-i18n="nav.home">@Content.Get("brand", "nav.home", "Home")</a>
+        <a class="mobile-nav__link @(IsActive("/assistant") ? "is-on" : null)" href="/assistant" data-i18n="nav.assistant">AI Assistant</a>
 
         @foreach (var menu in SiteNav.PrimaryMenus)
         {

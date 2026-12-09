@@ -16,12 +16,14 @@ public class AdminController : Controller
     private readonly AppDbContext _db;
     private readonly IConfiguration _config;
     private readonly IWebHostEnvironment _env;
+    private readonly ContentSettingsService _content;
 
-    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env)
+    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env, ContentSettingsService content)
     {
         _db = db;
         _config = config;
         _env = env;
+        _content = content;
     }
 
     [HttpGet("/admin")]
@@ -141,6 +143,99 @@ public class AdminController : Controller
         await _db.SaveChangesAsync();
         TempData["Saved"] = $"{def.Title} saved.";
         return RedirectToAction(nameof(ContentGroup), new { group = def.Id });
+    }
+
+    // -- Tool card images (Saad 2026-12-09): the /tools cards show an
+    // illustration each; Admin can replace any of them here without a
+    // deploy. Stored as ContentSettings ("providers",
+    // nav.tool.<slug>.image); deleting the row restores the shipped art.
+    [HttpGet("/admin/tools")]
+    public IActionResult Tools()
+    {
+        ViewData["Title"] = "Tool images";
+        return View(ToolImageItems());
+    }
+
+    [HttpPost("/admin/tools")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToolsPost()
+    {
+        ViewData["Title"] = "Tool images";
+        var now = DateTime.UtcNow;
+        var changed = 0;
+        foreach (var item in ToolImageItems())
+        {
+            var file = Request.Form.Files.GetFile($"image_{item.Slug}");
+            if (file is not null && file.Length > 0)
+            {
+                var (path, error) = await SaveImageAsync(file);
+                if (error is not null)
+                {
+                    ModelState.AddModelError("", $"{item.Title}: {error}");
+                    continue;
+                }
+
+                if (path is not null)
+                {
+                    await UpsertContentAsync("providers", $"nav.tool.{item.Slug}.image", path, now);
+                    changed++;
+                }
+            }
+            else if (Request.Form.TryGetValue($"remove_{item.Slug}", out var remove) && remove == "true")
+            {
+                await DeleteContentAsync("providers", $"nav.tool.{item.Slug}.image");
+                changed++;
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View("Tools", ToolImageItems());
+        }
+
+        await _db.SaveChangesAsync();
+        TempData["Saved"] = changed == 0 ? "No tool images changed." : $"{changed} tool image(s) saved.";
+        return RedirectToAction(nameof(Tools));
+    }
+
+    private List<ToolImageItem> ToolImageItems()
+    {
+        var items = new List<ToolImageItem>
+        {
+            new("bill-checker", "Electricity Bill Checker", "/", _content.NavImage(new NavLink("Electricity Bill Checker", "/"))),
+        };
+        items.AddRange(SiteNav.ToolLinks.Select(link =>
+            new ToolImageItem(ContentSettingsService.ToolSlugFor(link) ?? "", link.Title, link.Href, _content.NavImage(link))));
+        return items;
+    }
+
+    private async Task UpsertContentAsync(string group, string key, string value, DateTime now)
+    {
+        var row = await _db.ContentSettings.FirstOrDefaultAsync(setting => setting.Group == group && setting.Key == key);
+        if (row is null)
+        {
+            _db.ContentSettings.Add(new ContentSetting
+            {
+                Group = group,
+                Key = key,
+                Value = value,
+                UpdatedAt = now,
+            });
+        }
+        else
+        {
+            row.Value = value;
+            row.UpdatedAt = now;
+        }
+    }
+
+    private async Task DeleteContentAsync(string group, string key)
+    {
+        var row = await _db.ContentSettings.FirstOrDefaultAsync(setting => setting.Group == group && setting.Key == key);
+        if (row is not null)
+        {
+            _db.ContentSettings.Remove(row);
+        }
     }
 
     [HttpGet("/admin/login")]

@@ -1,0 +1,125 @@
+@* Meter Dost — the approved smart-meter mascot, ported verbatim from the
+   preview artifact 'ai-mascot-character' (Option 3). Hand-built SVG + CSS
+   only; no image, no Lottie/Rive asset. All state selectors in site.css
+   are scoped to .meter-dost[data-state="..."] — the state attribute lives
+   on this wrapper, never on <body>. The Error-state tears are inside this
+   SVG and only show when data-state="error". *@
+<div class="meter-dost" id="meterDost" data-state="idle">
+    <div class="meter-stage">
+        <div class="halo" aria-hidden="true"></div>
+        <div class="particles" aria-hidden="true"></div>
+        <button class="char-btn" type="button" id="meterTap" aria-label="Meter Dost se baat karein">
+            <div class="float-wrap">
+                <svg class="char-svg" viewBox="0 0 360 420" role="img" aria-label="Meter Dost, a smart electricity meter character with a display screen face">
+                    <defs>
+                        <linearGradient id="meterGrad" x1="0" y1="0" x2="0.7" y2="1">
+                            <stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#dff2e2" />
+                        </linearGradient>
+                        <linearGradient id="screenGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#0a3d27" /><stop offset="1" stop-color="#052e1d" />
+                        </linearGradient>
+                    </defs>
+                    <g class="burst" fill="#ffb800">
+                        <path d="M40 90l5 14 14 2-11 9 3 14-11-8-11 8 3-14-11-9 14-2z" />
+                        <path d="M320 76l4 12 12 2-9 8 2 12-9-7-9 7 2-12-9-8 12-2z" />
+                        <circle cx="34" cy="220" r="6" fill="#9be15d" /><circle cx="328" cy="190" r="5" fill="#00b140" />
+                    </g>
+                    <g class="think-dots" fill="#009444">
+                        <circle cx="292" cy="44" r="8" /><circle cx="316" cy="28" r="10" /><circle cx="342" cy="12" r="12" />
+                    </g>
+                    <!-- cable tail -->
+                    <path d="M262 348 Q306 366 300 392 Q296 408 278 404" fill="none" stroke="#043d22" stroke-width="11" stroke-linecap="round" />
+                    <rect x="262" y="394" width="26" height="18" rx="5" fill="#066b35" transform="rotate(-14 275 403)" />
+                    <path d="M258 398 L246 392 M260 408 L248 406" stroke="#9aa5a0" stroke-width="5" stroke-linecap="round" />
+                    <!-- arms -->
+                    <g class="arm-l" style="--ox:76px;--oy:232px">
+                        <path d="M80 228 Q46 244 38 274" fill="none" stroke="#066b35" stroke-width="26" stroke-linecap="round" />
+                        <path d="M80 228 Q46 244 38 274" fill="none" stroke="#00a651" stroke-width="17" stroke-linecap="round" />
+                        <circle cx="36" cy="280" r="18" fill="#fffdf4" stroke="#a8cf9f" stroke-width="3" />
+                    </g>
+                    <g class="arm-r" style="--ox:284px;--oy:232px">
+                        <path d="M280 228 Q314 244 322 274" fill="none" stroke="#066b35" stroke-width="26" stroke-linecap="round" />
+                        <path d="M280 228 Q314 244 322 274" fill="none" stroke="#00a651" stroke-width="17" stroke-linecap="round" />
+                        <circle cx="324" cy="280" r="18" fill="#fffdf4" stroke="#a8cf9f" stroke-width="3" />
+                    </g>
+                    <g class="body-tint">
+                        <g class="breathe">
+                            <circle class="listen-ring" cx="180" cy="150" r="76" fill="none" stroke="#00b140" stroke-width="4" />
+                            <circle class="listen-ring r2" cx="180" cy="150" r="76" fill="none" stroke="#9be15d" stroke-width="4" />
+                            <!-- meter box -->
+                            <rect x="68" y="48" width="224" height="308" rx="38" fill="url(#meterGrad)" stroke="#066b35" stroke-width="5" />
+                            <path d="M68 86 Q68 48 106 48 L254 48 Q292 48 292 86 L292 104 L68 104 Z" fill="#009444" />
+                            <path d="M196 56 L178 86 L190 86 L182 100 L206 72 L193 72 Z" fill="#ffd84d" />
+                            <circle class="led" cx="262" cy="76" r="8" fill="#ff5252" />
+                            <circle cx="262" cy="76" r="14" fill="none" stroke="#ffffff" stroke-width="2.5" opacity=".7" />
+                            <circle cx="98" cy="76" r="6" fill="#ffffff" opacity=".85" />
+                            <circle cx="120" cy="76" r="6" fill="#ffffff" opacity=".55" />
+                            <!-- display screen face -->
+                            <rect x="92" y="118" width="176" height="118" rx="20" fill="url(#screenGrad)" />
+                            <rect class="screen-glow" x="92" y="118" width="176" height="118" rx="20" fill="none" stroke="#9be15d" stroke-width="3" />
+                            <text x="108" y="142" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#7fc79b">kWh</text>
+                            <text x="196" y="142" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#7fc79b">012345</text>
+                            <g class="eyes-wrap">
+                                <g class="gaze">
+                                    <g class="eye"><rect x="128" y="158" width="17" height="30" rx="8.5" fill="#b6ff8f" /></g>
+                                    <g class="eye"><rect x="215" y="158" width="17" height="30" rx="8.5" fill="#b6ff8f" /></g>
+                                </g>
+                                <g class="eyes-happy" fill="none" stroke="#b6ff8f" stroke-width="7" stroke-linecap="round">
+                                    <path d="M124 178 Q136 162 149 178" /><path d="M211 178 Q223 162 236 178" />
+                                </g>
+                            </g>
+                            <path class="mouth mouth-idle" d="M164 206 Q180 220 196 206" fill="none" stroke="#b6ff8f" stroke-width="6" stroke-linecap="round" />
+                            <ellipse class="mouth mouth-o" cx="180" cy="210" rx="9" ry="12" fill="#b6ff8f" />
+                            <path class="mouth mouth-think" d="M166 212 Q173 207 180 212 Q187 217 194 212" fill="none" stroke="#b6ff8f" stroke-width="5" stroke-linecap="round" />
+                            <g class="mouth mouth-talk"><ellipse class="mouth-talk-ellipse" cx="180" cy="210" rx="13" ry="13" fill="#b6ff8f" /></g>
+                            <path class="mouth mouth-grin" d="M160 202 Q180 230 200 202 Q180 213 160 202 Z" fill="#b6ff8f" />
+                            <path class="mouth mouth-sad" d="M166 218 Q180 206 194 218" fill="none" stroke="#b6ff8f" stroke-width="6" stroke-linecap="round" />
+                            <!-- tears, shown only in the Error state -->
+                            <g class="tears" aria-hidden="true">
+                                <g transform="translate(136 194)">
+                                    <g class="tear">
+                                        <path d="M0 -13 C4 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -4 -6 0 -13 Z" fill="#5ec8f2" />
+                                        <ellipse cx="-3" cy="5" rx="2.6" ry="4" fill="#ffffff" opacity=".75" />
+                                    </g>
+                                </g>
+                                <g transform="translate(136 194)">
+                                    <g class="tear t2">
+                                        <path d="M0 -11 C3.5 -5 7.5 0 7.5 5 A7.5 7.5 0 1 1 -7.5 5 C-7.5 0 -3.5 -5 0 -11 Z" fill="#8fdcff" />
+                                        <ellipse cx="-2.5" cy="4" rx="2.2" ry="3.4" fill="#ffffff" opacity=".75" />
+                                    </g>
+                                </g>
+                                <g transform="translate(224 194)">
+                                    <g class="tear t3">
+                                        <path d="M0 -13 C4 -6 9 0 9 6 A9 9 0 1 1 -9 6 C-9 0 -4 -6 0 -13 Z" fill="#5ec8f2" />
+                                        <ellipse cx="-3" cy="5" rx="2.6" ry="4" fill="#ffffff" opacity=".75" />
+                                    </g>
+                                </g>
+                                <g transform="translate(224 194)">
+                                    <g class="tear t4">
+                                        <path d="M0 -11 C3.5 -5 7.5 0 7.5 5 A7.5 7.5 0 1 1 -7.5 5 C-7.5 0 -3.5 -5 0 -11 Z" fill="#8fdcff" />
+                                        <ellipse cx="-2.5" cy="4" rx="2.2" ry="3.4" fill="#ffffff" opacity=".75" />
+                                    </g>
+                                </g>
+                            </g>
+                            <!-- rotating dial -->
+                            <circle cx="180" cy="272" r="30" fill="#ffffff" stroke="#cdeccb" stroke-width="3" />
+                            <g stroke="#9fc7a8" stroke-width="3" stroke-linecap="round">
+                                <line x1="180" y1="248" x2="180" y2="255" /><line x1="204" y1="272" x2="197" y2="272" />
+                                <line x1="180" y1="296" x2="180" y2="289" /><line x1="156" y1="272" x2="163" y2="272" />
+                            </g>
+                            <g class="dial-needle"><line x1="180" y1="272" x2="180" y2="250" stroke="#e07f00" stroke-width="5" stroke-linecap="round" /></g>
+                            <circle cx="180" cy="272" r="6" fill="#066b35" />
+                            <!-- buttons -->
+                            <circle cx="112" cy="330" r="11" fill="#e6f7d4" stroke="#9fc7a8" stroke-width="3" />
+                            <circle cx="248" cy="330" r="11" fill="#e6f7d4" stroke="#9fc7a8" stroke-width="3" />
+                            <rect x="152" y="322" width="56" height="16" rx="8" fill="#009444" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </button>
+        <div class="ground-shadow" aria-hidden="true"></div>
+    </div>
+    <p class="meter-speech" id="meterSpeech" data-i18n="assistant.meter.hello">Assalam-o-Alaikum! Main Meter Dost hoon — aapka electricity bill assistant.</p>
+    <p class="meter-status"><span data-i18n="assistant.meter.status">Status</span>: <strong id="meterStateLabel">Idle</strong></p>
+</div>

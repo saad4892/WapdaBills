@@ -16,10 +16,10 @@
             <h2 id="hub-calculators-title">@Content.Get("tools.hub", "calculators.heading", "Calculators")</h2>
         </div>
         <ul class="tool-link-grid">
-            <li><a class="tool-link-card" href="/"><strong>Electricity Bill Checker</strong><span>Open your live duplicate bill by 14-digit reference number</span><span class="tool-link-go">Open &rarr;</span></a></li>
+            <li><a class="tool-link-card" href="/"><img class="tool-link-thumb" src="@Content.NavImage(new WapdaBill.Services.NavLink("Electricity Bill Checker", "/"))" alt="" loading="lazy" /><strong>Electricity Bill Checker</strong><span>Open your live duplicate bill by 14-digit reference number</span><span class="tool-link-go">Open &rarr;</span></a></li>
             @foreach (var item in SiteNav.ToolLinks)
             {
-                <li><a class="tool-link-card" href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open &rarr;</span></a></li>
+                <li><a class="tool-link-card" href="@item.Href"><img class="tool-link-thumb" src="@Content.NavImage(item)" alt="" loading="lazy" /><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open &rarr;</span></a></li>
             }
         </ul>
     </section>
