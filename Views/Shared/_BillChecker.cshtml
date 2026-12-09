@@ -171,33 +171,19 @@
             <span id="submit-label" data-i18n="checker.submit">@submitLabel</span>
         </button>
     </div>
-
-    @* Trust assurance, directly under the form (spec 2026-12-09):
-       users type a private consumer number here, so the SSL/privacy
-       promise sits where they can see it before submitting. Worded
-       honestly: lookups go to the official PITC portal, no account
-       is needed, and the number is never sold or shared. *@
-    <p class="checker-trust">
-        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 4 5.5v5.7c0 4.9 3.4 8.6 8 10.3 4.6-1.7 8-5.4 8-10.3V5.5L12 2zm-1.2 14.6-3.2-3.2 1.4-1.4 1.8 1.8 4.2-4.2 1.4 1.4-5.6 5.6z" /></svg>
-        <span data-i18n="checker.trust">@Content.Get("home", "checker.trust", "SSL secure · Your details stay private · No account needed · Always free")</span>
-    </p>
 </form>
 
-@* Saved bills (localStorage, spec 2026-12-09): named numbers the user
-   saved (Home, Shop, Office) render as quick chips under the hero
-   search bar. Clicking a chip fills the form and checks the bill at
-   once. The save row below lets the user name the number currently
-   in the form. Rendered by bill-checker.js; hidden when empty. *@
+@* Saved bills (localStorage, spec 2026-12-09): numbers checked before
+   render as quick chips under the hero search bar. Clicking a chip
+   fills the form and checks the bill at once. Chips named earlier
+   (Home, Shop, Office) keep their names. The name/save row was
+   removed 2026-12-09 on Saad's instruction — no new names can be
+   added; every checked bill is still kept as a recent entry.
+   Rendered by bill-checker.js; hidden when empty. *@
 <div class="recent-bar" id="recent-bar" hidden>
     <p class="recent-bar__label" data-i18n="checker.saved.label">@Content.Get("home", "checker.saved.label", "Saved bills")</p>
     <div class="recent-chips" id="recent-chips"></div>
-    <p class="recent-empty" id="recent-empty" hidden data-i18n="checker.saved.empty">@Content.Get("home", "checker.saved.empty", "No saved bills yet — check a bill, then save it here with a name like Home or Shop.")</p>
-    <div class="save-row" id="save-row">
-        <label class="visually-hidden" for="save-name" data-i18n="checker.saved.name.label">@Content.Get("home", "checker.saved.name.label", "Name for this bill")</label>
-        <input type="text" id="save-name" maxlength="24" autocomplete="off"
-               placeholder="@Content.Get("home", "checker.saved.name.placeholder", "Name — e.g. Home, Shop")" />
-        <button type="button" class="btn btn-gold save-row__btn" id="save-current" data-i18n="checker.saved.save">@Content.Get("home", "checker.saved.save", "Save this bill")</button>
-    </div>
+    <p class="recent-empty" id="recent-empty" hidden data-i18n="checker.saved.empty">@Content.Get("home", "checker.saved.empty", "No saved bills yet — check a bill and it will appear here.")</p>
 </div>
 
 @* Sample 1 bill-check loader overlay — exact as shown on the

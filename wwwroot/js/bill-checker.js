@@ -31,8 +31,6 @@
     const discoHint = document.getElementById("disco-hint");
     const submitBtn = document.getElementById("open-bill");
     const submitLabel = document.getElementById("submit-label");
-    const saveNameInput = document.getElementById("save-name");
-    const saveCurrentBtn = document.getElementById("save-current");
     const recentBar = document.getElementById("recent-bar");
     const recentChips = document.getElementById("recent-chips");
     const loader = document.getElementById("bill-loader");
@@ -524,11 +522,12 @@
     }
 
     /* Every checked bill is kept as a recent entry (unnamed) so
-       History is never empty; the save row names it (Home, Shop,
-       Office). Entries are {number, ru, disco, searchBy, name, ts} —
-       older entries without a name still render. Re-saving a bill
-       that already has a name keeps that name — submitting from a
-       named chip must never wipe its label. */
+       History is never empty. Entries are {number, ru, disco, searchBy,
+       name, ts} — older entries named earlier (Home, Shop, Office)
+       keep their names. Re-saving a bill that already has a name keeps
+       that name — submitting from a named chip must never wipe its
+       label. (The name/save row was removed 2026-12-09 on Saad's
+       instruction, so no new names can be added.) */
     function saveRecent(name) {
         if (!numberInput || !companyInput) {
             return;
@@ -554,36 +553,6 @@
         entries.unshift(entry);
         storeRecent(entries);
         renderRecent();
-    }
-
-    /* Names a bill: the save row under the checker names the number
-       currently in the form. An empty name falls back to the DISCO
-       short name so the chip is never blank. */
-    if (saveCurrentBtn) {
-        saveCurrentBtn.addEventListener("click", () => {
-            if (!numberInput || !companyInput) {
-                return;
-            }
-            const number = digitsOnly(numberInput.value);
-            if (!number || !companyInput.value) {
-                if (numberInput) {
-                    numberInput.focus();
-                }
-                return;
-            }
-            let name = saveNameInput ? saveNameInput.value.trim() : "";
-            if (!name) {
-                const option = selectedOption();
-                name = option ? (option.dataset.short || option.dataset.value || "Bill") : "Bill";
-            }
-            saveRecent(name);
-            if (saveNameInput) {
-                saveNameInput.value = "";
-            }
-            if (recentBar) {
-                recentBar.hidden = false;
-            }
-        });
     }
 
     function discoShort(code) {

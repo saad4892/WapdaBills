@@ -12,7 +12,7 @@
     var shortName = Content.DiscoShortName(Model);
     var fullName = Content.DiscoFullName(Model);
 }
-<article class="disco-card" data-regions="@string.Join("|", Model.Regions)" data-cities="@Model.Coverage" data-name="@shortName @fullName">
+<article class="disco-card" data-code="@Model.Code" data-regions="@string.Join("|", Model.Regions)" data-cities="@Model.Coverage" data-name="@shortName @fullName">
     <a class="disco-card__media" href="@href" aria-label="@fullName">
         @if (!string.IsNullOrWhiteSpace(Model.Logo))
         {

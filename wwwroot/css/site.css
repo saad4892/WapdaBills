@@ -2,7 +2,7 @@
    iWAPDA Bills — design system v5 (prototype theme, Saad-approved
    2026-12-08). Source of truth = the homepage prototype
    (~/workspace/your_files/iwapda-bills-homepage-prototype/):
-   Inter, prototype greens (#159a12 / #18a018 / #0f7d0e), green button
+   Poppins, prototype greens (#159a12 / #18a018 / #0f7d0e), green button
    + brand gradients, mint gradient background with soft radial blobs,
    white pill header, 26px checker card. The old v4 Direction A/B
    split is retired: the tokens below ARE the prototype tokens at every
@@ -20,7 +20,7 @@
    ========================================================================== */
 
 :root {
-    /* Prototype tokens — Inter + prototype greens at every width. */
+    /* Prototype tokens — Poppins + prototype greens at every width. */
     --pk-green: #159a12;         /* prototype active green */
     --pk-green-dark: #0f8a0e;    /* prototype hover green */
     --app-green: #159a12;        /* bright green — primary */
@@ -79,11 +79,11 @@
        H3 24px, H4 20px — clamps keep the same maxima on desktop and
        shrink gracefully on small screens. */
     --text-display: clamp(30px, 4vw, 40px);
-    --text-h1: clamp(30px, 4vw, 40px);
-    --text-h2: clamp(24px, 3vw, 30px);
-    --text-h3: clamp(20px, 2.4vw, 24px);
-    --text-h4: clamp(18px, 2.2vw, 20px);
-    --text-body: 16px;
+    --text-h1: clamp(26px, 3.4vw, 32px);
+    --text-h2: clamp(21px, 2.6vw, 26px);
+    --text-h3: clamp(18px, 2.2vw, 21px);
+    --text-h4: clamp(16px, 2vw, 18px);
+    --text-body: 15px;
     --text-small: 14px;
     --text-caption: 12.5px;
     --lh-tight: 1.06;
@@ -117,7 +117,7 @@
     --header-h: 64px;
     --header-h-mobile: 60px;
 
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--text-main);
     background: var(--bg-body);
 }
@@ -159,7 +159,7 @@ body {
 body.nav-open { overflow: hidden; }
 
 h1, h2, h3, h4, .brand strong {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: var(--lh-heading);
@@ -537,7 +537,11 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 }
 
 .header-cta { display: inline-flex; margin-left: auto; }
-.header-cta .btn { min-height: 44px; padding: 0 18px; }
+.header-cta .btn { min-height: 44px; padding: 0 18px; white-space: nowrap; flex-shrink: 0; }
+/* Header + mobile-drawer "Check bill" CTAs must stay on one line:
+   without nowrap the label wrapped ("Check" / "bill") when the header
+   got crowded (Saad 2026-12-09). */
+.header-cta, .mobile-nav__cta { white-space: nowrap; flex-shrink: 0; }
 
 .primary-nav { display: flex; align-items: center; gap: 2px; }
 .primary-nav__link,
@@ -1202,7 +1206,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
    left-aligned while the labels sat centred. The cell already had
    text-align:center, so the numbers get it explicitly now — both the
    number and its label are dead-centre in every card. */
-.trust-strip__cell strong { display: block; text-align: center; font-size: 36px; letter-spacing: -0.02em; color: var(--blue-dark); line-height: 1.1; }
+.trust-strip__cell strong { display: block; text-align: center; font-size: 30px; letter-spacing: -0.02em; color: var(--blue-dark); line-height: 1.1; }
 .trust-strip__cell span { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.45; display: block; margin-top: 8px; overflow-wrap: break-word; text-align: center; }
 
 /* ---------- Provider directory — card grid ----------
@@ -2701,7 +2705,12 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .hero-band { background: var(--paper); border-bottom: 0; }
 .hero-band--disco { padding-bottom: 0; }
 .home-hero {
-    background: #1e9e4a;
+    /* Soft colour (Saad, voice call 2026-12-09): the flat green got a
+       very light gradient + a faint white glow top-right, behind the
+       art. White text stays readable; the clean look is unchanged. */
+    background:
+        radial-gradient(640px 320px at 88% -10%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 62%),
+        linear-gradient(135deg, #23b04e 0%, #1e9e4a 55%, #177a37 100%);
     color: #fff;
     border-radius: 0 0 26px 26px;
     /* Tight bottom padding: the checker card starts 8px below the hero
@@ -3034,7 +3043,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .result-pay__cell .lbl { color: #68796c; }
 .result-pay__cell .amt { font-size: 20px; color: #17301d; }
 .result-pay__cell:first-child { text-align: center; }
-.result-pay__cell:first-child .amt { font-size: 36px; color: #14532d; }
+.result-pay__cell:first-child .amt { font-size: 30px; color: #14532d; }
 .result-pay__cell:first-child .sub {
     display: inline-block;
     background: #fef3c7;
@@ -3156,12 +3165,12 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
    In RTL the text starts at the right, so the absolutely-positioned
    hero art must sit on the LEFT or it collides with the headline
    (that was the reported bug: the Urdu headline ran across the meter
-   image). Nastaliq renders ~25% larger than Inter at the same px, so
+   image). Nastaliq renders ~25% larger than Poppins at the same px, so
    Urdu headings are sized down to match the type scale visually.
    Physical left/right borders and paddings that separate fields are
    mirrored; logical properties (grid, flex, inset-inline) already
    mirror on their own. */
-html[dir="rtl"] h1 { font-size: 32px; }
+html[dir="rtl"] h1 { font-size: 28px; }
 html[dir="rtl"] h2 { font-size: 26px; }
 html[dir="rtl"] h3 { font-size: 22px; }
 html[dir="rtl"] h4 { font-size: 18px; }
@@ -3196,7 +3205,7 @@ html[dir="rtl"] .why-item + .why-item { border-left: 0; border-right: 1px solid 
     html[dir="rtl"] .home-feature + .home-feature { border-right: 0; }
     html[dir="rtl"] .why-item + .why-item { border-right: 0; }
     /* Nastaliq at 32px is oversized on a 375px screen (3 crowded lines);
-       26px reads at the same visual size as the 30px Inter H1. */
+       26px reads at the same visual size as the 30px Poppins H1. */
     html[dir="rtl"] .home-hero h1 { font-size: 26px; line-height: 1.9; }
 }
 html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
@@ -3245,9 +3254,9 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
         --shadow-md: 0 8px 24px rgba(11, 60, 30, 0.10), 0 2px 6px rgba(11, 60, 30, 0.05);
         --shadow-xl: 0 12px 28px rgba(11, 60, 30, 0.08), 0 2px 6px rgba(11, 60, 30, 0.04);
         --wrap: min(1408px, calc(100% - 64px));
-        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     }
-    h1, h2, h3, .brand strong { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    h1, h2, h3, .brand strong { font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
 
     /* Language toggle: square on A */
     .lang-toggle { border-color: #fff; border-radius: 0; }
@@ -3896,7 +3905,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     color: #12283f;
 }
 .bill-tool .bill-number {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     letter-spacing: 0.02em;
 }
 .bill-tool .bill-number:focus,
@@ -3965,7 +3974,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 }
 
 /* Submit: prototype .btn-check — 64px, 19px 600, green gradient. */
-.bill-tool .bill-submit--full { min-height: 64px; font-size: 19px; font-weight: 600; padding: 0 34px; white-space: nowrap; }
+.bill-tool .bill-submit--full { min-height: 64px; font-size: 17px; font-weight: 600; padding: 0 34px; white-space: nowrap; }
 .bill-tool .bill-submit--full:hover { background: linear-gradient(180deg, #1cab17, #118f10); filter: brightness(1.05); }
 .bill-submit__icon { flex: none; }
 
@@ -4322,11 +4331,33 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .mobile-tabbar a { color: #33475c; min-height: 56px; }
 .mobile-tabbar a.on { color: #159a12; }
 
-/* ---------- Desktop nav breakpoint (contract: mobile ≤860px) ------------ */
-@media (min-width: 861px) {
+/* ---------- Desktop nav breakpoint (contract: hamburger ≤1023px) --------
+   Tablet widths (861-1023px) used to show the full desktop nav, which
+   was wider than the viewport - the header CTA wrapped, then clipped
+   off-screen. The hamburger now covers ≤1023px (the max-width:1023
+   block already hides the nav/CTA and shows the toggle). */
+@media (min-width: 1024px) {
     .primary-nav { display: flex; }
     .nav-toggle { display: none; }
     .header-cta { display: inline-flex; }
+}
+/* Tablet ≤1023px — LATE override, must stay after the unconditional
+   v5 header rules (~line 3683/3755) that show the nav/CTA at every
+   width: those rules beat the earlier max-width:1023 hide block, so
+   at 861-1023px the nav, CTA and hamburger all showed at once and
+   the CTA wrapped, then clipped off-screen (Saad 2026-12-09). This
+   re-hides the nav/CTA here, leaving only logo + lang toggle +
+   hamburger; the drawer supplies the navigation. */
+@media (max-width: 1023px) {
+    .primary-nav { display: none; }
+    .header-cta { display: none; }
+    .nav-toggle { display: inline-flex; }
+}
+/* Tablet hero (861-1023px): the absolute hero art (33vw) sat on top
+   of the H1 — "in seconds" hid behind the meter. Stack the art below
+   the text, like the mobile rule, so the headline reads in full. */
+@media (min-width: 861px) and (max-width: 1023px) {
+    .hero-art { position: relative; right: auto; top: auto; width: min(520px, 100%); margin: 18px auto -6px; }
 }
 @media (max-width: 1180px) {
     .primary-nav { gap: 26px; }
@@ -4897,23 +4928,8 @@ html[dir="rtl"] .assistant-widget__panel {
 /* Auto-detect hint under the number field. */
 .disco-hint { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--primary); }
 
-/* Trust assurance directly under the checker form. */
-.checker-trust {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    margin: 16px 0 0; font-size: 13px; font-weight: 600; color: var(--ink-soft);
-    text-align: center;
-}
-.checker-trust svg { flex: 0 0 auto; color: var(--primary); }
-
-/* Saved bills: name input + Save button under the chips. */
-.save-row { display: flex; gap: 8px; margin-top: 14px; }
-.save-row input {
-    flex: 1 1 auto; min-width: 0; min-height: 46px;
-    padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px;
-    background: #fff; color: var(--ink); font: inherit; font-size: 14px;
-}
-.save-row input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-.save-row__btn { flex: 0 0 auto; white-space: nowrap; }
+/* Saved bills: chips under the hero. (The name/save row was removed
+   2026-12-09 on Saad's instruction.) */
 .recent-empty { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-soft); }
 
 /* Loader progress bar + status steps. */
@@ -4932,7 +4948,7 @@ html[dir="rtl"] .assistant-widget__panel {
 .bill-loader__steps li.is-done { opacity: 1; color: #9be15d; }
 
 /* DISCO hub city search. */
-.disco-search { margin: 0 0 16px; }
+.disco-search { position: relative; margin: 0 0 16px; }
 .disco-search input {
     width: 100%; min-height: 50px; padding: 0 16px 0 44px;
     border: 1.5px solid var(--line); border-radius: 14px; background: #fff;
@@ -4943,6 +4959,21 @@ html[dir="rtl"] .assistant-widget__panel {
 .disco-search input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
 .disco-search__empty { margin: 0 0 16px; font-size: 14px; color: var(--ink-soft); }
 .disco-search__empty[hidden] { display: none; }
+
+/* City search suggestions (351-city dataset, 2026-12-09): dropdown
+   under the search input, "City — DISCO" rows. */
+.city-suggest {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(10, 31, 51, 0.14); overflow: hidden;
+}
+.city-suggest__item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; padding: 11px 16px; border: 0; background: #fff;
+    font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; text-align: left;
+}
+.city-suggest__item:hover, .city-suggest__item:focus-visible { background: var(--primary-light); outline: none; }
+.city-suggest__disco { font-size: 13px; font-weight: 700; color: var(--primary); white-space: nowrap; }
 
 /* Whole DISCO card clickable: the CTA's ::after covers the card.
    Inner links (logo, name, KE external) sit above the overlay. */

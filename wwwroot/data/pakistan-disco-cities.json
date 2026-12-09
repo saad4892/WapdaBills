@@ -1,0 +1,1406 @@
+[
+  {
+    "city": "Abbottabad",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Ahmadpur Sial",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Ahmedpur East",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Akora Khattak",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Ali Pur Chatta",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Alipur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Alizai",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Allahabad",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Allai",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Alpuri",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Arif Wala",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Athmuqam",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Attock",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Awaran",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Badin",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Baffa",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Bagh",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Bahawalnagar",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Bahawalpur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Bahrain",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Bakrani",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Balakot",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Bannu",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Bara",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Barikot",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Barkhan",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Batkhela",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Battagram",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Bela",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Bhakkar",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Bhalwal",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Bhera",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Bhimber",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Bholari",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Booni",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Buleda",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Burewala",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Chak Jhumra",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Chakwal",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Chaman",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Charsadda",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Chaubara",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Chenab Nagar",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Chichawatni",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Chiniot",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Chishtian",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Chitral",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Choa Saidan Shah",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Chowk Azam",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Chowk Sarwar Shaheed",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Chunian",
+    "disco": "LESCO"
+  },
+  {
+    "city": "D.I. Khan",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Dadu",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Daggar",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Daharki",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Dalbandin",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Darya Khan",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Daska",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Dassu",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Dera Allah Yar",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Dera Bugti",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Dera Ghazi Khan",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Dera Ismail Khan",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Dera Murad Jamali",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Dhabeji",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Dhadar",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Digri",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Dijkot",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Dina",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Dinga",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Dipalpur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Dir",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Dokri",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Dukki",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Dunyapur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Ekkaghund",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Faisalabad",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Farooqabad",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Fateh Jang",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Fateh Pur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Fazalpur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Ferozwala",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Fort Abbas",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Forward Kahuta",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Gadani",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Gambat",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Garhi Khairo",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Ghakhar",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Ghalanai",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Gharo",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Ghazi",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Ghiljo",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Ghotki",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Gojra",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Gujar Khan",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Gujranwala",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Gujrat",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Gulistan",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Gwadar",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Hafizabad",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Hala",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Hangu",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Haripur",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Harnai",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Haroonabad",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Hasan Abdal",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Hasilpur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Hattar",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Hattian Bala",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Haveli Lakha",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Havelian",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Hazro",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Hub",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Hyderabad",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Islamabad",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Islamkot",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Jacobabad",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Jahanian",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Jalalpur Jattan",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Jalalpur Pirwala",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Jampur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Jamrud",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Jamshoro",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Jand",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Jaranwala",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Jatoi",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Jauharabad",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Jehangira",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Jhal Magsi",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Jhang",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Jhelum",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Jhol",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Jhudo",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Johi",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Judba",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Kabal",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Kabirwala",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Kahror Pacca",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Kahuta",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Kalat",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Kalaya",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Kallar Kahar",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Kallar Syedan",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Kalur Kot",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Kamalia",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Kamber Ali Khan",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Kamber-Shahdadkot",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Kamoke",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Kandhkot",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Karachi",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Karak",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Kashmore",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Kasur",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Katlang",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Kazi Ahmed",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Khairpur",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Khairpur Nathan Shah",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Khalabat",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Khanewal",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Khanpur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Khar",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Kharan",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Kharian",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Khipro",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Khurrianwala",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Khushab",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Khuzdar",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Khwazakhela",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Kohat",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Kohlu",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Kot Abdul Malik",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Kot Addu",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Kot Chutta",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Kot Diji",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Kot Mithan",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Kot Momin",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Kot Radha Kishan",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Kotli",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Kotri",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Kunjah",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Kunri",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Ladha",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Lahore",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Lakhi",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Lakki Marwat",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Lala Musa",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Lalian",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Landi Kotal",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Larkana",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Latifabad",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Layyah",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Liaqatpur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Lodhran",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Loralai",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Mach",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Mailsi",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Makli",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Malakwal",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Mananwala",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Mandi Bahauddin",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Mansehra",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Mardan",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Mastung",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Matiari",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Matli",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Matta",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Mehar",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Mehrabpur",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Mian Channu",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Mianwali",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Minchinabad",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Mingora",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Mir Ali",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Miranshah",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Mirpur",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Mirpur Khas",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Mirpur Mathelo",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Mithi",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Moro",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Multan",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Muridke",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Murree",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Musakhel",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Mustafabad",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Muzaffarabad",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Muzaffargarh",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Nagarparkar",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Nankana Sahib",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Narang Mandi",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Narowal",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Nasirabad",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Naudero",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Naushahro Feroze",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Nawabshah",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Nawagai",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Nawan Shehr",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Nooriabad",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Noorpur Thal",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Nowshera",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Nowshera Virkan",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Nushki",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Oghi",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Okara",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Pabbi",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Paharpur",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Pakpattan",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Palas",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Pallandri",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Panjgur",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Pano Akil",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Parachinar",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Pasrur",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Pattan",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Pattoki",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Peshawar",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Phalia",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Phool Nagar",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Pind Dadan Khan",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Pindi Bhattian",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Pindi Gheb",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Piplan",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Pir Jo Goth",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Pishin",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Qasimabad",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Qila Didar Singh",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Quaidabad",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Quetta",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Rahim Yar Khan",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Raja Jang",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Rajanpur",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Ranipur",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Ratodero",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Rawalakot",
+    "disco": "AJKED"
+  },
+  {
+    "city": "Rawalpindi",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Razmak",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Renala Khurd",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Rohri",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Sadda",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Sadiqabad",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Safdarabad",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Sahiwal",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Sakrand",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Samaro",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Sambrial",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Samundri",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Sanghar",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Sangla Hill",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Sarai Alamgir",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Sararogha",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Sargodha",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Sehwan Sharif",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Shabqadar",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Shahdadkot",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Shahdadpur",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Shaheed Benazirabad",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Shahkot",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Shahpur Chakar",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Shakargarh",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Shehr Sultan",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Sheikhupura",
+    "disco": "LESCO"
+  },
+  {
+    "city": "Sherwan",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Shikarpur",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Shinkiari",
+    "disco": "HAZECO"
+  },
+  {
+    "city": "Shorkot",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Shujabad",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Sialkot",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Sibi",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Sillanwali",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Sohawa",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Sohbatpur",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Sui",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Sujawal",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Sukheke",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Sukkur",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Swabi",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Takht-i-Bahi",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Talagang",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Tando Adam",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Tando Allahyar",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Tando Jam",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Tando Muhammad Khan",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Tangi",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Tank",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Tasp",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Taunsa",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Taxila",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Thatta",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Thul",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Timergara",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Toba Tek Singh",
+    "disco": "FESCO"
+  },
+  {
+    "city": "Topi",
+    "disco": "PESCO"
+  },
+  {
+    "city": "Tump",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Turbat",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Ubauro",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Uch Sharif",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Umerkot",
+    "disco": "HESCO"
+  },
+  {
+    "city": "Usta Muhammad",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Uthal",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Vehari",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Wah Cantonment",
+    "disco": "IESCO"
+  },
+  {
+    "city": "Wana",
+    "disco": "TESCO"
+  },
+  {
+    "city": "Warah",
+    "disco": "SEPCO"
+  },
+  {
+    "city": "Washuk",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Wazirabad",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Winder",
+    "disco": "K-Electric"
+  },
+  {
+    "city": "Yazman",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Zafarwal",
+    "disco": "GEPCO"
+  },
+  {
+    "city": "Zahirpir",
+    "disco": "MEPCO"
+  },
+  {
+    "city": "Zehri",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Zhob",
+    "disco": "QESCO"
+  },
+  {
+    "city": "Ziarat",
+    "disco": "QESCO"
+  }
+]
