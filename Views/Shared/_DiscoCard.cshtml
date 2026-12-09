@@ -12,7 +12,7 @@
     var shortName = Content.DiscoShortName(Model);
     var fullName = Content.DiscoFullName(Model);
 }
-<article class="disco-card" data-regions="@string.Join("|", Model.Regions)">
+<article class="disco-card" data-regions="@string.Join("|", Model.Regions)" data-cities="@Model.Coverage" data-name="@shortName @fullName">
     <a class="disco-card__media" href="@href" aria-label="@fullName">
         @if (!string.IsNullOrWhiteSpace(Model.Logo))
         {
@@ -41,6 +41,12 @@
         }
     </div>
     <div class="disco-card__foot">
-        <a class="disco-card__check" href="@checkHref"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check bill")</span> <span aria-hidden="true">&rarr;</span></a>
+        @* SEO anchor text (spec 2026-12-09): "Check LESCO Bill →" etc.
+           The {name} placeholder is filled with the company short name;
+           in Urdu mode i18n.js swaps the whole label to "بل چیک کریں"
+           as before — the server-rendered English anchor is what
+           search engines see. The stretched-link CSS makes the whole
+           card clickable to this same target. *@
+        <a class="disco-card__check" href="@checkHref"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check {name} Bill →").Replace("{name}", shortName)</span> <span aria-hidden="true">&rarr;</span></a>
     </div>
 </article>

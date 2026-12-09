@@ -11,6 +11,7 @@
     <section class="result-hero" aria-labelledby="result-h1">
         <div class="result-bar">
             <a class="back" asp-controller="Home" asp-action="Index" data-i18n="result.back">@Content.Get("bill", "result.back", "← New search")</a>
+            <a class="btn btn-gold" href="@Url.Action("Download", "Bill", new { company = Model.Company?.Code, number = Model.Number, by = Model.SearchBy, ru = Model.RuUsed })" data-i18n="result.download">@Content.Get("bill", "result.download", "Download Clean PDF")</a>
             <button class="btn btn-light" id="print-bill" type="button" data-i18n="result.print">@Content.Get("bill", "result.print", "Print bill")</button>
         </div>
         <p class="eyebrow">@Content.Get("bill", "result.eyebrow", "{company} · Bill found").Replace("{company}", companyShort)</p>

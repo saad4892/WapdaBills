@@ -1,14 +1,19 @@
-/* iWAPDA Bills — bill checker (v3).
+/* iWAPDA Bills — bill checker (v4).
    Modular ES6+ vanilla JavaScript, zero jQuery. Drives the shared
-   _BillChecker form by id: input sanitisation, localStorage recent
-   searches, company sync, loading state, and the reference-guide
-   modal. No-ops on pages without the form (the file loads site-wide
-   from _Layout).
+   _BillChecker form by id: input auto-formatting, DISCO auto-detect,
+   localStorage saved bills, company sync, loading state, and the
+   reference-guide modal. No-ops on pages without the form (the file
+   loads site-wide from _Layout).
    Two-field form (spec 2026-12-08): Distribution Company + Reference
    Number only — no tabs, no District field, no checkboxes. Region is
    derived from the selected company's Regions (syncRegion) and posted
-   through the hidden #Region input; U/R stays a hidden field and the
-   backend tries R automatically. */
+   through the hidden #Region input.
+   Single clean dropdown (spec 2026-12-09): the custom button +
+   listbox is the ONLY selector — the binding source of truth is the
+   hidden #Company input, synced from the custom options (which carry
+   data-region / data-regions / data-pitc). The U/R choice is visible
+   radio pills beside the number input (default U); the backend still
+   tries R automatically when U fails. */
 (() => {
     const form = document.getElementById("bill-form");
     if (!form) {
@@ -16,19 +21,23 @@
     }
 
     const regionInput = document.getElementById("Region");
-    const companySelect = document.getElementById("Company");
+    const companyInput = document.getElementById("Company");
     const searchByInput = document.getElementById("SearchBy");
     const numberInput = document.getElementById("Number");
     const keNote = document.getElementById("ke-note");
     const pitcFields = document.getElementById("pitc-fields");
-    const pitcMeta = document.getElementById("pitc-meta");
+    const ruPills = document.getElementById("ru-pills");
+    const numberLabel = document.getElementById("number-label");
+    const discoHint = document.getElementById("disco-hint");
     const submitBtn = document.getElementById("open-bill");
     const submitLabel = document.getElementById("submit-label");
-    const saveCheckbox = document.getElementById("save-ref");
-    const trySampleBtn = document.getElementById("try-sample");
+    const saveNameInput = document.getElementById("save-name");
+    const saveCurrentBtn = document.getElementById("save-current");
     const recentBar = document.getElementById("recent-bar");
     const recentChips = document.getElementById("recent-chips");
     const loader = document.getElementById("bill-loader");
+    const loaderBar = document.getElementById("bill-loader-bar");
+    const loaderSteps = document.getElementById("bill-loader-steps");
     const recentEmpty = document.getElementById("recent-empty");
 
     /* Custom provider dropdown (themed button + listbox). The native
@@ -56,41 +65,151 @@
     const digitCount = (value) => String(value || "").replace(/\D/g, "").length;
     const digitsOnly = (value) => String(value || "").replace(/\D/g, "");
 
-    /* -- Input sanitisation ---------------------------------------------- */
+    /* -- Input auto-formatting + DISCO auto-detect ---------------------- */
+
+    /* Display grouping for the 14-digit reference: 2-5-7 ("14 15112
+       3456789"). The submitted value is always bare digits — spaces
+       are stripped before submit. K-Electric's 13-digit account
+       number is shown ungrouped. Caret is kept by counting the
+       digits before it, so typing or deleting mid-number behaves. */
+    const formatNumber = (digits) => {
+        if (isKeSelected()) {
+            return digits;
+        }
+        const parts = [];
+        if (digits.length > 0) parts.push(digits.slice(0, 2));
+        if (digits.length > 2) parts.push(digits.slice(2, 7));
+        if (digits.length > 7) parts.push(digits.slice(7, 14));
+        return parts.join(" ");
+    };
+
+    const applyNumberFormat = () => {
+        if (!numberInput) {
+            return;
+        }
+        const raw = numberInput.value;
+        const caret = numberInput.selectionStart ?? raw.length;
+        const digitsBeforeCaret = digitsOnly(raw.slice(0, caret)).length;
+        const clean = digitsOnly(raw).slice(0, maxDigits());
+        const formatted = formatNumber(clean);
+        numberInput.value = formatted;
+        /* Restore the caret after the same count of digits. */
+        let seen = 0;
+        let pos = formatted.length;
+        for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) {
+                seen++;
+            }
+            if (seen === digitsBeforeCaret) {
+                pos = i + 1;
+                break;
+            }
+        }
+        try {
+            numberInput.setSelectionRange(pos, pos);
+        } catch {
+            /* Non-text inputs ignore caret placement — safe to skip. */
+        }
+        maybeAutoDetect();
+    };
 
     if (numberInput) {
-        numberInput.addEventListener("input", () => {
-            const clean = digitsOnly(numberInput.value).slice(0, MAX_DIGITS);
-            if (clean !== numberInput.value) {
-                numberInput.value = clean;
-            }
-        });
+        numberInput.addEventListener("input", applyNumberFormat);
         numberInput.addEventListener("paste", (event) => {
             const text = (event.clipboardData || window.clipboardData || {}).getData?.("text") || "";
             if (!text) {
                 return;
             }
             event.preventDefault();
-            const clean = digitsOnly(text).slice(0, MAX_DIGITS);
+            const clean = digitsOnly(text).slice(0, maxDigits());
             const start = numberInput.selectionStart ?? numberInput.value.length;
             const end = numberInput.selectionEnd ?? numberInput.value.length;
-            const next = (digitsOnly(numberInput.value.slice(0, start)) + clean + digitsOnly(numberInput.value.slice(end))).slice(0, MAX_DIGITS);
-            numberInput.value = next;
+            const next = (digitsOnly(numberInput.value.slice(0, start)) + clean + digitsOnly(numberInput.value.slice(end))).slice(0, maxDigits());
+            numberInput.value = formatNumber(next);
+            maybeAutoDetect();
         });
+    }
+
+    /* Auto-detect DISCO from the first 2 digits (batch code).
+       Ranges are from a published third-party reference (techlo.pk);
+       they are NOT PITC-official. Only LESCO "04" is proven by a real
+       bill on this site (04115111184500). Detection only fills an
+       EMPTY selector, shows a hint, and any manual pick wins for the
+       rest of that entry — a wrong guess is one tap to fix, never a
+       silent misroute. Add a range here only with a verified real bill. */
+    const DISCO_PREFIXES = [
+        { from: 1, to: 8, code: "lesco" },
+        { from: 21, to: 29, code: "fesco" },
+        { from: 41, to: 49, code: "mepco" }
+    ];
+
+    let autoDetectOff = false;
+
+    function detectDisco(digits) {
+        if (digits.length < 2) {
+            return null;
+        }
+        const batch = parseInt(digits.slice(0, 2), 10);
+        if (Number.isNaN(batch)) {
+            return null;
+        }
+        const hit = DISCO_PREFIXES.find((r) => batch >= r.from && batch <= r.to);
+        return hit ? hit.code : null;
+    }
+
+    function maybeAutoDetect() {
+        if (!numberInput || !companyInput || autoDetectOff) {
+            return;
+        }
+        /* Never override a choice the user (or a DISCO landing page)
+           already made — detection only fills an empty selector. */
+        if (companyInput.value) {
+            return;
+        }
+        const code = detectDisco(digitsOnly(numberInput.value));
+        if (!code) {
+            return;
+        }
+        companyInput.value = code;
+        autoDetectOff = false;
+        companyInput.dispatchEvent(new Event("change", { bubbles: true }));
+        const option = selectedOption();
+        const name = option ? (option.dataset.short || option.textContent.trim()) : code.toUpperCase();
+        if (discoHint) {
+            discoHint.textContent = "Auto-detected: " + name + " — change it above if this is wrong.";
+            discoHint.hidden = false;
+        }
     }
 
     /* -- Company sync (region, K-Electric note, submit label) ------------ */
 
+    /* The custom listbox options are the single source of truth for
+       company data (data-value / data-region / data-regions /
+       data-pitc / data-short). The hidden #Company input is the
+       posted value; this returns its matching option, or null. */
     function selectedOption() {
-        if (!companySelect) {
+        if (!companyInput) {
             return null;
         }
-        return companySelect.options[companySelect.selectedIndex] || null;
+        const code = (companyInput.value || "").toLowerCase();
+        if (!code) {
+            return null;
+        }
+        return customOptions.find((li) => (li.dataset.value || "").toLowerCase() === code) || null;
+    }
+
+    function isKeSelected() {
+        const option = selectedOption();
+        return !!option && option.dataset.pitc !== "true";
+    }
+
+    function maxDigits() {
+        return isKeSelected() ? 13 : MAX_DIGITS;
     }
 
     function syncCompany() {
         const option = selectedOption();
-        const code = option && option.value ? option.value : "";
+        const code = option && option.dataset.value ? option.dataset.value : "";
         const isPitc = !code || (option && option.dataset.pitc === "true");
 
         /* Region is owned by syncRegion() now: it keeps the current
@@ -103,10 +222,29 @@
             keNote.hidden = isPitc;
         }
         if (pitcFields) {
-            pitcFields.hidden = !isPitc && !!code;
+            pitcFields.hidden = false;
         }
-        if (pitcMeta) {
-            pitcMeta.hidden = !isPitc && !!code;
+        /* K-Electric (spec 2026-12-09): the same input becomes the
+           13-digit account-number field — label + placeholder swap,
+           U/R toggle hides, maxlength drops to 13. The user never
+           leaves the form for a separate flow. */
+        if (numberLabel) {
+            numberLabel.textContent = !code || isPitc
+                ? (form.dataset.labelNumber || "Enter 14-Digit Reference Number")
+                : (form.dataset.labelKeNumber || "Enter 13-Digit K-Electric Account Number");
+        }
+        if (numberInput) {
+            numberInput.placeholder = !code || isPitc
+                ? (numberInput.dataset.placeholderRefno || "")
+                : (form.dataset.placeholderKeNumber || "Enter 13-Digit K-Electric Account Number");
+            numberInput.maxLength = !code || isPitc ? MAX_DIGITS : 13;
+            /* Re-format what is already typed for the new mode. */
+            if (numberInput.value) {
+                numberInput.value = formatNumber(digitsOnly(numberInput.value).slice(0, maxDigits()));
+            }
+        }
+        if (ruPills) {
+            ruPills.hidden = !isPitc && !!code;
         }
         if (submitBtn && submitLabel) {
             const checkLabel = form.dataset.labelCheck || "Check Duplicate Bill →";
@@ -126,11 +264,11 @@
        whatever placeholder text i18n.js put there — never overwrite it
        with English here. */
     function syncCustomSelect() {
-        if (!customButton || !customValue || !companySelect) {
+        if (!customButton || !customValue || !companyInput) {
             return;
         }
         const option = selectedOption();
-        const code = option && option.value ? option.value : "";
+        const code = option && option.dataset.value ? option.dataset.value : "";
         customOptions.forEach((li) => {
             const on = !!code && li.dataset.value.toLowerCase() === code.toLowerCase();
             li.setAttribute("aria-selected", on ? "true" : "false");
@@ -232,11 +370,16 @@
     }
 
     function pickCustomOption(li) {
-        if (!companySelect || !li) {
+        if (!companyInput || !li) {
             return;
         }
-        companySelect.value = li.dataset.value;
-        companySelect.dispatchEvent(new Event("change", { bubbles: true }));
+        /* A manual pick always wins over auto-detect for this entry. */
+        autoDetectOff = true;
+        if (discoHint) {
+            discoHint.hidden = true;
+        }
+        companyInput.value = li.dataset.value;
+        companyInput.dispatchEvent(new Event("change", { bubbles: true }));
         closeCustomSelect({ focusButton: true });
     }
 
@@ -343,8 +486,8 @@
        changes — i18n.js swaps form.dataset.* before dispatching. */
     window.addEventListener("iwapda:lang-changed", syncCompany);
 
-    if (companySelect) {
-        companySelect.addEventListener("change", syncCompany);
+    if (companyInput) {
+        companyInput.addEventListener("change", syncCompany);
     }
 
     /* -- Recent searches (localStorage) ----------------------------------- */
@@ -366,33 +509,43 @@
         }
     }
 
-    /* Ru is a hidden field now (spec 2026-12-08): read/write it
-       directly. The backend tries R automatically when U fails. */
+    /* Ru is visible radio pills now (spec 2026-12-09): read/write the
+       CHECKED radio. The backend tries R automatically when U fails. */
     function ruValue() {
-        const input = form.querySelector('input[name="Ru"]');
-        return input && input.value === "R" ? "R" : "U";
+        const checked = form.querySelector('input[name="Ru"]:checked');
+        return checked && checked.value === "R" ? "R" : "U";
     }
 
     function setRu(value) {
-        const input = form.querySelector('input[name="Ru"]');
-        if (input) {
-            input.value = value === "R" ? "R" : "U";
+        const target = form.querySelector('input[name="Ru"][value="' + (value === "R" ? "R" : "U") + '"]');
+        if (target) {
+            target.checked = true;
         }
     }
 
-    function saveRecent() {
-        if (!saveCheckbox || !saveCheckbox.checked || !numberInput || !companySelect) {
+    /* Every checked bill is kept as a recent entry (unnamed) so
+       History is never empty; the save row names it (Home, Shop,
+       Office). Entries are {number, ru, disco, searchBy, name, ts} —
+       older entries without a name still render. Re-saving a bill
+       that already has a name keeps that name — submitting from a
+       named chip must never wipe its label. */
+    function saveRecent(name) {
+        if (!numberInput || !companyInput) {
             return;
         }
         const number = digitsOnly(numberInput.value);
-        if (!number) {
+        if (!number || !companyInput.value) {
             return;
         }
+        const existing = loadRecent().find(
+            (item) => item.number === number && item.disco === companyInput.value
+        );
         const entry = {
             number,
             ru: ruValue(),
-            disco: companySelect.value,
+            disco: companyInput.value,
             searchBy: searchByInput ? searchByInput.value : "refno",
+            name: (name || "").trim() || (existing && existing.name) || "",
             ts: Date.now()
         };
         const entries = loadRecent().filter(
@@ -401,6 +554,43 @@
         entries.unshift(entry);
         storeRecent(entries);
         renderRecent();
+    }
+
+    /* Names a bill: the save row under the checker names the number
+       currently in the form. An empty name falls back to the DISCO
+       short name so the chip is never blank. */
+    if (saveCurrentBtn) {
+        saveCurrentBtn.addEventListener("click", () => {
+            if (!numberInput || !companyInput) {
+                return;
+            }
+            const number = digitsOnly(numberInput.value);
+            if (!number || !companyInput.value) {
+                if (numberInput) {
+                    numberInput.focus();
+                }
+                return;
+            }
+            let name = saveNameInput ? saveNameInput.value.trim() : "";
+            if (!name) {
+                const option = selectedOption();
+                name = option ? (option.dataset.short || option.dataset.value || "Bill") : "Bill";
+            }
+            saveRecent(name);
+            if (saveNameInput) {
+                saveNameInput.value = "";
+            }
+            if (recentBar) {
+                recentBar.hidden = false;
+            }
+        });
+    }
+
+    function discoShort(code) {
+        const option = customOptions.find(
+            (li) => (li.dataset.value || "").toLowerCase() === String(code || "").toLowerCase()
+        );
+        return option ? (option.dataset.short || option.dataset.value || code) : (code || "");
     }
 
     function renderRecent() {
@@ -430,7 +620,7 @@
             const chip = document.createElement("button");
             chip.type = "button";
             chip.className = "recent-chip";
-            chip.title = "Fill this search";
+            chip.title = "Check this bill now";
 
             const clock = document.createElementNS("http://www.w3.org/2000/svg", "svg");
             clock.setAttribute("viewBox", "0 0 24 24");
@@ -440,12 +630,17 @@
             clock.innerHTML = '<path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6 4 2.4-1 1.6-5-3V7h2v5.6z"/>';
             chip.appendChild(clock);
 
-            chip.appendChild(document.createTextNode(`${entry.number} (${entry.ru || "U"})`));
+            /* Named chip: "Home — 14151123456789 (LESCO)". Unnamed:
+               "14151123456789 (U) (LESCO)". */
+            const label = entry.name
+                ? entry.name + " — " + entry.number + " (" + discoShort(entry.disco) + ")"
+                : entry.number + " (" + (entry.ru || "U") + ") (" + discoShort(entry.disco) + ")";
+            chip.appendChild(document.createTextNode(label));
 
             const remove = document.createElement("span");
             remove.className = "recent-chip__remove";
             remove.setAttribute("role", "button");
-            remove.setAttribute("aria-label", "Remove this search");
+            remove.setAttribute("aria-label", "Remove this saved bill");
             remove.setAttribute("tabindex", "0");
             remove.textContent = "×";
             const drop = (event) => {
@@ -463,24 +658,22 @@
             });
             chip.appendChild(remove);
 
+            /* One click fills the form AND checks the bill at once. */
             chip.addEventListener("click", () => {
-                if (entry.disco && companySelect) {
-                    const match = Array.from(companySelect.options).find(
-                        (opt) => opt.value.toLowerCase() === String(entry.disco).toLowerCase()
-                    );
-                    if (match) {
-                        companySelect.value = match.value;
-                        syncCompany();
+                if (entry.disco && companyInput) {
+                    companyInput.value = entry.disco;
+                    autoDetectOff = true;
+                    if (discoHint) {
+                        discoHint.hidden = true;
                     }
+                    syncCompany();
                 }
                 if (numberInput) {
-                    numberInput.value = digitsOnly(entry.number).slice(0, MAX_DIGITS);
+                    numberInput.value = formatNumber(digitsOnly(entry.number).slice(0, maxDigits()));
                 }
                 setRu(entry.ru || "U");
                 form.scrollIntoView({ behavior: "smooth", block: "start" });
-                if (numberInput) {
-                    numberInput.focus({ preventScroll: true });
-                }
+                form.requestSubmit();
             });
             recentChips.appendChild(chip);
         });
@@ -488,13 +681,52 @@
 
     /* -- Bill-check loader overlay (Sample 1) --------------------------- */
 
+    /* Timed status steps for the 10–20s server wait. They describe the
+       known phases (connect → fetch → format) on a timer — the POST
+       navigates away when the server answers, so these are not live
+       server progress. Timers are cleared on hide/pageshow. */
+    let loaderTimers = [];
+
     function showLoader() {
         if (loader) {
             loader.hidden = false;
         }
+        if (loaderBar) {
+            loaderBar.style.transition = "none";
+            loaderBar.style.width = "4%";
+            /* A frame later so the width transition can run. */
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                if (!loaderBar) {
+                    return;
+                }
+                loaderBar.style.transition = "width 18s linear";
+                loaderBar.style.width = "92%";
+            }));
+        }
+        setLoaderStep(0);
+        loaderTimers.push(setTimeout(() => setLoaderStep(1), 5000));
+        loaderTimers.push(setTimeout(() => setLoaderStep(2), 11000));
+    }
+
+    function setLoaderStep(index) {
+        if (!loaderSteps) {
+            return;
+        }
+        loaderSteps.querySelectorAll("li").forEach((li) => {
+            const step = parseInt(li.dataset.step || "0", 10);
+            li.classList.toggle("is-on", step === index);
+            li.classList.toggle("is-done", step < index);
+        });
     }
 
     function hideLoader() {
+        loaderTimers.forEach((t) => clearTimeout(t));
+        loaderTimers = [];
+        if (loaderBar) {
+            loaderBar.style.transition = "none";
+            loaderBar.style.width = "4%";
+        }
+        setLoaderStep(0);
         if (loader) {
             loader.hidden = true;
         }
@@ -522,22 +754,37 @@
 
     form.addEventListener("submit", (event) => {
         const option = selectedOption();
-        const code = option && option.value ? option.value : "";
+        const code = option && option.dataset.value ? option.dataset.value : "";
         if (!code) {
             event.preventDefault();
             ensureAlert(form.dataset.msgNocompany || "Select a distribution company first.");
-            /* The native select is visually hidden — focus the visible
-               custom button instead so the user sees where to act. */
+            /* The company field is a custom button now — focus it so the
+               user sees where to act. */
             if (customButton) {
                 customButton.focus();
-            } else if (companySelect) {
-                companySelect.focus();
             }
             return;
         }
 
+        /* K-Electric: the same form collects the 13-digit account
+           number — validate it here (the server validates again). No
+           loader: the guidance page renders at once, there is no
+           10–20s PITC fetch for KE. */
         if (option.dataset.pitc !== "true") {
-            return; // K-Electric: the server renders its own page.
+            const digits = digitCount(numberInput ? numberInput.value : "");
+            if (digits !== 13) {
+                event.preventDefault();
+                ensureAlert(form.dataset.msgKenumber || "Enter the 13-digit K-Electric account number.");
+                if (numberInput) {
+                    numberInput.focus();
+                }
+                return;
+            }
+            if (numberInput) {
+                numberInput.value = digitsOnly(numberInput.value);
+            }
+            saveRecent();
+            return;
         }
 
         const digits = digitCount(numberInput ? numberInput.value : "");
@@ -550,6 +797,10 @@
             return;
         }
 
+        /* Strip the display spaces: the server gets bare digits. */
+        if (numberInput) {
+            numberInput.value = digitsOnly(numberInput.value);
+        }
         saveRecent();
         /* Valid submit: show the Sample 1 overlay and lock the button
            against double-submit. This REPLACES the old loading state
@@ -646,12 +897,15 @@
     (() => {
         const params = new URLSearchParams(window.location.search);
         const company = (params.get("company") || "").toLowerCase();
-        if (company && companySelect) {
-            const match = Array.from(companySelect.options).find(
-                (opt) => opt.value.toLowerCase() === company
+        if (company && companyInput) {
+            const match = customOptions.find(
+                (li) => (li.dataset.value || "").toLowerCase() === company
             );
             if (match) {
-                companySelect.value = match.value;
+                /* A deep link is a deliberate preselect: manual choice,
+                   never auto-detected over. */
+                autoDetectOff = true;
+                companyInput.value = match.dataset.value;
             }
         }
         const region = params.get("region");

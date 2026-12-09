@@ -97,6 +97,11 @@ public sealed class AssistantChatResponse
 
     public string[] QuickReplies { get; set; } = [];
 
+    /// <summary>Client download trigger (GET /Bill/Download). The client
+    /// starts the download from this URL directly — it is NEVER rendered
+    /// as a visible link or quoted in the reply text.</summary>
+    public string? DownloadUrl { get; set; }
+
     /// <summary>True when no Gemini key is configured or every Gemini model
     /// failed — the deterministic guided flow still answered the turn.</summary>
     public bool GuidedMode { get; set; }
@@ -143,6 +148,12 @@ public sealed class AssistantConversation
 
     /// <summary>What the assistant is waiting for: none | disco | number.</summary>
     public string Pending { get; set; } = "none";
+
+    /// <summary>True when the user tapped "Download my bill" before any
+    /// bill was fetched: the next successful lookup in this conversation
+    /// also returns its DownloadUrl. Cleared on success and on a failed
+    /// lookup, so it never fires on a later unrelated lookup.</summary>
+    public bool DownloadAfterLookup { get; set; }
 }
 
 /// <summary>Thrown when a chat or lookup rate limit is hit; the controller

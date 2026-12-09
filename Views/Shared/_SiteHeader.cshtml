@@ -50,14 +50,17 @@
                         @Content.MenuLabel(menu)
                         <span class="nav-caret" aria-hidden="true"></span>
                     </button>
-                    <div class="nav-panel @(menu.Mega ? "nav-panel--mega" : null)"
+                    <div class="nav-panel @(menu.Mega ? "nav-panel--mega" : null) @(menu.Id == "discos" ? "nav-panel--mega-wide" : null)"
                          id="@panelId"
                          role="region"
                          aria-labelledby="trigger-@menu.Id"
                          hidden>
                         @if (menu.Mega)
                         {
-                            <ul class="mega-grid">
+                            @* DISCOs (13 items) get 3 columns so the panel
+                               stays short with no vertical scroll;
+                               Calculators (11 items) keep 2 columns. *@
+                            <ul class="mega-grid @(menu.Id == "discos" ? "mega-grid--3col" : null)">
                                 @foreach (var item in menu.Links)
                                 {
                                     <li>

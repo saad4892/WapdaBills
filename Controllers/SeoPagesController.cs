@@ -61,7 +61,7 @@ public class SeoPagesController : Controller
         ViewData["Company"] = company;
         ViewData["Seo"] = seo;
         ViewData["CheckerUrl"] = SiteNav.CheckerUrl(link.CompanyCode, link.RegionKey ?? company?.Regions.FirstOrDefault());
-        SetPageJsonLd(seo?.SeoTitle ?? link.Title, (string)ViewData["Description"]!);
+        SetPageJsonLd(seo?.SeoTitle ?? link.Title, (string)ViewData["Description"]!, true);
         return View("Disco");
     }
 
@@ -112,7 +112,7 @@ public class SeoPagesController : Controller
             "Electricity Bill Calculator Pakistan",
             "Estimate your Pakistan electricity bill from units used, with DISCO selector, protected rates and a slab table. Verify on your duplicate bill.",
             "electricity bill calculator, unit estimator, Pakistan tariff");
-        SetPageJsonLd("Electricity Bill Calculator Pakistan", (string)ViewData["Description"]!);
+        SetPageJsonLd("Electricity Bill Calculator Pakistan", (string)ViewData["Description"]!, true);
 
         // GET form: an estimate is shown only when the visitor submits units.
         // Rates are the S.R.O. 279(I)/2026 GoP-applicable table; FCA/QTA and
@@ -137,7 +137,7 @@ public class SeoPagesController : Controller
             "Electricity Peak Hours Timing Pakistan",
             "Peak and off-peak electricity timing in Pakistan, TOU meter windows by DISCO, and how to shift load to off-peak hours to cut your bill.",
             "peak hours Pakistan, TOU timing, electricity peak hours");
-        SetPageJsonLd("Electricity Peak Hours Timing Pakistan", (string)ViewData["Description"]!);
+        SetPageJsonLd("Electricity Peak Hours Timing Pakistan", (string)ViewData["Description"]!, true);
         return View("PeakHours");
     }
 
@@ -148,7 +148,7 @@ public class SeoPagesController : Controller
             "Per Unit Electricity Tariff Pakistan",
             "Per-unit electricity tariff slabs in Pakistan, protected vs unprotected rates and the 200-unit rule. Dated and sourced to NEPRA — verify on your bill.",
             "electricity tariff Pakistan, per unit rate, NEPRA slabs");
-        SetPageJsonLd("Per Unit Electricity Tariff Pakistan", (string)ViewData["Description"]!);
+        SetPageJsonLd("Per Unit Electricity Tariff Pakistan", (string)ViewData["Description"]!, true);
         return View("Tariff");
     }
 
@@ -205,7 +205,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.hub", "seo.title", "Electricity Bill Tools Pakistan"),
             _content.Get("tools.hub", "description", "Free electricity bill tools for Pakistan: estimate your bill, check appliances, solar savings, meter readings, surcharge, sanctioned load and more."),
             "electricity bill tools Pakistan, bill calculator, appliance calculator, solar calculator");
-        SetPageJsonLd("Electricity Bill Tools Pakistan", (string)ViewData["Description"]!);
+        SetPageJsonLd("Electricity Bill Tools Pakistan", (string)ViewData["Description"]!, true);
         return View("ToolsHub");
     }
 
@@ -220,7 +220,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.meter", "seo.title", "Meter Reading Calculator"),
             _content.Get("tools.meter", "description", "Work out units consumed from your meter readings and estimate the bill. Previous reading, current reading, and what an estimated reading means."),
             "meter reading calculator, units consumed, electricity meter reading Pakistan");
-        SetPageJsonLd("Meter Reading Calculator", (string)ViewData["Description"]!);
+        SetPageJsonLd("Meter Reading Calculator", (string)ViewData["Description"]!, true);
         var cat = string.IsNullOrWhiteSpace(category) ? "unprotected" : category.Trim().ToLowerInvariant();
         ViewData["Previous"] = previous;
         ViewData["Current"] = current;
@@ -261,7 +261,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.reference", "seo.title", "Reference Number Validator"),
             _content.Get("tools.reference", "description", "Check your 14-digit electricity reference number and U/R letter format before you search. Finds exactly what is wrong and how to fix it."),
             "how to find electricity reference number, 14-digit reference number, reference number validator");
-        SetPageJsonLd("Reference Number Validator", (string)ViewData["Description"]!);
+        SetPageJsonLd("Reference Number Validator", (string)ViewData["Description"]!, true);
         var digits = (reference ?? string.Empty).Trim().Replace(" ", string.Empty).Replace("-", string.Empty);
         var letterValue = (letter ?? string.Empty).Trim().ToUpperInvariant();
         var problems = new List<string>();
@@ -313,7 +313,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.compare", "seo.title", "Compare Electricity Bills"),
             _content.Get("tools.compare", "description", "Compare two electricity bills side by side: units, amount and percentage change, and the likely reasons your bill went up or down."),
             "compare electricity bills Pakistan, why is my electricity bill high, bill comparison");
-        SetPageJsonLd("Compare Electricity Bills", (string)ViewData["Description"]!);
+        SetPageJsonLd("Compare Electricity Bills", (string)ViewData["Description"]!, true);
         ViewData["Units1"] = units1;
         ViewData["Amount1"] = amount1;
         ViewData["Units2"] = units2;
@@ -355,7 +355,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.finder", "seo.title", "Find Your DISCO by City"),
             _content.Get("tools.finder", "description", "Find which electricity distribution company (DISCO) covers your city — LESCO, MEPCO, IESCO, K-Electric and all 13 — then open the right bill page."),
             "which DISCO covers my city, find my electricity company, LESCO MEPCO coverage by city");
-        SetPageJsonLd("Find Your DISCO by City", (string)ViewData["Description"]!);
+        SetPageJsonLd("Find Your DISCO by City", (string)ViewData["Description"]!, true);
         var cities = DiscoCatalog.All
             .SelectMany(c => c.Coverage.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                 .Select(place => (City: place, Company: c)))
@@ -412,7 +412,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.appliance", "seo.title", "Appliance Electricity Calculator Pakistan"),
             _content.Get("tools.appliance", "description", "Work out what each appliance costs to run: pick your fans, AC, fridge, TV and more, set the hours, and see monthly units and the estimated bill."),
             "appliance electricity calculator Pakistan, ac bill calculator, electricity bill calculator");
-        SetPageJsonLd("Appliance Electricity Calculator Pakistan", (string)ViewData["Description"]!);
+        SetPageJsonLd("Appliance Electricity Calculator Pakistan", (string)ViewData["Description"]!, true);
         var cat = string.IsNullOrWhiteSpace(category) ? "unprotected" : category.Trim().ToLowerInvariant();
         ViewData["Category"] = cat;
         ViewData["Load"] = load ?? 1m;
@@ -471,7 +471,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.load", "seo.title", "Sanctioned Load Calculator"),
             _content.Get("tools.load", "description", "Add up your appliances to find your total connected load in kW, and see the recommended sanctioned load for your connection."),
             "sanctioned load calculator, connected load calculator, electricity load calculator Pakistan");
-        SetPageJsonLd("Sanctioned Load Calculator", (string)ViewData["Description"]!);
+        SetPageJsonLd("Sanctioned Load Calculator", (string)ViewData["Description"]!, true);
         var rows = new List<LoadRow>();
         var submitted = Request.Query.Count > 0;
         foreach (var item in ApplianceCatalog.Items)
@@ -524,7 +524,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.surcharge", "seo.title", "Late Payment Surcharge Calculator"),
             _content.Get("tools.surcharge", "description", "Work out the late payment surcharge on an electricity bill: 5% within 3 days after the due date, 10% from day 4. Enter the bill amount and the days late."),
             "late payment surcharge electricity bill Pakistan, electricity bill late fee, surcharge calculator");
-        SetPageJsonLd("Late Payment Surcharge Calculator", (string)ViewData["Description"]!);
+        SetPageJsonLd("Late Payment Surcharge Calculator", (string)ViewData["Description"]!, true);
         ViewData["Amount"] = amount;
         ViewData["Days"] = days;
         if (amount is not null && days is not null)
@@ -576,7 +576,7 @@ public class SeoPagesController : Controller
             _content.Get("tools.solar", "seo.title", "Solar Savings Calculator Pakistan"),
             _content.Get("tools.solar", "description", "Size a solar system from your monthly units, see how much it generates, what you save every month under net billing, and how fast it pays for itself."),
             "solar net metering Pakistan, solar savings calculator, net billing calculator Pakistan");
-        SetPageJsonLd("Solar Savings Calculator Pakistan", (string)ViewData["Description"]!);
+        SetPageJsonLd("Solar Savings Calculator Pakistan", (string)ViewData["Description"]!, true);
         var cat = string.IsNullOrWhiteSpace(category) ? "unprotected" : category.Trim().ToLowerInvariant();
         var genPerKwDay = _content.GetDecimal("tools.solar", "generation.per.kw.day", 4.0m);
         var exportRate = _content.GetDecimal("tools.solar", "export.rate", 8.13m);
@@ -750,12 +750,13 @@ public class SeoPagesController : Controller
     }
 
     /// <summary>WebPage + BreadcrumbList JSON-LD for this page (Home → page).</summary>
-    private void SetPageJsonLd(string name, string description)
+    private void SetPageJsonLd(string name, string description, bool includeWebApp = false)
     {
         var url = SiteUrl.Canonical(Request);
         var origin = SiteUrl.Origin(Request);
         ViewData["JsonLd"] = JsonLd.WebPage(origin, url, name, description,
-            [("Home", origin + "/"), (name, url)]);
+            [("Home", origin + "/"), (name, url)])
+            + (includeWebApp ? JsonLd.WebApplication(origin) : "");
     }
 
     private static string? Truncate(string? value, int max) =>

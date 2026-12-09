@@ -35,6 +35,7 @@
     // keys) — the old code built them with a string Replace on "type".
     var faqJson = JsonLd.FaqPage(SiteContent.HomeFaqs);
     var orgJson = JsonLd.OrganizationAndWebSite(SiteUrl.Origin(Context.Request));
+    var appJson = JsonLd.WebApplication(SiteUrl.Origin(Context.Request));
 }
 
 <div class="hero-band">
@@ -158,6 +159,15 @@
             }
             <button type="button" class="filter-chip" data-filter="Kashmir" data-i18n="disco.filter.kashmir">@Content.Get("home", "disco.filter.kashmir", "Kashmir & GB")</button>
         </div>
+        @* Instant city search (spec 2026-12-09): matches the card's own
+           coverage cities (data-cities), company name and regions —
+           no invented city map. Composes with the region filter above. *@
+        <div class="disco-search">
+            <label class="visually-hidden" for="disco-city-search" data-i18n="disco.search.label">@Content.Get("home", "disco.search.label", "Search by city")</label>
+            <input type="search" id="disco-city-search" autocomplete="off"
+                   placeholder="@Content.Get("home", "disco.search.placeholder", "Type your city: Sahiwal, Swat, Jhang…")" />
+        </div>
+        <p class="disco-search__empty" id="disco-search-empty" hidden data-i18n="disco.search.empty">@Content.Get("home", "disco.search.empty", "No company covers that city yet — try your DISCO name or pick a region above.")</p>
         <div class="disco-hub__grid" id="disco-grid">
             @foreach (var company in DiscoCatalog.All)
             {
@@ -166,7 +176,7 @@
             @{
                 var ajked = SiteNav.DiscoLandings.First(x => x.Href == "/ajked-bill");
             }
-            <article class="disco-card" data-regions="Kashmir">
+            <article class="disco-card" data-regions="Kashmir" data-cities="Azad Kashmir" data-name="AJKED Azad Jammu & Kashmir Electricity Department">
                 <a class="disco-card__media" href="@ajked.Href" aria-label="@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")">
                     <span class="disco-logo"><img src="~/img/discos/ajked.jpg" alt="@Content.Get("home", "disco.ajked.name", "AJKED") logo" /></span>
                 </a>
@@ -244,3 +254,4 @@
 
 @Html.Raw(faqJson)
 @Html.Raw(orgJson)
+@Html.Raw(appJson)

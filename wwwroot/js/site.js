@@ -7,24 +7,51 @@
    stays the form's binding source of truth — the custom control only
    presents it. */
 (() => {
-    // Region filter for the DISCO hub on the homepage.
+    // Region filter + instant city search for the DISCO hub on the
+    // homepage. The two compose: a card shows only when it matches
+    // the active region AND the city query. The query matches the
+    // card's own data — coverage cities (data-cities), company name
+    // (data-name) and regions — so no city map is invented.
     const filterChips = Array.from(document.querySelectorAll("[data-filter]"));
     const discoCards = Array.from(document.querySelectorAll("#disco-grid .disco-card"));
+    const citySearch = document.getElementById("disco-city-search");
+    const cityEmpty = document.getElementById("disco-search-empty");
     if (filterChips.length > 0 && discoCards.length > 0) {
+        let activeRegion = "all";
+        let cityQuery = "";
+        const applyDiscoFilters = () => {
+            let visible = 0;
+            discoCards.forEach((card) => {
+                const regions = (card.getAttribute("data-regions") || "").split("|");
+                const regionOk = activeRegion === "all" || regions.indexOf(activeRegion) > -1;
+                const haystack = ((card.getAttribute("data-cities") || "") + " " +
+                    (card.getAttribute("data-name") || "") + " " +
+                    (card.getAttribute("data-regions") || "").replaceAll("|", " ")).toLowerCase();
+                const cityOk = cityQuery === "" || haystack.indexOf(cityQuery) > -1;
+                const show = regionOk && cityOk;
+                card.classList.toggle("is-hidden", !show);
+                if (show) {
+                    visible++;
+                }
+            });
+            if (cityEmpty) {
+                cityEmpty.hidden = visible !== 0;
+            }
+        };
         filterChips.forEach((chip) => {
             chip.addEventListener("click", () => {
                 filterChips.forEach((c) => c.classList.remove("is-on"));
                 chip.classList.add("is-on");
-                const wanted = chip.getAttribute("data-filter") || "all";
-                discoCards.forEach((card) => {
-                    // Regions are "|" joined (multi-word keys like
-                    // "Khyber Pakhtunkhwa" must survive the split).
-                    const regions = (card.getAttribute("data-regions") || "").split("|");
-                    const show = wanted === "all" || regions.indexOf(wanted) > -1;
-                    card.classList.toggle("is-hidden", !show);
-                });
+                activeRegion = chip.getAttribute("data-filter") || "all";
+                applyDiscoFilters();
             });
         });
+        if (citySearch) {
+            citySearch.addEventListener("input", () => {
+                cityQuery = (citySearch.value || "").trim().toLowerCase();
+                applyDiscoFilters();
+            });
+        }
     }
 
     /* -- Shared mobile bottom-sheet backdrop ------------------------------

@@ -355,14 +355,17 @@ public sealed class AssistantConversationService
         {
             if (conversation.LastSummary is not null && conversation.LastResultUrl is not null)
             {
-                reply.Reply = T(lang,
-                    $"You can view and print your full bill here: {conversation.LastResultUrl}",
-                    $"آپ اپنا مکمل بل یہاں دیکھ اور پرنٹ کر سکتے ہیں: {conversation.LastResultUrl}",
-                    $"Aap apna mukammal bill yahan dekh aur print kar sakte hain: {conversation.LastResultUrl}");
-                reply.MascotState = "idle";
+                // No link message: the client downloads the PDF directly
+                // from DownloadUrl. Reply stays empty so no bubble appears.
+                reply.DownloadUrl = ToDownloadUrl(conversation.LastResultUrl);
+                reply.Reply = "";
+                reply.MascotState = "success";
                 return reply;
             }
 
+            // No bill yet: remember the intent, then collect company +
+            // reference as usual — the successful lookup fires the download.
+            conversation.DownloadAfterLookup = true;
             conversation.Pending = "disco";
             reply.Reply = T(lang,
                 "To open your bill for download, I need the company and reference number first. Which electricity company is your bill from?",
@@ -515,6 +518,9 @@ public sealed class AssistantConversationService
         var result = await _bills.GetAsync(company, conversation.Number!, conversation.SearchBy, conversation.Ru, cancellationToken);
         if (!result.Success)
         {
+            // A failed lookup must not leave a stale download intent that
+            // fires on a later unrelated lookup.
+            conversation.DownloadAfterLookup = false;
             reply.Reply = T(lang,
                 result.Error ?? "We could not open that bill. Check the number and try again.",
                 result.Error ?? "ہم وہ بل نہیں کھول سکے۔ نمبر چیک کر کے دوبارہ کوشش کریں۔",
@@ -533,6 +539,11 @@ public sealed class AssistantConversationService
         reply.BillCard = card;
         reply.MascotState = "success";
         reply.Reply = BuildBillFoundText(company, result.Summary, lang);
+        if (conversation.DownloadAfterLookup)
+        {
+            conversation.DownloadAfterLookup = false;
+            reply.DownloadUrl = ToDownloadUrl(card.ResultUrl);
+        }
         reply.QuickReplies = T(lang,
             "Find due date|Understand my bill|Download my bill",
             "Due date معلوم کریں|بل سمجھیں|بل ڈاؤن لوڈ کریں",
@@ -802,6 +813,11 @@ public sealed class AssistantConversationService
 
     private static bool ContainsAny(string lower, params string[] needles) =>
         needles.Any(n => lower.Contains(n, StringComparison.Ordinal));
+
+    /// <summary>Derives GET /Bill/Download from the /Bill/Result URL —
+    /// same company, number, search-by and U/R, so the PDF is the same bill.</summary>
+    private static string ToDownloadUrl(string resultUrl) =>
+        resultUrl.Replace("/Bill/Result", "/Bill/Download", StringComparison.Ordinal);
 
     private static string T(AssistantLang lang, string en, string ur, string ru) => lang switch
     {

@@ -205,6 +205,30 @@ public static class ContentSeeder
             db.ContentSettings.AddRange(missing);
             await db.SaveChangesAsync();
         }
+
+        // One-time corrections for seeded defaults that were wrong when
+        // first shipped (2026-12-09): the footer link7 title pointed at
+        // the wrong link ("All Calculators & Tools" on the /assistant
+        // link — the visible footer duplicate), and the card CTA was
+        // the generic "Check bill". Only rows still holding the exact
+        // old default are fixed, so a deliberate admin edit is never
+        // overwritten; after the first fix this is a no-op.
+        var fixes = new (string Group, string Key, string OldValue, string NewValue)[]
+        {
+            ("providers", "footer.col2.link7.title", "All Calculators & Tools", "AI Bill Assistant"),
+            ("home", "disco.card.check", "Check bill", "Check {name} Bill →"),
+        };
+        foreach (var fix in fixes)
+        {
+            var row = await db.ContentSettings
+                .FirstOrDefaultAsync(s => s.Group == fix.Group && s.Key == fix.Key);
+            if (row is not null && row.Value == fix.OldValue)
+            {
+                row.Value = fix.NewValue;
+                row.UpdatedAt = now;
+            }
+        }
+        await db.SaveChangesAsync();
     }
 
     private static BlogPost Guide(DateTime published, string title, string slug, string excerpt, string keywords, string body) =>

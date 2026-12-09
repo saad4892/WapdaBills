@@ -205,6 +205,20 @@
         }, 14);
     }
 
+    /* Triggers a real browser download (attachment) without navigating
+       the chat tab away: a temporary anchor with target _blank. Used
+       for the assistant's DownloadUrl — the user never sees a link. */
+    function triggerDownload(url) {
+        var a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.setAttribute("download", "");
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+    }
+
     function send(text) {
         if (busy) return;
         var message = (text || "").trim();
@@ -235,7 +249,10 @@
                     try { localStorage.setItem(CONV_KEY, conversationId); } catch (e) { /* ignore */ }
                 }
                 setState("responding");
-                typeReply(data.reply || "", data.lang || lang, function () {
+                if (data.downloadUrl) triggerDownload(data.downloadUrl);
+                /* An empty reply (download-only turn) must not create an
+                   empty assistant bubble: run the completion directly. */
+                var finish = function () {
                     if (data.billCard) addBillCard(data.billCard);
                     if (data.sources && data.sources.length) addSources(data.sources);
                     if (data.mascotState === "success") {
@@ -245,7 +262,12 @@
                     } else {
                         setState("idle");
                     }
-                });
+                };
+                if (data.reply) {
+                    typeReply(data.reply, data.lang || lang, finish);
+                } else {
+                    finish();
+                }
                 if (data.quickReplies && data.quickReplies.length) renderChips(data.quickReplies);
             })
             .catch(function (err) {

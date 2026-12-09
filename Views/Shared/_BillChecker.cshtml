@@ -61,16 +61,21 @@
 <form id="bill-form" class="bill-tool" asp-controller="Bill" asp-action="Open" method="post" novalidate
       data-msg-nocompany="@Content.Get("home", "checker.msg.nocompany", "Select a distribution company first.")"
       data-msg-shortref="@Content.Get("home", "checker.msg.shortref", "Enter the 14-digit reference number.")"
+      data-msg-kenumber="@Content.Get("home", "checker.msg.kenumber", "Enter the 13-digit K-Electric account number.")"
       data-msg-checking="@checkingLabel"
       data-label-check="@submitLabel"
+      data-label-number="@numberLabel"
+      data-label-ke-number="@Content.Get("home", "checker.label.ke.number", "Enter 13-Digit K-Electric Account Number")"
+      data-placeholder-ke-number="@Content.Get("home", "checker.ke.number.placeholder", "Enter 13-Digit K-Electric Account Number")"
       data-label-ke="@Content.Get("home", "checker.submit.ke", "Open K-Electric")">
     @Html.AntiForgeryToken()
     <input type="hidden" name="Region" id="Region" value="@Model.Region" />
     <input type="hidden" name="SearchBy" id="SearchBy" value="refno" />
-    @* U/R is a hidden field now (prototype card has no pills): the
-       server auto-tries R when the reference does not match, so the
-       submitted value is the model's default. *@
-    <input type="hidden" name="Ru" value="@Model.RuValue" />
+    @* Single clean dropdown (spec 2026-12-09): the custom button +
+       listbox below is the ONLY company selector. The native <select>
+       is gone — the binding source of truth is this hidden input,
+       synced by bill-checker.js from the custom options (which carry
+       the same data-region / data-regions / data-pitc attributes). *@
 
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
     {
@@ -78,31 +83,8 @@
     }
 
     <div class="bill-field bill-field--company">
-        <label class="field-label" for="Company" id="company-label" data-i18n="checker.label.company">@companyLabel</label>
-        @* The native <select> is the binding source of truth (the posted
-           field, still required) but it is visually hidden at every width:
-           its option list is rendered by the OS/browser and cannot be
-           themed. The visible control is the custom dropdown below
-           (button + listbox), kept in two-way sync with this select by
-           bill-checker.js. tabindex="-1" keeps the hidden select out of
-           the tab order — the button is the keyboard control. *@
-        <select class="bill-select" id="Company" name="Company" required
-                data-company-select
-                tabindex="-1">
-            <option value="" data-i18n="checker.company.placeholder">@companyPlaceholder</option>
-            @foreach (var company in DiscoCatalog.All)
-            {
-                var isSelected = string.Equals(Model.Company, company.Code, StringComparison.OrdinalIgnoreCase);
-                <option value="@company.Code"
-                        data-region="@company.Regions[0]"
-                        data-regions='@System.Text.Json.JsonSerializer.Serialize(company.Regions)'
-                        data-pitc="@(company.UsesPitc ? "true" : "false")"
-                        data-short="@Content.DiscoShortName(company)"
-                        selected="@isSelected">
-                    @Content.DiscoShortName(company) — @Content.Headquarters(company.Code)
-                </option>
-            }
-        </select>
+        <label class="field-label" for="company-select-button" id="company-label" data-i18n="checker.label.company">@companyLabel</label>
+        <input type="hidden" id="Company" name="Company" value="@Model.Company" data-company-select />
         <div class="company-select" id="company-select">
             <button type="button"
                     class="company-select__button"
@@ -137,30 +119,43 @@
     </div>
 
     <div class="bill-field bill-field--number" id="pitc-fields">
-        @* Reference Number only (spec 2026-12-08): static label and
-           placeholder; in Urdu the i18n dictionary owns the text. *@
+        @* Reference Number + inline U/R segmented toggle (spec
+           2026-12-09): the two radio pills sit directly beside the
+           input, default U, so nobody opens the guide modal to pick a
+           letter. The server still auto-tries R when U does not match. *@
         <label class="field-label" for="Number" id="number-label" data-i18n="checker.label.number">@numberLabel</label>
-        <div class="number-wrap">
-            <input class="number bill-number num"
-                   id="Number"
-                   name="Number"
-                   value="@Model.ReferenceNumber"
-                   inputmode="numeric"
-                   autocomplete="off"
-                   maxlength="14"
-                   placeholder="@numberPlaceholder"
-                   data-placeholder-refno="@placeholderRefno"
-                   aria-describedby="number-help" />
+        <div class="number-row">
+            <div class="number-wrap">
+                <input class="number bill-number num"
+                       id="Number"
+                       name="Number"
+                       value="@Model.ReferenceNumber"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       maxlength="14"
+                       placeholder="@numberPlaceholder"
+                       data-placeholder-refno="@placeholderRefno"
+                       aria-describedby="number-help" />
+            </div>
+            <fieldset class="ru-pills" id="ru-pills" aria-label="Reference code (U or R)">
+                <legend class="visually-hidden">Reference code</legend>
+                <label title="Urban — the usual choice">
+                    <input type="radio" name="Ru" value="U" aria-label="Urban (U)" @(Model.RuValue != "R" ? "checked" : null) />
+                    <span>U</span>
+                </label>
+                <label title="Rural">
+                    <input type="radio" name="Ru" value="R" aria-label="Rural (R)" @(Model.RuValue == "R" ? "checked" : null) />
+                    <span>R</span>
+                </label>
+            </fieldset>
         </div>
         <span class="visually-hidden" id="number-help">@Content.Get("home", "checker.number.hint", "Enter the 14-digit reference number or consumer ID from your bill.")</span>
     </div>
 
-    @* Prototype card has no meta row: the company hint, the U/R pills
-       and the "Where can I find my reference number?" link are removed
-       from the visible form. U/R is a hidden field (above); the help
-       link's modal stays in the page markup but is no longer opened
-       from the checker. The ContentSettings values are kept, so the
-       removal is reversible. *@
+    <p class="disco-hint" id="disco-hint" hidden></p>
+
+    @* The reference-guide modal stays in the page markup but is no
+       longer opened from the checker — the U/R pills above replace it. *@
 
     <div id="ke-note" class="ke-note" hidden>
         @* Title is a <p>, not an H2: this note is hidden most of the time,
@@ -176,16 +171,53 @@
             <span id="submit-label" data-i18n="checker.submit">@submitLabel</span>
         </button>
     </div>
+
+    @* Trust assurance, directly under the form (spec 2026-12-09):
+       users type a private consumer number here, so the SSL/privacy
+       promise sits where they can see it before submitting. Worded
+       honestly: lookups go to the official PITC portal, no account
+       is needed, and the number is never sold or shared. *@
+    <p class="checker-trust">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 4 5.5v5.7c0 4.9 3.4 8.6 8 10.3 4.6-1.7 8-5.4 8-10.3V5.5L12 2zm-1.2 14.6-3.2-3.2 1.4-1.4 1.8 1.8 4.2-4.2 1.4 1.4-5.6 5.6z" /></svg>
+        <span data-i18n="checker.trust">@Content.Get("home", "checker.trust", "SSL secure · Your details stay private · No account needed · Always free")</span>
+    </p>
 </form>
+
+@* Saved bills (localStorage, spec 2026-12-09): named numbers the user
+   saved (Home, Shop, Office) render as quick chips under the hero
+   search bar. Clicking a chip fills the form and checks the bill at
+   once. The save row below lets the user name the number currently
+   in the form. Rendered by bill-checker.js; hidden when empty. *@
+<div class="recent-bar" id="recent-bar" hidden>
+    <p class="recent-bar__label" data-i18n="checker.saved.label">@Content.Get("home", "checker.saved.label", "Saved bills")</p>
+    <div class="recent-chips" id="recent-chips"></div>
+    <p class="recent-empty" id="recent-empty" hidden data-i18n="checker.saved.empty">@Content.Get("home", "checker.saved.empty", "No saved bills yet — check a bill, then save it here with a name like Home or Shop.")</p>
+    <div class="save-row" id="save-row">
+        <label class="visually-hidden" for="save-name" data-i18n="checker.saved.name.label">@Content.Get("home", "checker.saved.name.label", "Name for this bill")</label>
+        <input type="text" id="save-name" maxlength="24" autocomplete="off"
+               placeholder="@Content.Get("home", "checker.saved.name.placeholder", "Name — e.g. Home, Shop")" />
+        <button type="button" class="btn btn-gold save-row__btn" id="save-current" data-i18n="checker.saved.save">@Content.Get("home", "checker.saved.save", "Save this bill")</button>
+    </div>
+</div>
 
 @* Sample 1 bill-check loader overlay — exact as shown on the
    loader-samples page (demo #ovDark): dark blurred green
    full-screen overlay, 120×120 spinning-bolt GIF, heading +
-   sub-line. Shown by bill-checker.js on a valid submit; the
-   navigation to the result hides it again (pageshow clears it
-   if the user comes back). *@
+   sub-line, now with an animated progress bar and status steps
+   (Connecting to PITC → Fetching record → Formatting bill) for the
+   10–20s wait. The steps are timed client-side — the POST navigates
+   away when the server answers — so they describe the known phases,
+   not live server progress. Shown by bill-checker.js on a valid
+   submit; the navigation to the result hides it again (pageshow
+   clears it if the user comes back). *@
 <div class="bill-loader" id="bill-loader" hidden role="status" aria-live="polite">
     <img class="bill-loader__gif" src="~/img/loader-bolt.gif" width="120" height="120" alt="" />
     <p class="bill-loader__title" data-i18n="checker.loader.title">Checking your bill…</p>
     <p class="bill-loader__sub" data-i18n="checker.loader.sub">Fetching your bill details from the server — just a few seconds.</p>
+    <div class="bill-loader__progress" aria-hidden="true"><span class="bill-loader__bar" id="bill-loader-bar"></span></div>
+    <ol class="bill-loader__steps" id="bill-loader-steps">
+        <li data-step="0" class="is-on" data-i18n="checker.loader.step1">Connecting to PITC…</li>
+        <li data-step="1" data-i18n="checker.loader.step2">Fetching record…</li>
+        <li data-step="2" data-i18n="checker.loader.step3">Formatting bill…</li>
+    </ol>
 </div>

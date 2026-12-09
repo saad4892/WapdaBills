@@ -14,10 +14,12 @@ public class BillController : Controller
     };
 
     private readonly PitcBillService _bills;
+    private readonly BillPdfService _pdf;
 
-    public BillController(PitcBillService bills)
+    public BillController(PitcBillService bills, BillPdfService pdf)
     {
         _bills = bills;
+        _pdf = pdf;
     }
 
     [HttpPost]
@@ -40,10 +42,23 @@ public class BillController : Controller
         if (!company.UsesPitc)
         {
             // K-Electric guidance page: not a bill result, never indexed.
+            // The form now collects the 13-digit account number inline
+            // (label swaps when KE is selected), so validate it here and
+            // hand it to the guidance page — the user copies it onto the
+            // official KE site instead of retyping it.
+            var keNumber = new string((form.Number ?? "").Where(char.IsDigit).ToArray());
+            if (keNumber.Length != 13)
+            {
+                form.Error = "Enter the 13-digit K-Electric account number.";
+                SetHomeMeta();
+                return View("~/Views/Home/Index.cshtml", form);
+            }
+
             ViewData["Title"] = "K-Electric Bill | WAPDA Bills";
             ViewData["Description"] = "K-Electric bills are not on the PITC portal. Use the 13-digit account number on the official K-Electric site, KE Live, or SMS 8119.";
             ViewData["Robots"] = "noindex, nofollow";
             ViewData["NoCanonical"] = true;
+            ViewData["KeAccountNumber"] = keNumber;
             return View("Ke", company);
         }
 
@@ -124,6 +139,55 @@ public class BillController : Controller
         ViewData["Description"] = $"Duplicate {disco.ShortName} electricity bill for reference {result.Number}. Payable amount, due date and units from the official PITC record.";
         Response.Headers.CacheControl = "no-store";
         return View(result);
+    }
+
+    /// <summary>
+    /// Clean duplicate-bill summary PDF (GET /Bill/Download). Same lookup
+    /// and validation as Result, but returns the PDF as an attachment so
+    /// the browser downloads it directly instead of showing a page. The
+    /// PDF lists only the eight real fields the PITC record returns — the
+    /// full bill stays on the result page. Never indexed, never cached.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Download(
+        string company,
+        string number,
+        string by,
+        string? ru,
+        CancellationToken cancellationToken)
+    {
+        ViewData["Robots"] = "noindex, nofollow";
+        ViewData["NoCanonical"] = true;
+
+        var disco = DiscoCatalog.Find(company);
+        if (disco is null || !disco.UsesPitc)
+        {
+            return MissingResult("Select a company and enter a valid reference number.");
+        }
+
+        var searchBy = by == "appno" ? "appno" : "refno";
+        if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
+        {
+            return MissingResult("The reference number or customer ID does not look right. Check the digits and try again.");
+        }
+
+        var result = await _bills.GetAsync(disco, normalized, searchBy, usedRu, cancellationToken);
+        if (!result.Success)
+        {
+            return MissingResult(result.Error ?? "We could not open that bill. Check the number and try again.");
+        }
+
+        var pdf = _pdf.Build(result.Summary, disco, result.Number, result.RuUsed);
+        var fileName = SanitizeFileName($"{disco.ShortName}-{result.Number}-bill.pdf");
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        return File(pdf, "application/pdf", fileName);
+    }
+
+    private static string SanitizeFileName(string name)
+    {
+        var safe = new string(name.Select(c => char.IsLetterOrDigit(c) || c is '-' or '.' or '_' ? c : '-').ToArray());
+        return string.IsNullOrWhiteSpace(safe) ? "bill.pdf" : safe;
     }
 
     /// <summary>Bill-not-found renders the Missing view with a real 404 status (not a 200 soft-404).</summary>

@@ -85,6 +85,25 @@ public static class JsonLd
         }).ToArray()
     });
 
+    /// <summary>WebApplication for the bill checker and calculators
+    /// (homepage, DISCO landings, tools hub and calculator pages).</summary>
+    public static string WebApplication(string origin) => Script(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "WebApplication",
+        ["name"] = "iWAPDA Bills",
+        ["url"] = origin + "/",
+        ["applicationCategory"] = "UtilitiesApplication",
+        ["operatingSystem"] = "Any",
+        ["offers"] = new Dictionary<string, object?>
+        {
+            ["@type"] = "Offer",
+            ["price"] = "0",
+            ["priceCurrency"] = "PKR"
+        },
+        ["description"] = "Check Pakistan electricity duplicate bills online for every distribution company, free, by 14-digit reference number — plus bill, tariff, solar and meter-reading calculators."
+    });
+
     /// <summary>Article for a guide / blog detail page.</summary>
     public static string Article(string url, string headline, string description, DateTime publishedAt) =>
         Script(new Dictionary<string, object?>

@@ -28,9 +28,11 @@ public sealed class AssistantTests
     /// <summary>In-memory connections must stay rooted or EF closes them.</summary>
     private static readonly List<SqliteConnection> OpenConnections = [];
 
-    private static AssistantConversationService CreateService()
+    private static AssistantConversationService CreateService() =>
+        CreateService(new MemoryCache(new MemoryCacheOptions()));
+
+    private static AssistantConversationService CreateService(MemoryCache cache)
     {
-        var cache = new MemoryCache(new MemoryCacheOptions());
         var config = new ConfigurationBuilder().Build();
         var bills = new PitcBillService(cache, NullLogger<PitcBillService>.Instance, new StubCaptchaSolver(), config);
         var gemini = new GeminiProvider(config, cache, NullLogger<GeminiProvider>.Instance);
@@ -328,5 +330,52 @@ public sealed class AssistantTests
         var response = await SendAsync(service, "what is the weather in Lahore today?");
         Assert.Contains("don't have information", response.Reply);
         Assert.Null(response.BillCard);
+    }
+
+    [Fact]
+    public async Task DownloadMyBill_WithFetchedBill_ReturnsDownloadUrlAndNoLinkMessage()
+    {
+        // The 2026-12-09 report: the old reply quoted the /Bill/Result
+        // link as text. The new turn returns a DownloadUrl the client
+        // downloads from directly, with an empty reply (no bubble).
+        var cache = new MemoryCache(new MemoryCacheOptions());
+        var service = CreateService(cache);
+        var conversation = new AssistantConversation
+        {
+            Id = "test-download-1",
+            LastSummary = new BillSummary
+            {
+                Name = "Test Consumer",
+                Reference = "04115111184500",
+                ConsumerId = "1234567890",
+                BillMonth = "Nov-26",
+                DueDate = "25 Nov 26",
+                PayableWithin = "1784",
+                PayableAfter = "1823",
+                Units = "19"
+            },
+            LastProviderCode = "lesco",
+            LastResultUrl = "/Bill/Result?company=lesco&number=04115111184500&by=refno&ru=U"
+        };
+        cache.Set("assistant:conv:test-download-1", conversation, TimeSpan.FromMinutes(30));
+
+        var response = await SendAsync(service, "Download My Bill", "test-download-1");
+
+        Assert.Equal("", response.Reply);
+        Assert.NotNull(response.DownloadUrl);
+        Assert.StartsWith("/Bill/Download", response.DownloadUrl);
+        Assert.Contains("company=lesco", response.DownloadUrl);
+        Assert.Contains("number=04115111184500", response.DownloadUrl);
+        Assert.DoesNotContain("/Bill/Result", response.Reply);
+        Assert.Equal("success", response.MascotState);
+    }
+
+    [Fact]
+    public async Task DownloadMyBill_WithNoBill_AsksForCompanyFirst()
+    {
+        var service = CreateService();
+        var response = await SendAsync(service, "Download My Bill");
+        Assert.Null(response.DownloadUrl);
+        Assert.Contains("company", response.Reply, StringComparison.OrdinalIgnoreCase);
     }
 }
