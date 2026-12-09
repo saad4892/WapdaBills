@@ -1,8 +1,15 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using PdfSharpCore.Fonts;
 using WapdaBill.Data;
 using WapdaBill.Services;
+
+// Pin the PDF font (see PdfFontResolver): without this, PdfSharpCore falls
+// back to whatever system font it finds first, which rendered Latin letters
+// as boxes on the dev VM. Registered once, before any PDF is built.
+GlobalFontSettings.FontResolver = new PdfFontResolver(
+    Path.Combine(AppContext.BaseDirectory, "Fonts"));
 
 var builder = WebApplication.CreateBuilder(args);
 

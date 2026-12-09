@@ -35,4 +35,10 @@
     <None Include="Data\Migrations\**" />
   </ItemGroup>
 
+  <!-- PDF fonts (Liberation Sans, OFL): shipped with the app so the bill PDF
+       embeds a proper Latin font on every machine, independent of system fonts. -->
+  <ItemGroup>
+    <Content Include="Fonts\*.ttf" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

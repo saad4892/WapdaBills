@@ -22,6 +22,26 @@
     var busy = false;
     var settleTimer = null;
     var typingTimer = null;
+    var chipsHidden = false;
+
+    /* Suggestion chips ("capsules"): visible when the chat starts so the
+       user sees the quick actions first; hidden as soon as the user
+       types or sends, so they stop crowding the messages (Saad
+       2026-12-09 — the messages hide behind them). A fresh set of
+       follow-ups from the server (e.g. after a bill is found) shows
+       again; the same default set re-rendered does not. */
+    function hideChips() {
+        if (!chipsEl || chipsHidden) return;
+        chipsHidden = true;
+        chipsEl.classList.add("is-hidden");
+    }
+    function currentChips() {
+        if (!chipsEl) return "";
+        var out = [];
+        var btns = chipsEl.querySelectorAll("[data-chip]");
+        for (var i = 0; i < btns.length; i++) out.push(btns[i].getAttribute("data-chip"));
+        return out.join("|");
+    }
 
     var STATE_LINES = {
         en: {
@@ -224,6 +244,7 @@
         var message = (text || "").trim();
         if (!message) return;
         busy = true;
+        hideChips();
         sendBtn.disabled = true;
         inputEl.value = "";
         addBubble(message, "user", null);
@@ -284,6 +305,8 @@
 
     function renderChips(chips) {
         if (!chipsEl) return;
+        var next = (chips || []).join("|");
+        var same = next === currentChips();
         chipsEl.innerHTML = "";
         chips.forEach(function (chip) {
             var b = document.createElement("button");
@@ -292,6 +315,13 @@
             b.setAttribute("data-chip", chip);
             chipsEl.appendChild(b);
         });
+        /* A fresh set of follow-ups (different from the current chips)
+           shows again; the same default set re-rendered after a generic
+           reply stays hidden, so it never crowds the messages again. */
+        if (!same) {
+            chipsHidden = false;
+            chipsEl.classList.remove("is-hidden");
+        }
     }
 
     formEl.addEventListener("submit", function (e) {
@@ -305,6 +335,7 @@
     });
 
     inputEl.addEventListener("input", function () {
+        if (inputEl.value.trim()) hideChips();
         if (busy) return;
         setState("listening");
         if (typingTimer) clearTimeout(typingTimer);

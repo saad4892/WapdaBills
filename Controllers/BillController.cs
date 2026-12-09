@@ -177,7 +177,7 @@ public class BillController : Controller
             return MissingResult(result.Error ?? "We could not open that bill. Check the number and try again.");
         }
 
-        var pdf = _pdf.Build(result.Summary, disco, result.Number, result.RuUsed);
+        var pdf = _pdf.Build(result.Summary, disco, result.Number, result.RuUsed, result.Detail);
         var fileName = SanitizeFileName($"{disco.ShortName}-{result.Number}-bill.pdf");
         Response.Headers.CacheControl = "no-store";
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";

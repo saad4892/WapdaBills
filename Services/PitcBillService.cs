@@ -117,6 +117,7 @@ public sealed class PitcBillService
                     Success = true,
                     DisplayHtml = PrepareForDisplay(html),
                     Summary = summary,
+                    Detail = ParseBillDetail(html),
                     RuUsed = usedRu,
                     Number = number,
                     SearchBy = searchBy,
@@ -371,6 +372,95 @@ public sealed class PitcBillService
             Units = TextAfter(html, @"en-lbl"">UNITS</span>.*?<div class=""val-space"">\s*([^<]+)")
         };
     }
+
+    /// <summary>
+    /// Parses the full bill from the official PITC bill document: consumer and
+    /// meter detail, the charges breakdown, dates, late-payment tiers and the
+    /// bill history. The document repeats the bill once more as a payment stub
+    /// after "BANK STAMP", so parsing stops there and every lookup takes the
+    /// first occurrence. A field the document does not carry stays null.
+    /// </summary>
+    private static BillDetail ParseBillDetail(string html)
+    {
+        var stamp = html.IndexOf("BANK STAMP", StringComparison.OrdinalIgnoreCase);
+        var doc = stamp >= 0 ? html[..stamp] : html;
+
+        string? Cell(string label) =>
+            NullIfEmpty(TextAfter(doc, $@"en-lbl"">{Regex.Escape(label)}</span>.*?<div class=""val-space[^""]*"">(.*?)</div>"));
+
+        string? Charge(string label) =>
+            NullIfEmpty(TextAfter(doc, $@"charges-bd-en[^""]*"">{Regex.Escape(label)}</span>.*?<span class=""charges-bd-val[^""]*"">\s*([^<]+)"));
+
+        string? PanelDate(string label) =>
+            NullIfEmpty(TextAfter(doc, $@"right-panel-en[^>]*>{Regex.Escape(label)}</span>.*?<span class=""right-panel-date-val"">\s*([^<]+)"));
+
+        string? PaidValue(string label) =>
+            NullIfEmpty(TextAfter(doc, $@"payable-card-paid-label"">{Regex.Escape(label)}</span>.*?<span class=""payable-card-paid-val"">\s*([^<]+)"));
+
+        var surcharges = Regex.Matches(doc, @"lp-surcharge-top-val"">\s*([^<]+)", RegexOptions.IgnoreCase | RegexOptions.Singleline)
+            .Select(m => Clean(m.Groups[1].Value)).Where(v => v.Length > 0).ToArray();
+        var payableAfter = Regex.Matches(doc, @"lp-surcharge-bottom-val"">\s*([^<]+)", RegexOptions.IgnoreCase | RegexOptions.Singleline)
+            .Select(m => Clean(m.Groups[1].Value)).Where(v => v.Length > 0).ToArray();
+
+        var history = new List<BillHistoryRow>();
+        foreach (Match row in Regex.Matches(doc,
+                     @"<div class=""history-row""><div class=""history-cell"">([^<]*)</div><div class=""history-cell"">(?:<span[^>]*>([^<]*)</span>)?</div><div class=""history-cell"">([^<]*)</div><div class=""history-cell"">([^<]*)</div><div class=""history-cell"">([^<]*)</div></div>",
+                     RegexOptions.IgnoreCase | RegexOptions.Singleline))
+        {
+            var month = Clean(row.Groups[1].Value);
+            if (month.Length == 0)
+            {
+                continue;
+            }
+
+            history.Add(new BillHistoryRow
+            {
+                Month = month,
+                Status = Clean(row.Groups[2].Value),
+                Units = Clean(row.Groups[3].Value),
+                Bill = Clean(row.Groups[4].Value),
+                Payment = Clean(row.Groups[5].Value)
+            });
+        }
+
+        return new BillDetail
+        {
+            Feeder = Cell("FEEDER"),
+            SubDivision = Cell("SUB DIVISION"),
+            Category = Cell("CATEGORY"),
+            TariffCategory = Cell("TARIFF CATEGORY"),
+            SanLoad = Cell("SAN LOAD"),
+            Tariff = Cell("TARIFF"),
+            ConnectionDate = NullIfEmpty(TextAfter(doc, @"CONNECTION DATE</span>.*?<span class=""consumer-extra-text"">\s*([^<]+)")),
+            MeterNo = Cell("METER NO"),
+            MF = Cell("MF"),
+            PreviousReading = Cell("PREVIOUS READING"),
+            PresentReading = Cell("PRESENT READING"),
+            TotalElectricityCharges = Charge("Total Electricity Charges"),
+            Subsidies = Charge("Subsidies"),
+            NetElectricityCharges = Charge("Net Electricity Charges"),
+            Taxes = Charge("Taxes"),
+            CurrentBill = Charge("Current Bill"),
+            Arrears = Charge("Arrears"),
+            Installment = Charge("Installment"),
+            Adjustments = Charge("Adjustments"),
+            WECredit = Charge("W.E Credit"),
+            LockOpenCredit = Charge("Lock Open Credit"),
+            TotalFPA = Charge("Total FPA"),
+            GrandTotal = Charge("Grand Total"),
+            ReadingDate = PanelDate("READING DATE"),
+            IssueDate = PanelDate("ISSUE DATE"),
+            SurchargeTill30 = surcharges.Length > 0 ? surcharges[0] : null,
+            SurchargeAfter30 = surcharges.Length > 1 ? surcharges[1] : null,
+            PayableAfterTill30 = payableAfter.Length > 0 ? payableAfter[0] : null,
+            PayableAfter30Plus = payableAfter.Length > 1 ? payableAfter[1] : null,
+            AmountPaid = PaidValue("Amount Paid"),
+            PaymentDate = PaidValue("Payment Date"),
+            History = history
+        };
+    }
+
+    private static string? NullIfEmpty(string value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     private static string TextAfter(string html, string pattern)
     {

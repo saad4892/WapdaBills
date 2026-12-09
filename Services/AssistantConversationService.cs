@@ -629,12 +629,14 @@ public sealed class AssistantConversationService
     private string BuildBillFoundText(DiscoCompany company, BillSummary summary, AssistantLang lang)
     {
         var month = string.IsNullOrWhiteSpace(summary.BillMonth) ? "" : T(lang, $" for {summary.BillMonth}", $" برائے {summary.BillMonth}", $" baraye {summary.BillMonth}");
+        var name = string.IsNullOrWhiteSpace(summary.Name) ? "" : T(lang, $" Consumer: {summary.Name}.", $" صارف: {summary.Name}۔", $" Consumer: {summary.Name}.");
+        var units = string.IsNullOrWhiteSpace(summary.Units) ? "" : T(lang, $" Units used: {summary.Units}.", $" استعمال شدہ یونٹس: {summary.Units}۔", $" Units used: {summary.Units}.");
         var amount = string.IsNullOrWhiteSpace(summary.PayableWithin) ? "" : T(lang, $" Payable within the due date: Rs {summary.PayableWithin}.", $" Due date کے اندر قابل ادائیگی: {summary.PayableWithin} روپے۔", $" Due date ke andar qabil-e-adaigi: Rs {summary.PayableWithin}.");
         var due = string.IsNullOrWhiteSpace(summary.DueDate) ? "" : T(lang, $" Due date: {summary.DueDate}.", $" Due date: {summary.DueDate}۔", $" Due date: {summary.DueDate}.");
         return T(lang,
-            $"Found it! Your {company.ShortName} bill{month} is ready.{amount}{due}",
-            $"مل گیا! آپ کا {company.ShortName} بل{month} تیار ہے۔{amount}{due}",
-            $"Mil gaya! Aap ka {company.ShortName} bill{month} tayyar hai.{amount}{due}");
+            $"Found it! Your {company.ShortName} bill{month} is ready.{name}{units}{amount}{due}",
+            $"مل گیا! آپ کا {company.ShortName} بل{month} تیار ہے۔{name}{units}{amount}{due}",
+            $"Mil gaya! Aap ka {company.ShortName} bill{month} tayyar hai.{name}{units}{amount}{due}");
     }
 
     private async Task<GeminiResult?> TryGeminiAsync(
