@@ -550,6 +550,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     align-items: center;
     justify-content: center;
     gap: 6px;
+    white-space: nowrap;
     min-height: 44px;
     padding: 0 12px;
     border: 0;
@@ -2706,11 +2707,14 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .hero-band--disco { padding-bottom: 0; }
 .home-hero {
     /* Soft colour (Saad, voice call 2026-12-09): the flat green got a
-       very light gradient + a faint white glow top-right, behind the
-       art. White text stays readable; the clean look is unchanged. */
+       light gradient + a faint white glow top-right, behind the art.
+       Round 2 (Saad 20:44 PKT — "still wahi aa raha hai"): the first
+       gradient was too subtle to notice, so the range is a touch
+       stronger now (lighter top, deeper bottom). Still soft, white
+       text stays readable; the clean look is unchanged. */
     background:
-        radial-gradient(640px 320px at 88% -10%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 62%),
-        linear-gradient(135deg, #23b04e 0%, #1e9e4a 55%, #177a37 100%);
+        radial-gradient(640px 320px at 88% -10%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 62%),
+        linear-gradient(135deg, #2fbf5a 0%, #1e9e4a 50%, #136c30 100%);
     color: #fff;
     border-radius: 0 0 26px 26px;
     /* Tight bottom padding: the checker card starts 8px below the hero
@@ -3669,8 +3673,8 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     min-height: 64px;
     display: flex;
     align-items: center;
-    gap: 24px;
-    padding: 10px 24px;
+    gap: 16px;
+    padding: 10px 20px;
 }
 .brand strong { color: #0a1f33; font-size: 20px; }
 .brand small { color: #33475c; font-size: 12.5px; font-weight: 500; }
@@ -3688,7 +3692,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .primary-nav {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 16px;
     margin: 0 auto;
 }
 .primary-nav__link, .nav-trigger {
@@ -3696,6 +3700,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     font-size: 14.5px;
     font-weight: 500;
     padding: 6px 2px;
+    white-space: nowrap;
     min-height: 40px;
     border-radius: 0;
     background: transparent;
@@ -4331,24 +4336,26 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .mobile-tabbar a { color: #33475c; min-height: 56px; }
 .mobile-tabbar a.on { color: #159a12; }
 
-/* ---------- Desktop nav breakpoint (contract: hamburger ≤1023px) --------
-   Tablet widths (861-1023px) used to show the full desktop nav, which
-   was wider than the viewport - the header CTA wrapped, then clipped
-   off-screen. The hamburger now covers ≤1023px (the max-width:1023
-   block already hides the nav/CTA and shows the toggle). */
-@media (min-width: 1024px) {
+/* ---------- Desktop nav breakpoint (contract: hamburger ≤1279px) --------
+   The desktop nav only shows where its labels fit on ONE line. Below
+   1280px the one-line nav + logo + lang toggle + CTA is wider than
+   the viewport, so the labels wrapped to two lines ("AI" / "Assistant",
+   "Calculators &" / "Utilities") and the CTA wrapped, then clipped
+   off-screen (Saad 2026-12-09). The hamburger covers ≤1279px instead;
+   the drawer supplies the navigation there. */
+@media (min-width: 1280px) {
     .primary-nav { display: flex; }
     .nav-toggle { display: none; }
     .header-cta { display: inline-flex; }
 }
-/* Tablet ≤1023px — LATE override, must stay after the unconditional
+/* ≤1279px — LATE override, must stay after the unconditional
    v5 header rules (~line 3683/3755) that show the nav/CTA at every
    width: those rules beat the earlier max-width:1023 hide block, so
    at 861-1023px the nav, CTA and hamburger all showed at once and
    the CTA wrapped, then clipped off-screen (Saad 2026-12-09). This
    re-hides the nav/CTA here, leaving only logo + lang toggle +
    hamburger; the drawer supplies the navigation. */
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
     .primary-nav { display: none; }
     .header-cta { display: none; }
     .nav-toggle { display: inline-flex; }
@@ -4360,9 +4367,21 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .hero-art { position: relative; right: auto; top: auto; width: min(520px, 100%); margin: 18px auto -6px; }
 }
 @media (max-width: 1180px) {
-    .primary-nav { gap: 26px; }
+    .primary-nav { gap: 12px; }
     .primary-nav__link, .nav-trigger { font-size: 14px; }
     .brand small { display: none; }
+    .site-header__inner { gap: 12px; padding: 10px 16px; }
+    .header-cta .btn { padding: 0 14px; }
+}
+/* Header-only switch (Saad 2026-12-09): the compact desktop nav fits
+   down to 1080px (measured: 1016 = 1016 at 1080) but overflows below
+   that (1014 > 996 at 1060, 1014 > 960 at 1024) — the CTA would clip
+   off the pill. So 1024–1079px shows the hamburger + drawer instead
+   of a squeezed nav; the rest of the page keeps its desktop layout. */
+@media (max-width: 1079px) {
+    .primary-nav { display: none; }
+    .header-cta { display: none; }
+    .nav-toggle { display: inline-flex; }
 }
 
 /* ---------- Mobile app effect (≤860px) --------------------------------- */
@@ -4530,6 +4549,11 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .assistant-typing span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes assistant-typing { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-4px); opacity: 1; } }
 .assistant-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 14px; }
+/* Suggestion chips hide once the user starts chatting (Saad 2026-12-09):
+   they crowd the messages and the messages hide behind them. Hidden by
+   JS (assistant.js) on send / first typing; a fresh set of follow-ups
+   from the server shows again. */
+.assistant-chips.is-hidden { display: none; }
 .assistant-chips button { border: 1.5px solid var(--primary); color: var(--primary); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .assistant-chips button:hover { background: var(--primary-light); }
 .assistant-form { display: flex; gap: 10px; padding: 14px 20px 8px; border-top: 1px solid var(--line-soft, #e3eee3); }
