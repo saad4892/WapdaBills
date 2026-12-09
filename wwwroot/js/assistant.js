@@ -99,6 +99,20 @@
         });
     }
 
+    function addSources(sources) {
+        if (!sources || !sources.length) return;
+        var div = document.createElement("div");
+        div.className = "assistant-sources";
+        var label = pageLang() === "ur" ? "ذرائع:" : "Sources:";
+        var links = sources.map(function (s) {
+            return '<a href="' + escapeHtml(s.url || "") + '" target="_blank" rel="noopener">' +
+                escapeHtml(s.title || s.url || "") + "</a>";
+        }).join(" · ");
+        div.innerHTML = "<span>" + escapeHtml(label) + "</span> " + links;
+        messagesEl.appendChild(div);
+        scrollDown();
+    }
+
     function addBubble(text, who, lang) {
         var div = document.createElement("div");
         div.className = "assistant-msg assistant-msg--" + who;
@@ -223,6 +237,7 @@
                 setState("responding");
                 typeReply(data.reply || "", data.lang || lang, function () {
                     if (data.billCard) addBillCard(data.billCard);
+                    if (data.sources && data.sources.length) addSources(data.sources);
                     if (data.mascotState === "success") {
                         setState("success", { settleAfter: 4500 });
                     } else if (data.mascotState === "error") {

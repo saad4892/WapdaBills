@@ -56,17 +56,24 @@ public sealed class AssistantConversationService
 
     private readonly PitcBillService _bills;
     private readonly GeminiProvider _gemini;
+    private readonly AssistantKnowledgeService _knowledge;
     private readonly IMemoryCache _cache;
     private readonly ILogger<AssistantConversationService> _logger;
+
+    /// <summary>Public origin of the site for this request (from the
+    /// controller); empty in tests, so source links stay relative there.</summary>
+    private string _siteOrigin = "";
 
     public AssistantConversationService(
         PitcBillService bills,
         GeminiProvider gemini,
+        AssistantKnowledgeService knowledge,
         IMemoryCache cache,
         ILogger<AssistantConversationService> logger)
     {
         _bills = bills;
         _gemini = gemini;
+        _knowledge = knowledge;
         _cache = cache;
         _logger = logger;
     }
@@ -85,6 +92,7 @@ public sealed class AssistantConversationService
         EnforceChatRateLimit(clientIp);
 
         var conversation = LoadOrCreate(request.ConversationId);
+        _siteOrigin = request.SiteOrigin ?? "";
         var lang = DetectLanguage(message);
         conversation.Lang = lang;
         conversation.TurnCount++;
@@ -150,6 +158,15 @@ public sealed class AssistantConversationService
 
         // --- 3. DISCO mention in this message ---
         var discoCode = MatchDisco(lower);
+        if (discoCode is not null && !LooksLikeBillRequest(message, lower) && !IsBareDiscoMention(lower))
+        {
+            // A company or city name inside an unrelated question ("weather
+            // in Lahore today") is not a bill request — let the free-text
+            // RAG path answer it, or decline honestly, instead of demanding
+            // a reference number for a bill nobody asked about.
+            discoCode = null;
+        }
+
         if (discoCode == "ajked")
         {
             reply.Reply = T(lang,
@@ -270,6 +287,18 @@ public sealed class AssistantConversationService
         }
 
         // --- 6. Quick actions without slots ---
+        // "Why is my bill high" is a general question, not a request for
+        // this bill — answer it from the site's own guides (RAG) instead
+        // of demanding the company and reference number first. This check
+        // runs BEFORE the "check my bill" branch below, because "mera bill
+        // zyada kyun aya hai" also contains "mera bill".
+        if (ContainsAny(lower, "bill kyun zyada", "bill zyada kyun", "why is my bill high",
+                "why my bill is high", "bill high", "zyada kyun aya", "bill zyada", "bill itna zyada",
+                "bill bahut zyada", "bill boht zyada", "bill zyada aya", "bill zyada aaya"))
+        {
+            return await AnswerFreeTextAsync(conversation, message, lang, cancellationToken);
+        }
+
         if (ContainsAny(lower, "check my bill", "mera bill", "bill check", "bill dekho", "bill dikhao",
                 "bill kitna", "bill kitna aya", "bill kitna hai", "mera bill kitna"))
         {
@@ -304,8 +333,10 @@ public sealed class AssistantConversationService
         }
 
         if (ContainsAny(lower, "understand my bill", "samjhao", "samjhaen", "bill samjhao", "explain my bill",
-                "bill samajh", "bill kyun zyada", "bill zyada kyun", "why is my bill high", "bill high"))
+                "bill samajh"))
         {
+            // "Why is my bill high" is answered by the RAG branch above;
+            // this branch is for explaining the fetched bill itself.
             if (conversation.LastSummary is not null)
             {
                 return ExplainLastBill(conversation, lang, "explain");
@@ -341,8 +372,37 @@ public sealed class AssistantConversationService
             return reply;
         }
 
-        // --- 7. Free text: Gemini only (never for a lookup) ---
-        var geminiReply = await TryGeminiAsync(conversation, message, lang, cancellationToken);
+        // --- 7. Free text: RAG. Retrieved site content grounds Gemini; when
+        // Gemini is unavailable the same chunks answer extractively. The
+        // old single canned fallback is gone — every free-text question now
+        // gets either a grounded answer or an honest "not covered here".
+        return await AnswerFreeTextAsync(conversation, message, lang, cancellationToken);
+    }
+
+    /// <summary>
+    /// Free-text questions, answered from the site's own content. Retrieval
+    /// runs first; Gemini (when a key is configured) answers ONLY from the
+    /// retrieved chunks plus real bill facts, citing the source pages.
+    /// Guided mode answers extractively from the same chunks. When nothing
+    /// relevant is retrieved, the assistant says so honestly.
+    /// </summary>
+    private async Task<AssistantChatResponse> AnswerFreeTextAsync(
+        AssistantConversation conversation,
+        string message,
+        AssistantLang lang,
+        CancellationToken cancellationToken)
+    {
+        var reply = new AssistantChatResponse();
+        var retrieved = _knowledge.Retrieve(message);
+        // One entry per source page — several chunks from the same guide
+        // must not show the same link three times.
+        reply.Sources = retrieved
+            .GroupBy(item => item.Chunk.Url, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .Select(item => new AssistantSourceDto(item.Chunk.Title, AbsoluteUrl(item.Chunk.Url)))
+            .ToArray();
+
+        var geminiReply = await TryGeminiAsync(conversation, message, lang, retrieved, cancellationToken);
         if (geminiReply is not null)
         {
             reply.Reply = geminiReply.Text;
@@ -351,16 +411,83 @@ public sealed class AssistantConversationService
             return reply;
         }
 
-        // --- 8. Guided fallback (no key / all models failed) ---
+        if (retrieved.Count > 0)
+        {
+            reply.Reply = BuildExtractiveReply(retrieved, lang);
+            reply.MascotState = "idle";
+            reply.GuidedMode = true;
+            return reply;
+        }
+
         reply.Reply = T(lang,
-            "I can help with your electricity bill: check the bill, find the due date, or explain the bill. Tell me the company (for example LESCO) and the 14-digit reference number from the top of your bill, and I will fetch it from the official record.",
-            "میں آپ کے بجلی کے بل میں مدد کر سکتا ہوں: بل چیک کرنا، due date معلوم کرنا، یا بل سمجھانا۔ مجھے کمپنی (مثال کے طور پر LESCO) اور بل کے اوپر سے 14 ہندسوں والا حوالہ نمبر بتائیں، میں سرکاری ریکارڈ سے بل نکال دوں گا۔",
-            "Main aap ke bijli ke bill mein madad kar sakta hoon: bill check karna, due date maloom karna, ya bill samjhana. Mujhe company (misaal ke taur par LESCO) aur bill ke upar se 14 hindsoun wala reference number batayein, main official record se bill nikaal doon ga.");
+            "I don't have information about that on this site. I can help with electricity bills — check a bill, find a due date, or explain bill charges such as tariffs, protected consumers, or reference numbers. What would you like to know?",
+            "اس بارے میں اس سائٹ پر میرے پاس معلومات نہیں ہیں۔ میں بجلی کے بل میں مدد کر سکتا ہوں — بل چیک کرنا، due date معلوم کرنا، یا بل کے چارجز سمجھانا جیسے ٹیرف، protected صارفین، یا حوالہ نمبر۔ آپ کیا جاننا چاہیں گے؟",
+            "Is baare mein is site par mere paas maloomat nahi hain. Main bijli ke bill mein madad kar sakta hoon — bill check karna, due date maloom karna, ya bill ke charges samjhana jaise tariff, protected consumers, ya reference number. Aap kya jaanna chahein ge?");
         reply.QuickReplies = QuickChips(lang);
         reply.MascotState = "idle";
         reply.GuidedMode = true;
         return reply;
     }
+
+    /// <summary>
+    /// Guided-mode answer: the most relevant retrieved passage(s), trimmed,
+    /// each with its source page link. The wrapper is in the user's
+    /// language; the passage itself is quoted as written on the site.
+    /// </summary>
+    private string BuildExtractiveReply(IReadOnlyList<RetrievedChunk> retrieved, AssistantLang lang)
+    {
+        var sb = new StringBuilder();
+        sb.Append(T(lang,
+            "Here is what I found on this site:",
+            "اس سائٹ پر مجھے یہ ملا:",
+            "Is site par mujhe ye mila:"));
+        // Prefer two passages from different pages; fall back to the top
+        // two chunks when everything came from one page.
+        var picked = retrieved
+            .GroupBy(item => item.Chunk.Url, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .Take(2)
+            .ToList();
+        if (picked.Count < 2)
+        {
+            picked = retrieved.Take(2).ToList();
+        }
+
+        foreach (var item in picked)
+        {
+            sb.Append("\n\n").Append(TrimSnippet(item.Chunk.Text));
+            sb.Append("\n").Append(T(lang, "Source: ", "ماخذ: ", "Source: "))
+                .Append(item.Chunk.Title).Append(" — ").Append(AbsoluteUrl(item.Chunk.Url));
+        }
+
+        sb.Append("\n\n").Append(T(lang,
+            "Want your own bill? Send me the company and the 14-digit reference number from the top of your bill.",
+            "اپنا بل چاہیے؟ مجھے کمپنی اور بل کے اوپر سے 14 ہندسوں والا حوالہ نمبر بھیج دیں۔",
+            "Apna bill chahiye? Mujhe company aur bill ke upar se 14 hindsoun wala reference number bhej dein."));
+        return sb.ToString();
+    }
+
+    private static string TrimSnippet(string text, int maxChars = 600)
+    {
+        var clean = Regex.Replace(text, @"\s+", " ").Trim();
+        if (clean.Length <= maxChars)
+        {
+            return clean;
+        }
+
+        var cut = clean.LastIndexOf(". ", maxChars, StringComparison.Ordinal);
+        if (cut < maxChars / 2)
+        {
+            cut = clean.LastIndexOf(' ', maxChars);
+        }
+
+        return cut <= 0 ? clean[..maxChars] + "…" : clean[..(cut + 1)] + "…";
+    }
+
+    private string AbsoluteUrl(string relativePath) =>
+        string.IsNullOrWhiteSpace(_siteOrigin)
+            ? relativePath
+            : _siteOrigin.TrimEnd('/') + relativePath;
 
     private async Task<AssistantChatResponse> RunLookupAsync(
         AssistantConversation conversation,
@@ -503,6 +630,7 @@ public sealed class AssistantConversationService
         AssistantConversation conversation,
         string message,
         AssistantLang lang,
+        IReadOnlyList<RetrievedChunk> retrieved,
         CancellationToken cancellationToken)
     {
         if (!_gemini.Available)
@@ -521,13 +649,17 @@ public sealed class AssistantConversationService
             website that checks duplicate electricity bills for LESCO, MEPCO, IESCO, FESCO,
             GEPCO, PESCO, HAZECO, TESCO, HESCO, SEPCO, QESCO and K-Electric.
             Answer in the user's language: {langName}. Keep answers short and simple.
-            Never invent a bill amount, due date, reference number, payment status, surcharge
-            amount, or bill history. If the user asks about their own bill, say you need the
-            electricity company and the 14-digit reference number from the top of the bill.
+            The retrieved site content below is your ONLY source for general questions:
+            answer from it and from the bill facts only. Never invent a bill amount, due
+            date, reference number, payment status, surcharge amount, or bill history, and
+            never answer from general knowledge when the retrieved content says something
+            different. End your answer with the source page link(s) from the retrieved
+            content. If the retrieved content does not answer the question, say plainly
+            that this site does not cover it.
+            If the user asks about their own bill, say you need the electricity company and
+            the 14-digit reference number from the top of the bill.
             K-Electric bills are not on the PITC portal — direct users to ke.com.pk.
             AJKED (Azad Kashmir) 18-digit references are not supported on this site.
-            For general questions (tariffs, peak hours, surcharge rules) give plain guidance
-            and say the exact figure is on the bill or the relevant guide page.
             """;
 
         string? billFacts = null;
@@ -545,13 +677,38 @@ public sealed class AssistantConversationService
             billFacts = facts.ToString();
         }
 
-        var result = await _gemini.GenerateAsync(system, message, billFacts, cancellationToken);
+        var retrievedContext = BuildRetrievedContext(retrieved);
+        var result = await _gemini.GenerateAsync(system, message, billFacts, cancellationToken, retrievedContext);
         if (result is not null)
         {
             conversation.LastModel = result.Model;
         }
 
         return result;
+    }
+
+    /// <summary>Builds the RAG context block for Gemini: the retrieved
+    /// passages with their source page links. Null when nothing was
+    /// retrieved, so Gemini is never asked to answer from nothing.</summary>
+    private string? BuildRetrievedContext(IReadOnlyList<RetrievedChunk> retrieved)
+    {
+        if (retrieved.Count == 0)
+        {
+            return null;
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("[Retrieved from the iWAPDA Bills website — answer only from the passages below and the bill facts.]\n");
+        var number = 0;
+        foreach (var item in retrieved)
+        {
+            number++;
+            sb.Append('\n').Append(number).Append(". ").Append(item.Chunk.Title)
+                .Append(" (").Append(AbsoluteUrl(item.Chunk.Url)).Append(")\n")
+                .Append(item.Chunk.Text).Append('\n');
+        }
+
+        return sb.ToString();
     }
 
     private static AssistantLang DetectLanguage(string message)
@@ -571,6 +728,24 @@ public sealed class AssistantConversationService
         }
 
         return AssistantLang.En;
+    }
+
+    /// <summary>Does the message look like it is about a bill at all
+    /// (a bill word, or a number that could be a reference)? Used to stop a
+    /// bare city/company name inside an unrelated question from hijacking
+    /// the turn into a bill lookup.</summary>
+    private static bool LooksLikeBillRequest(string message, string lower) =>
+        ContainsAny(lower, "bill", "check", "reference", "number", "due", "unit", "meter",
+            "pay", "amount", "kitna", "bijli", "consumer", "customer", "slab", "tariff", "load",
+            "بل", "بجلی", "حوالہ", "نمبر")
+        || ExtractNumber(message, lower) is not null;
+
+    /// <summary>The message is just the company/city name (one or two
+    /// words), e.g. "LESCO" or "k electric" — that is a bill request.</summary>
+    private static bool IsBareDiscoMention(string lower)
+    {
+        var words = Regex.Split(lower, "[^a-z\u0600-\u06FF]+").Where(w => w.Length > 0).ToArray();
+        return words.Length <= 2;
     }
 
     private static string? MatchDisco(string lower)

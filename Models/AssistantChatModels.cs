@@ -17,7 +17,14 @@ public sealed class AssistantChatRequest
     /// <summary>Optional UI language hint ("en" | "ur"). The server still
     /// detects the reply language from the message itself.</summary>
     public string? Lang { get; set; }
+
+    /// <summary>Public origin of the site (set by the controller from the
+    /// request, never by the client) — used to build absolute source links.</summary>
+    public string? SiteOrigin { get; set; }
 }
+
+/// <summary>One cited source page for a RAG answer.</summary>
+public sealed record AssistantSourceDto(string Title, string Url);
 
 public sealed class AssistantBillCardDto
 {
@@ -83,6 +90,10 @@ public sealed class AssistantChatResponse
     public string MascotState { get; set; } = "idle";
 
     public AssistantBillCardDto? BillCard { get; set; }
+
+    /// <summary>Source pages the reply was grounded in (RAG). Empty for
+    /// deterministic bill answers, which carry the bill card instead.</summary>
+    public AssistantSourceDto[] Sources { get; set; } = [];
 
     public string[] QuickReplies { get; set; } = [];
 

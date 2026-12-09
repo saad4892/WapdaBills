@@ -3498,7 +3498,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
    Print + reduced motion
    ========================================================================== */
 @media print {
-    .site-header, .site-footer, .admin-strip, .back-to-top, .result-bar .btn, .hero-ctas, .mobile-tabbar, .receipt-zigzag, .view-full-bill { display: none !important; }
+    .site-header, .site-footer, .admin-strip, .back-to-top, .result-bar .btn, .hero-ctas, .mobile-tabbar, .receipt-zigzag, .view-full-bill, .assistant-widget { display: none !important; }
     body { background: #fff; }
     .result-hero { box-shadow: none; }
     .bill-shell { box-shadow: none; }
@@ -4518,6 +4518,11 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .assistant-bill__link { display: block; text-align: center; padding: 12px; font-weight: 700; color: var(--primary); border-top: 1px solid var(--line-soft, #e9f2e9); }
 .assistant-bill__link:hover { background: var(--primary-light); }
 
+/* ---------- RAG sources (links to the pages an answer came from) ---------- */
+.assistant-sources { align-self: flex-start; max-width: 82%; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); padding: 2px 4px; overflow-wrap: anywhere; }
+.assistant-sources span { font-weight: 700; color: var(--text-main); }
+.assistant-sources a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+
 /* ---------- Meter Dost mascot (scoped; ported from preview) ---------- */
 .meter-dost { --green: #009444; --green-deep: #066b35; --green-dark: #043d22; --lime: #9be15d; --amber: #ffb800; --stage-glow: rgba(155, 225, 93, 0.5); text-align: center; }
 .meter-stage { position: relative; overflow: hidden; padding: 26px 14px 8px; display: flex; flex-direction: column; align-items: center; border-radius: 20px; background: radial-gradient(300px 260px at 50% 44%, var(--stage-glow), transparent 68%), radial-gradient(circle at 1px 1px, rgba(0, 148, 68, 0.15) 1.6px, transparent 0) 0 0/26px 26px; }
@@ -4650,4 +4655,141 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .assistant-msg { max-width: 92%; }
     .assistant-form { flex-wrap: wrap; }
     .assistant-form .btn { width: 100%; }
+}
+
+/* ---------- Floating Meter Dost widget (every page except /assistant) -- */
+/* The character is the approved _MeterDost SVG, rescaled for the floating
+   button — idle loop (blink, float, breathe, look-around) runs on its own
+   with no clicks; state selectors are the same .meter-dost[data-state]
+   rules as the /assistant page, so listening / thinking / responding /
+   success / error (tears included) follow real chat activity. */
+.assistant-widget__fab {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 600;
+}
+.assistant-widget__fab .meter-stage {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+}
+/* Mini meter button: white rounded card with a green ring, so the small
+   character reads as a launcher instead of page art. */
+.assistant-widget__fab .meter-dost .char-btn {
+    width: 72px;
+    background: #fff;
+    border: 2px solid var(--primary);
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(4, 61, 34, 0.28);
+}
+.assistant-widget__fab .meter-dost .halo,
+.assistant-widget__fab .meter-dost .particles,
+.assistant-widget__fab .meter-dost .ground-shadow,
+.assistant-widget__fab .meter-dost .meter-speech,
+.assistant-widget__fab .meter-dost .meter-status { display: none; }
+/* Green presence dot on the launcher. */
+.assistant-widget__fab::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 2px rgba(21, 154, 18, 0.25);
+    z-index: 5;
+    pointer-events: none;
+}
+/* The back-to-top circle shares the bottom-right corner on desktop, so
+   it rides above the launcher instead of colliding with it. */
+body.has-assistant-widget .back-to-top { bottom: 120px; }
+
+/* Chat panel: desktop slides up above the launcher; transform/opacity
+   only, so open and close both animate. visibility + pointer-events
+   keep the closed panel out of the tab order. */
+.assistant-widget__panel {
+    position: fixed;
+    right: 16px;
+    bottom: 114px;
+    z-index: 600;
+    width: min(380px, calc(100vw - 32px));
+    height: min(600px, calc(100dvh - 140px));
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transform-origin: bottom right;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
+    pointer-events: none;
+}
+.assistant-widget__panel.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s;
+}
+.assistant-widget__panel .assistant-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+}
+.assistant-widget__close {
+    border: 0;
+    background: none;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 8px;
+}
+.assistant-widget__close:hover { color: var(--text-main); background: var(--primary-light); }
+
+/* RTL: mirror the launcher and the panel to the bottom-left, same as
+   the back-to-top rule above. */
+html[dir="rtl"] .assistant-widget__fab { right: auto; left: 16px; }
+html[dir="rtl"] .assistant-widget__fab::after { right: auto; left: -4px; }
+html[dir="rtl"] .assistant-widget__panel {
+    right: auto;
+    left: 16px;
+    transform-origin: bottom left;
+}
+
+/* Mobile (tab-bar breakpoint): launcher sits above the fixed tab bar
+   (bar is ~64px + safe area; 84px clears it). The panel becomes a
+   near-full-screen bottom sheet; the launcher hides while the sheet is
+   open so it never overlaps the sheet or the tab bar. */
+@media (max-width: 1023px) {
+    .assistant-widget__fab {
+        right: 14px;
+        bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    .assistant-widget__panel {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        height: min(74dvh, 620px);
+        max-height: none;
+        border-radius: 20px 20px 0 0;
+        transform: translateY(103%);
+    }
+    .assistant-widget__panel.is-open { transform: translateY(0); }
+    .assistant-widget__panel::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: #d5e2d8;
+        margin: 10px auto 2px;
+        flex-shrink: 0;
+    }
+    .assistant-widget__panel.is-open ~ .assistant-widget__fab { display: none; }
+    html[dir="rtl"] .assistant-widget__fab { right: auto; left: 14px; }
+    html[dir="rtl"] .assistant-widget__panel { left: 0; right: 0; }
 }

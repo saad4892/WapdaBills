@@ -1,16 +1,21 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using WapdaBill.Data;
 using WapdaBill.Models;
 using WapdaBill.Services;
 
 namespace WapdaBill.Tests;
 
 /// <summary>
-/// Tests for the AI assistant's deterministic turn loop. These tests never
-/// touch the network: Gemini has no key in test config (guided mode), and
-/// no test sends a complete disco+number pair, so PitcBillService.GetAsync()
-/// is never called. A stub captcha solver stands in for Tesseract.
+/// Tests for the AI assistant's deterministic turn loop and its RAG layer.
+/// These tests never touch the network: Gemini has no key in test config
+/// (guided mode), and no test sends a complete disco+number pair, so
+/// PitcBillService.GetAsync() is never called. A stub captcha solver
+/// stands in for Tesseract. The knowledge base is a small in-memory
+/// SQLite database seeded with short passages from the real guides.
 /// </summary>
 public sealed class AssistantTests
 {
@@ -20,13 +25,85 @@ public sealed class AssistantTests
         public Task<string?> SolveAsync(byte[] imageBytes, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
     }
 
+    /// <summary>In-memory connections must stay rooted or EF closes them.</summary>
+    private static readonly List<SqliteConnection> OpenConnections = [];
+
     private static AssistantConversationService CreateService()
     {
         var cache = new MemoryCache(new MemoryCacheOptions());
         var config = new ConfigurationBuilder().Build();
         var bills = new PitcBillService(cache, NullLogger<PitcBillService>.Instance, new StubCaptchaSolver(), config);
         var gemini = new GeminiProvider(config, cache, NullLogger<GeminiProvider>.Instance);
-        return new AssistantConversationService(bills, gemini, cache, NullLogger<AssistantConversationService>.Instance);
+        var db = CreateKnowledgeDb();
+        var content = new ContentSettingsService(db);
+        var knowledge = new AssistantKnowledgeService(db, content, cache, NullLogger<AssistantKnowledgeService>.Instance);
+        return new AssistantConversationService(bills, gemini, knowledge, cache, NullLogger<AssistantConversationService>.Instance);
+    }
+
+    private static AssistantKnowledgeService CreateKnowledgeService()
+    {
+        var cache = new MemoryCache(new MemoryCacheOptions());
+        var db = CreateKnowledgeDb();
+        var content = new ContentSettingsService(db);
+        return new AssistantKnowledgeService(db, content, cache, NullLogger<AssistantKnowledgeService>.Instance);
+    }
+
+    private static AppDbContext CreateKnowledgeDb()
+    {
+        var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        OpenConnections.Add(connection);
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options;
+        var db = new AppDbContext(options);
+        db.Database.EnsureCreated();
+        var now = DateTime.UtcNow;
+        db.BlogPosts.AddRange(
+            new BlogPost
+            {
+                Title = "Protected vs Unprotected Consumers | WAPDA Bills",
+                Heading = "Protected vs unprotected consumers",
+                Slug = "protected-vs-unprotected-consumers",
+                Excerpt = "Protected means 200 units or less in each of the last six months.",
+                Body = """
+                    A protected consumer pays far less for the same electricity than an unprotected one.
+                    Protected means you used 200 units or less in each of the last six months.
+                    Use 201 units in any one month and the whole bill is charged at the higher unprotected rate.
+                    """,
+                IsPublished = true,
+                PublishedAt = now,
+                UpdatedAt = now
+            },
+            new BlogPost
+            {
+                Title = "Overbilling? Correct Your Electricity Bill | WAPDA Bills",
+                Heading = "Overbilling? Correct your electricity bill",
+                Slug = "overbilling-and-bill-correction",
+                Excerpt = "Bill higher than it should be? Check the meter reading first.",
+                Body = """
+                    If your electricity bill looks too high, do not just pay it and forget it.
+                    Most overbilling has one of a few clear causes — a wrong meter reading, an estimated bill, or the wrong tariff slab.
+                    A wrong reading inflates the units, and the units decide your slab rate.
+                    """,
+                IsPublished = true,
+                PublishedAt = now,
+                UpdatedAt = now
+            },
+            new BlogPost
+            {
+                Title = "How to Read Your Electricity Bill in Pakistan | WAPDA Bills",
+                Heading = "How to read your electricity bill in Pakistan",
+                Slug = "how-to-read-your-electricity-bill",
+                Excerpt = "Read your Pakistan electricity bill line by line.",
+                Body = """
+                    Your electricity bill is five blocks: who you are, how many units you used, what those units cost, the taxes on top, and how much to pay by when.
+                    The payment block shows the due date, the amount payable within the due date, and the higher amount payable after it.
+                    """,
+                IsPublished = true,
+                PublishedAt = now,
+                UpdatedAt = now
+            });
+        db.SaveChanges();
+        return db;
     }
 
     private static Task<AssistantChatResponse> SendAsync(AssistantConversationService service, string message, string? conversationId = null) =>
@@ -154,5 +231,102 @@ public sealed class AssistantTests
 
         Assert.NotNull(last);
         await Assert.ThrowsAsync<AssistantLimitException>(() => SendAsync(service, "hello"));
+    }
+
+    // -- RAG: retrieval ------------------------------------------------------
+
+    [Fact]
+    public void Rag_Retrieve_ProtectedConsumer_FindsProtectedGuide()
+    {
+        var knowledge = CreateKnowledgeService();
+        var results = knowledge.Retrieve("protected consumer kya hai?");
+        Assert.NotEmpty(results);
+        Assert.Contains("protected-vs-unprotected-consumers", results[0].Chunk.Url);
+    }
+
+    [Fact]
+    public void Rag_Retrieve_KeBill_FindsKeChunk()
+    {
+        var knowledge = CreateKnowledgeService();
+        var results = knowledge.Retrieve("KE bill kaise check karein?");
+        Assert.NotEmpty(results);
+        Assert.Equal("/kelectric-bill", results[0].Chunk.Url);
+        // The ke.com.pk fact is in the retrieved set (KE overview chunk).
+        Assert.Contains(results, item => item.Chunk.Text.Contains("ke.com.pk", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Rag_Retrieve_RomanUrduHighBill_FindsGuide()
+    {
+        var knowledge = CreateKnowledgeService();
+        var results = knowledge.Retrieve("mera bill zyada kyun aya hai?");
+        Assert.NotEmpty(results);
+        Assert.Contains("/guides/", results[0].Chunk.Url);
+    }
+
+    [Fact]
+    public void Rag_Retrieve_OffTopic_ReturnsNothing()
+    {
+        var knowledge = CreateKnowledgeService();
+        Assert.Empty(knowledge.Retrieve("cricket ka score kya hai?"));
+        Assert.Empty(knowledge.Retrieve("what is the weather in Lahore today?"));
+    }
+
+    // -- RAG: guided-mode answers -------------------------------------------
+
+    [Fact]
+    public async Task Guided_WhyBillHigh_AnswersFromGuide_WithSource()
+    {
+        var service = CreateService();
+        var response = await SendAsync(service, "mera bill zyada kyun aya hai?");
+        Assert.True(response.GuidedMode);
+        Assert.Equal("idle", response.MascotState);
+        Assert.True(response.Reply.Contains("200", StringComparison.Ordinal)
+            || response.Reply.Contains("reading", StringComparison.OrdinalIgnoreCase)
+            || response.Reply.Contains("protected", StringComparison.OrdinalIgnoreCase));
+        Assert.NotEmpty(response.Sources);
+        Assert.Contains(response.Sources, source => source.Url.Contains("/guides/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Guided_ProtectedConsumer_AnswersWithSource()
+    {
+        var service = CreateService();
+        var response = await SendAsync(service, "protected consumer kya hai?");
+        Assert.Contains("200 units", response.Reply);
+        Assert.Contains(response.Sources, source => source.Url.Contains("protected-vs-unprotected-consumers", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Guided_KeCheck_AnswersWithKeLink()
+    {
+        var service = CreateService();
+        var response = await SendAsync(service, "KE bill kaise check karein?");
+        Assert.Contains("ke.com.pk", response.Reply);
+        Assert.Contains(response.Sources, source => source.Url == "/kelectric-bill");
+    }
+
+    [Fact]
+    public async Task Guided_OffTopic_DeclinesHonestly()
+    {
+        var service = CreateService();
+        // "ka"/"kya" make this Roman Urdu, so the honest decline comes
+        // back in Roman Urdu.
+        var response = await SendAsync(service, "cricket ka score kya hai?");
+        Assert.True(response.Reply.Contains("don't have information", StringComparison.Ordinal)
+            || response.Reply.Contains("maloomat nahi", StringComparison.Ordinal));
+        Assert.Empty(response.Sources);
+        Assert.Null(response.BillCard);
+    }
+
+    [Fact]
+    public async Task WeatherQuestion_DoesNotTriggerDisco()
+    {
+        // "Lahore" inside an unrelated question must not hijack the turn
+        // into a bill lookup — the assistant declines honestly instead.
+        var service = CreateService();
+        var response = await SendAsync(service, "what is the weather in Lahore today?");
+        Assert.Contains("don't have information", response.Reply);
+        Assert.Null(response.BillCard);
     }
 }

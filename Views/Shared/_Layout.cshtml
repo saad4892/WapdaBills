@@ -1,3 +1,10 @@
+@* Floating Meter Dost widget: every page except /assistant (that page
+   already has the full chat). The widget needs assistant.js too, so both
+   scripts load here only on widget pages; /assistant loads assistant.js
+   from its own Scripts section instead — never both. *@
+@{
+    var showAssistantWidget = !Context.Request.Path.StartsWithSegments("/assistant");
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,7 +81,7 @@
     </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(showAssistantWidget ? "has-assistant-widget" : null)">
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="admin-strip">
@@ -103,10 +110,20 @@
 
     @await Html.PartialAsync("_MobileTabBar")
 
+    @if (showAssistantWidget)
+    {
+        @await Html.PartialAsync("_AssistantWidget")
+    }
+
     <script src="~/js/i18n.js" asp-append-version="true"></script>
     <script src="~/js/nav.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/bill-checker.js" asp-append-version="true"></script>
+    @if (showAssistantWidget)
+    {
+        <script src="~/js/assistant.js" asp-append-version="true"></script>
+        <script src="~/js/assistant-widget.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

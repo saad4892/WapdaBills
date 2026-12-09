@@ -72,12 +72,15 @@ public sealed class GeminiProvider
     /// <paramref name="billFacts"/> may only contain non-personal bill
     /// fields (provider, month, due date, amounts, units) — never a
     /// reference number, consumer ID, name, or bill HTML.
+    /// <paramref name="retrievedContext"/> is the RAG context block built
+    /// from the site's own pages; the model must answer only from it.
     /// </summary>
     public async Task<GeminiResult?> GenerateAsync(
         string systemPrompt,
         string userMessage,
         string? billFacts,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? retrievedContext = null)
     {
         if (!Available)
         {
@@ -90,9 +93,16 @@ public sealed class GeminiProvider
             return null;
         }
 
-        var userText = string.IsNullOrWhiteSpace(billFacts)
-            ? userMessage
-            : userMessage + "\n\n[Bill facts from the official record — use only these, never invent others]\n" + billFacts;
+        var userText = userMessage;
+        if (!string.IsNullOrWhiteSpace(retrievedContext))
+        {
+            userText += "\n\n" + retrievedContext;
+        }
+
+        if (!string.IsNullOrWhiteSpace(billFacts))
+        {
+            userText += "\n\n[Bill facts from the official record — use only these, never invent others]\n" + billFacts;
+        }
 
         foreach (var model in Models)
         {

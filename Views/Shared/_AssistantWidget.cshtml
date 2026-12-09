@@ -1,0 +1,42 @@
+@* Floating Meter Dost assistant widget — rendered by _Layout on every
+   page EXCEPT /assistant (that page already has the full chat). The
+   floating character opens the same chat (same POST /api/assistant/chat
+   backend and same localStorage conversation key as the /assistant page)
+   in a panel: desktop slides up above the character, mobile opens as a
+   bottom sheet. The Meter Dost SVG is the approved character, reused
+   verbatim from _MeterDost; the widget only rescales it and hides the
+   speech/status lines (the character itself is the button). Element ids
+   are the same as the /assistant page on purpose — assistant.js
+   initialises whichever copy is on the page, and the two never coexist. *@
+<div class="assistant-widget" id="assistantWidget">
+    <section class="assistant-widget__panel assistant-chat" id="assistantWidgetPanel" aria-label="Chat with Meter Dost" aria-hidden="true">
+        <div class="assistant-chat__head">
+            <strong data-i18n="assistant.chat.title">Chat with Meter Dost</strong>
+            <button type="button" class="assistant-widget__close" id="assistantWidgetClose" aria-label="Close chat">&times;</button>
+        </div>
+
+        <div class="assistant-messages" id="assistantMessages" aria-live="polite"></div>
+
+        <div class="assistant-chips" id="assistantChips" role="group" aria-label="Quick actions">
+            <button type="button" data-chip="Check My Bill" data-i18n="assistant.chip.bill">Check My Bill</button>
+            <button type="button" data-chip="Find Due Date" data-i18n="assistant.chip.due">Find Due Date</button>
+            <button type="button" data-chip="Understand My Bill" data-i18n="assistant.chip.understand">Understand My Bill</button>
+            <button type="button" data-chip="Download My Bill" data-i18n="assistant.chip.download">Download My Bill</button>
+        </div>
+
+        <form class="assistant-form" id="assistantForm" autocomplete="off">
+            <label class="visually-hidden" for="assistantInput" data-i18n="assistant.input.label">Type your message</label>
+            <input id="assistantInput" name="message" type="text" maxlength="2000"
+                   placeholder="Type your message… e.g. LESCO 04115111184500"
+                   data-i18n-ph="assistant.input.ph" />
+            <button type="submit" class="btn btn-gold" id="assistantSend">
+                <span data-i18n="assistant.send">Send</span> <span aria-hidden="true">&rarr;</span>
+            </button>
+        </form>
+        <p class="assistant-note" data-i18n="assistant.note">Meter Dost only shows what the official bill record returns. He never invents amounts, dates, or payment status.</p>
+    </section>
+
+    <div class="assistant-widget__fab" id="assistantWidgetFab">
+        @await Html.PartialAsync("_MeterDost")
+    </div>
+</div>

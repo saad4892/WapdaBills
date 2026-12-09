@@ -40,6 +40,10 @@ public class AssistantController : Controller
             return BadRequest(new { error = "Send a message to start." });
         }
 
+        // The service builds absolute source links from this; the client
+        // must never be able to supply it.
+        request.SiteOrigin = SiteUrl.Origin(HttpContext.Request);
+
         if (request.Message.Length > 2000)
         {
             return BadRequest(new { error = "Message is too long. Keep it under 2000 characters." });
