@@ -4523,7 +4523,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .assistant-page { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; }
 .assistant-hero { text-align: center; max-width: 720px; margin: 0 auto 28px; }
 .assistant-eyebrow { justify-content: center; }
-.assistant-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); display: inline-block; animation: eyebrow-beep 2s ease-out infinite; }
+.assistant-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); display: inline-block; margin-inline-end: 8px; animation: eyebrow-beep 2s ease-out infinite; }
 .assistant-hero h1 { font-size: 40px; line-height: 1.15; margin: 10px 0 12px; }
 .assistant-lead { font-size: 17px; line-height: 1.6; color: var(--text-muted); margin: 0; }
 .assistant-grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }

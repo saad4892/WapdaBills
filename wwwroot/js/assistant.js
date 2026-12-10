@@ -67,6 +67,14 @@
         ur: "السلام علیکم! میں میٹر دوست ہوں، آپ کا بجلی بل اسسٹنٹ۔ مجھے اپنی کمپنی (مثال کے طور پر LESCO) اور بل کے اوپر سے 14 ہندسوں والا حوالہ نمبر بتائیں — یا نیچے سے کوئی شارٹ کٹ دبائیں۔"
     };
 
+    /* Friendly failure text for the chat bubble. A technical error (an HTML
+       error page, a dropped request) must never appear as a bubble: the raw
+       message used to show as "Unexpected token '<'..." (Saad 2026-12-10). */
+    var FRIENDLY_ERROR = {
+        en: "Sorry, something went wrong. Please try again.",
+        ur: "معذرت، کچھ مسئلہ ہوا۔ دوبارہ کوشش کریں۔"
+    };
+
     function pageLang() {
         var lang = document.documentElement.lang || "en";
         return lang === "ur" ? "ur" : "en";
@@ -258,10 +266,12 @@
             body: JSON.stringify({ conversationId: conversationId, message: message, lang: lang })
         })
             .then(function (res) {
-                if (!res.ok) return res.json().then(function (body) {
+                if (!res.ok) return res.json().catch(function () { return {}; }).then(function (body) {
                     throw new Error((body && body.error) || ("Request failed: " + res.status));
                 });
-                return res.json();
+                return res.json().catch(function () {
+                    throw new Error("Bad response");
+                });
             })
             .then(function (data) {
                 if (typing.parentNode) typing.parentNode.removeChild(typing);
@@ -294,7 +304,8 @@
             .catch(function (err) {
                 if (typing.parentNode) typing.parentNode.removeChild(typing);
                 setState("error", { settleAfter: 4500 });
-                addBubble(err.message || "Something went wrong. Please try again.", "assistant", lang);
+                if (window.console && console.error) console.error("Assistant chat failed:", err);
+                addBubble(FRIENDLY_ERROR[pageLang()] || FRIENDLY_ERROR.en, "assistant", lang);
             })
             .finally(function () {
                 busy = false;

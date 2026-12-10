@@ -31,7 +31,10 @@ public sealed class AssistantConversationService
         "kya", "kahan", "kaise", "kab", "hai", "hain", "nahi", "nahin",
         "batao", "bataein", "bataen", "bijli", "paise",
         "rupay", "rupaye", "aaya", "aya", "chahiye",
-        "karna", "madad", "samajh", "zyada", "kam", "mahina"
+        "karna", "madad", "samajh", "zyada", "kam", "mahina",
+        // Saad's spellings (2026-12-10): "mery lia kia kia akr sakty ho"
+        // detected as English because none of its words were listed.
+        "mery", "kia", "lia", "liye", "sakty", "sakte", "sakta", "akr", "kar"
     ];
 
     /// <summary>Lowercase alias → DISCO code. "ajked" is a sentinel: AJKED
@@ -138,6 +141,30 @@ public sealed class AssistantConversationService
             reply.QuickReplies = QuickChips(lang);
             reply.MascotState = "idle";
             conversation.Pending = "none";
+            return reply;
+        }
+
+        // --- 1b. "What can you do?" — answered instantly from a fixed reply,
+        // never via Gemini: this is the most common general question and the
+        // model round-trip made it take 10+ seconds (Saad 2026-12-10). The
+        // phrases cover his Roman Urdu spelling ("mery lia kia kia akr sakty
+        // ho") as well as English and Urdu script. ---
+        if (ContainsAny(lower,
+                "what can you do", "what do you do", "what can i ask", "your capabilities",
+                "kia kia akr", "kia kia kar", "kya kya kar", "kia kia sakty", "kia kia sakte",
+                "kya kya sakty", "kya kya sakte", "akr sakty", "akr sakte",
+                "mery lia kia", "mery liye kia", "mere lia kia", "mere liye kya",
+                "tum kia kar", "tum kya kar", "tum kia kia", "tum kya kya",
+                "aap kia kar", "aap kya kar", "kia kar sakty", "kia kar sakte",
+                "kya kar sakty", "kya kar sakte",
+                "کیا کیا کر", "کیا کر سکتے", "میرے لیے کیا"))
+        {
+            reply.Reply = T(lang,
+                "I can check your duplicate electricity bill, tell you the due date, explain your bill, and download your bill as a PDF. Just tell me your electricity company and the 14-digit reference number from the top of your bill — or tap a quick action below.",
+                "میں آپ کا ڈپلیکیٹ بجلی بل چیک کر سکتا ہوں، due date بتا سکتا ہوں، بل سمجھا سکتا ہوں، اور بل PDF میں ڈاؤن لوڈ کر سکتا ہوں۔ بس مجھے اپنی بجلی کمپنی اور بل کے اوپر سے 14 ہندسوں والا حوالہ نمبر بتائیں — یا نیچے سے کوئی شارٹ کٹ دبائیں۔",
+                "Main aapka duplicate bijli bill check kar sakta hoon, due date bata sakta hoon, bill samjha sakta hoon, aur bill PDF mein download kar sakta hoon. Bas mujhe apni bijli company aur bill ke upar se 14 hindsoun wala reference number bata dein — ya neeche se koi shortcut dabayein.");
+            reply.QuickReplies = QuickChips(lang);
+            reply.MascotState = "idle";
             return reply;
         }
 

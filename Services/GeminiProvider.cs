@@ -62,7 +62,7 @@ public sealed class GeminiProvider
 
     public int DailyCap => _config.GetValue("Gemini:DailyCap", 100);
 
-    public int TimeoutSeconds => _config.GetValue("Gemini:TimeoutSeconds", 25);
+    public int TimeoutSeconds => _config.GetValue("Gemini:TimeoutSeconds", 15);
 
     /// <summary>
     /// One Gemini call with the full fallback chain. Returns the model id

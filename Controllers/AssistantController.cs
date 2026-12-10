@@ -13,10 +13,12 @@ namespace WapdaBill.Controllers;
 public class AssistantController : Controller
 {
     private readonly AssistantConversationService _assistant;
+    private readonly ILogger<AssistantController> _logger;
 
-    public AssistantController(AssistantConversationService assistant)
+    public AssistantController(AssistantConversationService assistant, ILogger<AssistantController> logger)
     {
         _assistant = assistant;
+        _logger = logger;
     }
 
     [HttpGet("/assistant")]
@@ -63,6 +65,15 @@ public class AssistantController : Controller
         {
             Response.StatusCode = StatusCodes.Status429TooManyRequests;
             return new JsonResult(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            // The chat client only understands JSON: an HTML error page here
+            // used to surface in the chat as "Unexpected token '<'..." (Saad
+            // 2026-12-10). Every failure from this endpoint is JSON now.
+            _logger.LogError(ex, "Assistant chat failed.");
+            Response.StatusCode = StatusCodes.Status500InternalServerError;
+            return new JsonResult(new { error = "Something went wrong. Please try again." });
         }
     }
 }
