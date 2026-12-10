@@ -153,6 +153,7 @@ body {
         linear-gradient(180deg, #f4fbf4 0%, #eef8ee 55%, #e9f6ea 100%);
     font-size: var(--text-body);
     line-height: var(--lh-body);
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
 }
 

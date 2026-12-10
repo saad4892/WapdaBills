@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using WapdaBill.Models;
 using WapdaBill.Services;
 
@@ -15,12 +16,24 @@ public class BillController : Controller
 
     private readonly PitcBillService _bills;
     private readonly BillPdfService _pdf;
+    private readonly IMemoryCache _cache;
 
-    public BillController(PitcBillService bills, BillPdfService pdf)
+    /// <summary>Captured bill photos live as long as the bill lookup cache
+    /// (15 minutes): long enough to download, never stored on disk.</summary>
+    private static readonly TimeSpan BillPhotoFor = TimeSpan.FromMinutes(15);
+
+    /// <summary>Reject anything bigger than a full-page bill photo.</summary>
+    private const int MaxBillPhotoBytes = 5 * 1024 * 1024;
+
+    public BillController(PitcBillService bills, BillPdfService pdf, IMemoryCache cache)
     {
         _bills = bills;
         _pdf = pdf;
+        _cache = cache;
     }
+
+    private static string BillPhotoKey(string companyCode, string normalized, string searchBy, string usedRu) =>
+        $"billphoto:{companyCode}:{normalized}:{searchBy}:{usedRu}";
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -142,6 +155,66 @@ public class BillController : Controller
     }
 
     /// <summary>
+    /// Stores a photo of the original bill (PNG captured from the result-page
+    /// bill iframe) so the next PDF download can include it. The photo is
+    /// keyed to the exact bill and lives only in memory for 15 minutes; a
+    /// missing or bad photo never breaks the download — the PDF just ships
+    /// without the photo pages. Never indexed, never cached by the browser.
+    /// </summary>
+    [HttpPost("/Bill/BillImage")]
+    [IgnoreAntiforgeryToken]
+    [RequestSizeLimit(8 * 1024 * 1024)]
+    public IActionResult BillImage([FromBody] JsonElement body)
+    {
+        var company = body.TryGetProperty("company", out var c) ? c.GetString() : null;
+        var number = body.TryGetProperty("number", out var n) ? n.GetString() : null;
+        var by = body.TryGetProperty("by", out var b) ? b.GetString() : null;
+        var ru = body.TryGetProperty("ru", out var r) ? r.GetString() : null;
+        var image = body.TryGetProperty("image", out var i) ? i.GetString() : null;
+
+        var disco = DiscoCatalog.Find(company);
+        if (disco is null || !disco.UsesPitc)
+        {
+            return BadRequest(new { error = "Unknown company." });
+        }
+
+        var searchBy = by == "appno" ? "appno" : "refno";
+        if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
+        {
+            return BadRequest(new { error = "Bad reference number." });
+        }
+
+        if (string.IsNullOrWhiteSpace(image) || !image.StartsWith("data:image/png;base64,", StringComparison.Ordinal))
+        {
+            return BadRequest(new { error = "Expected a PNG photo." });
+        }
+
+        byte[] bytes;
+        try
+        {
+            bytes = Convert.FromBase64String(image["data:image/png;base64,".Length..]);
+        }
+        catch (FormatException)
+        {
+            return BadRequest(new { error = "Bad photo data." });
+        }
+
+        if (bytes.Length == 0 || bytes.Length > MaxBillPhotoBytes)
+        {
+            return BadRequest(new { error = "Photo too large." });
+        }
+
+        // PNG signature check: never store an arbitrary blob as a photo.
+        if (bytes.Length < 8 || bytes[0] != 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47)
+        {
+            return BadRequest(new { error = "Not a PNG photo." });
+        }
+
+        _cache.Set(BillPhotoKey(disco.Code, normalized, searchBy, usedRu), bytes, BillPhotoFor);
+        return new JsonResult(new { ok = true });
+    }
+
+    /// <summary>
     /// Clean duplicate-bill summary PDF (GET /Bill/Download). Same lookup
     /// and validation as Result, but returns the PDF as an attachment so
     /// the browser downloads it directly instead of showing a page. The
@@ -177,7 +250,10 @@ public class BillController : Controller
             return MissingResult(result.Error ?? "We could not open that bill. Check the number and try again.");
         }
 
-        var pdf = _pdf.Build(result.Summary, disco, result.Number, result.RuUsed, result.Detail);
+        // The photo key must use the same normalized values the upload used
+        // (TryNormalize's outputs), not the fetch result's reformatted ones.
+        var photo = _cache.TryGetValue(BillPhotoKey(disco.Code, normalized, searchBy, usedRu), out byte[]? cached) ? cached : null;
+        var pdf = _pdf.Build(result.Summary, disco, result.Number, result.RuUsed, result.Detail, photo);
         var fileName = SanitizeFileName($"{disco.ShortName}-{result.Number}-bill.pdf");
         Response.Headers.CacheControl = "no-store";
         Response.Headers["X-Robots-Tag"] = "noindex, nofollow";

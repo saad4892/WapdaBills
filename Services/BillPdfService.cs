@@ -29,7 +29,7 @@ public sealed class BillPdfService
     private static readonly XColor SoftGreen = XColor.FromArgb(0xEE, 0xF7, 0xED);
     private static readonly XColor SoftGrey = XColor.FromArgb(0xF4, 0xF6, 0xF4);
 
-    public byte[] Build(BillSummary summary, DiscoCompany disco, string number, string ruUsed, BillDetail? detail = null)
+    public byte[] Build(BillSummary summary, DiscoCompany disco, string number, string ruUsed, BillDetail? detail = null, byte[]? billPhoto = null)
     {
         var doc = new PdfDocument();
         doc.Info.Title = $"{disco.ShortName} Duplicate Bill — {number}";
@@ -205,8 +205,16 @@ public sealed class BillPdfService
         gfx = canvas.Gfx;
         var footer = detail is null
             ? $"Generated on {GeneratedAtText()} · This PDF lists the bill details returned by the official PITC record."
-            : $"Generated on {GeneratedAtText()} · Bill information above, and the full official bill below, as returned by the PITC record.";
+            : billPhoto is { Length: > 0 }
+                ? $"Generated on {GeneratedAtText()} · Bill information above, the full official bill below, as returned by the PITC record, and a photo of the original bill at the end."
+                : $"Generated on {GeneratedAtText()} · Bill information above, and the full official bill below, as returned by the PITC record.";
         DrawWrapped(gfx, footer, new XFont("Helvetica", 8.5, XFontStyle.Regular), new XSolidBrush(Muted), Margin, canvas.Y, ContentWidth);
+
+        // ---- Part 3: photo of the original bill ----
+        if (billPhoto is { Length: > 0 })
+        {
+            AddBillPhotoPages(canvas, billPhoto);
+        }
 
         using var stream = new MemoryStream();
         doc.Save(stream);
@@ -340,6 +348,48 @@ public sealed class BillPdfService
         {
             gfx.DrawString(line, font, brush, x, lineY);
             lineY += 13;
+        }
+    }
+
+    /// <summary>Original-bill photo pages: the PNG captured from the
+    /// result-page bill (the same document shown in the iframe), drawn at
+    /// full content width and sliced across A4 pages. A corrupt image is
+    /// skipped, never breaking the PDF. The image is not disposed here: the
+    /// document reads it lazily at Save time.</summary>
+    private static void AddBillPhotoPages(Canvas canvas, byte[] photo)
+    {
+        XImage image;
+        try
+        {
+            image = XImage.FromStream(() => new MemoryStream(photo));
+        }
+        catch
+        {
+            return;
+        }
+
+        if (image.PixelWidth <= 0 || image.PixelHeight <= 0)
+        {
+            return;
+        }
+
+        var drawnHeight = ContentWidth * image.PixelHeight / image.PixelWidth;
+        var offset = 0.0;
+        var pageIndex = 0;
+        while (offset < drawnHeight && pageIndex < 20)
+        {
+            canvas.NewPage();
+            var gfx = canvas.Gfx;
+            var top = Margin;
+            if (pageIndex == 0)
+            {
+                gfx.DrawString("Original bill (photo)", new XFont("Helvetica", 13, XFontStyle.Bold), new XSolidBrush(DarkGreen), Margin, Margin);
+                gfx.DrawString("As shown on the PITC duplicate-bill portal.", new XFont("Helvetica", 9, XFontStyle.Regular), new XSolidBrush(Muted), Margin, Margin + 16);
+                top = Margin + 28;
+            }
+            gfx.DrawImage(image, Margin, top - offset, ContentWidth, drawnHeight);
+            offset += (PageHeight - Margin) - top;
+            pageIndex++;
         }
     }
 

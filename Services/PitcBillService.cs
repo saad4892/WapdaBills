@@ -489,9 +489,16 @@ public sealed class PitcBillService
            floors at 0.5 and centres) runs after our fit. */
         const string hook = """
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <style>.gbn-app-shell{max-width:100%!important}</style>
+            <style>.gbn-app-shell{max-width:100%!important}.bill-canvas-viewport{background:transparent!important;padding:4px 0!important;transition:none!important}</style>
             <script>
             (function () {
+              /* html2canvas (for the PDF bill photo) loads from this site, so
+                 the capture runs in the bill's own document. Loaded
+                 dynamically so a <base> tag in the PITC page cannot send the
+                 relative URL to the PITC host. */
+              var hc = document.createElement("script");
+              hc.src = location.origin + "/js/html2canvas.min.js";
+              document.head.appendChild(hc);
               var api = "usersnap.pitc.com.pk/api/SnapsForDuplicateBill/ToDuplicate";
               if (window.fetch) {
                 var original = window.fetch.bind(window);
@@ -539,8 +546,9 @@ public sealed class PitcBillService
                  (MutationObserver, guarded against loops). */
               var BILL_W = 794;
               var fitting = false;
+              var watching = false;
               function fitBill() {
-                if (fitting || window.matchMedia("print").matches) { return; }
+                if (fitting || window.__capturing || window.matchMedia("print").matches) { return; }
                 fitting = true;
                 try {
                   var w = document.documentElement.clientWidth || window.innerWidth;
@@ -568,18 +576,53 @@ public sealed class PitcBillService
                 reportHeight();
               }
               function watchBill() {
-                if (!window.MutationObserver) { return; }
+                if (watching || !window.MutationObserver) { return; }
                 var targets = [];
                 var shell = document.querySelector(".gbn-app-shell");
                 if (shell) { targets.push(shell); }
                 document.querySelectorAll(".bill-canvas-viewport").forEach(function (vp) { targets.push(vp); });
                 if (!targets.length) { return; }
+                watching = true;
                 var obs = new MutationObserver(function () { fitBill(); });
                 targets.forEach(function (t) { obs.observe(t, { attributes: true, attributeFilter: ["style"] }); });
                 /* If PITC re-renders the bill (tab switch, late load), new
                    viewports can appear under the shell: re-fit then too. */
                 if (shell) { obs.observe(shell, { childList: true, subtree: true }); }
               }
+              /* Photo capture for the PDF (Saad 2026-12-10): the result page
+                 asks this bill iframe for a photo of the original bill; the
+                 iframe renders its bill viewport to a PNG with html2canvas
+                 and posts it back. The viewport is unscaled for the capture
+                 (its fit transform would shrink the photo) and restored
+                 right after; the fit is paused while capturing so the
+                 MutationObserver does not re-apply the transform mid-capture. */
+              function captureBillPhoto() {
+                var vp = document.querySelector(".bill-canvas-viewport");
+                if (!vp) { parent.postMessage({ source: "wapda-bill-capture", error: "no bill" }, "*"); return; }
+                if (typeof html2canvas !== "function") { parent.postMessage({ source: "wapda-bill-capture", error: "no capture" }, "*"); return; }
+                window.__capturing = true;
+                var saved = { transform: vp.style.transform, transformOrigin: vp.style.transformOrigin, marginBottom: vp.style.marginBottom, width: vp.style.width };
+                vp.style.transform = "none";
+                vp.style.transformOrigin = "top left";
+                vp.style.marginBottom = "0";
+                vp.style.width = BILL_W + "px";
+                var done = function (image) {
+                  vp.style.transform = saved.transform;
+                  vp.style.transformOrigin = saved.transformOrigin;
+                  vp.style.marginBottom = saved.marginBottom;
+                  vp.style.width = saved.width;
+                  window.__capturing = false;
+                  parent.postMessage({ source: "wapda-bill-capture", image: image || null, error: image ? null : "capture failed" }, "*");
+                  fitBill();
+                };
+                html2canvas(vp, { backgroundColor: "#ffffff", scale: 1 }).then(function (canvas) {
+                  done(canvas.toDataURL("image/png"));
+                }).catch(function () { done(null); });
+              }
+              window.addEventListener("message", function (event) {
+                if (!event.data || event.data.source !== "wapda-bill-capture" || event.data.image || event.source !== window.parent) { return; }
+                captureBillPhoto();
+              });
               window.addEventListener("load", function () {
                 fitBill();
                 watchBill();
@@ -587,6 +630,12 @@ public sealed class PitcBillService
                 setTimeout(function () { fitBill(); reportHeight(); }, 700);
                 setTimeout(function () { fitBill(); reportHeight(); }, 2000);
                 setTimeout(function () { fitBill(); reportHeight(); }, 4000);
+                /* PITC can render the bill canvas after the fit timers have
+                   run (slow data fetch): keep re-fitting and (re)attaching
+                   the watcher for the first 10 seconds so a late bill still
+                   lands fitted in the viewport (Saad 2026-12-10). */
+                var lateTimer = setInterval(function () { fitBill(); watchBill(); }, 1000);
+                setTimeout(function () { clearInterval(lateTimer); }, 10000);
               });
               window.addEventListener("resize", function () { fitBill(); });
               window.addEventListener("orientationchange", function () { setTimeout(fitBill, 120); });

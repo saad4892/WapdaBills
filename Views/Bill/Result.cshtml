@@ -11,7 +11,7 @@
     <section class="result-hero" aria-labelledby="result-h1">
         <div class="result-bar">
             <a class="back" asp-controller="Home" asp-action="Index" data-i18n="result.back">@Content.Get("bill", "result.back", "← New search")</a>
-            <a class="btn btn-gold" href="@Url.Action("Download", "Bill", new { company = Model.Company?.Code, number = Model.Number, by = Model.SearchBy, ru = Model.RuUsed })" data-i18n="result.download">@Content.Get("bill", "result.download", "Download Clean PDF")</a>
+            <a class="btn btn-gold" id="download-bill" href="@Url.Action("Download", "Bill", new { company = Model.Company?.Code, number = Model.Number, by = Model.SearchBy, ru = Model.RuUsed })" data-i18n="result.download">@Content.Get("bill", "result.download", "Download Clean PDF")</a>
             <button class="btn btn-light" id="print-bill" type="button" data-i18n="result.print">@Content.Get("bill", "result.print", "Print bill")</button>
         </div>
         <p class="eyebrow">@Content.Get("bill", "result.eyebrow", "{company} · Bill found").Replace("{company}", companyShort)</p>
@@ -107,5 +107,44 @@
         document.getElementById("view-full-bill").addEventListener("click", () => {
             document.querySelector(".bill-shell").scrollIntoView({ behavior: "smooth", block: "start" });
         });
+        /* Download with the original bill's photo (Saad 2026-12-10): before
+           navigating to the PDF, ask the bill iframe for a photo of the bill,
+           upload it, and the PDF includes it as photo pages. Any failure (no
+           bill yet, capture error, timeout) just downloads the PDF as before. */
+        var downloadBtn = document.getElementById("download-bill");
+        if (downloadBtn) {
+            downloadBtn.addEventListener("click", function (event) {
+                var url = downloadBtn.getAttribute("href");
+                if (!url || !frame.contentWindow) return; /* plain download */
+                /* Only capture when the bill is actually rendered in the
+                   iframe; otherwise download at once (no 12s wait). */
+                var hasBill = false;
+                try { hasBill = !!(frame.contentDocument && frame.contentDocument.querySelector(".bill-canvas-viewport")); } catch (e) { hasBill = false; }
+                if (!hasBill) return; /* plain download */
+                event.preventDefault();
+                var done = false;
+                var finish = function () {
+                    if (done) return;
+                    done = true;
+                    frame.style.visibility = "";
+                    window.location.href = url;
+                };
+                var onCapture = function (ev) {
+                    if (!ev.data || ev.data.source !== "wapda-bill-capture" || ev.source !== frame.contentWindow) return;
+                    window.removeEventListener("message", onCapture);
+                    if (!ev.data.image) { finish(); return; }
+                    var q = new URLSearchParams(url.split("?")[1] || "");
+                    fetch("/Bill/BillImage", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ company: q.get("company"), number: q.get("number"), by: q.get("by"), ru: q.get("ru"), image: ev.data.image })
+                    }).catch(function () { /* photo optional: download anyway */ }).finally(finish);
+                };
+                window.addEventListener("message", onCapture);
+                frame.style.visibility = "hidden";
+                frame.contentWindow.postMessage({ source: "wapda-bill-capture" }, location.origin);
+                setTimeout(finish, 12000);
+            });
+        }
     </script>
 }
