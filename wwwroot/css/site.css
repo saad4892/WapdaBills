@@ -4724,6 +4724,36 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     bottom: 16px;
     z-index: 600;
 }
+/* Draggable launcher (Saad 2026-12-09): grab the character and move
+   it anywhere; a tap (under ~8px) still opens the chat. touch-action
+   stops the page scrolling under a touch drag; user-select stops the
+   character text being selected mid-drag. .is-placed clears the
+   default right/bottom so the inline left/top from the drag win. */
+.assistant-widget__fab { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.assistant-widget__fab.is-placed { right: auto; bottom: auto; }
+.assistant-widget.is-dragging .assistant-widget__fab { cursor: grabbing; }
+.assistant-widget.is-dragging .assistant-widget__bubble { display: none; }
+/* Panel flipped below the launcher (no room above): the scale
+   animation grows from the top edge instead of the bottom. */
+.assistant-widget__panel.panel-below { transform-origin: top right; }
+html[dir="rtl"] .assistant-widget__panel.panel-below { transform-origin: top left; }
+/* Bubble flipped to the other side of the launcher: the tail follows. */
+.assistant-widget__bubble.bubble-flip { border-radius: 16px 16px 16px 4px; }
+.assistant-widget__bubble.bubble-flip::after {
+    right: auto;
+    left: -7px;
+    border: 8px solid transparent;
+    border-right-color: var(--primary);
+    border-left: 0;
+}
+html[dir="rtl"] .assistant-widget__bubble.bubble-flip { border-radius: 16px 16px 4px 16px; }
+html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
+    left: auto;
+    right: -7px;
+    border: 8px solid transparent;
+    border-left-color: var(--primary);
+    border-right: 0;
+}
 .assistant-widget__fab .meter-stage {
     padding: 0;
     background: none;

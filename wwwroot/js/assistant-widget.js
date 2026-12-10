@@ -1,8 +1,14 @@
 /* iWAPDA Bills — floating Meter Dost widget (every page except
    /assistant). The chat itself is assistant.js (same backend, same
    localStorage conversation key as the /assistant page); this file only
-   owns open / close. The floating character is _MeterDost's #meterTap
-   button — assistant.js also wiggles it on tap, which is harmless. */
+   owns open / close, plus the draggable launcher (Saad 2026-12-09):
+   grab the character and move it anywhere on the site — a short tap
+   still opens the chat, a drag moves it and the spot is remembered
+   (localStorage "meterDostPos") across pages and reloads. The panel
+   opens next to wherever the character sits (above it, flipped below
+   when there is no room); on mobile it stays the full-width bottom
+   sheet. The floating character is _MeterDost's #meterTap button —
+   assistant.js also wiggles it on tap, which is harmless. */
 (function () {
     "use strict";
 
@@ -10,13 +16,149 @@
     if (!widget) return;
     var panel = document.getElementById("assistantWidgetPanel");
     var closeBtn = document.getElementById("assistantWidgetClose");
+    var fab = document.getElementById("assistantWidgetFab");
+    var bubble = document.getElementById("assistantWidgetBubble");
     var fabBtn = document.getElementById("meterTap");
     var input = document.getElementById("assistantInput");
-    if (!panel || !fabBtn) return;
+    if (!panel || !fabBtn || !fab) return;
+
+    var DRAG_THRESHOLD = 8;   /* px: less than this is a tap, not a drag */
+    var EDGE = 8;             /* px: keep the launcher this far inside the viewport */
+    var PANEL_GAP = 12;       /* px: gap between the launcher and the panel */
+    var BUBBLE_GAP = 16;      /* px: gap between the launcher and the bubble */
+    var BUBBLE_FLIP_AT = 280; /* px: bubble flips to the other side near the edge */
+    var POS_KEY = "meterDostPos";
+
+    var placed = false;       /* true once the launcher has an explicit position */
+    var dragging = false;
+    var suppressClick = false;
+    var activePointerId = null;
+    var startX = 0, startY = 0, startLeft = 0, startTop = 0, startW = 0, startH = 0;
+    var resizeTimer = null;
+
+    function isRtl() { return document.documentElement.dir === "rtl"; }
+    function isDesktop() { return window.matchMedia("(min-width: 1024px)").matches; }
 
     function isOpen() { return panel.classList.contains("is-open"); }
 
+    /* ---------- position helpers ---------- */
+    function clampLeft(left, w) {
+        var max = window.innerWidth - w - EDGE;
+        if (max < EDGE) return EDGE;
+        return Math.min(Math.max(left, EDGE), max);
+    }
+    function clampTop(top, h) {
+        var max = window.innerHeight - h - EDGE;
+        if (max < EDGE) return EDGE;
+        return Math.min(Math.max(top, EDGE), max);
+    }
+
+    function applyPos(left, top) {
+        placed = true;
+        fab.classList.add("is-placed");
+        fab.style.left = Math.round(left) + "px";
+        fab.style.top = Math.round(top) + "px";
+    }
+
+    function savePos() {
+        try {
+            var r = fab.getBoundingClientRect();
+            localStorage.setItem(POS_KEY, JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) }));
+        } catch (e) { /* storage unavailable (private mode) — drag still works */ }
+    }
+
+    function loadPos() {
+        try {
+            var raw = localStorage.getItem(POS_KEY);
+            if (!raw) return false;
+            var pos = JSON.parse(raw);
+            if (!pos || !isFinite(pos.left) || !isFinite(pos.top)) return false;
+            var r = fab.getBoundingClientRect();
+            applyPos(clampLeft(pos.left, r.width), clampTop(pos.top, r.height));
+            return true;
+        } catch (e) { return false; }
+    }
+
+    /* Greeting bubble: sits beside the launcher (16px gap, bottom edge
+       18px above the launcher's bottom edge, like the default CSS).
+       Flips to the other side when the launcher is near the edge. */
+    function placeBubble() {
+        if (!bubble) return;
+        if (!placed) {
+            bubble.style.left = ""; bubble.style.right = "";
+            bubble.style.top = ""; bubble.style.bottom = "";
+            bubble.classList.remove("bubble-flip");
+            return;
+        }
+        var r = fab.getBoundingClientRect();
+        var vw = window.innerWidth, vh = window.innerHeight;
+        bubble.style.bottom = Math.round(vh - r.bottom + 18) + "px";
+        bubble.style.top = "";
+        var flip;
+        if (isRtl()) {
+            flip = r.right > vw - BUBBLE_FLIP_AT;
+            if (flip) {
+                bubble.style.right = Math.round(vw - r.left + BUBBLE_GAP) + "px";
+                bubble.style.left = "";
+            } else {
+                bubble.style.left = Math.round(r.right + BUBBLE_GAP) + "px";
+                bubble.style.right = "";
+            }
+        } else {
+            flip = r.left < BUBBLE_FLIP_AT;
+            if (flip) {
+                bubble.style.left = Math.round(r.right + BUBBLE_GAP) + "px";
+                bubble.style.right = "";
+            } else {
+                bubble.style.right = Math.round(vw - r.left + BUBBLE_GAP) + "px";
+                bubble.style.left = "";
+            }
+        }
+        bubble.classList.toggle("bubble-flip", flip);
+    }
+
+    /* ---------- chat panel: next to the launcher ---------- */
+    function clearPanelPos() {
+        panel.style.left = ""; panel.style.right = "";
+        panel.style.top = ""; panel.style.bottom = "";
+        panel.classList.remove("panel-below");
+    }
+
+    function positionPanel() {
+        /* Mobile keeps the full-width bottom sheet from CSS. */
+        if (!isDesktop() || !placed) { clearPanelPos(); return; }
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var panelW = Math.min(380, vw - 32);
+        var panelH = Math.min(600, vh - 140);
+        var r = fab.getBoundingClientRect();
+        var below = (r.top - PANEL_GAP - panelH) < EDGE;
+        if (below) {
+            var top = Math.min(r.bottom + PANEL_GAP, vh - EDGE - panelH);
+            if (top < EDGE) top = EDGE;
+            panel.style.top = Math.round(top) + "px";
+            panel.style.bottom = "";
+            panel.classList.add("panel-below");
+        } else {
+            panel.style.bottom = Math.round(vh - r.top + PANEL_GAP) + "px";
+            panel.style.top = "";
+            panel.classList.remove("panel-below");
+        }
+        if (isRtl()) {
+            var left = Math.min(Math.max(r.left, EDGE), vw - panelW - EDGE);
+            if (left < EDGE) left = EDGE;
+            panel.style.left = Math.round(left) + "px";
+            panel.style.right = "";
+        } else {
+            var right = vw - r.right;
+            if (vw - right - panelW < EDGE) right = vw - panelW - EDGE;
+            if (right < EDGE) right = EDGE;
+            panel.style.right = Math.round(right) + "px";
+            panel.style.left = "";
+        }
+    }
+
     function open() {
+        positionPanel();
         panel.classList.add("is-open");
         widget.classList.add("panel-open");
         panel.setAttribute("aria-hidden", "false");
@@ -31,18 +173,87 @@
         widget.classList.remove("panel-open");
         panel.setAttribute("aria-hidden", "true");
         fabBtn.setAttribute("aria-expanded", "false");
+        placeBubble();
     }
 
+    /* ---------- drag the launcher ---------- */
+    function onPointerDown(e) {
+        if (!e.isPrimary) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        activePointerId = e.pointerId;
+        dragging = false;
+        startX = e.clientX; startY = e.clientY;
+        var r = fab.getBoundingClientRect();
+        startLeft = r.left; startTop = r.top; startW = r.width; startH = r.height;
+    }
+
+    function onPointerMove(e) {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        var dx = e.clientX - startX, dy = e.clientY - startY;
+        if (!dragging) {
+            if (Math.hypot(dx, dy) <= DRAG_THRESHOLD) return;
+            dragging = true;
+            suppressClick = true;
+            widget.classList.add("is-dragging");
+            try { fab.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+            applyPos(startLeft, startTop);
+        }
+        if (e.cancelable) e.preventDefault();
+        applyPos(clampLeft(startLeft + dx, startW), clampTop(startTop + dy, startH));
+    }
+
+    function endDrag() {
+        if (activePointerId === null) return;
+        activePointerId = null;
+        if (!dragging) return;
+        dragging = false;
+        widget.classList.remove("is-dragging");
+        savePos();
+        placeBubble();
+        if (isOpen()) positionPanel();
+        /* The click that follows a drag must not open the panel. The
+           capture-phase click handler below consumes it; this timeout
+           is only a fallback in case no click arrives. */
+        setTimeout(function () { suppressClick = false; }, 200);
+    }
+
+    fab.addEventListener("pointerdown", onPointerDown);
+    fab.addEventListener("pointermove", onPointerMove, { passive: false });
+    fab.addEventListener("pointerup", endDrag);
+    fab.addEventListener("pointercancel", endDrag);
+    /* A drag ends in a click on the launcher — swallow that one click
+       so a drag never opens (or closes) the chat. Capture phase runs
+       before the button's own click handler. */
+    fab.addEventListener("click", function (e) {
+        if (!suppressClick) return;
+        e.stopPropagation();
+        e.preventDefault();
+        suppressClick = false;
+    }, true);
+
+    /* ---------- resize: keep the launcher (and the open panel) in view ---------- */
+    window.addEventListener("resize", function () {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+            if (!placed) return;
+            var r = fab.getBoundingClientRect();
+            applyPos(clampLeft(r.left, r.width), clampTop(r.top, r.height));
+            placeBubble();
+            if (isOpen()) positionPanel();
+        }, 100);
+    });
+
+    /* ---------- open / close (unchanged behaviour) ---------- */
     fabBtn.setAttribute("aria-expanded", "false");
     fabBtn.setAttribute("aria-controls", "assistantWidgetPanel");
     fabBtn.addEventListener("click", function () {
         /* Greeting: the character bounces and waves while the panel opens. */
-        var fab = document.getElementById("assistantWidgetFab");
-        if (fab) {
-            fab.classList.remove("greeting");
-            void fab.offsetWidth; /* restart the animation */
-            fab.classList.add("greeting");
-            setTimeout(function () { fab.classList.remove("greeting"); }, 1000);
+        var fabEl = document.getElementById("assistantWidgetFab");
+        if (fabEl) {
+            fabEl.classList.remove("greeting");
+            void fabEl.offsetWidth; /* restart the animation */
+            fabEl.classList.add("greeting");
+            setTimeout(function () { fabEl.classList.remove("greeting"); }, 1000);
         }
         if (isOpen()) close(); else open();
     });
@@ -50,4 +261,7 @@
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && isOpen()) close();
     });
+
+    /* Restore the dropped spot (clamped to this viewport). */
+    if (loadPos()) placeBubble();
 })();
