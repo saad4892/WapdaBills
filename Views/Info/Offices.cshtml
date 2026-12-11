@@ -1,5 +1,15 @@
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model IReadOnlyList<DiscoCompany>
+@{
+    // Hub page: every row links to that DISCO's bill page. The landing
+    // URL comes from the nav (same source as the header DISCO menu).
+    string DiscoHref(DiscoCompany company)
+    {
+        var href = SiteNav.DiscoLandings
+            .FirstOrDefault(link => string.Equals(link.CompanyCode, company.Code, StringComparison.OrdinalIgnoreCase))?.Href;
+        return href ?? (company.Code == "ke" ? "/kelectric-bill" : "/" + company.Code.ToLowerInvariant() + "-bill");
+    }
+}
 
 <div class="wrap">
 <section class="page-intro page-hero">
@@ -15,14 +25,14 @@
         <div class="row-list">
             @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)))
             {
-                <article class="row-item">
+                <a class="row-item" href="@DiscoHref(company)">
                     <span class="row-item__body">
                         <strong class="row-item__title">@Content.DiscoShortName(company)</strong>
                         <span class="row-item__meta">@Content.DiscoFullName(company)</span>
                         <span class="row-item__meta">@Content.DiscoCoverage(company)</span>
                     </span>
                     <span class="row-item__side"><span class="pill pill--green">@Content.Headquarters(company.Code)</span></span>
-                </article>
+                </a>
             }
         </div>
     </section>

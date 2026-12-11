@@ -73,6 +73,14 @@
                                         </a>
                                     </li>
                                 }
+                                @if (menu.Id == "tools")
+                                {
+                                    <li><a href="/tools" class="mega-link"><strong>All calculators &amp; tools →</strong></a></li>
+                                }
+                                else if (menu.Id == "discos")
+                                {
+                                    <li><a href="/offices" class="mega-link"><strong>All offices →</strong></a></li>
+                                }
                             </ul>
                         }
                         else
@@ -156,6 +164,14 @@
                     @foreach (var item in menu.Links)
                     {
                         <a href="@item.Href" class="@(IsActive(item.Href) ? "is-on" : null)">@Content.NavTitle(item)</a>
+                    }
+                    @if (menu.Id == "tools")
+                    {
+                        <a href="/tools">All calculators &amp; tools →</a>
+                    }
+                    else if (menu.Id == "discos")
+                    {
+                        <a href="/offices">All offices →</a>
                     }
                 </div>
             </div>
