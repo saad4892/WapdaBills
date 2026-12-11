@@ -32,13 +32,18 @@ public class PageEditForm
 
     public string Url { get; set; } = "";
 
-    public string Title { get; set; } = "";
+    /* Blank means "use the shipped text", so these must be nullable: a
+       non-nullable string gets implicit [Required] validation and the save
+       fails whenever a field is left blank (the bug Saad hit — the form
+       promises blank = shipped text, but blank made the whole save fail).
+       The action null-coalesces these to "" before saving. */
+    public string? Title { get; set; }
 
-    public string MetaDescription { get; set; } = "";
+    public string? MetaDescription { get; set; }
 
-    public string PageName { get; set; } = "";
+    public string? PageName { get; set; }
 
     public string? HeroImage { get; set; }
 
-    public string Body { get; set; } = "";
+    public string? Body { get; set; }
 }
