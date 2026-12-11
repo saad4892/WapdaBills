@@ -589,35 +589,73 @@ public sealed class PitcBillService
                    viewports can appear under the shell: re-fit then too. */
                 if (shell) { obs.observe(shell, { childList: true, subtree: true }); }
               }
-              /* Photo capture for the PDF (Saad 2026-12-10): the result page
-                 asks this bill iframe for a photo of the original bill; the
-                 iframe renders its bill viewport to a PNG with html2canvas
-                 and posts it back. The viewport is unscaled for the capture
-                 (its fit transform would shrink the photo) and restored
-                 right after; the fit is paused while capturing so the
-                 MutationObserver does not re-apply the transform mid-capture. */
+              /* Photo capture for the PDF (Saad 2026-12-10, fixed 2026-12-11):
+                 the result page asks this bill iframe for a photo of the
+                 original bill; the iframe renders its bill viewport to a PNG
+                 with html2canvas and posts it back. The viewport is unscaled
+                 for the capture (its fit transform would shrink the photo)
+                 and restored right after; the fit is paused while capturing
+                 so the MutationObserver does not re-apply the transform
+                 mid-capture.
+                 Why the photo was silently missing: the bill carries images
+                 from the PITC host (cross-origin from this iframe). Without
+                 CORS, drawing one taints the canvas and toDataURL throws a
+                 SecurityError, so the capture failed and the PDF shipped
+                 without the photo. useCORS below fixes that: images that
+                 allow CORS load cleanly and images that do not are skipped —
+                 either way the canvas stays usable and the photo is made.
+                 html2canvas also loads asynchronously, so a fast Download
+                 click used to fail at once; it now waits for the script. */
               function captureBillPhoto() {
                 var vp = document.querySelector(".bill-canvas-viewport");
                 if (!vp) { parent.postMessage({ source: "wapda-bill-capture", error: "no bill" }, "*"); return; }
-                if (typeof html2canvas !== "function") { parent.postMessage({ source: "wapda-bill-capture", error: "no capture" }, "*"); return; }
-                window.__capturing = true;
-                var saved = { transform: vp.style.transform, transformOrigin: vp.style.transformOrigin, marginBottom: vp.style.marginBottom, width: vp.style.width };
-                vp.style.transform = "none";
-                vp.style.transformOrigin = "top left";
-                vp.style.marginBottom = "0";
-                vp.style.width = BILL_W + "px";
-                var done = function (image) {
-                  vp.style.transform = saved.transform;
-                  vp.style.transformOrigin = saved.transformOrigin;
-                  vp.style.marginBottom = saved.marginBottom;
-                  vp.style.width = saved.width;
-                  window.__capturing = false;
-                  parent.postMessage({ source: "wapda-bill-capture", image: image || null, error: image ? null : "capture failed" }, "*");
-                  fitBill();
+                /* Wait for the capture script (up to ~5s) instead of
+                   failing at once when Download is clicked early. */
+                var waited = 0;
+                var waitForLib = function () {
+                  if (typeof html2canvas === "function") { runCapture(); return; }
+                  waited += 100;
+                  if (waited >= 5000) { parent.postMessage({ source: "wapda-bill-capture", error: "no capture" }, "*"); return; }
+                  setTimeout(waitForLib, 100);
                 };
-                html2canvas(vp, { backgroundColor: "#ffffff", scale: 1 }).then(function (canvas) {
-                  done(canvas.toDataURL("image/png"));
-                }).catch(function () { done(null); });
+                var runCapture = function () {
+                  window.__capturing = true;
+                  var saved = { transform: vp.style.transform, transformOrigin: vp.style.transformOrigin, marginBottom: vp.style.marginBottom, width: vp.style.width };
+                  vp.style.transform = "none";
+                  vp.style.transformOrigin = "top left";
+                  vp.style.marginBottom = "0";
+                  vp.style.width = BILL_W + "px";
+                  var restored = false;
+                  var restore = function () {
+                    if (restored) { return; }
+                    restored = true;
+                    vp.style.transform = saved.transform;
+                    vp.style.transformOrigin = saved.transformOrigin;
+                    vp.style.marginBottom = saved.marginBottom;
+                    vp.style.width = saved.width;
+                    window.__capturing = false;
+                  };
+                  var finish = function (image, error) {
+                    restore();
+                    parent.postMessage({ source: "wapda-bill-capture", image: image || null, error: image ? null : (error || "capture failed") }, "*");
+                    fitBill();
+                  };
+                  var attempts = 0;
+                  var run = function () {
+                    attempts++;
+                    html2canvas(vp, { backgroundColor: "#ffffff", scale: 1, useCORS: true }).then(function (canvas) {
+                      var data;
+                      try { data = canvas.toDataURL("image/png"); }
+                      catch (e) { finish(null, "toDataURL failed: " + (e && e.name ? e.name : e)); return; }
+                      finish(data);
+                    }).catch(function (err) {
+                      if (attempts < 2) { run(); return; }
+                      finish(null, "html2canvas failed: " + (err && err.message ? err.message : err));
+                    });
+                  };
+                  run();
+                };
+                waitForLib();
               }
               window.addEventListener("message", function (event) {
                 if (!event.data || event.data.source !== "wapda-bill-capture" || event.data.image || event.source !== window.parent) { return; }

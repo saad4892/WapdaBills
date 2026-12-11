@@ -132,7 +132,13 @@
                 var onCapture = function (ev) {
                     if (!ev.data || ev.data.source !== "wapda-bill-capture" || ev.source !== frame.contentWindow) return;
                     window.removeEventListener("message", onCapture);
-                    if (!ev.data.image) { finish(); return; }
+                    if (!ev.data.image) {
+                        /* The photo is optional, but a failed capture must
+                           not vanish silently (that is how it went missing
+                           before): log the reason so it can be diagnosed. */
+                        if (ev.data.error && window.console) console.warn("Bill photo capture failed:", ev.data.error);
+                        finish(); return;
+                    }
                     var q = new URLSearchParams(url.split("?")[1] || "");
                     fetch("/Bill/BillImage", {
                         method: "POST",

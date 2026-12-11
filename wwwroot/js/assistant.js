@@ -214,6 +214,9 @@
                 : "");
         messagesEl.appendChild(cardEl);
         scrollDown();
+        /* Pre-load the hidden bill document so a later Download tap can
+           capture the bill photo at once. */
+        prepareBillPhoto(card);
     }
 
     function typeReply(text, lang, done) {
@@ -245,6 +248,76 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+    }
+
+    /* Hidden bill photo for the PDF (Saad 2026-12-11): the assistant has
+       no visible bill, so its Download used to fetch the PDF directly and
+       the photo never appeared. A hidden off-screen iframe now loads the
+       same bill document the result page shows (the lookup is cached, so
+       this is no second CAPTCHA); Download captures the bill photo from
+       it first, uploads it, and only then starts the download. Any
+       failure still downloads the PDF, just without the photo. */
+    var billFrame = null;
+    var billFrameUrl = "";
+    function billDocumentUrl(resultUrl) {
+        if (!resultUrl) return "";
+        return resultUrl.replace("/Bill/Result", "/Bill/Document");
+    }
+    function prepareBillPhoto(card) {
+        var docUrl = billDocumentUrl(card && card.resultUrl);
+        if (!docUrl) return;
+        if (!billFrame) {
+            billFrame = document.createElement("iframe");
+            billFrame.setAttribute("aria-hidden", "true");
+            billFrame.tabIndex = -1;
+            billFrame.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:900px;border:0;pointer-events:none;";
+            document.body.appendChild(billFrame);
+        }
+        if (billFrameUrl !== docUrl) {
+            billFrameUrl = docUrl;
+            billFrame.src = docUrl;
+        }
+    }
+    function downloadWithPhoto(url) {
+        if (!url) return;
+        if (!billFrame || !billFrame.contentWindow) { triggerDownload(url); return; }
+        var q = new URLSearchParams((url.split("?")[1] || ""));
+        var done = false;
+        var finish = function () {
+            if (done) return;
+            done = true;
+            triggerDownload(url);
+        };
+        /* The bill renders async inside the hidden frame, so wait for its
+           viewport to appear before asking for the photo. */
+        var waited = 0;
+        var waitForBill = function () {
+            var hasBill = false;
+            try { hasBill = !!(billFrame.contentDocument && billFrame.contentDocument.querySelector(".bill-canvas-viewport")); } catch (e) { hasBill = false; }
+            if (hasBill) { requestPhoto(); return; }
+            waited += 500;
+            if (waited >= 10000) { finish(); return; }
+            setTimeout(waitForBill, 500);
+        };
+        var requestPhoto = function () {
+            var onCapture = function (ev) {
+                if (!ev.data || ev.data.source !== "wapda-bill-capture" || ev.source !== billFrame.contentWindow) return;
+                window.removeEventListener("message", onCapture);
+                if (!ev.data.image) {
+                    if (ev.data.error && window.console) console.warn("Bill photo capture failed:", ev.data.error);
+                    finish(); return;
+                }
+                fetch("/Bill/BillImage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ company: q.get("company"), number: q.get("number"), by: q.get("by"), ru: q.get("ru"), image: ev.data.image })
+                }).catch(function () { /* photo optional: download anyway */ }).finally(finish);
+            };
+            window.addEventListener("message", onCapture);
+            billFrame.contentWindow.postMessage({ source: "wapda-bill-capture" }, location.origin);
+            setTimeout(finish, 12000);
+        };
+        waitForBill();
     }
 
     function send(text) {
@@ -280,7 +353,11 @@
                     try { localStorage.setItem(CONV_KEY, conversationId); } catch (e) { /* ignore */ }
                 }
                 setState("responding");
-                if (data.downloadUrl) triggerDownload(data.downloadUrl);
+                /* Load the hidden bill frame before downloading, so the
+                   photo capture has a bill to capture (the card is added
+                   below, after the reply types out). */
+                if (data.billCard) prepareBillPhoto(data.billCard);
+                if (data.downloadUrl) downloadWithPhoto(data.downloadUrl);
                 /* An empty reply (download-only turn) must not create an
                    empty assistant bubble: run the completion directly. */
                 var finish = function () {
