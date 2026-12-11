@@ -34,7 +34,9 @@
 
     // Structured data is built by Services/JsonLd (proper "@context"/"@type"
     // keys) — the old code built them with a string Replace on "type".
-    var faqJson = JsonLd.FaqPage(SiteContent.HomeFaqs);
+    // FAQPage JSON-LD from the SAME 5 Q&As shown on the page, so the schema
+    // updates whenever the admin edits the homepage FAQs.
+    var faqJson = JsonLd.FaqPage(Content.HomeFaqs());
     var orgJson = JsonLd.OrganizationAndWebSite(SiteUrl.Origin(Context.Request));
     var appJson = JsonLd.WebApplication(SiteUrl.Origin(Context.Request));
 }

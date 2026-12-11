@@ -5,6 +5,13 @@ namespace WapdaBill.Controllers;
 
 public class InfoController : Controller
 {
+    private readonly ContentSettingsService _content;
+
+    public InfoController(ContentSettingsService content)
+    {
+        _content = content;
+    }
+
     // /find-number served the identical page as /how-to-check-bill (same
     // view, same H1, same description). It now 301-redirects to the
     // canonical page and is out of the sitemap.
@@ -27,9 +34,11 @@ public class InfoController : Controller
         ViewData["Title"] = "Electricity Bill FAQs Pakistan | WAPDA Bills";
         ViewData["Description"] = "Answers on reference numbers, the U and R code, K-Electric, duplicate bills, payment and distribution company offices — electricity bill FAQs.";
         ViewData["Keywords"] = "electricity bill FAQ, duplicate bill, reference number, WAPDA bill";
-        // FAQPage JSON-LD from the same 8 Q&As shown on the page.
-        ViewData["JsonLd"] = JsonLd.FaqPage(SiteContent.Faqs);
-        return View(SiteContent.Faqs);
+        // FAQPage JSON-LD from the same 8 Q&As shown on the page (the
+        // admin-editable list), so the schema updates when the content changes.
+        var faqs = _content.Faqs();
+        ViewData["JsonLd"] = JsonLd.FaqPage(faqs);
+        return View(faqs);
     }
 
     [HttpGet("/offices")]
