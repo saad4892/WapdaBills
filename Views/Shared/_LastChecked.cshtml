@@ -1,0 +1,6 @@
+@* "Last checked" line for a tool page: the date this tool's information
+   was last verified, from the admin-editable "lastchecked" key of the
+   given ContentSettings group (default 7 Dec 2026, the tariff/schedule
+   verification date). *@
+@model string
+<p class="last-checked">Last checked: @Content.Get(Model, "lastchecked", "7 Dec 2026")</p>

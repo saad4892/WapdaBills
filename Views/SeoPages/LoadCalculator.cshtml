@@ -94,5 +94,6 @@
         </dl>
     </section>
 
+    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.load")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.load")
 </div>

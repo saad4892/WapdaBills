@@ -25,6 +25,7 @@
             <p class="eyebrow proto-eyebrow" data-i18n="disco.landing.eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
             <h1>@Content.NavTitle(link)</h1>
             <p>@Content.NavDescription(link)</p>
+            <p class="last-checked">Last checked: @Content.Get("providers", company is null ? "disco.ajked.lastchecked" : $"disco.{company.Code}.lastchecked", "7 Dec 2026")</p>
             @if (company is null)
             {
                 <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.")</p>

@@ -98,7 +98,7 @@
         <div class="story-head">
             <h2 id="calc-rates-title">Residential slab rates used by this calculator</h2>
         </div>
-        <p class="section-lead">Domestic connections under 5 kW. Source: @TariffRates.Source. Last checked @TariffRates.LastChecked.</p>
+        <p class="section-lead">Domestic connections under 5 kW. Source: @TariffRates.Source. Last checked @Content.Get("tools.bill", "lastchecked", TariffRates.LastChecked).</p>
         <table class="tariff-table">
             <thead>
                 <tr><th scope="col">Category</th><th scope="col">Units a month</th><th scope="col">Rs per unit</th><th scope="col">Fixed charge (Rs per kW/month)</th></tr>
