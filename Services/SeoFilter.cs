@@ -23,7 +23,7 @@ public class SeoFilter : IAsyncActionFilter
 
         // Robots is decided here, in one place. Noindex when the middleware
         // decided so (test domain, /admin) OR when the action asked for it
-        // (personal bill pages, careers, error pages). The layout renders
+        // (personal bill pages, error pages). The layout renders
         // ViewData["Robots"]; the header covers non-HTML responses too.
         var middlewareNoIndex = context.HttpContext.Items[SearchIndexing.NoIndexItemKey] is true;
         var actionRobots = controller.ViewData["Robots"] as string;

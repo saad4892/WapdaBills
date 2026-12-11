@@ -116,7 +116,7 @@ public static class SiteNav
     {
         yield return "/";
         // NOTE: /find-number 301-redirects to /how-to-check-bill (same
-        // content), and /careers/* is noindexed — neither belongs here.
+        // content), so it does not belong here.
         yield return "/resources";
         yield return "/tools";
         yield return "/guides";

@@ -15,7 +15,7 @@ public class InfoController : Controller
     public IActionResult Resources()
     {
         ViewData["Title"] = "Electricity Bill Resources Pakistan | WAPDA Bills";
-        ViewData["Description"] = "Bill check, reference-number help, company coverage, FAQs, offices, and career notices for Pakistan distribution companies.";
+        ViewData["Description"] = "Bill check, reference-number help, company coverage, FAQs, offices, and guides for Pakistan distribution companies.";
         ViewData["Keywords"] = "electricity bill resources, LESCO, MEPCO, FESCO, IESCO, PESCO, QESCO";
         SetPageJsonLd("Electricity Bill Resources Pakistan", (string)ViewData["Description"]!);
         return View(SiteContent.Resources);

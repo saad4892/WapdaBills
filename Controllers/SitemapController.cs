@@ -32,9 +32,8 @@ public class SitemapController : Controller
             .ToListAsync();
         entries.AddRange(posts.Select(post =>
             (Loc: origin + "/guides/" + post.Slug, LastMod: (string?)post.UpdatedAt.ToString("yyyy-MM-dd"))));
-        // NOTE: /careers/* is intentionally NOT in the sitemap — careers
-        // pages are noindexed (off-topic for this site) but stay live for
-        // readers of the fake-job-fee guide.
+        // NOTE: careers pages were removed from the site entirely
+        // (2026-12-11), so there is nothing careers-related to list here.
 
         XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
         var document = new XDocument(

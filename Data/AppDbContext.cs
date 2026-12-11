@@ -11,8 +11,6 @@ public class AppDbContext : DbContext
 
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
 
-    public DbSet<JobListing> JobListings => Set<JobListing>();
-
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
 
     public DbSet<ContentSetting> ContentSettings => Set<ContentSetting>();
@@ -25,7 +23,6 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<ContentSetting>().Property(setting => setting.Group).HasMaxLength(60);
         modelBuilder.Entity<ContentSetting>().Property(setting => setting.Key).HasMaxLength(120);
         modelBuilder.Entity<BlogPost>().HasIndex(post => post.Slug).IsUnique();
-        modelBuilder.Entity<JobListing>().Property(job => job.ApplyUrl).HasMaxLength(500);
         modelBuilder.Entity<ContactMessage>(entity =>
         {
             entity.Property(m => m.Name).HasMaxLength(80);

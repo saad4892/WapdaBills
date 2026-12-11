@@ -87,71 +87,9 @@ public static class ContentSeeder
                     - The application address is on that company's own website.
                     - No one asks you to pay this website, or a middleman, to "confirm" a WAPDA seat.
 
-                    ## What this careers section is
+                    ## Where to follow official notices
 
-                    The careers pages here explain where to follow official notices. They are not vacancy ads, and they do not take applications or payments.
-                    """));
-        }
-
-        if (!db.JobListings.Any())
-        {
-            var now = DateTime.UtcNow;
-            db.JobListings.AddRange(
-                Notice(now, "Where LESCO publishes recruitment", "LESCO", "Lahore and central Punjab",
-                    "LESCO announces its own posts. Read the company notice before you apply anywhere else.",
-                    "LESCO jobs, Lahore electric supply careers",
-                    """
-                    Lahore Electric Supply Company publishes recruitment on its own channels. A Facebook graphic or a paid agent is not a substitute for that notice.
-
-                    ## Before you apply
-
-                    - Confirm the post title and the last date on the company notice.
-                    - Use only the application method written there.
-                    - Ignore anyone who asks for a fee to forward your papers.
-
-                    This page is a guide. It is not an open vacancy and it does not collect CVs.
-                    """),
-                Notice(now.AddMinutes(-1), "Where MEPCO publishes recruitment", "MEPCO", "South Punjab",
-                    "Multan Electric Power Company posts its own jobs. Match the notice to the company before you share documents.",
-                    "MEPCO jobs, Multan electricity careers",
-                    """
-                    MEPCO recruitment belongs on MEPCO's own notice, with the posts and eligibility written by the company.
-
-                    ## A safe check
-
-                    - The notice should name MEPCO, not a generic "WAPDA jobs" page.
-                    - Closing dates and test cities come from that notice.
-                    - Do not send copies of your CNIC to an unofficial number.
-
-                    This listing does not accept applications.
-                    """),
-                Notice(now.AddMinutes(-2), "Where PESCO and HAZECO publish recruitment", "PESCO and HAZECO", "Khyber Pakhtunkhwa",
-                    "Peshawar and Hazara are separate companies. A job for one is not a job for the other.",
-                    "PESCO jobs, HAZECO jobs, KPK electricity careers",
-                    """
-                    PESCO and HAZECO each announce their own posts. Hazara districts are no longer a reason to assume a Peshawar notice applies.
-
-                    ## What to compare
-
-                    - Company name on the notice.
-                    - Duty station and required domicile, if the notice asks for one.
-                    - The official last date, not a date added by a repost.
-
-                    No application is taken on this website.
-                    """),
-                Notice(now.AddMinutes(-3), "Where PITC publishes technology roles", "PITC", "Lahore",
-                    "Power Information Technology Company hires for its own technology work. Those notices are separate from DISCO line-staff jobs.",
-                    "PITC jobs, WAPDA IT jobs, billing technology careers",
-                    """
-                    PITC is the technology company behind distribution billing. Its vacancies, when they exist, are announced by PITC. They are not the same as a lineman or meter-reader post at LESCO or MEPCO.
-
-                    ## Keep the sources apart
-
-                    - A DISCO notice hires for that company's offices and field staff.
-                    - A PITC notice hires for PITC.
-                    - A page that mixes both, and then asks for money, is not an official advertisement.
-
-                    Use this entry as a reminder of where to look. It is not a live opening.
+                    Follow the company's own notice channels for recruitment. This site does not take applications or payments.
                     """));
         }
 
@@ -217,6 +155,14 @@ public static class ContentSeeder
         {
             ("providers", "footer.col2.link7.title", "All Calculators & Tools", "AI Bill Assistant"),
             ("home", "disco.card.check", "Check bill", "Check {name} Bill →"),
+            // Careers removed (2026-12-11): FAQ 7 and resource 7 were the
+            // careers entries; the guides headings mentioned careers too.
+            ("faqs", "faq.7.q", "Are the career pages job ads?", "How do I spot a fake WAPDA job fee?"),
+            ("faqs", "faq.7.a", "No. They explain where a company publishes its own notices. This site does not collect applications or payments.", "A real distribution-company vacancy never asks for a fee before an official notice. Our guide 'How to spot a fake WAPDA job fee' lists the checks."),
+            ("faqs", "resources.7.title", "Career notices", "AI Bill Assistant"),
+            ("faqs", "resources.7.detail", "Where companies publish recruitment. This site does not take fees or CVs.", "Ask Meter Dost about your bill, DISCO, or charges."),
+            ("guides", "guides.index.heading", "Notes on bills, companies, and careers", "Notes on bills and companies"),
+            ("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and how recruitment notices should look.", "Practical reading for a Pakistan electricity bill: the reference number and the company that owns it."),
         };
         foreach (var fix in fixes)
         {
@@ -245,19 +191,4 @@ public static class ContentSeeder
             UpdatedAt = published
         };
 
-    private static JobListing Notice(DateTime published, string title, string organization, string location, string summary, string keywords, string body) =>
-        new()
-        {
-            Title = title,
-            Organization = organization,
-            Location = location,
-            EmploymentType = "Career notice",
-            Summary = summary,
-            Body = body.Trim(),
-            MetaDescription = summary,
-            MetaKeywords = keywords,
-            IsPublished = true,
-            PublishedAt = published,
-            UpdatedAt = published
-        };
 }

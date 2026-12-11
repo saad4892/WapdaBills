@@ -384,7 +384,6 @@ public static class SqliteToSqlServerMigrator
         await CopyAsync("ContactMessages", db => db.ContactMessages, identityInsert: true);
         await CopyAsync("AuditLogs", db => db.AuditLogs, identityInsert: true);
         await CopyAsync("NotFoundLogs", db => db.NotFoundLogs, identityInsert: true);
-        await CopyAsync("JobListings", db => db.JobListings, identityInsert: true);
 
         await tx.CommitAsync(cancellationToken);
         return "SQLite → SQL Server data copy completed.";

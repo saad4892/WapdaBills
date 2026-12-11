@@ -20,7 +20,7 @@ public class LatestContentViewComponent : ViewComponent
         // from the homepage section, so the component fetches the 6
         // latest published guides. Same ordering as before, so the 3
         // guides already shown stay first, followed by the next 3.
-        // JobListings are untouched — careers pages/routes still work.
+        // Careers pages/routes were removed entirely (2026-12-11).
         var guides = await _db.BlogPosts
             .Where(post => post.IsPublished)
             .OrderByDescending(post => post.PublishedAt)
