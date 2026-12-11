@@ -47,4 +47,7 @@
         </a></li>
     }
 </ul>
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this page. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/guides"))
 </div>

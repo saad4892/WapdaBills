@@ -36,4 +36,7 @@
             <li><a href="/guides/solar-net-metering-pakistan"><strong>Solar net metering in Pakistan</strong><span>How net billing works after solar is installed.</span></a></li>
         </ul>
     </section>
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this page. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/tools"))
 </div>

@@ -136,22 +136,10 @@
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="appliance-faq-title">
-        <div class="story-head">
-            <h2 id="appliance-faq-title">@Content.Get("tools.appliance", "faq.heading", "Appliance calculator questions")</h2>
-        </div>
-        <dl class="faq-list">
-            <div>
-                <dt>@Content.Get("tools.appliance", "faq.1.q", "Why does my fridge not use 180 watts all day?")</dt>
-                <dd>@Content.Get("tools.appliance", "faq.1.a", "180 watts is the power while the compressor runs. The compressor switches on and off, so a fridge runs about 8 effective hours out of 24 — that is why the default is 8 hours a day, about 43 units a month.")</dd>
-            </div>
-            <div>
-                <dt>@Content.Get("tools.appliance", "faq.2.q", "My AC is 1.5 ton but the watts on its plate are different. Which number do I use?")</dt>
-                <dd>@Content.Get("tools.appliance", "faq.2.a", "Use the number on your own appliance's rating plate — it is always better than a typical value. Inverter ACs also use less once the room is cool, so their average watts are lower than the plate figure.")</dd>
-            </div>
-        </dl>
-    </section>
-
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.appliance")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.appliance")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/appliance-electricity-calculator", Content.ToolFaqs("tools.appliance")))
 </div>

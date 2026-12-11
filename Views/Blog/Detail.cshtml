@@ -22,3 +22,8 @@
         <a class="btn btn-ghost" href="/guides">@Content.Get("guides", "guides.detail.back", "All guides")</a>
     </div>
 </article>
+
+<div class="wrap">
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this guide. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/guides/" + Model.Slug))
+</div>

@@ -174,6 +174,25 @@ public static class ContentSeeder
                 row.UpdatedAt = now;
             }
         }
+
+        // Per-page FAQs (2026-12-11): the homepage's 5 FAQs move into the
+        // per-page system ("pagefaqs", key "/"), so they are edited in
+        // Admin → Pages → Homepage → FAQs section. One-time insert only —
+        // after this, the admin's edits are the source of truth and the
+        // old "sections" homefaq rows are only a fallback. Every other
+        // page defaults to no FAQs (no row = empty), so nothing new is
+        // published.
+        if (!await db.ContentSettings.AnyAsync(s => s.Group == ContentSettingsService.PageFaqsGroup && s.Key == "/"))
+        {
+            db.ContentSettings.Add(new ContentSetting
+            {
+                Group = ContentSettingsService.PageFaqsGroup,
+                Key = "/",
+                Value = ContentSettingsService.PageFaqsToJson(SiteContent.HomeFaqs),
+                UpdatedAt = now,
+            });
+        }
+
         await db.SaveChangesAsync();
     }
 

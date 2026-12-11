@@ -1,27 +1,36 @@
+using WapdaBill.Services;
+
 namespace WapdaBill.Models;
 
-/// <summary>One page on the simple Admin → Pages form: a DISCO bill page or a
-/// tool page. The form has exactly six fields — Title, Meta description,
-/// Page name, Page URL (read-only), Hero section image, Body — and writes
-/// them to the ContentSettings keys the page already reads (plus the new
-/// seo.title / seo.description / hero keys for DISCO pages, whose titles
-/// were hardcoded in DiscoSeo). A blank value means "use the shipped text",
-/// so clearing a field reverts the page to today's wording.</summary>
+/// <summary>One page on the simple Admin → Pages form: a DISCO bill page, a
+/// tool page, the homepage, a hub page, a region page, or a guide. DISCO and tool pages
+/// have the six-field form — Title, Meta description, Page name, Page URL
+/// (read-only), Hero section image, Body — which writes to the
+/// ContentSettings keys the page already reads (plus the new seo.title /
+/// seo.description / hero keys for DISCO pages, whose titles were hardcoded
+/// in DiscoSeo). A blank value means "use the shipped text", so clearing a
+/// field reverts the page to today's wording. Homepage, hub, region and guide pages
+/// have no six-field form (HasFields = false) — they only get the FAQs
+/// section at the bottom. Every page, including one created later, gets the
+/// FAQs section automatically, because the list below is generated from the
+/// site nav and the database, not hardcoded.</summary>
 public sealed record PageDef(
-    string Kind,         // "disco" or "tool"
-    string Id,           // disco code (lesco..qesco, ke, ajked) or tool slug
+    string Kind,         // "disco", "tool", "home", "hub", "region" or "guide"
+    string Id,           // disco code (lesco..qesco, ke, ajked), tool slug, hub slug, or guide slug
     string DisplayName,  // e.g. "LESCO" / "Meter Reading Calculator"
     string Url,          // page URL (read-only in the form)
-    string Group,        // ContentSettings group
+    string Group,        // ContentSettings group ("" when the page has no 6-field form)
     string TitleKey,     // SEO title key
     string MetaKey,      // meta description key
     string PageNameKey,  // display-name (H1) key
     string HeroKey,      // hero image path key
-    string BodyKey);     // body/article key
+    string BodyKey,      // body/article key
+    bool HasFields = true);
 
-/// <summary>The simple per-page admin form: exactly the six fields Saad
-/// asked for. Page URL is shown read-only (routes are code, not content).
-/// HeroImage is the current hero image path (empty when none is set).</summary>
+/// <summary>The simple per-page admin form: the six fields Saad asked for
+/// (when the page has them), plus the FAQs section at the bottom. Page URL
+/// is shown read-only (routes are code, not content). HeroImage is the
+/// current hero image path (empty when none is set).</summary>
 public class PageEditForm
 {
     public string Kind { get; set; } = "";
@@ -46,4 +55,10 @@ public class PageEditForm
     public string? HeroImage { get; set; }
 
     public string? Body { get; set; }
+
+    /// <summary>False for pages with no 6-field content form (homepage, hubs, guides) — they only get the FAQs section.</summary>
+    public bool HasFields { get; set; } = true;
+
+    /// <summary>This page's FAQs, edited in the FAQs section at the bottom of the form.</summary>
+    public List<FaqItem> Faqs { get; set; } = new();
 }

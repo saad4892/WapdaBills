@@ -121,22 +121,10 @@
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="meter-faq-title">
-        <div class="story-head">
-            <h2 id="meter-faq-title">@Content.Get("tools.meter", "faq.heading", "Meter reading questions")</h2>
-        </div>
-        <dl class="faq-list">
-            <div>
-                <dt>@Content.Get("tools.meter", "faq.1.q", "Where do I find the previous reading?")</dt>
-                <dd>@Content.Get("tools.meter", "faq.1.a", "On your last bill, in the meter reading section — the current reading of the previous month becomes the previous reading of this month.")</dd>
-            </div>
-            <div>
-                <dt>@Content.Get("tools.meter", "faq.2.q", "What if my meter shows a lower number than last month?")</dt>
-                <dd>@Content.Get("tools.meter", "faq.2.a", "A meter reading never goes down on its own. Either the numbers were read wrong, or the meter was replaced. Ask your DISCO office and do not pay a bill based on a wrong reading.")</dd>
-            </div>
-        </dl>
-    </section>
-
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.meter")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.meter")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/meter-reading-calculator", Content.ToolFaqs("tools.meter")))
 </div>

@@ -1,0 +1,25 @@
+@* Per-page FAQs, rendered at the bottom of a page in the same design as the
+   homepage FAQs (centered heading + single-open accordion). The list comes
+   from the admin (Admin → Pages → FAQs section); it renders nothing when
+   the page has no FAQs. The FAQPage JSON-LD below is built from the same
+   list, so the schema always matches what the page shows. *@
+@model IReadOnlyList<FaqItem>
+
+@if (Model.Count > 0)
+{
+    <section class="inner-section content-card" aria-labelledby="page-faq-title">
+        <div class="story-head">
+            <h2 id="page-faq-title">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
+        </div>
+        <div class="faq-list">
+            @foreach (var faq in Model)
+            {
+                <details class="faq">
+                    <summary>@faq.Question</summary>
+                    <p>@faq.Answer</p>
+                </details>
+            }
+        </div>
+    </section>
+    @Html.Raw(JsonLd.FaqPage(Model))
+}

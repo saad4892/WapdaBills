@@ -214,6 +214,38 @@ public class AdminController : Controller
                 "seo.title", "description", "title", "hero", "body"));
         }
 
+        // Homepage — no 6-field form, only the FAQs section at the bottom.
+        pages.Add(new PageDef("home", "home", "Homepage", "/", "", "", "", "", "", "", HasFields: false));
+
+        // Hub pages — no 6-field form, only the FAQs section at the bottom.
+        foreach (var (slug, title) in new[]
+                 {
+                     ("tools", "Calculators & Utilities"),
+                     ("offices", "Offices"),
+                     ("resources", "Resources"),
+                     ("regions", "Regions"),
+                     ("support", "Support"),
+                     ("guides", "Guides")
+                 })
+        {
+            pages.Add(new PageDef("hub", slug, title, "/" + slug, "", "", "", "", "", "", HasFields: false));
+        }
+
+        // Region pages — one per region landing, so each region page gets
+        // its own FAQs section at the bottom (Saad 2026-12-11).
+        foreach (var link in SiteNav.RegionLandings)
+        {
+            pages.Add(new PageDef("region", link.Href.Trim('/'), link.Title, link.Href, "", "", "", "", "", "", HasFields: false));
+        }
+
+        // Guides — one per published blog post, so a guide created later
+        // automatically gets the FAQs section. (Only published guides are
+        // served on the front end, so only they are listed here.)
+        foreach (var post in _db.BlogPosts.Where(p => p.IsPublished).OrderBy(p => p.Title).ToList())
+        {
+            pages.Add(new PageDef("guide", post.Slug, post.Title, "/guides/" + post.Slug, "", "", "", "", "", "", HasFields: false));
+        }
+
         return pages;
     }
 
@@ -277,11 +309,13 @@ public class AdminController : Controller
         Id = page.Id,
         DisplayName = page.DisplayName,
         Url = page.Url,
-        Title = _content.Get(page.Group, page.TitleKey, PageFallback(page, "title")),
-        MetaDescription = _content.Get(page.Group, page.MetaKey, PageFallback(page, "meta")),
-        PageName = _content.Get(page.Group, page.PageNameKey, PageFallback(page, "pagename")),
-        HeroImage = _content.Get(page.Group, page.HeroKey, ""),
-        Body = _content.Get(page.Group, page.BodyKey, ""),
+        HasFields = page.HasFields,
+        Title = page.HasFields ? _content.Get(page.Group, page.TitleKey, PageFallback(page, "title")) : "",
+        MetaDescription = page.HasFields ? _content.Get(page.Group, page.MetaKey, PageFallback(page, "meta")) : "",
+        PageName = page.HasFields ? _content.Get(page.Group, page.PageNameKey, PageFallback(page, "pagename")) : "",
+        HeroImage = page.HasFields ? _content.Get(page.Group, page.HeroKey, "") : "",
+        Body = page.HasFields ? _content.Get(page.Group, page.BodyKey, "") : "",
+        Faqs = _content.PageFaqs(page.Url).ToList(),
     };
 
     [HttpPost("/admin/pages/edit/{kind}/{id}")]
@@ -346,6 +380,130 @@ public class AdminController : Controller
         await _db.SaveChangesAsync();
         TempData["Saved"] = $"{page.DisplayName} saved.";
         return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+    // -- Per-page FAQs (Saad 2026-12-11): the FAQs section at the bottom of
+    // every Admin → Pages form. One row per page in ContentSettings
+    // ("pagefaqs", key = page URL, value = JSON array of { Question, Answer }).
+    // Bulk paste: blocks separated by blank lines; odd blocks are questions,
+    // even blocks are answers (a multi-line answer stays one block).
+    [HttpPost("/admin/pages/faq/add/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PageFaqAdd(string kind, string id, string? question, string? answer)
+    {
+        var page = FindPage(kind, id);
+        if (page is null)
+        {
+            return NotFound();
+        }
+
+        var faqs = _content.PageFaqs(page.Url).ToList();
+        question = (question ?? "").Trim();
+        answer = (answer ?? "").Trim();
+        if (question.Length == 0 || answer.Length == 0)
+        {
+            TempData["FaqError"] = "Add both a question and an answer.";
+            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+        }
+
+        faqs.Add(new FaqItem(question, answer));
+        await SavePageFaqsAsync(page, faqs);
+        TempData["Saved"] = "FAQ added.";
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+    [HttpPost("/admin/pages/faq/bulk/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PageFaqBulk(string kind, string id, string? bulkText)
+    {
+        var page = FindPage(kind, id);
+        if (page is null)
+        {
+            return NotFound();
+        }
+
+        var (parsed, skipped) = ContentSettingsService.ParseBulkFaqs(bulkText);
+        if (parsed.Count == 0)
+        {
+            TempData["FaqError"] = "Nothing to add — paste a question, a blank line, then its answer, then a blank line, then the next question.";
+            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+        }
+
+        var faqs = _content.PageFaqs(page.Url).ToList();
+        faqs.AddRange(parsed);
+        await SavePageFaqsAsync(page, faqs);
+        TempData["Saved"] = skipped == 0
+            ? $"{parsed.Count} FAQ(s) added."
+            : $"{parsed.Count} FAQ(s) added; {skipped} block(s) skipped (a question with no answer).";
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+    [HttpPost("/admin/pages/faq/edit/{kind}/{id}/{index:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PageFaqEdit(string kind, string id, int index, string? question, string? answer)
+    {
+        var page = FindPage(kind, id);
+        if (page is null)
+        {
+            return NotFound();
+        }
+
+        var faqs = _content.PageFaqs(page.Url).ToList();
+        if (index < 0 || index >= faqs.Count)
+        {
+            return NotFound();
+        }
+
+        question = (question ?? "").Trim();
+        answer = (answer ?? "").Trim();
+        if (question.Length == 0 || answer.Length == 0)
+        {
+            TempData["FaqError"] = "A FAQ needs both a question and an answer.";
+            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+        }
+
+        faqs[index] = new FaqItem(question, answer);
+        await SavePageFaqsAsync(page, faqs);
+        TempData["Saved"] = "FAQ updated.";
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+    [HttpPost("/admin/pages/faq/delete/{kind}/{id}/{index:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PageFaqDelete(string kind, string id, int index)
+    {
+        var page = FindPage(kind, id);
+        if (page is null)
+        {
+            return NotFound();
+        }
+
+        var faqs = _content.PageFaqs(page.Url).ToList();
+        if (index < 0 || index >= faqs.Count)
+        {
+            return NotFound();
+        }
+
+        faqs.RemoveAt(index);
+        await SavePageFaqsAsync(page, faqs);
+        TempData["Saved"] = "FAQ deleted.";
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+    /// <summary>Writes a page's FAQ list. An empty list deletes the row, so the page falls back to its shipped FAQs (or none).</summary>
+    private async Task SavePageFaqsAsync(PageDef page, IReadOnlyList<FaqItem> faqs)
+    {
+        var key = ContentSettingsService.NormalizePageUrl(page.Url);
+        if (faqs.Count == 0)
+        {
+            await DeleteContentAsync(ContentSettingsService.PageFaqsGroup, key);
+        }
+        else
+        {
+            await UpsertContentAsync(ContentSettingsService.PageFaqsGroup, key, ContentSettingsService.PageFaqsToJson(faqs), DateTime.UtcNow);
+        }
+
+        await _db.SaveChangesAsync();
     }
 
 

@@ -4,11 +4,18 @@
     <section class="page-card admin-card">
         <p class="eyebrow">Admin</p>
         <h1>Pages</h1>
-        <p>One simple form per page — title, meta description, page name, page URL, hero image, and body. A blank field means "use the shipped text". For every heading, label, and button on the site, use Site content instead.</p>
+        <p>One simple form per page — title, meta description, page name, page URL, hero image, and body. A blank field means "use the shipped text". Every page also has an FAQs section at the bottom of its form — add that page's own FAQs there and they appear at the bottom of the page. For every heading, label, and button on the site, use Site content instead.</p>
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
         }
+        <h2>Homepage</h2>
+        <ul class="link-rows">
+            @foreach (var item in Model.Where(p => p.Kind == "home"))
+            {
+                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+            }
+        </ul>
         <h2>DISCO bill pages</h2>
         <ul class="link-rows">
             @foreach (var item in Model.Where(p => p.Kind == "disco"))
@@ -19,6 +26,27 @@
         <h2>Tool pages</h2>
         <ul class="link-rows">
             @foreach (var item in Model.Where(p => p.Kind == "tool"))
+            {
+                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+            }
+        </ul>
+        <h2>Hub pages</h2>
+        <ul class="link-rows">
+            @foreach (var item in Model.Where(p => p.Kind == "hub"))
+            {
+                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+            }
+        </ul>
+        <h2>Region pages</h2>
+        <ul class="link-rows">
+            @foreach (var item in Model.Where(p => p.Kind == "region"))
+            {
+                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+            }
+        </ul>
+        <h2>Guides</h2>
+        <ul class="link-rows">
+            @foreach (var item in Model.Where(p => p.Kind == "guide"))
             {
                 <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
             }

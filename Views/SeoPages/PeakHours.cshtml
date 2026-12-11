@@ -68,4 +68,7 @@
     </section>
 
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.peak")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/peak-hours-guide"))
 </div>

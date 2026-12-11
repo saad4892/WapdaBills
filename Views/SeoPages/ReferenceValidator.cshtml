@@ -107,22 +107,10 @@
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="ref-faq-title">
-        <div class="story-head">
-            <h2 id="ref-faq-title">@Content.Get("tools.reference", "faq.heading", "Reference number questions")</h2>
-        </div>
-        <dl class="faq-list">
-            <div>
-                <dt>@Content.Get("tools.reference", "faq.1.q", "My number has 13 digits. Is it wrong?")</dt>
-                <dd>@Content.Get("tools.reference", "faq.1.a", "A mainland DISCO reference number has exactly 14 digits. Count again — a digit is often missed when copying. AJK (AJKED) bills use a different format: 18 digits.")</dd>
-            </div>
-            <div>
-                <dt>@Content.Get("tools.reference", "faq.2.q", "The format is right but the checker says “not found”. What now?")</dt>
-                <dd>@Content.Get("tools.reference", "faq.2.a", "Check two things: the company you picked, and the U/R letter. A number from one company will not open under another. If both are right, the bill may not be uploaded yet — try again, or ask your DISCO office.")</dd>
-            </div>
-        </dl>
-    </section>
-
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.reference")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.reference")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/reference-number-validator", Content.ToolFaqs("tools.reference")))
 </div>

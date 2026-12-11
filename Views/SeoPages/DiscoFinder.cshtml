@@ -120,22 +120,10 @@
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="finder-faq-title">
-        <div class="story-head">
-            <h2 id="finder-faq-title">@Content.Get("tools.finder", "faq.heading", "DISCO finder questions")</h2>
-        </div>
-        <dl class="faq-list">
-            <div>
-                <dt>@Content.Get("tools.finder", "faq.1.q", "My city shows two companies. Which one is mine?")</dt>
-                <dd>@Content.Get("tools.finder", "faq.1.a", "Look at the company name printed on your bill — that is the one. District boundaries sometimes overlap in the published coverage lists, so the bill is the final answer.")</dd>
-            </div>
-            <div>
-                <dt>@Content.Get("tools.finder", "faq.2.q", "I live in Karachi. Which company is it?")</dt>
-                <dd>@Content.Get("tools.finder", "faq.2.a", "Karachi is supplied by K-Electric. Its bills use a 13-digit account number, not the 14-digit reference number the other companies use.")</dd>
-            </div>
-        </dl>
-    </section>
-
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.finder")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.finder")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/find-your-disco", Content.ToolFaqs("tools.finder")))
 </div>

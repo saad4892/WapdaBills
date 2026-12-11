@@ -4,46 +4,129 @@
     <section class="page-card admin-card">
         <p class="eyebrow">Page</p>
         <h1>Edit page — @Model.DisplayName</h1>
-        <p>Six fields only. Leave a field blank to use the shipped text. The page URL is fixed (routes are code, not content).</p>
+        @if (Model.HasFields)
+        {
+            <p>Six fields only. Leave a field blank to use the shipped text. The page URL is fixed (routes are code, not content).</p>
+        }
+        else
+        {
+            <p>This page has no content fields — only the FAQs section below. The page URL is fixed (routes are code, not content).</p>
+        }
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
+        }
+        @if (TempData["FaqError"] is string faqError)
+        {
+            <div class="alert" role="alert">@faqError</div>
         }
         @if (!ViewData.ModelState.IsValid)
         {
             <div class="alert" asp-validation-summary="All"></div>
         }
-        <form method="post" enctype="multipart/form-data" action="/admin/pages/edit/@Model.Kind/@Model.Id">
-            @Html.AntiForgeryToken()
-            <input type="hidden" asp-for="Kind" />
-            <input type="hidden" asp-for="Id" />
-            <label class="field-label" asp-for="Title">Title</label>
-            <input class="number" asp-for="Title" />
-            <p class="field-hint">The SEO title shown in search results and the browser tab. Blank uses the shipped title.</p>
-            <label class="field-label" asp-for="MetaDescription">Meta description</label>
-            <textarea class="number text-area" asp-for="MetaDescription" rows="3"></textarea>
-            <p class="field-hint">The short description shown under the title in search results. Blank uses the shipped description.</p>
-            <label class="field-label" asp-for="PageName">Page name</label>
-            <input class="number" asp-for="PageName" />
-            <p class="field-hint">The name shown on the page itself (the H1) and in the menus. Blank uses the shipped name.</p>
-            <label class="field-label" asp-for="Url">Page URL</label>
-            <input class="number" asp-for="Url" readonly />
-            <p class="field-hint"><a href="@Model.Url" target="_blank" rel="noopener">View this page →</a></p>
-            <label class="field-label" for="hero">Hero section image</label>
-            <input id="hero" name="hero" type="file" accept=".jpg,.jpeg,.png,.webp" />
-            <p class="field-hint">JPG, PNG, or WebP, under 2 MB. Shown at the top of the page's hero section. Leave empty to keep the current image.</p>
-            @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
+        @if (Model.HasFields)
+        {
+            <form method="post" enctype="multipart/form-data" action="/admin/pages/edit/@Model.Kind/@Model.Id">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Kind" />
+                <input type="hidden" asp-for="Id" />
+                <label class="field-label" asp-for="Title">Title</label>
+                <input class="number" asp-for="Title" />
+                <p class="field-hint">The SEO title shown in search results and the browser tab. Blank uses the shipped title.</p>
+                <label class="field-label" asp-for="MetaDescription">Meta description</label>
+                <textarea class="number text-area" asp-for="MetaDescription" rows="3"></textarea>
+                <p class="field-hint">The short description shown under the title in search results. Blank uses the shipped description.</p>
+                <label class="field-label" asp-for="PageName">Page name</label>
+                <input class="number" asp-for="PageName" />
+                <p class="field-hint">The name shown on the page itself (the H1) and in the menus. Blank uses the shipped name.</p>
+                <label class="field-label" asp-for="Url">Page URL</label>
+                <input class="number" asp-for="Url" readonly />
+                <p class="field-hint"><a href="@Model.Url" target="_blank" rel="noopener">View this page →</a></p>
+                <label class="field-label" for="hero">Hero section image</label>
+                <input id="hero" name="hero" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                <p class="field-hint">JPG, PNG, or WebP, under 2 MB. Shown at the top of the page's hero section. Leave empty to keep the current image.</p>
+                @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
+                {
+                    <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove current image</label>
+                    <img class="admin-thumb" src="@Model.HeroImage" alt="" />
+                }
+                <label class="field-label" asp-for="Body">Body / Article (HTML)</label>
+                <textarea class="number text-area" asp-for="Body" rows="20"></textarea>
+                <p class="field-hint">The full article for this page. HTML allowed. Leave blank to show nothing extra on the page.</p>
+                <div class="actions">
+                    <button class="btn btn-gold" type="submit">Save page</button>
+                    <a class="btn btn-ghost" href="/admin/pages">All pages</a>
+                </div>
+            </form>
+        }
+        else
+        {
+            <label class="field-label">Page URL</label>
+            <p class="field-hint"><a href="@Model.Url" target="_blank" rel="noopener">View this page →</a> (@Model.Url)</p>
+        }
+
+        @* FAQs for this page — shown at the bottom of the page, in the same
+           design as the homepage FAQs. Add them one by one, or paste several
+           at once in the bulk box. *@
+        <h2>FAQs for this page</h2>
+        <p>These FAQs appear at the bottom of <a href="@Model.Url" target="_blank" rel="noopener">@Model.Url</a>. @if (Model.Faqs.Count == 0)
+        {
+            <span>No FAQs added yet — the page shows its shipped FAQs, or none.</span>
+        }
+        else
+        {
+            <span>@Model.Faqs.Count FAQ(s) on this page.</span>
+        }</p>
+
+        @if (Model.Faqs.Count > 0)
+        {
+            <h3>Current FAQs</h3>
+            @for (var i = 0; i < Model.Faqs.Count; i++)
             {
-                <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove current image</label>
-                <img class="admin-thumb" src="@Model.HeroImage" alt="" />
+                var faq = Model.Faqs[i];
+                <form method="post" action="/admin/pages/faq/edit/@Model.Kind/@Model.Id/@i">
+                    @Html.AntiForgeryToken()
+                    <label class="field-label" for="faq-q-@i">Question @(i + 1)</label>
+                    <input class="number" id="faq-q-@i" name="question" value="@faq.Question" />
+                    <label class="field-label" for="faq-a-@i">Answer @(i + 1)</label>
+                    <textarea class="number text-area" id="faq-a-@i" name="answer" rows="3">@faq.Answer</textarea>
+                    <div class="actions">
+                        <button class="btn btn-gold" type="submit">Save FAQ</button>
+                    </div>
+                </form>
+                <form method="post" action="/admin/pages/faq/delete/@Model.Kind/@Model.Id/@i" onsubmit="return confirm('Delete this FAQ?');">
+                    @Html.AntiForgeryToken()
+                    <div class="actions">
+                        <button class="btn btn-ghost" type="submit">Delete FAQ @(i + 1)</button>
+                    </div>
+                </form>
             }
-            <label class="field-label" asp-for="Body">Body / Article (HTML)</label>
-            <textarea class="number text-area" asp-for="Body" rows="20"></textarea>
-            <p class="field-hint">The full article for this page. HTML allowed. Leave blank to show nothing extra on the page.</p>
+        }
+
+        <h3>Add one FAQ</h3>
+        <form method="post" action="/admin/pages/faq/add/@Model.Kind/@Model.Id">
+            @Html.AntiForgeryToken()
+            <label class="field-label" for="faq-new-q">Question</label>
+            <input class="number" id="faq-new-q" name="question" />
+            <label class="field-label" for="faq-new-a">Answer</label>
+            <textarea class="number text-area" id="faq-new-a" name="answer" rows="3"></textarea>
             <div class="actions">
-                <button class="btn btn-gold" type="submit">Save page</button>
-                <a class="btn btn-ghost" href="/admin/pages">All pages</a>
+                <button class="btn btn-gold" type="submit">Add FAQ</button>
             </div>
         </form>
+
+        <h3>Add several at once (bulk)</h3>
+        <form method="post" action="/admin/pages/faq/bulk/@Model.Kind/@Model.Id">
+            @Html.AntiForgeryToken()
+            <label class="field-label" for="faq-bulk">Paste FAQs</label>
+            <textarea class="number text-area" id="faq-bulk" name="bulkText" rows="10" placeholder="What is the reference number?&#10;&#10;It is the 14-digit number at the top left of a paper bill.&#10;&#10;Which company should I select?&#10;&#10;Select the distribution company printed on the bill."></textarea>
+            <p class="field-hint">Format: a Question, then a blank line, then its Answer, then a blank line, then the next Question, then a blank line, then its Answer, and so on. A multi-line answer stays together — do not put a blank line inside an answer. A question with no answer after it is skipped.</p>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Add all FAQs</button>
+            </div>
+        </form>
+        <div class="actions">
+            <a class="btn btn-ghost" href="/admin/pages">All pages</a>
+        </div>
     </section>
 </div>

@@ -161,22 +161,10 @@
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="solar-faq-title">
-        <div class="story-head">
-            <h2 id="solar-faq-title">@Content.Get("tools.solar", "faq.heading", "Solar savings questions")</h2>
-        </div>
-        <dl class="faq-list">
-            <div>
-                <dt>@Content.Get("tools.solar", "faq.1.q", "Why is using solar myself worth more than exporting it?")</dt>
-                <dd>@Content.Get("tools.solar", "faq.1.a", "Because every unit you use yourself replaces a unit you would buy at Rs 22 to Rs 47, while every unit you export earns only the NAEPP rate (Rs 8.13 per unit in Apr–Jun 2026). Running washing machines, pumps and geysers in the daytime pushes more of your solar into self-use.")</dd>
-            </div>
-            <div>
-                <dt>@Content.Get("tools.solar", "faq.2.q", "Will my bill become zero with solar?")</dt>
-                <dd>@Content.Get("tools.solar", "faq.2.a", "Almost never. Fixed charges still apply every month, and in winter the system makes far less than in summer, so you still buy units from the grid. Solar cuts the bill a lot — it rarely removes it.")</dd>
-            </div>
-        </dl>
-    </section>
-
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.solar")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.solar")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/solar-savings-calculator", Content.ToolFaqs("tools.solar")))
 </div>

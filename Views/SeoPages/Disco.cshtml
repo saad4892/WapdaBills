@@ -162,21 +162,6 @@
 
         @if (seo is not null)
         {
-            <section class="inner-section content-card" aria-labelledby="disco-faq-title">
-                <div class="story-head">
-                    <h2 id="disco-faq-title">@Content.DiscoShortName(company) bill FAQs</h2>
-                </div>
-                <div class="faq-list">
-                    @foreach (var item in seo.Faqs)
-                    {
-                        <details class="faq">
-                            <summary>@item.Question</summary>
-                            <p>@item.Answer</p>
-                        </details>
-                    }
-                </div>
-            </section>
-
             <section class="inner-section content-card" aria-labelledby="disco-more-title">
                 <div class="story-head">
                     <h2 id="disco-more-title">More help</h2>
@@ -235,23 +220,6 @@
             </div>
         </section>
 
-        @if (seo is not null)
-        {
-            <section class="inner-section content-card" aria-labelledby="disco-ajk-faq-title">
-                <div class="story-head">
-                    <h2 id="disco-ajk-faq-title">AJKED bill FAQs</h2>
-                </div>
-                <div class="faq-list">
-                    @foreach (var item in seo.Faqs)
-                    {
-                        <details class="faq">
-                            <summary>@item.Question</summary>
-                            <p>@item.Answer</p>
-                        </details>
-                    }
-                </div>
-            </section>
-        }
     }
 
     @* DISCO Body/Article field (Admin → Providers): the full article for
@@ -300,6 +268,10 @@
             }
         </div>
     </section>
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this DISCO when any
+       exist, otherwise the DISCO's shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href, seo?.Faqs))
 </div>
 
 @await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")

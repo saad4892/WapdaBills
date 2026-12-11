@@ -87,22 +87,10 @@
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="surcharge-faq-title">
-        <div class="story-head">
-            <h2 id="surcharge-faq-title">@Content.Get("tools.surcharge", "faq.heading", "Surcharge questions")</h2>
-        </div>
-        <dl class="faq-list">
-            <div>
-                <dt>@Content.Get("tools.surcharge", "faq.1.q", "Is the surcharge charged every day I am late?")</dt>
-                <dd>@Content.Get("tools.surcharge", "faq.1.a", "The rate does not grow day by day: it is 5% for the first 3 days after the due date, then 10%. Whether it is charged again if the bill stays unpaid into later months is not confirmed in the published rules — the amount printed on your bill is the one to pay. Either way, an unpaid bill can still be disconnected.")</dd>
-            </div>
-            <div>
-                <dt>@Content.Get("tools.surcharge", "faq.2.q", "Why is the surcharge on my bill lower than this calculator says?")</dt>
-                <dd>@Content.Get("tools.surcharge", "faq.2.a", "Because the official surcharge is worked out on the billed amount excluding government taxes and duties, without the fuel adjustment in most readings of the rule. This calculator uses the full bill amount you enter, so it is slightly high. The amount printed on your bill is the one to pay.")</dd>
-            </div>
-        </dl>
-    </section>
-
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.surcharge")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.surcharge")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/late-payment-surcharge-calculator", Content.ToolFaqs("tools.surcharge")))
 </div>

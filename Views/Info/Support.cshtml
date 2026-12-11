@@ -25,4 +25,7 @@
             <li><a class="tool-link-card" href="/guides"><strong>All guides</strong><span>Every guide: reading a bill, overbilling, reference numbers, solar, and more.</span><span class="tool-link-go">Open &rarr;</span></a></li>
         </ul>
     </section>
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this page. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/support"))
 </div>

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using WapdaBill.Data;
 using WapdaBill.Models;
@@ -73,6 +74,152 @@ public class ContentSettingsService
     public IReadOnlyList<FaqItem> Faqs() => List(8, i => new FaqItem(
         Get("faqs", $"faq.{i}.q", SiteContent.Faqs[i - 1].Question),
         Get("faqs", $"faq.{i}.a", SiteContent.Faqs[i - 1].Answer)));
+
+    /// <summary>ContentSettings group that stores per-page FAQs: one row per page, key = page URL path, value = JSON array of { Question, Answer }.</summary>
+    public const string PageFaqsGroup = "pagefaqs";
+
+    /// <summary>FAQs the admin added for one page (Admin &rarr; Pages &rarr; FAQs section). Empty when none were added — no shipped content is published.</summary>
+    public IReadOnlyList<FaqItem> PageFaqs(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return Array.Empty<FaqItem>();
+        }
+
+        var raw = Get(PageFaqsGroup, NormalizePageUrl(url), string.Empty);
+        return ParsePageFaqsJson(raw);
+    }
+
+    /// <summary>Admin FAQs for a page when any exist, otherwise the shipped fallback (e.g. a DISCO's SEO FAQs or a tool's shipped FAQs).</summary>
+    public IReadOnlyList<FaqItem> PageFaqs(string url, IReadOnlyList<FaqItem>? fallback)
+    {
+        var faqs = PageFaqs(url);
+        return faqs.Count > 0 ? faqs : fallback ?? Array.Empty<FaqItem>();
+    }
+
+    /// <summary>Shipped FAQs for a tool page (the questions that tool's view used to hardcode), honoring a stored ContentSettings override. Empty for unknown groups.</summary>
+    public IReadOnlyList<FaqItem> ToolFaqs(string group)
+    {
+        if (!SiteContent.ToolFaqs.TryGetValue(group, out var shipped))
+        {
+            return Array.Empty<FaqItem>();
+        }
+
+        return List(shipped.Count, i => new FaqItem(
+            Get(group, $"faq.{i}.q", shipped[i - 1].Question),
+            Get(group, $"faq.{i}.a", shipped[i - 1].Answer)));
+    }
+
+    /// <summary>Homepage FAQs: admin FAQs added for "/" in Admin &rarr; Pages, otherwise the homepage's existing editable FAQs.</summary>
+    public IReadOnlyList<FaqItem> HomePageFaqs() => PageFaqs("/", HomeFaqs());
+
+    /// <summary>Serializes a page's FAQ list for storage in ContentSettings ("pagefaqs" group, key = page URL).</summary>
+    public static string PageFaqsToJson(IReadOnlyList<FaqItem> faqs) =>
+        JsonSerializer.Serialize(faqs.Select(f => new { f.Question, f.Answer }).ToArray());
+
+    /// <summary>Parses a stored page-FAQ JSON array. Blank, missing or malformed values are an empty list; entries without a question or an answer are skipped.</summary>
+    public static IReadOnlyList<FaqItem> ParsePageFaqsJson(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return Array.Empty<FaqItem>();
+        }
+
+        try
+        {
+            var items = JsonSerializer.Deserialize<FaqItem[]>(json);
+            return items is null
+                ? Array.Empty<FaqItem>()
+                : items.Where(f => !string.IsNullOrWhiteSpace(f.Question) && !string.IsNullOrWhiteSpace(f.Answer)).ToArray();
+        }
+        catch (JsonException)
+        {
+            return Array.Empty<FaqItem>();
+        }
+    }
+
+    /// <summary>Normalizes a page URL to the FAQ storage key: the path only, lowercased, no trailing slash (except "/").</summary>
+    public static string NormalizePageUrl(string url)
+    {
+        var path = url.Trim();
+        var q = path.IndexOf('?');
+        if (q >= 0)
+        {
+            path = path[..q];
+        }
+
+        if (!path.StartsWith('/'))
+        {
+            path = "/" + path;
+        }
+
+        if (path.Length > 1)
+        {
+            path = path.TrimEnd('/');
+        }
+
+        return path.ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Parses a bulk-pasted FAQ list: blocks separated by blank lines; odd blocks
+    /// are questions, even blocks are answers (a multi-line answer stays one block).
+    /// A trailing question with no answer, and empty blocks, are skipped.
+    /// Returns the parsed FAQs and the number of skipped blocks.
+    /// </summary>
+    public static (IReadOnlyList<FaqItem> Faqs, int Skipped) ParseBulkFaqs(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return (Array.Empty<FaqItem>(), 0);
+        }
+
+        var lines = text.Replace("\r\n", "\n").Split('\n');
+        var blocks = new List<string>();
+        var current = new List<string>();
+        foreach (var line in lines)
+        {
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                if (current.Count > 0)
+                {
+                    blocks.Add(string.Join("\n", current).Trim());
+                    current.Clear();
+                }
+            }
+            else
+            {
+                current.Add(line.Trim());
+            }
+        }
+
+        if (current.Count > 0)
+        {
+            blocks.Add(string.Join("\n", current).Trim());
+        }
+
+        var faqs = new List<FaqItem>();
+        var skipped = 0;
+        for (var i = 0; i + 1 < blocks.Count; i += 2)
+        {
+            var question = blocks[i];
+            var answer = blocks[i + 1];
+            if (string.IsNullOrWhiteSpace(question) || string.IsNullOrWhiteSpace(answer))
+            {
+                skipped++;
+                continue;
+            }
+
+            faqs.Add(new FaqItem(question, answer));
+        }
+
+        if (blocks.Count % 2 == 1)
+        {
+            skipped++; // trailing question with no answer
+        }
+
+        return (faqs, skipped);
+    }
 
     public IReadOnlyList<FaqItem> HomeFaqs() => List(5, i => new FaqItem(
         Get("sections", $"homefaq.{i}.q", SiteContent.HomeFaqs[i - 1].Question),

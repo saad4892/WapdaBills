@@ -78,22 +78,10 @@
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="load-faq-title">
-        <div class="story-head">
-            <h2 id="load-faq-title">@Content.Get("tools.load", "faq.heading", "Sanctioned load questions")</h2>
-        </div>
-        <dl class="faq-list">
-            <div>
-                <dt>@Content.Get("tools.load", "faq.1.q", "Where is my sanctioned load written?")</dt>
-                <dd>@Content.Get("tools.load", "faq.1.a", "On your electricity bill, in the connection details — usually printed as “sanctioned load” in kW. Most homes have 1 to 5 kW.")</dd>
-            </div>
-            <div>
-                <dt>@Content.Get("tools.load", "faq.2.q", "Do I need sanctioned load for every appliance I own, even ones I rarely use?")</dt>
-                <dd>@Content.Get("tools.load", "faq.2.a", "The sanctioned load must cover the highest load you actually run at one time. An appliance you never run together with the rest does not need to be counted at full value — but if in doubt, count it, because running above your sanctioned load can damage the meter and the wiring.")</dd>
-            </div>
-        </dl>
-    </section>
-
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.load")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.load")
+
+    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/sanctioned-load-calculator", Content.ToolFaqs("tools.load")))
 </div>
