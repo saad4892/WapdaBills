@@ -12,6 +12,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.finder", "hero", ""))
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.finder", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.finder", "title", "Find your DISCO by city")</h1>
         <p>@Content.Get("tools.finder", "lead", "Pakistan has 13 electricity distribution companies, and each one covers specific cities and districts. Pick your city and see which company supplies your electricity — then open the right bill page.")</p>

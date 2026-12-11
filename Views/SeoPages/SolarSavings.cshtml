@@ -41,6 +41,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.solar", "hero", ""))
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.solar", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.solar", "title", "Solar savings calculator")</h1>
         <p>@Content.Get("tools.solar", "lead", "Enter your monthly units and see what size solar system you need, how much it generates, what you save every month under net billing, and how fast it pays for itself.")</p>

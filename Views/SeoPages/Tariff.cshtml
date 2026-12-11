@@ -3,6 +3,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.tariff", "hero", ""))
         <p class="eyebrow proto-eyebrow">Calculators &amp; utilities</p>
         <h1>Per Unit Electricity Tariff in Pakistan</h1>
         <p>Residential per-unit electricity rates in Pakistan, by slab and category. One national table applies to every DISCO and to K-Electric. Rates are dated and sourced — check your duplicate bill for the amount you actually pay.</p>

@@ -1,0 +1,8 @@
+@* Hero section image for a page (Admin → Pages). Renders nothing when no
+   image is set, so pages look exactly as before until the admin uploads
+   one. *@
+@model string?
+@if (!string.IsNullOrWhiteSpace(Model))
+{
+    <img class="page-hero-img" src="@Model" alt="" />
+}

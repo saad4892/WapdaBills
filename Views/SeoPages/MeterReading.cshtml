@@ -20,6 +20,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.meter", "hero", ""))
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.meter", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.meter", "title", "Meter reading calculator")</h1>
         <p>@Content.Get("tools.meter", "lead", "Read the two numbers off your electricity meter — the previous reading and the current reading — and work out how many units you used and roughly what the bill will be.")</p>

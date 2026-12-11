@@ -1,0 +1,30 @@
+@model List<PageDef>
+
+<div class="wrap">
+    <section class="page-card admin-card">
+        <p class="eyebrow">Admin</p>
+        <h1>Pages</h1>
+        <p>One simple form per page — title, meta description, page name, page URL, hero image, and body. A blank field means "use the shipped text". For every heading, label, and button on the site, use Site content instead.</p>
+        @if (TempData["Saved"] is string saved)
+        {
+            <div class="saved" role="status">@saved</div>
+        }
+        <h2>DISCO bill pages</h2>
+        <ul class="link-rows">
+            @foreach (var item in Model.Where(p => p.Kind == "disco"))
+            {
+                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+            }
+        </ul>
+        <h2>Tool pages</h2>
+        <ul class="link-rows">
+            @foreach (var item in Model.Where(p => p.Kind == "tool"))
+            {
+                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+            }
+        </ul>
+        <div class="actions">
+            <a class="btn btn-ghost" href="/admin">Back to admin</a>
+        </div>
+    </section>
+</div>

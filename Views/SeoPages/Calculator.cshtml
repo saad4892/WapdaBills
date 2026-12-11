@@ -17,6 +17,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.bill", "hero", ""))
         <p class="eyebrow proto-eyebrow">Calculators &amp; utilities</p>
         <h1>Electricity Bill Calculator Pakistan</h1>
         <p>Estimate your monthly electricity bill from the units you used. Pick your category, enter units and your sanctioned load, and the calculator applies the NEPRA residential slab rates. Then check the exact payable amount on your duplicate bill.</p>

@@ -1,0 +1,49 @@
+@model PageEditForm
+
+<div class="wrap">
+    <section class="page-card admin-card">
+        <p class="eyebrow">Page</p>
+        <h1>Edit page — @Model.DisplayName</h1>
+        <p>Six fields only. Leave a field blank to use the shipped text. The page URL is fixed (routes are code, not content).</p>
+        @if (TempData["Saved"] is string saved)
+        {
+            <div class="saved" role="status">@saved</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert" asp-validation-summary="All"></div>
+        }
+        <form method="post" enctype="multipart/form-data" action="/admin/pages/edit/@Model.Kind/@Model.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Kind" />
+            <input type="hidden" asp-for="Id" />
+            <label class="field-label" asp-for="Title">Title</label>
+            <input class="number" asp-for="Title" />
+            <p class="field-hint">The SEO title shown in search results and the browser tab. Blank uses the shipped title.</p>
+            <label class="field-label" asp-for="MetaDescription">Meta description</label>
+            <textarea class="number text-area" asp-for="MetaDescription" rows="3"></textarea>
+            <p class="field-hint">The short description shown under the title in search results. Blank uses the shipped description.</p>
+            <label class="field-label" asp-for="PageName">Page name</label>
+            <input class="number" asp-for="PageName" />
+            <p class="field-hint">The name shown on the page itself (the H1) and in the menus. Blank uses the shipped name.</p>
+            <label class="field-label" asp-for="Url">Page URL</label>
+            <input class="number" asp-for="Url" readonly />
+            <p class="field-hint"><a href="@Model.Url" target="_blank" rel="noopener">View this page →</a></p>
+            <label class="field-label" for="hero">Hero section image</label>
+            <input id="hero" name="hero" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            <p class="field-hint">JPG, PNG, or WebP, under 2 MB. Shown at the top of the page's hero section. Leave empty to keep the current image.</p>
+            @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
+            {
+                <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove current image</label>
+                <img class="admin-thumb" src="@Model.HeroImage" alt="" />
+            }
+            <label class="field-label" asp-for="Body">Body / Article (HTML)</label>
+            <textarea class="number text-area" asp-for="Body" rows="20"></textarea>
+            <p class="field-hint">The full article for this page. HTML allowed. Leave blank to show nothing extra on the page.</p>
+            <div class="actions">
+                <button class="btn btn-gold" type="submit">Save page</button>
+                <a class="btn btn-ghost" href="/admin/pages">All pages</a>
+            </div>
+        </form>
+    </section>
+</div>

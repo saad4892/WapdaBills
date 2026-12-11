@@ -17,6 +17,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.surcharge", "hero", ""))
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.surcharge", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.surcharge", "title", "Late payment surcharge calculator")</h1>
         <p>@Content.Get("tools.surcharge", "lead", "Paying your electricity bill late adds a surcharge: 5% if you pay within 3 days after the due date, 10% from day 4. Work out exactly how much extra you will pay.")</p>

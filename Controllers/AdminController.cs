@@ -152,6 +152,203 @@ public class AdminController : Controller
         return RedirectToAction(nameof(ContentGroup), new { group = def.Id });
     }
 
+    // -- Pages (simple per-page form, Saad 2026-12-11): one DISCO bill page
+    // or tool page, six fields only — Title, Meta description, Page name,
+    // Page URL (read-only), Hero section image, Body. The advanced
+    // ContentGroups forms stay as they are; this is the easy way to edit a
+    // single page. A blank value means "use the shipped text", so clearing a
+    // field reverts the page. DISCO titles/descriptions were hardcoded in
+    // DiscoSeo; the landing page now reads these keys first (DiscoSeo is the
+    // fallback), so the form can change them without a deploy.
+    private static readonly IReadOnlyDictionary<string, string> ToolPageGroups =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["bill-calculator"] = "tools.bill",
+            ["peak-hours-guide"] = "tools.peak",
+            ["unit-rates-tariff"] = "tools.tariff",
+            ["appliance-electricity-calculator"] = "tools.appliance",
+            ["solar-savings-calculator"] = "tools.solar",
+            ["late-payment-surcharge-calculator"] = "tools.surcharge",
+            ["meter-reading-calculator"] = "tools.meter",
+            ["find-your-disco"] = "tools.finder",
+            ["sanctioned-load-calculator"] = "tools.load",
+            ["reference-number-validator"] = "tools.reference",
+            ["bill-comparison"] = "tools.compare",
+        };
+
+    private List<PageDef> PageDefs()
+    {
+        var pages = new List<PageDef>();
+        foreach (var link in SiteNav.DiscoLandings)
+        {
+            var code = link.CompanyCode ?? (link.Href == "/ajked-bill" ? "ajked" : null);
+            if (code is null)
+            {
+                continue;
+            }
+
+            var company = DiscoCatalog.Find(code);
+            pages.Add(new PageDef(
+                "disco", code,
+                company?.ShortName ?? "AJKED",
+                link.Href, "providers",
+                $"disco.{code}.seo.title",
+                $"disco.{code}.seo.description",
+                $"nav.disco.{code}.title",
+                $"disco.{code}.hero",
+                $"disco.{code}.body"));
+        }
+
+        foreach (var link in SiteNav.ToolLinks)
+        {
+            var slug = ContentSettingsService.ToolSlugFor(link);
+            if (slug is null || !ToolPageGroups.TryGetValue(slug, out var group))
+            {
+                continue;
+            }
+
+            pages.Add(new PageDef(
+                "tool", slug,
+                link.Title,
+                link.Href, group,
+                "seo.title", "description", "title", "hero", "body"));
+        }
+
+        return pages;
+    }
+
+    private PageDef? FindPage(string kind, string id) =>
+        PageDefs().FirstOrDefault(page =>
+            string.Equals(page.Kind, kind, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(page.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Shipped text for a page field: the value the page shows today.</summary>
+    private string PageFallback(PageDef page, string field)
+    {
+        if (page.Kind == "disco")
+        {
+            var link = SiteNav.DiscoLandings.FirstOrDefault(l => l.Href == page.Url);
+            var seo = DiscoSeo.Find(page.Id);
+            var company = DiscoCatalog.Find(page.Id);
+            return field switch
+            {
+                "title" => seo?.SeoTitle ?? link?.Title ?? "",
+                "meta" => seo?.SeoDescription
+                    ?? (company is null
+                        ? $"{link?.Title}. {link?.Description}. Check and open your electricity bill online in Pakistan."
+                        : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {_content.DiscoCoverage(company)}."),
+                "pagename" => link?.Title ?? "",
+                _ => "",
+            };
+        }
+
+        return ContentDefaults.FindField(page.Group, field switch
+        {
+            "title" => page.TitleKey,
+            "meta" => page.MetaKey,
+            "pagename" => page.PageNameKey,
+            _ => page.BodyKey,
+        })?.Default ?? "";
+    }
+
+    [HttpGet("/admin/pages")]
+    public IActionResult Pages()
+    {
+        ViewData["Title"] = "Pages";
+        return View(PageDefs());
+    }
+
+    [HttpGet("/admin/pages/edit/{kind}/{id}")]
+    public IActionResult EditPage(string kind, string id)
+    {
+        var page = FindPage(kind, id);
+        if (page is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["Title"] = $"Edit page — {page.DisplayName}";
+        return View(BuildPageForm(page));
+    }
+
+    private PageEditForm BuildPageForm(PageDef page) => new()
+    {
+        Kind = page.Kind,
+        Id = page.Id,
+        DisplayName = page.DisplayName,
+        Url = page.Url,
+        Title = _content.Get(page.Group, page.TitleKey, PageFallback(page, "title")),
+        MetaDescription = _content.Get(page.Group, page.MetaKey, PageFallback(page, "meta")),
+        PageName = _content.Get(page.Group, page.PageNameKey, PageFallback(page, "pagename")),
+        HeroImage = _content.Get(page.Group, page.HeroKey, ""),
+        Body = _content.Get(page.Group, page.BodyKey, ""),
+    };
+
+    [HttpPost("/admin/pages/edit/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditPagePost(string kind, string id, PageEditForm input, IFormFile? hero, bool removeHero)
+    {
+        var page = FindPage(kind, id);
+        if (page is null)
+        {
+            return NotFound();
+        }
+
+        ViewData["Title"] = $"Edit page — {page.DisplayName}";
+        input.Kind = page.Kind;
+        input.Id = page.Id;
+        input.DisplayName = page.DisplayName;
+        input.Url = page.Url;
+        input.Title = (input.Title ?? "").Trim();
+        input.MetaDescription = (input.MetaDescription ?? "").Trim();
+        input.PageName = (input.PageName ?? "").Trim();
+        input.Body = (input.Body ?? "").Trim();
+        input.HeroImage = _content.Get(page.Group, page.HeroKey, "");
+
+        if (hero is not null && hero.Length > 0)
+        {
+            var (path, error) = await SaveImageAsync(hero);
+            if (error is not null)
+            {
+                ModelState.AddModelError(string.Empty, error);
+            }
+            else if (path is not null)
+            {
+                input.HeroImage = path;
+            }
+        }
+        else if (removeHero)
+        {
+            input.HeroImage = null;
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View("EditPage", input);
+        }
+
+        var now = DateTime.UtcNow;
+        // Blank means "use the shipped text": store it as blank, which
+        // ContentSettingsService.Get treats as "no override" (fallback).
+        await UpsertContentAsync(page.Group, page.TitleKey, input.Title, now);
+        await UpsertContentAsync(page.Group, page.MetaKey, input.MetaDescription, now);
+        await UpsertContentAsync(page.Group, page.PageNameKey, input.PageName, now);
+        await UpsertContentAsync(page.Group, page.BodyKey, input.Body, now);
+        if (input.HeroImage is null)
+        {
+            await DeleteContentAsync(page.Group, page.HeroKey);
+        }
+        else if (hero is not null && hero.Length > 0)
+        {
+            await UpsertContentAsync(page.Group, page.HeroKey, input.HeroImage, now);
+        }
+
+        await _db.SaveChangesAsync();
+        TempData["Saved"] = $"{page.DisplayName} saved.";
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+
     // -- Tool card images (Saad 2026-12-09): the /tools cards show an
     // illustration each; Admin can replace any of them here without a
     // deploy. Stored as ContentSettings ("providers",

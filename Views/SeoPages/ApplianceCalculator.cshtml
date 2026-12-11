@@ -21,6 +21,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.appliance", "hero", ""))
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.appliance", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.appliance", "title", "Appliance electricity calculator")</h1>
         <p>@Content.Get("tools.appliance", "lead", "Pick the appliances you use, set how many hours a day each one runs, and see how many units they use in a month — and what that costs on your bill.")</p>

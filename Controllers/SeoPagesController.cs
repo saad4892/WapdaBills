@@ -49,19 +49,31 @@ public class SeoPagesController : Controller
 
         // Titles/descriptions come from DiscoSeo (Phase 5 on-page plan), not
         // from the nav title: e.g. "LESCO Bill Online Check | WAPDA Bills"
-        // while the H1 stays "LESCO Bill Online".
-        var seo = DiscoSeo.Find(link.CompanyCode ?? (link.Href == "/ajked-bill" ? "ajked" : null));
-        ViewData["Title"] = (seo?.SeoTitle ?? link.Title) + " | WAPDA Bills";
-        ViewData["Description"] = seo?.SeoDescription
-            ?? (company is null
-                ? $"{link.Title}. {link.Description}. Check and open your electricity bill online in Pakistan."
-                : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {_content.DiscoCoverage(company)}.");
+        // while the H1 stays "LESCO Bill Online". Admin → Pages can override
+        // them per DISCO (providers/disco.{code}.seo.title and
+        // .seo.description); blank means "use the shipped DiscoSeo text".
+        var code = link.CompanyCode ?? (link.Href == "/ajked-bill" ? "ajked" : null);
+        var seo = DiscoSeo.Find(code);
+        var seoTitle = code is null
+            ? seo?.SeoTitle ?? link.Title
+            : _content.Get("providers", $"disco.{code}.seo.title", seo?.SeoTitle ?? link.Title);
+        var seoDescription = code is null
+            ? seo?.SeoDescription
+                ?? (company is null
+                    ? $"{link.Title}. {link.Description}. Check and open your electricity bill online in Pakistan."
+                    : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {_content.DiscoCoverage(company)}.")
+            : _content.Get("providers", $"disco.{code}.seo.description", seo?.SeoDescription
+                ?? (company is null
+                    ? $"{link.Title}. {link.Description}. Check and open your electricity bill online in Pakistan."
+                    : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {_content.DiscoCoverage(company)}."));
+        ViewData["Title"] = seoTitle + " | WAPDA Bills";
+        ViewData["Description"] = seoDescription;
         ViewData["Keywords"] = $"{link.Title}, {company?.ShortName} bill, electricity bill Pakistan, duplicate bill";
         ViewData["NavLink"] = link;
         ViewData["Company"] = company;
         ViewData["Seo"] = seo;
         ViewData["CheckerUrl"] = SiteNav.CheckerUrl(link.CompanyCode, link.RegionKey ?? company?.Regions.FirstOrDefault());
-        SetPageJsonLd(seo?.SeoTitle ?? link.Title, (string)ViewData["Description"]!, true);
+        SetPageJsonLd(seoTitle, (string)ViewData["Description"]!, true);
         return View("Disco");
     }
 
