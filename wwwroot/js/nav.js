@@ -58,20 +58,31 @@
 
         let hoverTimer = null;
 
-        item.addEventListener("mouseenter", function () {
+        item.addEventListener("pointerenter", function (event) {
             if (!isDesktop()) return;
+            // Hover-open is a mouse-only behaviour. Touch/pen taps also
+            // fire pointerenter, and without this guard a tap on the caret
+            // would open the menu via hover and the tap itself would then
+            // toggle it shut again — the first tap would do nothing
+            // (Saad 2026-12-11, header hub links).
+            if (event.pointerType && event.pointerType !== "mouse") return;
             clearTimeout(hoverTimer);
             openDesktopMenu(item);
         });
 
-        item.addEventListener("mouseleave", function () {
+        item.addEventListener("pointerleave", function (event) {
             if (!isDesktop()) return;
+            if (event.pointerType && event.pointerType !== "mouse") return;
             hoverTimer = setTimeout(function () {
                 closeDesktopMenus();
             }, 120);
         });
 
         trigger.addEventListener("click", function (event) {
+            // The label is a real link to the hub page (Saad 2026-12-11):
+            // a label click must navigate, so only a click on the caret
+            // (▾) toggles the dropdown. Hover still opens it (above).
+            if (!event.target.closest(".nav-caret")) return;
             event.preventDefault();
             const open = trigger.getAttribute("aria-expanded") === "true";
             if (open) {
@@ -170,7 +181,12 @@
         const trigger = block.querySelector(".mobile-accordion__trigger");
         const panel = block.querySelector(".mobile-accordion__panel");
         if (!trigger || !panel) return;
-        trigger.addEventListener("click", function () {
+        trigger.addEventListener("click", function (event) {
+            // The label is a real link to the hub page (Saad 2026-12-11):
+            // a label tap must navigate, so only a tap on the +/– icon
+            // toggles the accordion.
+            if (!event.target.closest(".acc-icon")) return;
+            event.preventDefault();
             const open = trigger.getAttribute("aria-expanded") === "true";
             trigger.setAttribute("aria-expanded", open ? "false" : "true");
             panel.hidden = open;

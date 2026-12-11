@@ -8,7 +8,9 @@
     // A menu trigger is active when any link inside that menu is current —
     // this is what makes DISCO / region / tool / guide pages show an
     // active nav state instead of only "/" ever being active.
-    bool IsMenuActive(NavGroup menu) => menu.Links.Any(link => IsActive(link.Href));
+    // The hub page itself counts too, so e.g. /offices highlights DISCOs.
+    bool IsMenuActive(NavGroup menu) => menu.Links.Any(link => IsActive(link.Href))
+        || (menu.HubHref is not null && IsActive(menu.HubHref));
 }
 
 <a class="skip-link" href="#main" data-i18n="skip.link">Skip to content</a>
@@ -39,16 +41,22 @@
             {
                 var panelId = "menu-" + menu.Id;
                 <div class="nav-item @(menu.Mega ? "nav-item--mega" : null) @(menu.AnchorEnd ? "nav-item--end" : null)" data-nav-item>
-                    <button type="button"
-                            class="nav-trigger @(IsMenuActive(menu) ? "is-on" : null)"
-                            id="trigger-@menu.Id"
-                            aria-expanded="false"
-                            aria-haspopup="true"
-                            aria-controls="@panelId"
-                            data-i18n="nav.menu.@menu.Id">
+                    @* The label is a REAL LINK to the hub page (Saad
+                       2026-12-11): clicking DISCOs opens /offices, etc.
+                       The caret (▾) is the dropdown toggle — nav.js only
+                       toggles when the caret itself is clicked, so a label
+                       click navigates and a caret click opens the menu.
+                       Hover still opens the menu (see nav.js). *@
+                    <a class="nav-trigger @(IsMenuActive(menu) ? "is-on" : null)"
+                       href="@(menu.HubHref ?? "/")"
+                       id="trigger-@menu.Id"
+                       aria-expanded="false"
+                       aria-haspopup="true"
+                       aria-controls="@panelId"
+                       data-i18n="nav.menu.@menu.Id">
                         @Content.MenuLabel(menu)
                         <span class="nav-caret" aria-hidden="true"></span>
-                    </button>
+                    </a>
                     <div class="nav-panel @(menu.Mega ? "nav-panel--mega" : null) @(menu.Id == "discos" ? "nav-panel--mega-wide" : null)"
                          id="@panelId"
                          role="region"
@@ -158,15 +166,18 @@
         {
             var accordionId = "accordion-" + menu.Id;
             <div class="mobile-accordion" data-accordion>
-                <button type="button"
-                        class="mobile-accordion__trigger @(IsMenuActive(menu) ? "is-on" : null)"
-                        aria-expanded="false"
-                        aria-controls="@accordionId"
-                        id="acc-trigger-@menu.Id"
-                        data-i18n="nav.menu.@menu.Id">
+                @* Same as desktop: the label is a real link to the hub
+                   page; tapping the +/– icon toggles the accordion
+                   (nav.js intercepts icon taps only). *@
+                <a class="mobile-accordion__trigger @(IsMenuActive(menu) ? "is-on" : null)"
+                   href="@(menu.HubHref ?? "/")"
+                   aria-expanded="false"
+                   aria-controls="@accordionId"
+                   id="acc-trigger-@menu.Id"
+                   data-i18n="nav.menu.@menu.Id">
                     @Content.MenuLabel(menu)
                     <span class="acc-icon" aria-hidden="true"></span>
-                </button>
+                </a>
                 <div class="mobile-accordion__panel" id="@accordionId" role="region" aria-labelledby="acc-trigger-@menu.Id" hidden>
                     @foreach (var item in menu.Links)
                     {

@@ -7,7 +7,7 @@ public sealed record NavLink(
     string? CompanyCode = null,
     string? RegionKey = null);
 
-public sealed record NavGroup(string Id, string Label, IReadOnlyList<NavLink> Links, bool Mega = false, bool AnchorEnd = false);
+public sealed record NavGroup(string Id, string Label, IReadOnlyList<NavLink> Links, bool Mega = false, bool AnchorEnd = false, string? HubHref = null);
 
 public sealed record FooterColumn(string Title, IReadOnlyList<NavLink> Links);
 
@@ -72,10 +72,10 @@ public static class SiteNav
 
     public static readonly IReadOnlyList<NavGroup> PrimaryMenus =
     [
-        new("discos", "DISCOs", DiscoLandings, Mega: true),
-        new("regions", "By Region", RegionLandings),
-        new("tools", "Calculators & Utilities", ToolLinks, Mega: true, AnchorEnd: true),
-        new("guides", "Guides & Support", GuideLinks)
+        new("discos", "DISCOs", DiscoLandings, Mega: true, HubHref: "/offices"),
+        new("regions", "By Region", RegionLandings, HubHref: "/regions"),
+        new("tools", "Calculators & Utilities", ToolLinks, Mega: true, AnchorEnd: true, HubHref: "/tools"),
+        new("guides", "Guides & Support", GuideLinks, HubHref: "/guides")
     ];
 
     public static readonly IReadOnlyList<FooterColumn> FooterColumns =
