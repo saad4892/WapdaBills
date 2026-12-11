@@ -59,11 +59,14 @@ public sealed class BillCheckerViewModel
     /// <summary>Maximum digits for the current search mode (14 for reference, 10 for customer ID).</summary>
     public int MaxDigits => SearchType == BillSearchType.CustomerId ? 10 : 14;
 
-    public static BillCheckerViewModel From(LookupForm form, DiscoCompany? disco, IEnumerable<DiscoCompany> related)
+    public static BillCheckerViewModel From(LookupForm form, DiscoCompany? disco, IEnumerable<DiscoCompany> related, string? coverage = null)
     {
         var cities = disco is null
             ? Array.Empty<string>()
-            : disco.Coverage
+            // Coverage comes from the admin-editable setting when the caller
+            // passes it (DiscoCoverage); the catalog text is only the
+            // fallback when no setting is supplied.
+            : (coverage ?? disco.Coverage)
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .ToArray();
 

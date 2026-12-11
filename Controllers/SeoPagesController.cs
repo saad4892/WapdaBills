@@ -55,7 +55,7 @@ public class SeoPagesController : Controller
         ViewData["Description"] = seo?.SeoDescription
             ?? (company is null
                 ? $"{link.Title}. {link.Description}. Check and open your electricity bill online in Pakistan."
-                : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {company.Coverage}.");
+                : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {_content.DiscoCoverage(company)}.");
         ViewData["Keywords"] = $"{link.Title}, {company?.ShortName} bill, electricity bill Pakistan, duplicate bill";
         ViewData["NavLink"] = link;
         ViewData["Company"] = company;
@@ -345,8 +345,9 @@ public class SeoPagesController : Controller
     /// <summary>
     /// DISCO finder: pick a city -&gt; the DISCO (or DISCOs) covering it, with a
     /// link to that DISCO's bill page. City data comes from
-    /// <see cref="DiscoCatalog"/> coverage — the same table behind the
-    /// which-DISCO guide and region pages. No city mapping is invented here.
+    /// <see cref="ContentSettingsService.DiscoCoverage"/> — the admin-editable
+    /// coverage list (catalog text is only the fallback). No city mapping is
+    /// invented here.
     /// </summary>
     [HttpGet("/find-your-disco")]
     public IActionResult DiscoFinder(string? city)
@@ -357,7 +358,7 @@ public class SeoPagesController : Controller
             "which DISCO covers my city, find my electricity company, LESCO MEPCO coverage by city");
         SetPageJsonLd("Find Your DISCO by City", (string)ViewData["Description"]!, true);
         var cities = DiscoCatalog.All
-            .SelectMany(c => c.Coverage.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .SelectMany(c => _content.DiscoCoverage(c).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                 .Select(place => (City: place, Company: c)))
             .GroupBy(x => x.City, StringComparer.OrdinalIgnoreCase)
             .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)

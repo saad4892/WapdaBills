@@ -8,7 +8,8 @@
             : selectedCompany.Regions[0];
     }
 
-    var vm = BillCheckerViewModel.From(Model, selectedCompany, DiscoCatalog.All);
+    var vm = BillCheckerViewModel.From(Model, selectedCompany, DiscoCatalog.All,
+        selectedCompany is null ? null : Content.DiscoCoverage(selectedCompany));
 
     // Prototype trust titles (fix 2026-12-08): the stored v2 values
     // ("Live data from PITC" etc.) are treated as "never customised",

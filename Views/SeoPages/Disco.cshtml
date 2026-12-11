@@ -12,7 +12,7 @@
             .Select(x => DiscoCatalog.Find(x.CompanyCode!))
             .Where(c => c is not null)
             .Cast<DiscoCompany>();
-        vm = BillCheckerViewModel.From(form, company, related);
+        vm = BillCheckerViewModel.From(form, company, related, Content.DiscoCoverage(company));
     }
 }
 

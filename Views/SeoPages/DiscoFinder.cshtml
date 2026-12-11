@@ -84,7 +84,7 @@
                     @foreach (var company in matches)
                     {
                         var landing = SiteNav.DiscoLandings.FirstOrDefault(l => string.Equals(l.CompanyCode, company.Code, StringComparison.OrdinalIgnoreCase))?.Href ?? "/" + company.Code.ToLowerInvariant() + "-bill";
-                        <li><a href="@landing"><strong>@company.ShortName (@company.Code.ToUpperInvariant())</strong><span>@company.Coverage</span></a></li>
+                        <li><a href="@landing"><strong>@company.ShortName (@company.Code.ToUpperInvariant())</strong><span>@Content.DiscoCoverage(company)</span></a></li>
                     }
                 </ul>
                 @if (matches.Count > 1)

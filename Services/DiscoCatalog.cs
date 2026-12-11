@@ -92,7 +92,7 @@ public static class DiscoCatalog
             ShortName = "MEPCO",
             FullName = "Multan Electric Power Company",
             Regions = ["Punjab"],
-            Coverage = "Multan, Bahawalpur, Bahawalnagar, Rahim Yar Khan, D.G. Khan, Muzaffargarh, Vehari, Sahiwal",
+            Coverage = "Multan, Bahawalpur, Bahawalnagar, Rahim Yar Khan, D.G. Khan, Muzaffargarh, Vehari, Sahiwal, Lodhran, Layyah",
             Logo = "mepco.png",
             Slug = "mepcobill",
             Color = "#9f1239"

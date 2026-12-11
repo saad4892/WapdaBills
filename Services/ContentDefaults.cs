@@ -294,7 +294,7 @@ public static class ContentDefaults
                 new("disco.iesco.headquarters", "IESCO: headquarters city", "Islamabad"),
                 new("disco.mepco.shortname", "MEPCO: short name", "MEPCO"),
                 new("disco.mepco.fullname", "MEPCO: full name", "Multan Electric Power Company"),
-                new("disco.mepco.coverage", "MEPCO: coverage", "Multan, Bahawalpur, Bahawalnagar, Rahim Yar Khan, D.G. Khan, Muzaffargarh, Vehari, Sahiwal"),
+                new("disco.mepco.coverage", "MEPCO: coverage", "Multan, Bahawalpur, Bahawalnagar, Rahim Yar Khan, D.G. Khan, Muzaffargarh, Vehari, Sahiwal, Lodhran, Layyah"),
                 new("disco.mepco.headquarters", "MEPCO: headquarters city", "Multan"),
                 new("disco.hazeco.shortname", "HAZECO: short name", "HAZECO"),
                 new("disco.hazeco.fullname", "HAZECO: full name", "Hazara Electric Supply Company"),
