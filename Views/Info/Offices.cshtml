@@ -1,15 +1,9 @@
-@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Hub page: every DISCO gets its own card (the same _DiscoCard used on the
+   homepage — real logo, name, coverage, "Check bill" CTA), grouped by
+   region. AJKED is not in DiscoCatalog.All, so it gets its own card under
+   Kashmir & GB, exactly as on the homepage. *@
 @model IReadOnlyList<DiscoCompany>
-@{
-    // Hub page: every row links to that DISCO's bill page. The landing
-    // URL comes from the nav (same source as the header DISCO menu).
-    string DiscoHref(DiscoCompany company)
-    {
-        var href = SiteNav.DiscoLandings
-            .FirstOrDefault(link => string.Equals(link.CompanyCode, company.Code, StringComparison.OrdinalIgnoreCase))?.Href;
-        return href ?? (company.Code == "ke" ? "/kelectric-bill" : "/" + company.Code.ToLowerInvariant() + "-bill");
-    }
-}
 
 <div class="wrap">
 <section class="page-intro page-hero">
@@ -22,19 +16,30 @@
 {
     <section class="office-region content-card">
         <h2>@Content.RegionLabel(region)</h2>
-        <div class="row-list">
+        <div class="disco-hub__grid">
             @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)))
             {
-                <a class="row-item" href="@DiscoHref(company)">
-                    <span class="row-item__body">
-                        <strong class="row-item__title">@Content.DiscoShortName(company)</strong>
-                        <span class="row-item__meta">@Content.DiscoFullName(company)</span>
-                        <span class="row-item__meta">@Content.DiscoCoverage(company)</span>
-                    </span>
-                    <span class="row-item__side"><span class="pill pill--green">@Content.Headquarters(company.Code)</span></span>
-                </a>
+                <partial name="_DiscoCard" model="company" />
             }
         </div>
     </section>
 }
+
+<section class="office-region content-card">
+    <h2>Kashmir &amp; GB</h2>
+    <div class="disco-hub__grid">
+        <article class="disco-card" data-code="ajked" data-regions="Kashmir" data-cities="Azad Kashmir" data-name="AJKED Azad Jammu & Kashmir Electricity Department">
+            <a class="disco-card__media" href="/ajked-bill" aria-label="Azad Jammu &amp; Kashmir Electricity Department">
+                <span class="disco-logo"><img src="~/img/discos/ajked.jpg" alt="AJKED logo" loading="lazy" /></span>
+            </a>
+            <div class="disco-card__body">
+                <h3 class="disco-card__name"><a href="/ajked-bill">Azad Jammu &amp; Kashmir Electricity Department</a></h3>
+                <p class="disco-card__desc">Azad Kashmir</p>
+            </div>
+            <div class="disco-card__foot">
+                <a class="disco-card__check" href="/ajked-bill"><span data-i18n="disco.card.learn">Learn more</span> <span aria-hidden="true">&rarr;</span></a>
+            </div>
+        </article>
+    </div>
+</section>
 </div>

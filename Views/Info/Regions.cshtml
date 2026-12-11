@@ -1,0 +1,27 @@
+@* Hub page: one card per region, each linking to that region's bill page.
+   Uses the same tool-link-card pattern as /tools — no new CSS. *@
+@model IReadOnlyList<WapdaBill.Services.NavLink>
+
+<div class="wrap">
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">By region</p>
+        <h1>Electricity bills by region</h1>
+        <p>Pick your region to find the electricity company that covers your city, then check your bill by reference number.</p>
+        <div class="actions">
+            <a class="btn btn-gold proto-btn" href="/">Check electricity bill</a>
+            <a class="btn btn-ghost" href="/find-your-disco">Find your DISCO</a>
+        </div>
+    </section>
+
+    <section class="inner-section content-card" aria-labelledby="hub-regions-title">
+        <div class="story-head">
+            <h2 id="hub-regions-title">Regions</h2>
+        </div>
+        <ul class="tool-link-grid">
+            @foreach (var item in Model)
+            {
+                <li><a class="tool-link-card" href="@item.Href"><strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View &rarr;</span></a></li>
+            }
+        </ul>
+    </section>
+</div>

@@ -98,6 +98,15 @@
                                         </a>
                                     </li>
                                 }
+                                @if (menu.Id == "regions")
+                                {
+                                    <li><a href="/regions"><strong>All regions &rarr;</strong></a></li>
+                                }
+                                else if (menu.Id == "guides")
+                                {
+                                    <li><a href="/guides"><strong>All guides &rarr;</strong></a></li>
+                                    <li><a href="/support"><strong>Support &rarr;</strong></a></li>
+                                }
                             </ul>
                         }
                     </div>
@@ -172,6 +181,15 @@
                     else if (menu.Id == "discos")
                     {
                         <a href="/offices">All offices →</a>
+                    }
+                    else if (menu.Id == "regions")
+                    {
+                        <a href="/regions">All regions →</a>
+                    }
+                    else if (menu.Id == "guides")
+                    {
+                        <a href="/guides">All guides →</a>
+                        <a href="/support">Support →</a>
                     }
                 </div>
             </div>

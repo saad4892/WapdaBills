@@ -51,6 +51,26 @@ public class InfoController : Controller
         return View(DiscoCatalog.All);
     }
 
+    [HttpGet("/regions")]
+    public IActionResult Regions()
+    {
+        ViewData["Title"] = "Electricity Bills by Region | WAPDA Bills";
+        ViewData["Description"] = "Find your electricity distribution company by region: Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan, and Kashmir & GB.";
+        ViewData["Keywords"] = "Punjab electricity bill, Sindh electricity bill, KPK electricity bill, Balochistan electricity bill, Kashmir electricity bill";
+        SetPageJsonLd("Electricity Bills by Region", (string)ViewData["Description"]!);
+        return View(SiteNav.RegionLandings);
+    }
+
+    [HttpGet("/support")]
+    public IActionResult Support()
+    {
+        ViewData["Title"] = "Support | WAPDA Bills";
+        ViewData["Description"] = "Help with your electricity bill: frequently asked questions, helpline numbers, contact us, and how to find your reference number.";
+        ViewData["Keywords"] = "WAPDA bill help, electricity bill support, DISCO helpline, bill complaint";
+        SetPageJsonLd("Support", (string)ViewData["Description"]!);
+        return View();
+    }
+
     /// <summary>WebPage + BreadcrumbList JSON-LD for this page (Home → page).</summary>
     private void SetPageJsonLd(string name, string description)
     {

@@ -1,5 +1,32 @@
-@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
+@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
+   Hub page: one card per guide (the same tool-link-card pattern as /tools),
+   with the slug-mapped thumbnail used across the site (all BlogPost.ImagePath
+   are NULL, so guides reuse the 3 cropped thumbnails by slug). *@
 @model IReadOnlyList<BlogPost>
+@{
+    var guideThumb = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["how-to-read-your-electricity-bill"] = "guide-bill.png",
+        ["protected-vs-unprotected-consumers"] = "guide-house.png",
+        ["check-bill-without-reference-number"] = "guide-checklist.png",
+        ["how-to-find-an-electricity-reference-number"] = "guide-bill.png",
+        ["what-u-and-r-mean-on-a-bill"] = "guide-bill.png",
+        ["which-disco-covers-your-city"] = "guide-house.png",
+        ["overbilling-and-bill-correction"] = "guide-checklist.png",
+        ["electricity-bill-installment-plan"] = "guide-house.png",
+        ["new-electricity-connection-pakistan"] = "guide-house.png",
+        ["solar-net-metering-pakistan"] = "guide-house.png",
+        ["how-to-spot-a-fake-wapda-job-fee"] = "guide-checklist.png",
+    };
+    string GuideTitle(BlogPost post)
+    {
+        var title = string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading;
+        const string suffix = " | WAPDA Bills";
+        return title.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
+            ? title[..^suffix.Length].TrimEnd()
+            : title;
+    }
+}
 
 <div class="wrap">
 <section class="page-intro page-hero">
@@ -8,20 +35,16 @@
     <p>@Content.Get("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and the charges on it.")</p>
 </section>
 
-<div class="row-list">
+<ul class="tool-link-grid">
     @foreach (var post in Model)
     {
-        <a class="row-item" href="/guides/@post.Slug">
-            @if (!string.IsNullOrWhiteSpace(post.ImagePath))
-            {
-                <img class="row-item__thumb" src="@post.ImagePath" alt="@post.Title" />
-            }
-            <span class="row-item__body">
-                <strong class="row-item__title">@(string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading)</strong>
-                <span class="row-item__meta">@post.Excerpt</span>
-            </span>
-            <span class="row-item__side"><span class="pill pill--green num">@post.PublishedAt.ToString("d MMM yyyy")</span></span>
-        </a>
+        var thumb = guideThumb.TryGetValue(post.Slug, out var t) ? t : "guide-bill.png";
+        <li><a class="tool-link-card" href="/guides/@post.Slug">
+            <img class="tool-link-thumb" src="~/img/@thumb" alt="" loading="lazy" />
+            <strong>@GuideTitle(post)</strong>
+            <span>@post.Excerpt</span>
+            <span class="tool-link-go">@post.PublishedAt.ToString("d MMM yyyy") · Read &rarr;</span>
+        </a></li>
     }
-</div>
+</ul>
 </div>
