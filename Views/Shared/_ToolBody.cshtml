@@ -1,0 +1,14 @@
+@* Renders a tool page's admin Body/Article field (the "body" key of the
+   given ContentSettings group) when it has content. Empty by default, so
+   nothing renders until the admin writes the article. HTML is allowed;
+   only the authenticated admin can write it. *@
+@model string
+@{
+    var body = Content.Get(Model, "body", "");
+}
+@if (!string.IsNullOrWhiteSpace(body))
+{
+    <section class="inner-section content-card" aria-label="About this tool">
+        @Html.Raw(body)
+    </section>
+}

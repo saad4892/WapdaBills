@@ -239,6 +239,21 @@
         }
     }
 
+    @* DISCO Body/Article field (Admin → Providers): the full article for
+       this DISCO's bill page. Empty by default, so nothing renders until
+       the admin writes the article. HTML is allowed; only the
+       authenticated admin can write it. *@
+    @{
+        var discoBodyKey = company is null ? "disco.ajked.body" : $"disco.{company.Code}.body";
+        var discoBody = Content.Get("providers", discoBodyKey, "");
+    }
+    @if (!string.IsNullOrWhiteSpace(discoBody))
+    {
+        <section class="inner-section content-card" aria-label="About this bill">
+            @Html.Raw(discoBody)
+        </section>
+    }
+
     <section class="inner-section content-card" aria-labelledby="disco-related-title">
         <div class="story-head">
             <h2 id="disco-related-title" data-i18n="disco.landing.related">@Content.Get("providers", "disco.related", "Related DISCOs")</h2>

@@ -21,7 +21,7 @@
                 <label class="field-label" asp-for="Fields[i].Value">@Model.Fields[i].Label</label>
                 @if (Model.Fields[i].Multiline)
                 {
-                    <textarea class="number text-area" asp-for="Fields[i].Value" rows="3"></textarea>
+                    <textarea class="number text-area" asp-for="Fields[i].Value" rows="@Model.Fields[i].Rows"></textarea>
                 }
                 else
                 {

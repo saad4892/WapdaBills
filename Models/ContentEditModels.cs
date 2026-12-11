@@ -7,9 +7,20 @@ public class ContentFieldForm
 
     public string Label { get; set; } = "";
 
-    public string Value { get; set; } = "";
+    /// <summary>The stored value being edited. Nullable so the model binder
+    /// does not treat an empty value as a validation error — whether an
+    /// empty value is allowed is decided by <see cref="Optional"/> in the
+    /// admin POST action, not by the binder. The POST action normalises
+    /// null to "" before saving.</summary>
+    public string? Value { get; set; } = "";
 
     public bool Multiline { get; set; }
+
+    /// <summary>Textarea height for multiline fields (default 3).</summary>
+    public int Rows { get; set; } = 3;
+
+    /// <summary>When true the field may be left blank (e.g. a Body/Article field).</summary>
+    public bool Optional { get; set; }
 
     public string? Hint { get; set; }
 }

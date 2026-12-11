@@ -66,6 +66,8 @@ public class AdminController : Controller
                 Label = field.Label,
                 Value = stored.TryGetValue(field.Key, out var value) ? value : field.Default,
                 Multiline = field.Multiline,
+                Rows = field.Rows,
+                Optional = field.Optional,
                 Hint = field.Hint,
             }).ToList(),
         };
@@ -96,11 +98,17 @@ public class AdminController : Controller
 
             field.Label = fieldDef.Label;
             field.Multiline = fieldDef.Multiline;
+            field.Rows = fieldDef.Rows;
+            field.Optional = fieldDef.Optional;
             field.Hint = fieldDef.Hint;
             // Empty form values bind as null; treat them as empty so the
             // required check below reports them instead of throwing.
-            field.Value = (field.Value ?? "").Trim();
-            if (field.Value.Length == 0)
+            var value = (field.Value ?? "").Trim();
+            field.Value = value;
+            // Optional fields (e.g. a Body/Article field) may be left blank —
+            // empty means "show nothing on the page". Every other field is
+            // required, so a blank one blocks the save.
+            if (value.Length == 0 && !field.Optional)
             {
                 ModelState.AddModelError($"Fields[{input.Fields.IndexOf(field)}].Value", $"{field.Label} is required.");
             }
@@ -128,13 +136,13 @@ public class AdminController : Controller
                 {
                     Group = def.Id,
                     Key = field.Key,
-                    Value = field.Value,
+                    Value = field.Value ?? "",
                     UpdatedAt = now,
                 });
             }
             else
             {
-                row.Value = field.Value;
+                row.Value = field.Value ?? "";
                 row.UpdatedAt = now;
             }
         }
