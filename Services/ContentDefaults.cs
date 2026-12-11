@@ -345,6 +345,7 @@ public static class ContentDefaults
                 new("disco.ke.headquarters", "K-Electric: headquarters city", "Karachi"),
                 new("disco.ke.note", "K-Electric: note", "K-Electric is outside WAPDA billing. Its 13-digit account number is not on the PITC portal."),
                 new("disco.ke.body", "K-Electric: Body / Article (HTML)", "", Multiline: true, Rows: 20, Optional: true, Hint: "Full article for the K-Electric bill page. HTML allowed. Leave blank to show nothing on the page."),
+                new("disco.ke.topnote", "K-Electric: top notice (13-digit method)", "K-Electric bills use a 13-digit account number — not the 14-digit reference number the other companies use. Find the 13 digits on your paper bill, then check the bill on the official K-Electric bills page or SMS BILL to 8119.", Multiline: true, Hint: "Shown at the very start of the K-Electric page, above the checker."),
                 new("disco.ke.lastchecked", "K-Electric: Last checked", "7 Dec 2026", Hint: "Date the K-Electric bill page information was last verified. Shown as Last checked on the page."),
                 new("disco.qesco.shortname", "QESCO: short name", "QESCO"),
                 new("disco.qesco.fullname", "QESCO: full name", "Quetta Electric Supply Company"),

@@ -26,6 +26,16 @@
             <h1>@Content.NavTitle(link)</h1>
             <p>@Content.NavDescription(link)</p>
             <p class="last-checked">Last checked: @Content.Get("providers", company is null ? "disco.ajked.lastchecked" : $"disco.{company.Code}.lastchecked", "7 Dec 2026")</p>
+            @* K-Electric: the 13-digit account number method, at the VERY
+               START of the page — KE does not use the 14-digit PITC
+               reference the checker below asks for. *@
+            @if (company?.Code == "ke")
+            {
+                <div class="ke-notice" role="note">
+                    <b>K-Electric is different</b>
+                    <span>@Content.Get("providers", "disco.ke.topnote", "K-Electric bills use a 13-digit account number — not the 14-digit reference number the other companies use. Find the 13 digits on your paper bill, then check the bill on the official K-Electric bills page or SMS BILL to 8119.") <a href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener">Open the K-Electric bills page →</a></span>
+                </div>
+            }
             @if (company is null)
             {
                 <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.")</p>
