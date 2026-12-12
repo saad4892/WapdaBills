@@ -56,7 +56,7 @@
                         resolve(json.location);
                     });
                 }).catch(function () {
-                    reject({ message: "Image upload failed — connection check karo.", remove: true });
+                    reject({ message: "Image upload failed — check your connection.", remove: true });
                 });
             });
         },

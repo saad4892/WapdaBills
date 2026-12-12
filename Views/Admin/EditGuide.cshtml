@@ -8,17 +8,17 @@
     <section class="page-card admin-card">
         <p class="eyebrow">Guide</p>
         <h1>@(isNew ? "New guide" : "Edit guide")</h1>
-        <p>Guide ka article yahan likha jata hai. Is guide ke <strong>FAQs</strong> yahan nahi hain — wo <a href="/admin/pages">Admin → Pages</a> mein is guide ke page ke neeche hain.</p>
+        <p>The guide article is written here. This guide's <strong>FAQs</strong> are not here — they are under this guide's page in <a href="/admin/pages">Admin → Pages</a>.</p>
         @if (!isNew)
         {
             <div class="actions admin-top-actions">
                 @if (Model.IsPublished)
                 {
-                    <a class="btn btn-ghost" href="/guides/@originalSlug" target="_blank" rel="noopener">Preview — live guide dekho (saved version): /guides/@originalSlug</a>
+                    <a class="btn btn-ghost" href="/guides/@originalSlug" target="_blank" rel="noopener">Preview — view the live guide (saved version): /guides/@originalSlug</a>
                 }
                 else
                 {
-                    <span class="field-hint">Ye guide abhi <strong>Hidden</strong> hai — visitors ko nahi dikhta. Published tick karke save karo to live hoga.</span>
+                    <span class="field-hint">This guide is <strong>Hidden</strong> right now — visitors cannot see it. Tick Published and save to make it live.</span>
                 }
             </div>
         }
@@ -30,47 +30,47 @@
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="ImagePath" />
-            <label class="field-label" asp-for="Title">Guide ka title</label>
+            <label class="field-label" asp-for="Title">Guide title</label>
             <input class="number" asp-for="Title" data-char-limit="60" />
-            <p class="field-hint urdu-help">Guides list aur Google search mein dikhne wala title. 60 characters tak rakho.</p>
-            <label class="field-label" asp-for="Heading">Page ki bari heading</label>
-            <input class="number" asp-for="Heading" placeholder="Khali chhoda to title hi heading banegi" />
-            <p class="field-hint urdu-help">Guide khulne par sab se upar dikhne wali bari heading.</p>
-            <label class="field-label" asp-for="Slug">Page ka address (URL)</label>
-            <input class="number" asp-for="Slug" placeholder="Khali chhoda to title se ban jayega" />
-            <p class="field-hint urdu-help">Guide ka web address, maslan <em>how-to-check-bill</em> matlab /guides/how-to-check-bill.</p>
+            <p class="field-hint field-help-note">The title shown in the guides list and in Google search. Keep it to 60 characters.</p>
+            <label class="field-label" asp-for="Heading">Main page heading</label>
+            <input class="number" asp-for="Heading" placeholder="Leave empty to use the title as the heading" />
+            <p class="field-hint field-help-note">The main heading at the top when the guide opens.</p>
+            <label class="field-label" asp-for="Slug">Page address (URL)</label>
+            <input class="number" asp-for="Slug" placeholder="Leave empty and it will be made from the title" />
+            <p class="field-hint field-help-note">The guide web address, for example <em>how-to-check-bill</em> means /guides/how-to-check-bill.</p>
             @if (!isNew)
             {
                 <div class="slug-warning">
-                    <strong>⚠ Address badalna khatarnak hai.</strong>
-                    <span>URL badalne se Google ranking aur purane links toot sakte hain. Sirf tab badlo jab bohat zaroori ho.</span>
-                    <label class="check-line"><input type="checkbox" name="slugAck" value="true" /> Samajh gaya — address badalna hai, ranking/links toot sakte hain</label>
+                    <strong>⚠ Changing the address is risky.</strong>
+                    <span>Changing the URL can break the Google ranking and old links. Only change it when it is really necessary.</span>
+                    <label class="check-line"><input type="checkbox" name="slugAck" value="true" /> I understand — change the address; ranking and links may break</label>
                 </div>
             }
             <label class="field-label" asp-for="Excerpt">Short summary</label>
             <textarea class="number text-area" asp-for="Excerpt" rows="3"></textarea>
-            <p class="field-hint urdu-help">Guides list mein title ke neeche dikhne wali 1–2 line ki summary.</p>
-            <label class="field-label" asp-for="Body">Guide ka article (likhai)</label>
+            <p class="field-hint field-help-note">The 1–2 line summary shown under the title in the guides list.</p>
+            <label class="field-label" asp-for="Body">Guide article</label>
             <textarea class="number text-area rich-editor" asp-for="Body" rows="14"></textarea>
-            <p class="field-hint">Article simple text mein likho — heading, bold, link, image, table sab upar walay buttons se. Code ya ## jaisay nishan likhne ki zaroorat nahi. Image lagate waqt “Alternative description” mein alt text zaroor likho (JPG/PNG/WebP, 2 MB se chhoti).</p>
+            <p class="field-hint">Write the article in simple text — headings, bold, links, images and tables all come from the buttons above. No code or ## marks needed. When you add an image, always write its alt text in “Alternative description” (JPG/PNG/WebP, under 2 MB).</p>
             <label class="field-label" asp-for="MetaDescription">Google description</label>
             <textarea class="number text-area" asp-for="MetaDescription" rows="3" data-char-limit="150"></textarea>
-            <p class="field-hint urdu-help">Search result mein title ke neeche dikhne wali description. 150 characters tak rakho.</p>
-            <label class="field-label" asp-for="MetaKeywords">Keywords (Google ke liye alfaz)</label>
+            <p class="field-hint field-help-note">The description shown under the title in search results. Keep it to 150 characters.</p>
+            <label class="field-label" asp-for="MetaKeywords">Keywords (words for Google)</label>
             <input class="number" asp-for="MetaKeywords" />
-            <p class="field-hint urdu-help">Comma se alag alfaz, maslan: reference number, duplicate bill, LESCO.</p>
-            <label class="field-label" for="cover">Guide ki image (cover)</label>
+            <p class="field-hint field-help-note">Words separated by commas, for example: reference number, duplicate bill, LESCO.</p>
+            <label class="field-label" for="cover">Guide cover image</label>
             <input id="cover" name="cover" type="file" accept=".jpg,.jpeg,.png,.webp" />
-            <p class="field-hint">JPG, PNG ya WebP, 2 MB se chhoti. Behtar size: 1200 × 630. Khali chhoda to mojooda image rahegi.</p>
-            <label class="field-label" for="imageAlt">Image ka alt text (image ki tafseel)</label>
-            <input class="number" id="imageAlt" name="imageAlt" value="@ViewBag.ImageAlt" placeholder="Maslan: Bijli ke bill par reference number ki tasveer" />
-            <p class="field-hint urdu-help">Google aur screen reader ko batata hai ke image mein kya hai. Hamesha likho.</p>
+            <p class="field-hint">JPG, PNG or WebP, under 2 MB. Best size: 1200 × 630. Leave empty to keep the current image.</p>
+            <label class="field-label" for="imageAlt">Image alt text (what the image shows)</label>
+            <input class="number" id="imageAlt" name="imageAlt" value="@ViewBag.ImageAlt" placeholder="For example: Picture of the reference number on an electricity bill" />
+            <p class="field-hint field-help-note">It tells Google and screen readers what is in the image. Always write it.</p>
             @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
             {
-                <label class="check-line"><input type="checkbox" name="removeImage" value="true" /> Mojooda image hata do</label>
+                <label class="check-line"><input type="checkbox" name="removeImage" value="true" /> Remove the current image</label>
                 <img class="admin-thumb" src="@Model.ImagePath" alt="@ViewBag.ImageAlt" />
             }
-            <label class="check-line"><input asp-for="IsPublished" /> Published (visitors ko dikhega)</label>
+            <label class="check-line"><input asp-for="IsPublished" /> Published (visitors can see it)</label>
             <div class="actions">
                 <button class="btn btn-gold" type="submit">Save guide</button>
                 <a class="btn btn-ghost" href="/admin/guides">Cancel</a>
@@ -78,7 +78,7 @@
         </form>
         @if (!isNew)
         {
-            <form method="post" action="/admin/guides/delete/@Model.Id" class="danger-form" onsubmit="return confirm('Ye guide hamesha ke liye delete ho jayega. Pakka?');">
+            <form method="post" action="/admin/guides/delete/@Model.Id" class="danger-form" onsubmit="return confirm('This guide will be deleted forever. Are you sure?');">
                 @Html.AntiForgeryToken()
                 <button class="btn btn-ghost" type="submit">Delete guide</button>
             </form>

@@ -83,7 +83,7 @@ public class AdminController : Controller
                     Optional = field.Optional,
                     Hint = field.Hint,
                     RichText = AdminHelp.IsRichTextField(def.Id, field.Key),
-                    UrduHelp = AdminHelp.UrduHelp(def.Id, field.Key),
+                    HelpText = AdminHelp.FieldHelp(def.Id, field.Key),
                     CharLimit = AdminHelp.CharLimit(def.Id, field.Key),
                 }).ToList(),
         };
@@ -126,7 +126,7 @@ public class AdminController : Controller
             field.Optional = fieldDef.Optional;
             field.Hint = fieldDef.Hint;
             field.RichText = AdminHelp.IsRichTextField(def.Id, field.Key);
-            field.UrduHelp = AdminHelp.UrduHelp(def.Id, field.Key);
+            field.HelpText = AdminHelp.FieldHelp(def.Id, field.Key);
             field.CharLimit = AdminHelp.CharLimit(def.Id, field.Key);
             // Empty form values bind as null; treat them as empty so the
             // required check below reports them instead of throwing.
@@ -342,7 +342,7 @@ public class AdminController : Controller
         // Issue 3: the form shows only what the team actually wrote. When
         // nothing is stored (or the stored row still holds the shipped
         // text), the field is empty and the shipped text is shown greyed
-        // underneath — "khali chhoda to ye text live chalega" — so nobody
+        // underneath — "leave empty and this text stays live" — so nobody
         // thinks the page is empty.
         string Written(string key, string fallback)
         {
@@ -784,7 +784,7 @@ public class AdminController : Controller
         var snapshot = string.IsNullOrWhiteSpace(scope) ? null : LoadUndo(scope);
         if (snapshot is null)
         {
-            TempData["Saved"] = "Undo karne ke liye koi pichli save nahi mili.";
+            TempData["Saved"] = "There is no previous save to undo.";
         }
         else
         {
@@ -803,7 +803,7 @@ public class AdminController : Controller
 
             await DeleteContentAsync(AdminUndo.Group, scope);
             await _db.SaveChangesAsync();
-            TempData["Saved"] = $"Undo ho gaya — {snapshot.Label} ki pichli values wapas aa gayi hain.";
+            TempData["Saved"] = $"Undo done — the previous values for {snapshot.Label} are back.";
         }
 
         return !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
@@ -974,13 +974,13 @@ public class AdminController : Controller
 
         if (input.Title.Length == 0 || input.Body.Length == 0 || input.Slug.Length == 0)
         {
-            ModelState.AddModelError(string.Empty, "Title aur article dono zaroori hain — khali nahi chhod sakte.");
+            ModelState.AddModelError(string.Empty, "Title and article are both required — do not leave them empty.");
         }
 
         var slugTaken = await _db.BlogPosts.AnyAsync(post => post.Slug == input.Slug && post.Id != input.Id);
         if (slugTaken)
         {
-            ModelState.AddModelError(nameof(input.Slug), "Ye address pehle se kisi aur guide ka hai — doosra address likho.");
+            ModelState.AddModelError(nameof(input.Slug), "This address already belongs to another guide — write a different address.");
         }
 
         // Issue 6: changing an existing guide's address breaks Google
@@ -992,7 +992,7 @@ public class AdminController : Controller
         if (slugChanged && !slugAck)
         {
             ModelState.AddModelError(nameof(input.Slug),
-                "Address (URL) badal raha hai — pehle neeche wala warning box tick karo, warna save nahi hoga. URL badalne se Google ranking aur purane links toot sakte hain.");
+                "The address (URL) is changing — first tick the warning box below, or it will not save. Changing the URL can break the Google ranking and old links.");
         }
 
         var imageError = await SaveImageAsync(cover);

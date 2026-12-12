@@ -6,19 +6,19 @@
         <h1>Edit page — @Model.DisplayName</h1>
         @if (Model.HasFields)
         {
-            <p>Har field ke neeche samjhaya gaya hai ke wo kahan dikhta hai. <strong>Field khali chhoda to shipped (pehle se likha hua) text live chalega</strong> — wo text grey rang mein neeche dikha diya gaya hai, page kabhi khali nahi hota. Page ka address (URL) fixed hai, wo yahan se nahi badalta.</p>
+            <p>Under every field it says where that text appears. <strong>If you leave a field empty, the built-in text stays live</strong> — that text is shown in grey below, so the page is never empty. The page address (URL) is fixed and cannot be changed here.</p>
         }
         else if (Model.Kind == "guide")
         {
-            <p>Yahan sirf is guide ke <strong>FAQs</strong> hain jo guide ke neeche dikhte hain. Guide ka <strong>article</strong> (title, text, image) <a href="/admin/guides">Admin → Guides</a> mein edit hota hai.</p>
+            <p>Only this guide's <strong>FAQs</strong> are here; they show under the guide. The guide <strong>article</strong> (title, text, image) is edited in <a href="/admin/guides">Admin → Guides</a>.</p>
         }
         else if (Model.RegionCardImages.Count > 0)
         {
-            <p>Is page par content fields nahi hain — sirf region card images aur neeche FAQs section hai. Page ka address (URL) fixed hai.</p>
+            <p>This page has no content fields — only the region card images and the FAQs section below. The page address (URL) is fixed.</p>
         }
         else
         {
-            <p>Is page par content fields nahi hain — sirf neeche FAQs section hai. Page ka address (URL) fixed hai.</p>
+            <p>This page has no content fields — only the FAQs section below. The page address (URL) is fixed.</p>
         }
         @if (TempData["Saved"] is string saved)
         {
@@ -33,7 +33,7 @@
             <div class="alert" asp-validation-summary="All"></div>
         }
         <div class="actions admin-top-actions">
-            <a class="btn btn-ghost" href="@Model.Url" target="_blank" rel="noopener">Preview — live page dekho (saved version): @Model.Url</a>
+            <a class="btn btn-ghost" href="@Model.Url" target="_blank" rel="noopener">Preview — view the live page (saved version): @Model.Url</a>
         </div>
         @if (Model.HasFields)
         {
@@ -44,41 +44,41 @@
                 <input type="hidden" asp-for="Id" />
                 <label class="field-label" asp-for="Title">Google title</label>
                 <input class="number" asp-for="Title" data-char-limit="60" />
-                <p class="field-hint urdu-help">Search result aur browser tab mein dikhne wala title. 60 characters tak rakho. Example: “LESCO Bill Online — Duplicate Bill Check”.</p>
+                <p class="field-hint field-help-note">The title shown in search results and the browser tab. Keep it to 60 characters. Example: “LESCO Bill Online — Duplicate Bill Check”.</p>
                 @if (string.IsNullOrWhiteSpace(Model.Title) && !string.IsNullOrWhiteSpace(Model.TitleFallback))
                 {
-                    <p class="shipped-text">Khali chhoda to ye text live chalega: <span>@Model.TitleFallback</span></p>
+                    <p class="shipped-text">Leave empty and this text stays live: <span>@Model.TitleFallback</span></p>
                 }
                 <label class="field-label" asp-for="MetaDescription">Google description</label>
                 <textarea class="number text-area" asp-for="MetaDescription" rows="3" data-char-limit="150"></textarea>
-                <p class="field-hint urdu-help">Search result mein title ke neeche dikhne wali chhoti description. 150 characters tak rakho.</p>
+                <p class="field-hint field-help-note">The short description shown under the title in search results. Keep it to 150 characters.</p>
                 @if (string.IsNullOrWhiteSpace(Model.MetaDescription) && !string.IsNullOrWhiteSpace(Model.MetaFallback))
                 {
-                    <p class="shipped-text">Khali chhoda to ye text live chalega: <span>@Model.MetaFallback</span></p>
+                    <p class="shipped-text">Leave empty and this text stays live: <span>@Model.MetaFallback</span></p>
                 }
-                <label class="field-label" asp-for="PageName">Page ka naam (bari heading)</label>
+                <label class="field-label" asp-for="PageName">Page name (main heading)</label>
                 <input class="number" asp-for="PageName" />
-                <p class="field-hint urdu-help">Page par sab se upar dikhne wali bari heading, aur menu mein bhi yahi naam aata hai.</p>
+                <p class="field-hint field-help-note">The main heading at the top of the page. The same name also appears in the menu.</p>
                 @if (string.IsNullOrWhiteSpace(Model.PageName) && !string.IsNullOrWhiteSpace(Model.PageNameFallback))
                 {
-                    <p class="shipped-text">Khali chhoda to ye text live chalega: <span>@Model.PageNameFallback</span></p>
+                    <p class="shipped-text">Leave empty and this text stays live: <span>@Model.PageNameFallback</span></p>
                 }
-                <label class="field-label" asp-for="Url">Page ka address (URL) — fixed hai</label>
+                <label class="field-label" asp-for="Url">Page address (URL) — fixed</label>
                 <input class="number" asp-for="Url" readonly />
-                <label class="field-label" for="hero">Page ke upar wali bari image</label>
+                <label class="field-label" for="hero">Large image at the top of the page</label>
                 <input id="hero" name="hero" type="file" accept=".jpg,.jpeg,.png,.webp" />
-                <p class="field-hint">JPG, PNG ya WebP, 2 MB se chhoti. Behtar size: 1600 × 900 (chauri image). Khali chhoda to mojooda image rahegi.</p>
-                <label class="field-label" asp-for="HeroAlt">Image ka alt text (image ki tafseel)</label>
-                <input class="number" asp-for="HeroAlt" placeholder="Maslan: LESCO bill check karne ki tasveer" />
-                <p class="field-hint urdu-help">Google aur screen reader ko batata hai ke image mein kya hai. Hamesha likho.</p>
+                <p class="field-hint">JPG, PNG or WebP, under 2 MB. Best size: 1600 × 900 (wide image). Leave empty to keep the current image.</p>
+                <label class="field-label" asp-for="HeroAlt">Image alt text (what the image shows)</label>
+                <input class="number" asp-for="HeroAlt" placeholder="For example: Picture of checking a LESCO bill" />
+                <p class="field-hint field-help-note">It tells Google and screen readers what is in the image. Always write it.</p>
                 @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
                 {
-                    <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Mojooda image hata do</label>
+                    <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove the current image</label>
                     <img class="admin-thumb" src="@Model.HeroImage" alt="@Model.HeroAlt" />
                 }
-                <label class="field-label" asp-for="Body">Page ka article (likhai)</label>
+                <label class="field-label" asp-for="Body">Page article</label>
                 <textarea class="number text-area rich-editor" asp-for="Body" rows="14"></textarea>
-                <p class="field-hint">Article simple text mein likho — heading, bold, link, image, table sab upar walay buttons se. Code likhne ki zaroorat nahi. Image lagate waqt “Alternative description” mein alt text zaroor likho (JPG/PNG/WebP, 2 MB se chhoti). Khali chhoda to page par article nahi dikhega.</p>
+                <p class="field-hint">Write the article in simple text — headings, bold, links, images and tables all come from the buttons above. No code needed. When you add an image, always write its alt text in “Alternative description” (JPG/PNG/WebP, under 2 MB). Leave empty and no article will show on the page.</p>
                 <div class="actions">
                     <button class="btn btn-gold" type="submit">Save page</button>
                     <a class="btn btn-ghost" href="/admin/pages">All pages</a>
@@ -90,7 +90,7 @@
         @if (Model.RegionCardImages.Count > 0)
         {
             <h2>Region card images</h2>
-            <p class="field-hint">/regions page ke cards par dikhne wali images. JPG, PNG ya WebP, 2 MB se chhoti. Behtar size: 800 × 400. Image remove karne se shipped (pehle wali) image wapas aa jayegi.</p>
+            <p class="field-hint">Images shown on the cards on the /regions page. JPG, PNG or WebP, under 2 MB. Best size: 800 × 400. Removing an image brings back the built-in image.</p>
             @if (TempData["RegionImageError"] is string regionImageError)
             {
                 <div class="alert" role="alert">@regionImageError</div>
@@ -107,7 +107,7 @@
                             <input id="region-image-@item.Slug" name="image_@item.Slug" type="file" accept=".jpg,.jpeg,.png,.webp" />
                             @if (item.HasCustom)
                             {
-                                <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Remove — shipped image wapas lao</label>
+                                <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Remove — bring back the built-in image</label>
                             }
                         </div>
                     </div>
@@ -120,13 +120,13 @@
 
         @* FAQs for this page — shown at the bottom of the page. *@
         <h2>FAQs for this page</h2>
-        <p>Ye FAQs <a href="@Model.Url" target="_blank" rel="noopener">@Model.Url</a> ke neeche dikhte hain. @if (Model.Faqs.Count == 0)
+        <p>These FAQs show under <a href="@Model.Url" target="_blank" rel="noopener">@Model.Url</a>. @if (Model.Faqs.Count == 0)
         {
-            <span>Abhi koi FAQ nahi dala — page apne shipped FAQs dikha raha hai, ya koi nahi.</span>
+            <span>No FAQs added yet — the page is showing its built-in FAQs, or none.</span>
         }
         else
         {
-            <span>Is page par @Model.Faqs.Count FAQ(s) hain.</span>
+            <span>This page has @Model.Faqs.Count FAQ(s).</span>
         }</p>
         @await Html.PartialAsync("_UndoButton", (AdminUndo.FaqScope(Model.Url), Model.FaqUndo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
 
@@ -172,7 +172,7 @@
             @Html.AntiForgeryToken()
             <label class="field-label" for="faq-bulk">Paste FAQs</label>
             <textarea class="number text-area" id="faq-bulk" name="bulkText" rows="10" placeholder="What is the reference number?&#10;&#10;It is the 14-digit number at the top left of a paper bill.&#10;&#10;Which company should I select?&#10;&#10;Select the distribution company printed on the bill."></textarea>
-            <p class="field-hint">Format: pehle Question, phir khali line, phir Answer, phir khali line, phir agla Question — isi tarah. Jawab ke andar khali line mat dalo. Jis sawal ke baad jawab nahi hoga wo skip ho jayega.</p>
+            <p class="field-hint">Format: first the Question, then a blank line, then the Answer, then a blank line, then the next Question — and so on. Do not put a blank line inside an answer. A question with no answer after it will be skipped.</p>
             <div class="actions">
                 <button class="btn btn-gold" type="submit">Add all FAQs</button>
             </div>

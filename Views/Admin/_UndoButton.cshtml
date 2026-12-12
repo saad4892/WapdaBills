@@ -4,12 +4,12 @@
 @if (Model.Snapshot is not null)
 {
     <form method="post" action="/admin/undo" class="undo-form"
-          onsubmit="return confirm('Pichli values wapas laoon? Abhi wali save khatam ho jayegi.');">
+          onsubmit="return confirm('Bring back the previous values? The current save will be replaced.');">
         @Html.AntiForgeryToken()
         <input type="hidden" name="scope" value="@Model.Scope" />
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
         <button class="btn btn-ghost" type="submit">
-            ↩ Undo last save — pichli value wapas lao
+            ↩ Undo last save — bring back the previous values
             <span class="undo-when">(@Model.Snapshot.Label, @Model.Snapshot.SavedAtUtc.ToString("d MMM, HH:mm") UTC)</span>
         </button>
     </form>

@@ -4,7 +4,7 @@
     <section class="page-card admin-card">
         <p class="eyebrow">Admin</p>
         <h1>Tool images</h1>
-        <p><a href="/tools">Tools page</a> ke har card par aik image dikhti hai. Yahan nayi image upload karke badal sakte ho — JPG, PNG ya WebP, 2 MB se chhoti, behtar size 800 × 600. “Shipped image wapas lao” tick karne se pehle wali (built-in) image wapas aa jayegi. Har image ka <strong>alt text</strong> bhi likho — Google aur screen reader ko batata hai ke image mein kya hai.</p>
+        <p>Every card on the <a href="/tools">Tools page</a> shows an image. Upload a new image here to change it — JPG, PNG or WebP, under 2 MB, best size 800 × 600. Tick “Bring back the built-in image” to restore the original image. Also write <strong>alt text</strong> for every image — it tells Google and screen readers what is in the image.</p>
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
@@ -13,8 +13,8 @@
         {
             <div class="alert" asp-validation-summary="All"></div>
         }
-        <label class="field-label" for="tool-search">Tool dhoondo (search)</label>
-        <input class="number admin-search" id="tool-search" type="search" placeholder="Tool ka naam likho — maslan solar, meter, tariff" data-filter-target="#tool-list" />
+        <label class="field-label" for="tool-search">Search tools</label>
+        <input class="number admin-search" id="tool-search" type="search" placeholder="Type a tool name — for example solar, meter, tariff" data-filter-target="#tool-list" />
         <form method="post" enctype="multipart/form-data" action="/admin/tools">
             @Html.AntiForgeryToken()
             <div id="tool-list">
@@ -25,11 +25,11 @@
                     <div class="admin-tool-meta">
                         <strong>@item.Title</strong>
                         <span class="hint">@item.Href</span>
-                        <label class="field-label" for="image_@item.Slug">New image (JPG/PNG/WebP, 2 MB se chhoti, behtar 800 × 600)</label>
+                        <label class="field-label" for="image_@item.Slug">New image (JPG/PNG/WebP, under 2 MB, best 800 × 600)</label>
                         <input id="image_@item.Slug" name="image_@item.Slug" type="file" accept=".jpg,.jpeg,.png,.webp" />
-                        <label class="field-label" for="alt_@item.Slug">Image ka alt text (image ki tafseel)</label>
-                        <input class="number" id="alt_@item.Slug" name="alt_@item.Slug" value="@item.AltText" placeholder="Maslan: Solar panel ki tasveer" />
-                        <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Shipped image wapas lao</label>
+                        <label class="field-label" for="alt_@item.Slug">Image alt text (what the image shows)</label>
+                        <input class="number" id="alt_@item.Slug" name="alt_@item.Slug" value="@item.AltText" placeholder="For example: Picture of a solar panel" />
+                        <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Bring back the built-in image</label>
                     </div>
                 </div>
             }

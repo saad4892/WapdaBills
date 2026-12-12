@@ -27,8 +27,8 @@ public class ContentFieldForm
     /// <summary>Body/Article field: render the rich text editor, not a plain textarea.</summary>
     public bool RichText { get; set; }
 
-    /// <summary>One-line Roman Urdu help for the data-entry team.</summary>
-    public string? UrduHelp { get; set; }
+    /// <summary>One-line plain-English help for the data-entry team.</summary>
+    public string? HelpText { get; set; }
 
     /// <summary>Character-counter guide length (60 title / 150 description), if any.</summary>
     public int? CharLimit { get; set; }

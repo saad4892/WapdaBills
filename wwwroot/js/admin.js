@@ -18,7 +18,7 @@
         function update() {
             var len = field.value.length;
             counter.textContent = len + " / " + limit + " characters" +
-                (len > limit ? " — thoda lamba hai, Google kaat sakta hai" : "");
+                (len > limit ? " — a bit long, Google may cut it" : "");
             counter.classList.toggle("is-over", len > limit && len <= Math.round(limit * 1.2));
             counter.classList.toggle("is-way-over", len > Math.round(limit * 1.2));
         }
@@ -40,7 +40,7 @@
         if (!rows.length) return;
         var noResult = document.createElement("p");
         noResult.className = "field-hint filter-empty";
-        noResult.textContent = "Kuch nahi mila — doosra lafz likh kar dekho.";
+        noResult.textContent = "Nothing found — try another word.";
         noResult.hidden = true;
         container.appendChild(noResult);
 

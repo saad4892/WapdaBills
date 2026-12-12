@@ -5126,7 +5126,7 @@ html[dir="rtl"] .assistant-widget__panel {
     font-size: 14px; line-height: 1.55;
 }
 .slug-warning .check-line { margin-top: 8px; }
-.urdu-help { color: #4c6a4c; }
+.field-help-note { color: #4c6a4c; }
 .undo-form { margin: 10px 0; }
 .undo-form .undo-when { font-weight: 600; color: var(--ink-soft); font-size: 12.5px; }
 .field-block { margin-bottom: 4px; }

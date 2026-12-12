@@ -5,7 +5,7 @@
         <p class="eyebrow">Site content</p>
         <h1>@Model.Title</h1>
         <p>@Model.Description</p>
-        <p class="field-hint">Fields pehle se bhare hue hain — jo text dikh raha hai wahi abhi live chal raha hai. Save seedha live kar deta hai.</p>
+        <p class="field-hint">Fields are already filled in — the text you see is what is live now. Saving makes it live at once.</p>
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
@@ -19,11 +19,11 @@
             <div class="moved-note">@Html.Raw(Model.MovedNote)</div>
         }
         <div class="actions admin-top-actions">
-            <a class="btn btn-ghost" href="@Model.PreviewUrl" target="_blank" rel="noopener">Preview — live page dekho (saved version)</a>
+            <a class="btn btn-ghost" href="@Model.PreviewUrl" target="_blank" rel="noopener">Preview — view the live page (saved version)</a>
             @await Html.PartialAsync("_UndoButton", (AdminUndo.ContentScope(Model.Group), Model.Undo, $"/admin/content/{Model.Group}"))
         </div>
-        <label class="field-label" for="field-search">Field dhoondo (search)</label>
-        <input class="number admin-search" id="field-search" type="search" placeholder="Field ka naam likho — maslan coverage, heading, email" data-filter-target="#field-list" />
+        <label class="field-label" for="field-search">Search fields</label>
+        <input class="number admin-search" id="field-search" type="search" placeholder="Type a field name — for example coverage, heading, email" data-filter-target="#field-list" />
         <form method="post" action="/admin/content/@Model.Group">
             @Html.AntiForgeryToken()
             <div id="field-list">
@@ -36,7 +36,7 @@
                     @if (field.RichText)
                     {
                         <textarea class="number text-area rich-editor" asp-for="Fields[i].Value" rows="14"></textarea>
-                        <p class="field-hint">Article yahan simple text mein likho — heading, bold, link, image, table sab upar walay buttons se. Code likhne ki zaroorat nahi. Image lagate waqt “Alternative description” mein alt text zaroor likho.</p>
+                        <p class="field-hint">Write the article in simple text here — headings, bold, links, images and tables all come from the buttons above. No code needed. When you add an image, always write its alt text in “Alternative description”.</p>
                     }
                     else if (field.Multiline)
                     {
@@ -47,9 +47,9 @@
                     {
                         <input class="number" asp-for="Fields[i].Value" data-char-limit="@field.CharLimit" />
                     }
-                    @if (!string.IsNullOrWhiteSpace(field.UrduHelp))
+                    @if (!string.IsNullOrWhiteSpace(field.HelpText))
                     {
-                        <p class="field-hint urdu-help">@field.UrduHelp</p>
+                        <p class="field-hint field-help-note">@field.HelpText</p>
                     }
                     @if (!string.IsNullOrWhiteSpace(field.Hint))
                     {

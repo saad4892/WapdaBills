@@ -54,8 +54,8 @@ public class PageEditForm
 
     public string? HeroImage { get; set; }
 
-    /// <summary>Alt text for the hero image (image ki tafseel, Google aur
-    /// screen reader ke liye). Stored beside the image path.</summary>
+    /// <summary>Alt text for the hero image (what the image shows, for Google
+    /// and screen readers). Stored beside the image path.</summary>
     public string? HeroAlt { get; set; }
 
     public string? Body { get; set; }

@@ -358,7 +358,7 @@ public static class ContentDefaults
                 new("disco.check.cta", "DISCO landing page: Check button", "Check {name} bill", Hint: "{name} is replaced with the company short name."),
                 new("disco.open", "DISCO landing page: Open bill checker button", "Open bill checker"),
                 new("disco.related", "DISCO landing page: Related DISCOs heading", "Related DISCOs"),
-                new("disco.ajk.body", "AJKED page: intro paragraph (article nahi — article Pages mein hai)", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.", Multiline: true),
+                new("disco.ajk.body", "AJKED page: intro paragraph (not the article — the article is in Pages)", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.", Multiline: true),
                 new("disco.ajked.body", "AJKED: Body / Article (HTML)", "", Multiline: true, Rows: 20, Optional: true, Hint: "Full article for the AJKED bill page. HTML allowed. Leave blank to show nothing on the page."),
                 new("disco.ajked.lastchecked", "AJKED: Last checked", "7 Dec 2026", Hint: "Date the AJKED bill page information was last verified. Shown as Last checked on the page."),
                 new("region.punjab.label", "Region: Punjab label", "Punjab"),

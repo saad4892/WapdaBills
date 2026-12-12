@@ -3,7 +3,7 @@ namespace WapdaBill.Services;
 /// <summary>
 /// Admin usability helpers (Saad 2026-12-12): which Site content fields are
 /// duplicates of a canonical editing place elsewhere (issue 1), which admin
-/// menu labels are locked (issue 15), Roman Urdu help lines for hard English
+/// menu labels are locked (issue 15), plain-English help lines for hard English
 /// field names (issue 4), character-counter guides (issue 5), and the
 /// front-end preview URL per Site content group (issue 9).
 ///
@@ -80,11 +80,11 @@ public static class AdminHelp
     /// of its fields moved to their canonical place. HTML with admin links.</summary>
     public static string? GroupMovedNote(string group) => group switch
     {
-        "brand" => "Admin menu ke naam (Desk, Pages, Site content, Guides, Tool images, Homepage Google Title, Log out) <strong>fixed</strong> hain — training walay naam badalne se team confuse hogi, is liye wo yahan se nahi badalte.",
-        "providers" => "DISCO ka <strong>article</strong> aur <strong>page ka naam</strong> yahan se hata diya hai — wo ab sirf <a href=\"/admin/pages\">Admin → Pages</a> mein edit hota hai (DISCO page kholo). Yahan sirf company ki maloomat (naam, coverage, head office) aur menu ke naam rehte hain.",
-        "sections" => "Homepage ke <strong>FAQs</strong> yahan se hata diye hain — wo ab sirf <a href=\"/admin/pages/edit/home/home\">Admin → Pages → Homepage</a> ke neeche walay FAQs section mein edit hote hain.",
+        "brand" => "The admin menu names (Desk, Pages, Site content, Guides, Tool images, Homepage Google Title, Log out) are <strong>fixed</strong> — changing the names used in training would confuse the team, so they cannot be changed here.",
+        "providers" => "The DISCO <strong>article</strong> and <strong>page name</strong> have been removed from here — they are now edited only in <a href=\"/admin/pages\">Admin → Pages</a> (open the DISCO page). Only the company details (name, coverage, head office) and menu names stay here.",
+        "sections" => "The homepage <strong>FAQs</strong> have been removed from here — they are now edited only in the FAQs section at the bottom of <a href=\"/admin/pages/edit/home/home\">Admin → Pages → Homepage</a>.",
         _ when ToolGroups.Contains(group) =>
-            "Is tool ka <strong>Google title, Google description, page ka naam, article aur FAQs</strong> yahan se hata diye hain — wo ab sirf <a href=\"/admin/pages\">Admin → Pages</a> mein edit hote hain (tool page kholo). Yahan baaki text aur calculator ke numbers rehte hain.",
+            "This tool's <strong>Google title, Google description, page name, article and FAQs</strong> have been removed from here — they are now edited only in <a href=\"/admin/pages\">Admin → Pages</a> (open the tool page). The remaining text and calculator numbers stay here.",
         _ => null,
     };
 
@@ -111,64 +111,64 @@ public static class AdminHelp
         return null;
     }
 
-    /// <summary>One-line Roman Urdu help for a Site content field, or null.</summary>
-    public static string? UrduHelp(string group, string key)
+    /// <summary>One-line plain-English help for a Site content field, or null.</summary>
+    public static string? FieldHelp(string group, string key)
     {
         if (key.Contains("eyebrow", StringComparison.OrdinalIgnoreCase))
         {
-            return "Chhota label jo bari heading ke upar dikhta hai. Example: “Free duplicate bill checker”.";
+            return "The small label shown above the main heading. Example: “Free duplicate bill checker”.";
         }
 
         if (key == "seo.title" || key.EndsWith(".seo.title", StringComparison.Ordinal))
         {
-            return "Google title — search result aur browser tab mein dikhta hai. 60 characters tak rakho.";
+            return "Google title — shown in search results and the browser tab. Keep it to 60 characters.";
         }
 
         if (key == "description" || key.Contains("meta", StringComparison.OrdinalIgnoreCase))
         {
-            return "Google description — search result mein title ke neeche dikhti hai. 150 characters tak rakho.";
+            return "Google description — shown under the title in search results. Keep it to 150 characters.";
         }
 
         if (key.StartsWith("contact.email", StringComparison.Ordinal))
         {
-            return "Contact page par ye email address dikhega. Asal email mil jaye to yahan badal do, page khud update ho jayega.";
+            return "This email address shows on the contact page. When the real email is ready, change it here and the page updates itself.";
         }
 
         if (key.Contains("coverage", StringComparison.OrdinalIgnoreCase))
         {
-            return "Wo sheher aur ilaqay jahan ye company bijli deti hai. Example: “Lahore, Kasur, Okara”.";
+            return "The cities and areas where this company supplies electricity. Example: “Lahore, Kasur, Okara”.";
         }
 
         if (key.Contains("headquarters", StringComparison.OrdinalIgnoreCase))
         {
-            return "Company ka head office kis sheher mein hai.";
+            return "The city where the company head office is.";
         }
 
         if (key.Contains("lastchecked", StringComparison.OrdinalIgnoreCase))
         {
-            return "Ye tareekh page par “Last checked” likh kar dikhti hai. Jab maloomat check karo, tareekh update kar do.";
+            return "This date shows on the page as “Last checked”. When you check the information, update the date.";
         }
 
         if (key.StartsWith("nav.", StringComparison.Ordinal)
             && key.EndsWith(".title", StringComparison.Ordinal))
         {
-            return "Upar walay menu mein dikhne wala naam. Page ki bari heading Admin → Pages mein badalti hai.";
+            return "The name shown in the top menu. The page main heading is changed in Admin → Pages.";
         }
 
         if (key.Contains("placeholder", StringComparison.OrdinalIgnoreCase))
         {
-            return "Khali box ke andar halka sa example text jo visitor ko guide karta hai.";
+            return "The light example text inside an empty box that guides the visitor.";
         }
 
         if (key.Contains("lead", StringComparison.OrdinalIgnoreCase))
         {
-            return "Heading ke neeche wala chhota paragraph jo page ka taaruf karata hai.";
+            return "The short paragraph under the heading that introduces the page.";
         }
 
         if (key == "title" || key.EndsWith(".h1", StringComparison.Ordinal)
             || key.EndsWith("heading", StringComparison.OrdinalIgnoreCase))
         {
-            return "Page ya section ki bari heading jo sab se upar dikhti hai.";
+            return "The main heading of the page or section, shown at the top.";
         }
 
         if (key.StartsWith("watts.", StringComparison.Ordinal)
@@ -178,24 +178,24 @@ public static class AdminHelp
             || key.StartsWith("grace.", StringComparison.Ordinal)
             || key.StartsWith("rate.", StringComparison.Ordinal))
         {
-            return "Calculator ka number — ye badalne se hisaab khud badal jayega. Soch kar badlo.";
+            return "A calculator number — changing it changes the calculation itself. Change it carefully.";
         }
 
         if (key.StartsWith("footer.", StringComparison.Ordinal))
         {
-            return "Page ke sab se neeche walay hisse (footer) mein dikhta hai.";
+            return "Shown in the footer, at the very bottom of the page.";
         }
 
         if (key.StartsWith("legal.", StringComparison.Ordinal))
         {
-            return "Legal page (About / Privacy / Terms) ka text hai.";
+            return "Text for a legal page (About / Privacy / Terms).";
         }
 
         if (key.StartsWith("faq.", StringComparison.Ordinal))
         {
             return key.EndsWith(".q", StringComparison.Ordinal)
-                ? "Sawal jo FAQs page par dikhta hai."
-                : "Is sawal ka jawab jo FAQs page par dikhta hai.";
+                ? "The question shown on the FAQs page."
+                : "The answer to this question, shown on the FAQs page.";
         }
 
         return null;

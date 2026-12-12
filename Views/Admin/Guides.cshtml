@@ -6,7 +6,7 @@
             <div>
                 <p class="eyebrow">Admin</p>
                 <h1>Guides (@Model.Count)</h1>
-                <p>Bill articles likho aur publish karo. Guide ke <strong>FAQs</strong> yahan nahi hain — wo <a href="/admin/pages">Admin → Pages</a> mein guide ke page ke neeche hain.</p>
+                <p>Write and publish bill articles. A guide's <strong>FAQs</strong> are not here — they are under the guide's page in <a href="/admin/pages">Admin → Pages</a>.</p>
             </div>
             <a class="btn btn-gold" href="/admin/guides/edit">New guide</a>
         </div>
@@ -16,8 +16,8 @@
     {
         <div class="saved" role="status">@saved</div>
     }
-    <label class="field-label" for="guide-search">Guide dhoondo (search)</label>
-    <input class="number admin-search" id="guide-search" type="search" placeholder="Guide ka title ya address likho" data-filter-target="#guide-list" />
+    <label class="field-label" for="guide-search">Search guides</label>
+    <input class="number admin-search" id="guide-search" type="search" placeholder="Type a guide title or address" data-filter-target="#guide-list" />
     <div class="admin-table" id="guide-list">
         @foreach (var post in Model)
         {
