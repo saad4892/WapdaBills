@@ -5,7 +5,7 @@
     <div class="legal-layout">
         @await Html.PartialAsync("_LegalSections", (LegalContent.Terms, "terms"))
         <aside class="legal-rail">
-            <h2>@Content.Get("legal", "legal.rail.heading", "Legal pages")</h2>
+            <p class="legal-rail__title">@Content.Get("legal", "legal.rail.heading", "Legal pages")</p>
             @await Html.PartialAsync("_LegalNav")
         </aside>
     </div>
