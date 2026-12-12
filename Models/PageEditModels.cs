@@ -61,4 +61,14 @@ public class PageEditForm
 
     /// <summary>This page's FAQs, edited in the FAQs section at the bottom of the form.</summary>
     public List<FaqItem> Faqs { get; set; } = new();
+
+    /// <summary>Region card images, only for the Regions hub page
+    /// (Admin → Pages → Regions); empty on every other page, so the
+    /// "Region card images" section renders only there.</summary>
+    public List<RegionCardImageItem> RegionCardImages { get; set; } = new();
 }
+
+/// <summary>One region card's image in the Admin → Pages → Regions form:
+/// the effective image (uploaded, or the shipped default) and whether a
+/// custom upload is set (only then is "Remove" offered).</summary>
+public sealed record RegionCardImageItem(string Slug, string Name, string Image, bool HasCustom);

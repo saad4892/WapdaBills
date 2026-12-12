@@ -8,6 +8,10 @@
         {
             <p>Six fields only. Leave a field blank to use the shipped text. The page URL is fixed (routes are code, not content).</p>
         }
+        else if (Model.RegionCardImages.Count > 0)
+        {
+            <p>This page has no content fields — only the region card images and the FAQs section below. The page URL is fixed (routes are code, not content).</p>
+        }
         else
         {
             <p>This page has no content fields — only the FAQs section below. The page URL is fixed (routes are code, not content).</p>
@@ -63,6 +67,40 @@
         {
             <label class="field-label">Page URL</label>
             <p class="field-hint"><a href="@Model.Url" target="_blank" rel="noopener">View this page →</a> (@Model.Url)</p>
+        }
+
+        @* Region card images — only on the Regions hub page form. Each card
+           on /regions shows its image at the top; removing an uploaded
+           image brings back the shipped illustration. *@
+        @if (Model.RegionCardImages.Count > 0)
+        {
+            <h2>Region card images</h2>
+            <p class="field-hint">Images shown on the region cards at /regions. JPG, PNG, or WebP, under 2 MB. Removing an image brings back the shipped default.</p>
+            @if (TempData["RegionImageError"] is string regionImageError)
+            {
+                <div class="alert" role="alert">@regionImageError</div>
+            }
+            <form method="post" enctype="multipart/form-data" action="/admin/pages/region-images/@Model.Kind/@Model.Id">
+                @Html.AntiForgeryToken()
+                @foreach (var item in Model.RegionCardImages)
+                {
+                    <div class="admin-tool-row">
+                        <img class="admin-thumb" src="@item.Image" alt="" />
+                        <div class="admin-tool-meta">
+                            <strong>@item.Name</strong>
+                            <label class="field-label" for="region-image-@item.Slug">New image</label>
+                            <input id="region-image-@item.Slug" name="image_@item.Slug" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                            @if (item.HasCustom)
+                            {
+                                <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Remove — back to default image</label>
+                            }
+                        </div>
+                    </div>
+                }
+                <div class="actions">
+                    <button class="btn btn-gold" type="submit">Save region card images</button>
+                </div>
+            </form>
         }
 
         @* FAQs for this page — shown at the bottom of the page, in the same

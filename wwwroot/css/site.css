@@ -2155,6 +2155,17 @@ section.charges-band { margin-top: 0; }
     margin-bottom: 8px;
     background: #e9f6ea;
 }
+/* Region card image (Saad 2026-12-12): illustration banner at the top of
+   each /regions card, inside the card padding, admin-replaceable
+   (Admin → Pages → Regions). */
+.region-card__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    border-radius: 14px;
+    display: block;
+}
 .tool-link-card strong { font-size: 17px; line-height: 1.3; }
 .tool-link-card span { color: var(--ink-soft); font-size: 13.5px; font-weight: 600; line-height: 1.45; }
 .tool-link-card .tool-link-go { margin-top: auto; padding-top: 8px; font-weight: 800; font-size: 14px; color: var(--blue); }

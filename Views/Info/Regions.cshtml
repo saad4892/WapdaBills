@@ -1,5 +1,7 @@
 @* Hub page: one card per region, each linking to that region's bill page.
-   Uses the same tool-link-card pattern as /tools — no new CSS. *@
+   Uses the same tool-link-card pattern as /tools. Each card shows an
+   image at its top (Saad 2026-12-12), replaceable in
+   Admin → Pages → Regions; empty setting = shipped illustration. *@
 @model IReadOnlyList<WapdaBill.Services.NavLink>
 
 <div class="wrap">
@@ -20,7 +22,11 @@
         <ul class="tool-link-grid">
             @foreach (var item in Model)
             {
-                <li><a class="tool-link-card" href="@item.Href"><strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View &rarr;</span></a></li>
+                var card = RegionCards.ForHref(item.Href);
+                <li><a class="tool-link-card" href="@item.Href">@if (card is not null)
+                    {
+                        <img class="region-card__img" src="@Content.Get(RegionCards.Group, card.Key, card.DefaultImage)" alt="@card.Alt" loading="lazy" width="800" height="400" />
+                    }<strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View &rarr;</span></a></li>
             }
         </ul>
     </section>

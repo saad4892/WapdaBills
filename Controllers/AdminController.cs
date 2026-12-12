@@ -316,7 +316,27 @@ public class AdminController : Controller
         HeroImage = page.HasFields ? _content.Get(page.Group, page.HeroKey, "") : "",
         Body = page.HasFields ? _content.Get(page.Group, page.BodyKey, "") : "",
         Faqs = _content.PageFaqs(page.Url).ToList(),
+        RegionCardImages = RegionCardImageItems(page),
     };
+
+    /// <summary>Region card images for the Regions hub page only; every
+    /// other page gets an empty list, so the section never renders there.
+    /// Image is the effective picture (uploaded, else shipped default).</summary>
+    private List<RegionCardImageItem> RegionCardImageItems(PageDef page)
+    {
+        if (!string.Equals(page.Kind, "hub", StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(page.Id, "regions", StringComparison.OrdinalIgnoreCase))
+        {
+            return new List<RegionCardImageItem>();
+        }
+
+        return RegionCards.All.Select(card =>
+        {
+            var stored = _content.Get(RegionCards.Group, card.Key, "");
+            var hasCustom = !string.IsNullOrWhiteSpace(stored);
+            return new RegionCardImageItem(card.Slug, card.Name, hasCustom ? stored : card.DefaultImage, hasCustom);
+        }).ToList();
+    }
 
     [HttpPost("/admin/pages/edit/{kind}/{id}")]
     [ValidateAntiForgeryToken]
@@ -504,6 +524,66 @@ public class AdminController : Controller
         }
 
         await _db.SaveChangesAsync();
+    }
+
+    // -- Region card images (Saad 2026-12-12): the /regions cards show an
+    // illustration each; Admin replaces any of them from the Regions hub
+    // page form (Admin → Pages → Regions) without a deploy. Stored as
+    // ContentSettings ("regioncards", "{slug}.image"); an empty value
+    // brings back the shipped illustration in /img/regions/.
+    [HttpPost("/admin/pages/region-images/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegionCardImagesPost(string kind, string id)
+    {
+        var page = FindPage(kind, id);
+        if (page is null
+            || !string.Equals(page.Kind, "hub", StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(page.Id, "regions", StringComparison.OrdinalIgnoreCase))
+        {
+            return NotFound();
+        }
+
+        var now = DateTime.UtcNow;
+        var changed = 0;
+        var errors = new List<string>();
+        foreach (var card in RegionCards.All)
+        {
+            var file = Request.Form.Files.GetFile($"image_{card.Slug}");
+            if (file is not null && file.Length > 0)
+            {
+                var (path, error) = await SaveImageAsync(file);
+                if (error is not null)
+                {
+                    // Invalid file: report it and leave this card unchanged.
+                    errors.Add($"{card.Name}: {error}");
+                    continue;
+                }
+
+                if (path is not null)
+                {
+                    await UpsertContentAsync(RegionCards.Group, card.Key, path, now);
+                    changed++;
+                }
+            }
+            else if (Request.Form.TryGetValue($"remove_{card.Slug}", out var remove) && remove == "true")
+            {
+                await UpsertContentAsync(RegionCards.Group, card.Key, "", now);
+                changed++;
+            }
+        }
+
+        await _db.SaveChangesAsync();
+        if (errors.Count > 0)
+        {
+            TempData["RegionImageError"] = string.Join(" ", errors)
+                + (changed > 0 ? $" {changed} other region image(s) saved." : "");
+        }
+        else
+        {
+            TempData["Saved"] = changed == 0 ? "No region card images changed." : $"{changed} region card image(s) saved.";
+        }
+
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
     }
 
 
