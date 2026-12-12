@@ -13,7 +13,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
-        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.load", "hero", ""))
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", new HeroImageModel(Content.Get("tools.load", "hero", ""), Content.Get("tools.load", "hero.alt", "")))
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.load", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.load", "title", "Sanctioned load calculator")</h1>
         <p>@Content.Get("tools.load", "lead", "Add up everything connected in your home — fans, ACs, fridge, pump, geyser — and see your total connected load in kW and the sanctioned load you should ask for.")</p>

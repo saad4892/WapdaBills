@@ -5103,3 +5103,54 @@ html[dir="rtl"] .assistant-widget__panel {
 .ke-account { font-size: 16px; }
 .ke-account strong { font-size: 18px; letter-spacing: 0.02em; }
 .ke-account__hint { font-size: 14px; color: var(--ink-soft); }
+
+/* ==========================================================================
+   Admin usability (Saad 2026-12-12): search boxes, character counters,
+   shipped-text notes, moved-field notes, slug warning, undo, editor.
+   ========================================================================== */
+.admin-search { margin-bottom: 14px; }
+.admin-top-actions { margin: 12px 0 4px; flex-wrap: wrap; }
+.char-counter { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+.char-counter.is-over { color: #b7791f; }
+.char-counter.is-way-over { color: #c0392b; }
+.shipped-text { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.shipped-text span { color: #8a97a5; font-weight: 500; }
+.moved-note {
+    margin: 14px 0; padding: 12px 14px; border-radius: var(--r-md);
+    background: #eef6ee; border: 1px solid #cfe3cf; color: var(--ink);
+    font-size: 14px; line-height: 1.55;
+}
+.slug-warning {
+    margin: 10px 0 4px; padding: 12px 14px; border-radius: var(--r-md);
+    background: #fdf3e3; border: 1px solid #f0d9ae; color: var(--ink);
+    font-size: 14px; line-height: 1.55;
+}
+.slug-warning .check-line { margin-top: 8px; }
+.urdu-help { color: #4c6a4c; }
+.undo-form { margin: 10px 0; }
+.undo-form .undo-when { font-weight: 600; color: var(--ink-soft); font-size: 12.5px; }
+.field-block { margin-bottom: 4px; }
+.filter-empty { margin: 12px 0; }
+.admin-card .tox-tinymce { border-radius: var(--r-md); margin-top: 2px; }
+
+/* Editor-written article content (Body fields + guides): tables, images,
+   quotes and lists from the rich text editor render cleanly on the front
+   end. Scoped to article/content cards so nothing else changes. */
+.article-body h3, .content-card h3 { margin: 26px 0 8px; }
+.article-body h4, .content-card h4 { margin: 20px 0 6px; }
+.article-body ol { margin: 0 0 16px; padding-left: 22px; color: var(--ink-soft); }
+.article-body img, .content-card img { max-width: 100%; height: auto; border-radius: var(--r-md); }
+.article-body figure, .content-card figure { margin: 0 0 16px; }
+.article-body figcaption, .content-card figcaption { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; }
+.article-body blockquote, .content-card blockquote {
+    margin: 0 0 16px; padding: 10px 16px; border-left: 4px solid var(--blue);
+    background: #f4f8f4; color: var(--ink-soft);
+}
+.article-body table, .content-card table {
+    width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 15px;
+    display: block; overflow-x: auto;
+}
+.article-body th, .article-body td, .content-card th, .content-card td {
+    border: 1px solid #cfd8dc; padding: 8px 10px; text-align: left; vertical-align: top;
+}
+.article-body th, .content-card th { background: #eef6ee; font-weight: 700; }

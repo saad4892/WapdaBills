@@ -113,6 +113,34 @@ public static class ContentSeeder
         }
 
         await SeedContentSettingsAsync(db);
+        await UnpublishDummyGuideAsync(db);
+    }
+
+    /// <summary>
+    /// Issue 11 (Saad 2026-12-12): the "Test Page - Dummy Content" guide was
+    /// created to check publishing and is still Published on the live site.
+    /// Unpublish it — narrow match, row kept, idempotent: once unpublished
+    /// this is a no-op, and re-publishing it deliberately in Admin would
+    /// only last until the next restart, which is the point.
+    /// </summary>
+    public static async Task UnpublishDummyGuideAsync(AppDbContext db)
+    {
+        var dummies = await db.BlogPosts
+            .Where(post => post.IsPublished
+                && (post.Slug == "test-page-dummy-content"
+                    || (post.Title.StartsWith("Test Page") && post.Title.Contains("Dummy"))))
+            .ToListAsync();
+        foreach (var dummy in dummies)
+        {
+            dummy.IsPublished = false;
+            dummy.UpdatedAt = DateTime.UtcNow;
+            Console.WriteLine($"[admin-fix] Unpublished dummy test guide '{dummy.Title}' (/guides/{dummy.Slug}).");
+        }
+
+        if (dummies.Count > 0)
+        {
+            await db.SaveChangesAsync();
+        }
     }
 
     /// <summary>
@@ -163,6 +191,13 @@ public static class ContentSeeder
             ("faqs", "resources.7.detail", "Where companies publish recruitment. This site does not take fees or CVs.", "Ask Meter Dost about your bill, DISCO, or charges."),
             ("guides", "guides.index.heading", "Notes on bills, companies, and careers", "Notes on bills and companies"),
             ("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and how recruitment notices should look.", "Practical reading for a Pakistan electricity bill: the reference number and the company that owns it."),
+            // Contact email (Saad 2026-12-12): the real mailbox is not ready
+            // yet, so the placeholder privacy@example.com becomes
+            // wapdabills@gmail.com for now. Saad will send the real address
+            // later; swapping it is one field in Admin → Site content →
+            // Contact. Only rows still holding the exact placeholder move.
+            ("contact", "contact.email.public", "privacy@example.com", "wapdabills@gmail.com"),
+            ("contact", "contact.email.privacy", "privacy@example.com", "wapdabills@gmail.com"),
         };
         foreach (var fix in fixes)
         {

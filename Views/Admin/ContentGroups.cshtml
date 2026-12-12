@@ -4,13 +4,15 @@
     <section class="page-card admin-card">
         <p class="eyebrow">Admin</p>
         <h1>Site content</h1>
-        <p>Every heading, paragraph, label, and link text on the public site. Changes save immediately and appear on the next page load.</p>
-        <div class="admin-stats">
+        <p>Website ki har heading, paragraph, label aur link text. Yahan fields <strong>pehle se bhare hue</strong> aate hain — jo text dikh raha hai wahi live chal raha hai. Save karte hi change live ho jata hai; ghalti ho to usi screen par “Undo last save” hai. Page ka article, Google title aur FAQs <a href="/admin/pages">Pages</a> mein hain, yahan nahi.</p>
+        <label class="field-label" for="group-search">Section dhoondo (search)</label>
+        <input class="number admin-search" id="group-search" type="search" placeholder="Section ka naam likho — maslan Providers, Contact, Homepage" data-filter-target="#group-list" />
+        <div class="admin-stats" id="group-list">
             @foreach (var group in Model)
             {
-                <a class="admin-stat" href="/admin/content/@group.Id">
+                <a class="admin-stat" href="/admin/content/@group.Id" data-filter-row data-search="@group.Title @group.Description">
                     <strong>@group.Title</strong>
-                    <span>@group.Fields.Count fields — @group.Description</span>
+                    <span>@AdminHelp.VisibleFieldCount(group) fields — @group.Description</span>
                 </a>
             }
         </div>

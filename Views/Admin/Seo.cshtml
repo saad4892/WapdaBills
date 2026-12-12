@@ -2,9 +2,9 @@
 
 <div class="wrap">
     <section class="page-card admin-card">
-        <p class="eyebrow">Search</p>
-        <h1>Home page listing</h1>
-        <p>These fields are the title, description, and keywords search engines read on the home page.</p>
+        <p class="eyebrow">Admin</p>
+        <h1>Homepage Google Title</h1>
+        <p>Ye sirf <strong>homepage</strong> ka Google title, description aur keywords hain — jo search result mein dikhte hain. Baaki pages ke Google title/description <a href="/admin/pages">Admin → Pages</a> mein hain.</p>
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
@@ -13,15 +13,21 @@
         {
             <div class="alert" asp-validation-summary="All"></div>
         }
+        <div class="actions admin-top-actions">
+            <a class="btn btn-ghost" href="/" target="_blank" rel="noopener">Preview — live homepage dekho (saved version)</a>
+        </div>
         <form method="post" action="/admin/seo">
             @Html.AntiForgeryToken()
-            <label class="field-label" asp-for="SiteTitle">Title</label>
-            <input class="number" asp-for="SiteTitle" />
-            <label class="field-label" asp-for="MetaDescription">Description</label>
-            <textarea class="number text-area" asp-for="MetaDescription" rows="4"></textarea>
-            <label class="field-label" asp-for="MetaKeywords">Keywords</label>
+            <label class="field-label" asp-for="SiteTitle">Homepage ka Google title</label>
+            <input class="number" asp-for="SiteTitle" data-char-limit="60" />
+            <p class="field-hint urdu-help">Search result aur browser tab mein dikhne wala title. 60 characters tak rakho.</p>
+            <label class="field-label" asp-for="MetaDescription">Homepage ki Google description</label>
+            <textarea class="number text-area" asp-for="MetaDescription" rows="4" data-char-limit="150"></textarea>
+            <p class="field-hint urdu-help">Search result mein title ke neeche dikhne wali description. 150 characters tak rakho.</p>
+            <label class="field-label" asp-for="MetaKeywords">Keywords (Google ke liye alfaz)</label>
             <textarea class="number text-area" asp-for="MetaKeywords" rows="3"></textarea>
-            <button class="btn btn-gold" type="submit">Save listing</button>
+            <p class="field-hint urdu-help">Comma se alag alfaz, maslan: LESCO bill, duplicate bill, reference number.</p>
+            <button class="btn btn-gold" type="submit">Save</button>
         </form>
     </section>
 </div>

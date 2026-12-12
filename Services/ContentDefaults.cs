@@ -358,7 +358,7 @@ public static class ContentDefaults
                 new("disco.check.cta", "DISCO landing page: Check button", "Check {name} bill", Hint: "{name} is replaced with the company short name."),
                 new("disco.open", "DISCO landing page: Open bill checker button", "Open bill checker"),
                 new("disco.related", "DISCO landing page: Related DISCOs heading", "Related DISCOs"),
-                new("disco.ajk.body", "DISCO landing page: AJKED text", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.", Multiline: true),
+                new("disco.ajk.body", "AJKED page: intro paragraph (article nahi — article Pages mein hai)", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.", Multiline: true),
                 new("disco.ajked.body", "AJKED: Body / Article (HTML)", "", Multiline: true, Rows: 20, Optional: true, Hint: "Full article for the AJKED bill page. HTML allowed. Leave blank to show nothing on the page."),
                 new("disco.ajked.lastchecked", "AJKED: Last checked", "7 Dec 2026", Hint: "Date the AJKED bill page information was last verified. Shown as Last checked on the page."),
                 new("region.punjab.label", "Region: Punjab label", "Punjab"),
@@ -877,8 +877,8 @@ public static class ContentDefaults
                 new("contact.note", "Contact page: placeholder-address note", "Replace example.com addresses in site configuration before going live."),
                 new("contact.thanks", "Contact page: thank-you message", "Thank you. Your message was received."),
                 new("contact.submit", "Contact page: Send message button", "Send message"),
-                new("contact.email.public", "General contact email", "privacy@example.com", Hint: "Placeholder — enter the real general contact email here."),
-                new("contact.email.privacy", "Privacy & legal contact email", "privacy@example.com", Hint: "Placeholder — enter the real privacy email here."),
+                new("contact.email.public", "General contact email", "wapdabills@gmail.com", Hint: "Abhi ye temporary address hai (Saad, 2026-12-12). Asal email mil jaye to yahan badal do — contact page khud update ho jayega."),
+                new("contact.email.privacy", "Privacy & legal contact email", "wapdabills@gmail.com", Hint: "Abhi ye temporary address hai (Saad, 2026-12-12). Asal email mil jaye to yahan badal do — contact page khud update ho jayega."),
             ]),
     ];
 

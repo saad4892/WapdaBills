@@ -3,56 +3,42 @@
 <div class="wrap">
     <section class="page-card admin-card">
         <p class="eyebrow">Admin</p>
-        <h1>Pages</h1>
-        <p>One simple form per page — title, meta description, page name, page URL, hero image, and body. A blank field means "use the shipped text". Every page also has an FAQs section at the bottom of its form — add that page's own FAQs there and they appear at the bottom of the page. For every heading, label, and button on the site, use Site content instead.</p>
+        <h1>Pages (@Model.Count)</h1>
+        <p>Har page ka aik simple form hai — Google title, Google description, page ka naam, upar wali image aur article. <strong>Field khali chhoda to shipped (pehle se likha hua) text live chalega</strong> — form mein wo text grey rang mein dikha diya jata hai, page kabhi khali nahi hota. Har page ke form ke neeche us page ke <strong>FAQs</strong> bhi hain. Website ki baaki headings aur labels ke liye <a href="/admin/content">Site content</a> use karo.</p>
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
         }
-        <h2>Homepage</h2>
-        <ul class="link-rows">
-            @foreach (var item in Model.Where(p => p.Kind == "home"))
+        <label class="field-label" for="page-search">Page dhoondo (search)</label>
+        <input class="number admin-search" id="page-search" type="search" placeholder="Page ka naam ya address likho — maslan LESCO ya /regions" data-filter-target="#page-list" />
+        <div id="page-list">
+        @foreach (var (kind, heading) in new[]
+        {
+            ("home", "Homepage"),
+            ("disco", "DISCO bill pages"),
+            ("tool", "Tool pages (calculators)"),
+            ("hub", "Hub pages"),
+            ("region", "Region pages"),
+            ("guide", "Guides (sirf FAQs yahan hain — article Guides mein hai)"),
+        })
+        {
+            var items = Model.Where(p => p.Kind == kind).ToList();
+            if (items.Count == 0)
             {
-                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+                continue;
             }
-        </ul>
-        <h2>DISCO bill pages</h2>
-        <ul class="link-rows">
-            @foreach (var item in Model.Where(p => p.Kind == "disco"))
-            {
-                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
-            }
-        </ul>
-        <h2>Tool pages</h2>
-        <ul class="link-rows">
-            @foreach (var item in Model.Where(p => p.Kind == "tool"))
-            {
-                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
-            }
-        </ul>
-        <h2>Hub pages</h2>
-        <ul class="link-rows">
-            @foreach (var item in Model.Where(p => p.Kind == "hub"))
-            {
-                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
-            }
-        </ul>
-        <h2>Region pages</h2>
-        <ul class="link-rows">
-            @foreach (var item in Model.Where(p => p.Kind == "region"))
-            {
-                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
-            }
-        </ul>
-        <h2>Guides</h2>
-        <ul class="link-rows">
-            @foreach (var item in Model.Where(p => p.Kind == "guide"))
-            {
-                <li><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
-            }
-        </ul>
+
+            <h2 data-filter-heading>@heading (@items.Count)</h2>
+            <ul class="link-rows">
+                @foreach (var item in items)
+                {
+                    <li data-filter-row data-search="@item.DisplayName @item.Url"><a href="/admin/pages/edit/@item.Kind/@item.Id"><strong>@item.DisplayName</strong><span>@item.Url</span></a></li>
+                }
+            </ul>
+        }
+        </div>
         <div class="actions">
-            <a class="btn btn-ghost" href="/admin">Back to admin</a>
+            <a class="btn btn-ghost" href="/admin">Back to desk</a>
         </div>
     </section>
 </div>

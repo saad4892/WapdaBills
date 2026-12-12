@@ -13,10 +13,10 @@
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {
-        <img class="article-cover" src="@Model.ImagePath" alt="@Model.Title" />
+        <img class="article-cover" src="@Model.ImagePath" alt="@Content.Get("guidealt", Model.Slug, Model.Title)" />
     }
     <div class="article-body">
-        @Html.Raw(PlainText.ToHtml(Model.Body))
+        @Html.Raw(GuideBody.Render(Model.Body))
     </div>
     <div class="article-foot">
         <a class="btn btn-ghost" href="/guides">@Content.Get("guides", "guides.detail.back", "All guides")</a>

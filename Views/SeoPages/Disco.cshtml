@@ -21,7 +21,7 @@
             @{
                 var discoHeroKey = company is null ? "disco.ajked.hero" : $"disco.{company.Code}.hero";
             }
-            @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("providers", discoHeroKey, ""))
+            @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", new HeroImageModel(Content.Get("providers", discoHeroKey, ""), Content.Get("providers", discoHeroKey + ".alt", "")))
             <p class="eyebrow proto-eyebrow" data-i18n="disco.landing.eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
             <h1>@Content.NavTitle(link)</h1>
             <p>@Content.NavDescription(link)</p>

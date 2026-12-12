@@ -751,8 +751,8 @@ public class SeoPagesController : Controller
             "Contact Us",
             "Contact WAPDA Bills for website feedback, privacy questions or legal notices. Tell us the page and what went wrong and we will look into it.",
             "contact WAPDA Bills, privacy email, electricity bill support");
-        ViewData["PublicEmail"] = _config["Contact:PublicEmail"] ?? "privacy@example.com";
-        ViewData["PrivacyEmail"] = _config["Contact:PrivacyEmail"] ?? _config["Contact:PublicEmail"] ?? "privacy@example.com";
+        ViewData["PublicEmail"] = _config["Contact:PublicEmail"] ?? "wapdabills@gmail.com";
+        ViewData["PrivacyEmail"] = _config["Contact:PrivacyEmail"] ?? _config["Contact:PublicEmail"] ?? "wapdabills@gmail.com";
     }
 
     private void SetMeta(string title, string description, string keywords)

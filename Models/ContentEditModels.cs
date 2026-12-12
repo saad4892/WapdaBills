@@ -23,6 +23,15 @@ public class ContentFieldForm
     public bool Optional { get; set; }
 
     public string? Hint { get; set; }
+
+    /// <summary>Body/Article field: render the rich text editor, not a plain textarea.</summary>
+    public bool RichText { get; set; }
+
+    /// <summary>One-line Roman Urdu help for the data-entry team.</summary>
+    public string? UrduHelp { get; set; }
+
+    /// <summary>Character-counter guide length (60 title / 150 description), if any.</summary>
+    public int? CharLimit { get; set; }
 }
 
 /// <summary>One Site Content admin screen: a group of fields posted together.</summary>
@@ -35,7 +44,20 @@ public class ContentGroupForm
     public string Description { get; set; } = "";
 
     public List<ContentFieldForm> Fields { get; set; } = [];
+
+    /// <summary>Note about fields that moved to their one canonical place
+    /// (Admin → Pages), shown at the top of the form. HTML.</summary>
+    public string? MovedNote { get; set; }
+
+    /// <summary>Front-end page this group mostly controls (preview link).</summary>
+    public string PreviewUrl { get; set; } = "/";
+
+    /// <summary>Undo snapshot of the last save in this group, when one exists.</summary>
+    public Services.UndoSnapshot? Undo { get; set; }
 }
 
-/// <summary>One tool on the Admin → Tools screen: its card image.</summary>
-public sealed record ToolImageItem(string Slug, string Title, string Href, string ImageUrl);
+/// <summary>One tool on the Admin → Tools screen: its card image + alt text.</summary>
+public sealed record ToolImageItem(string Slug, string Title, string Href, string ImageUrl, string AltText);
+
+/// <summary>Hero section image + its alt text (Admin → Pages).</summary>
+public sealed record HeroImageModel(string? Src, string? Alt);

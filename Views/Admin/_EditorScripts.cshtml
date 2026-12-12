@@ -1,0 +1,26 @@
+@* Rich text editor scripts (issue 0): self-hosted TinyMCE + the internal
+   link list, so the team picks a site page instead of typing a URL.
+   Include once at the bottom of any admin form with a Body/Article field. *@
+@using System.Text.Json
+@{
+    var links = new List<object>
+    {
+        new { title = "Home — bill checker", value = "/" },
+        new { title = "All DISCOs (Offices)", value = "/offices" },
+        new { title = "Regions", value = "/regions" },
+        new { title = "Calculators & tools", value = "/tools" },
+        new { title = "Guides", value = "/guides" },
+        new { title = "FAQs", value = "/faqs" },
+        new { title = "Support", value = "/support" },
+        new { title = "Contact us", value = "/contact-us" },
+    };
+    links.AddRange(SiteNav.DiscoLandings.Select(l => (object)new { title = l.Title, value = l.Href }));
+    links.AddRange(SiteNav.RegionLandings.Select(l => (object)new { title = l.Title, value = l.Href }));
+    links.AddRange(SiteNav.ToolLinks.Select(l => (object)new { title = l.Title, value = l.Href }));
+    links.AddRange(SiteNav.GuideLinks.Select(l => (object)new { title = l.Title, value = l.Href }));
+}
+<script>
+    window.__adminLinkList = @Html.Raw(JsonSerializer.Serialize(links));
+</script>
+<script src="~/lib/tinymce/tinymce.min.js" asp-append-version="true"></script>
+<script src="~/js/admin-editor.js" asp-append-version="true"></script>

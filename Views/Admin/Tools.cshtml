@@ -4,7 +4,7 @@
     <section class="page-card admin-card">
         <p class="eyebrow">Admin</p>
         <h1>Tool images</h1>
-        <p>Each card on the <a href="/tools">Tools page</a> shows an illustration. Upload a new one here to replace it — JPG, PNG, or WebP, under 2 MB. Tick “Use shipped image” to go back to the built-in art.</p>
+        <p><a href="/tools">Tools page</a> ke har card par aik image dikhti hai. Yahan nayi image upload karke badal sakte ho — JPG, PNG ya WebP, 2 MB se chhoti, behtar size 800 × 600. “Shipped image wapas lao” tick karne se pehle wali (built-in) image wapas aa jayegi. Har image ka <strong>alt text</strong> bhi likho — Google aur screen reader ko batata hai ke image mein kya hai.</p>
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
@@ -13,21 +13,27 @@
         {
             <div class="alert" asp-validation-summary="All"></div>
         }
+        <label class="field-label" for="tool-search">Tool dhoondo (search)</label>
+        <input class="number admin-search" id="tool-search" type="search" placeholder="Tool ka naam likho — maslan solar, meter, tariff" data-filter-target="#tool-list" />
         <form method="post" enctype="multipart/form-data" action="/admin/tools">
             @Html.AntiForgeryToken()
+            <div id="tool-list">
             @foreach (var item in Model)
             {
-                <div class="admin-tool-row">
-                    <img class="admin-thumb" src="@item.ImageUrl" alt="" />
+                <div class="admin-tool-row" data-filter-row data-search="@item.Title @item.Href">
+                    <img class="admin-thumb" src="@item.ImageUrl" alt="@item.AltText" />
                     <div class="admin-tool-meta">
                         <strong>@item.Title</strong>
                         <span class="hint">@item.Href</span>
-                        <label class="field-label" for="image_@item.Slug">New image</label>
+                        <label class="field-label" for="image_@item.Slug">New image (JPG/PNG/WebP, 2 MB se chhoti, behtar 800 × 600)</label>
                         <input id="image_@item.Slug" name="image_@item.Slug" type="file" accept=".jpg,.jpeg,.png,.webp" />
-                        <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Use shipped image</label>
+                        <label class="field-label" for="alt_@item.Slug">Image ka alt text (image ki tafseel)</label>
+                        <input class="number" id="alt_@item.Slug" name="alt_@item.Slug" value="@item.AltText" placeholder="Maslan: Solar panel ki tasveer" />
+                        <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Shipped image wapas lao</label>
                     </div>
                 </div>
             }
+            </div>
             <div class="actions">
                 <button class="btn btn-gold" type="submit">Save tool images</button>
                 <a class="btn btn-ghost" href="/admin">Cancel</a>

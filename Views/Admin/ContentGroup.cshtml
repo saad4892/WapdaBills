@@ -5,6 +5,7 @@
         <p class="eyebrow">Site content</p>
         <h1>@Model.Title</h1>
         <p>@Model.Description</p>
+        <p class="field-hint">Fields pehle se bhare hue hain — jo text dikh raha hai wahi abhi live chal raha hai. Save seedha live kar deta hai.</p>
         @if (TempData["Saved"] is string saved)
         {
             <div class="saved" role="status">@saved</div>
@@ -13,26 +14,51 @@
         {
             <div class="alert" asp-validation-summary="All"></div>
         }
+        @if (!string.IsNullOrWhiteSpace(Model.MovedNote))
+        {
+            <div class="moved-note">@Html.Raw(Model.MovedNote)</div>
+        }
+        <div class="actions admin-top-actions">
+            <a class="btn btn-ghost" href="@Model.PreviewUrl" target="_blank" rel="noopener">Preview — live page dekho (saved version)</a>
+            @await Html.PartialAsync("_UndoButton", (AdminUndo.ContentScope(Model.Group), Model.Undo, $"/admin/content/{Model.Group}"))
+        </div>
+        <label class="field-label" for="field-search">Field dhoondo (search)</label>
+        <input class="number admin-search" id="field-search" type="search" placeholder="Field ka naam likho — maslan coverage, heading, email" data-filter-target="#field-list" />
         <form method="post" action="/admin/content/@Model.Group">
             @Html.AntiForgeryToken()
+            <div id="field-list">
             @for (var i = 0; i < Model.Fields.Count; i++)
             {
-                <input type="hidden" asp-for="Fields[i].Key" />
-                <label class="field-label" asp-for="Fields[i].Value">@Model.Fields[i].Label</label>
-                @if (Model.Fields[i].Multiline)
-                {
-                    <textarea class="number text-area" asp-for="Fields[i].Value" rows="@Model.Fields[i].Rows"></textarea>
-                }
-                else
-                {
-                    <input class="number" asp-for="Fields[i].Value" />
-                }
-                @if (!string.IsNullOrWhiteSpace(Model.Fields[i].Hint))
-                {
-                    <p class="field-hint">@Model.Fields[i].Hint</p>
-                }
-                <span class="field-error" asp-validation-for="Fields[i].Value"></span>
+                var field = Model.Fields[i];
+                <div class="field-block" data-filter-row data-search="@field.Label @field.Key">
+                    <input type="hidden" asp-for="Fields[i].Key" />
+                    <label class="field-label" asp-for="Fields[i].Value">@field.Label</label>
+                    @if (field.RichText)
+                    {
+                        <textarea class="number text-area rich-editor" asp-for="Fields[i].Value" rows="14"></textarea>
+                        <p class="field-hint">Article yahan simple text mein likho — heading, bold, link, image, table sab upar walay buttons se. Code likhne ki zaroorat nahi. Image lagate waqt “Alternative description” mein alt text zaroor likho.</p>
+                    }
+                    else if (field.Multiline)
+                    {
+                        <textarea class="number text-area" asp-for="Fields[i].Value" rows="@field.Rows"
+                                  data-char-limit="@field.CharLimit"></textarea>
+                    }
+                    else
+                    {
+                        <input class="number" asp-for="Fields[i].Value" data-char-limit="@field.CharLimit" />
+                    }
+                    @if (!string.IsNullOrWhiteSpace(field.UrduHelp))
+                    {
+                        <p class="field-hint urdu-help">@field.UrduHelp</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(field.Hint))
+                    {
+                        <p class="field-hint">@field.Hint</p>
+                    }
+                    <span class="field-error" asp-validation-for="Fields[i].Value"></span>
+                </div>
             }
+            </div>
             <div class="actions">
                 <button class="btn btn-gold" type="submit">Save @Model.Title</button>
                 <a class="btn btn-ghost" href="/admin/content">All sections</a>
@@ -40,3 +66,7 @@
         </form>
     </section>
 </div>
+
+@section Scripts {
+    @await Html.PartialAsync("_EditorScripts")
+}

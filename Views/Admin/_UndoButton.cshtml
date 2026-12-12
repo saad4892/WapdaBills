@@ -1,0 +1,16 @@
+@* "Undo last save" (issue 9): restores the values from before the last
+   save in this scope. One level only — after undo, the snapshot is gone. *@
+@model (string Scope, UndoSnapshot? Snapshot, string ReturnUrl)
+@if (Model.Snapshot is not null)
+{
+    <form method="post" action="/admin/undo" class="undo-form"
+          onsubmit="return confirm('Pichli values wapas laoon? Abhi wali save khatam ho jayegi.');">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="scope" value="@Model.Scope" />
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <button class="btn btn-ghost" type="submit">
+            ↩ Undo last save — pichli value wapas lao
+            <span class="undo-when">(@Model.Snapshot.Label, @Model.Snapshot.SavedAtUtc.ToString("d MMM, HH:mm") UTC)</span>
+        </button>
+    </form>
+}

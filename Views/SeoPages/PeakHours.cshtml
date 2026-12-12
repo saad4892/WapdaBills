@@ -3,7 +3,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
-        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.peak", "hero", ""))
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", new HeroImageModel(Content.Get("tools.peak", "hero", ""), Content.Get("tools.peak", "hero.alt", "")))
         <p class="eyebrow proto-eyebrow">Calculators &amp; utilities</p>
         <h1>Electricity Peak Hours Timing in Pakistan</h1>
         <p>Peak hours are the expensive 4-hour evening window when electricity costs the most. The window moves with the season — earliest in winter, latest in summer — and K-Electric in Karachi follows its own timetable. The other 20 hours of the day are off-peak.</p>

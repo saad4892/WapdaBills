@@ -54,7 +54,26 @@ public class PageEditForm
 
     public string? HeroImage { get; set; }
 
+    /// <summary>Alt text for the hero image (image ki tafseel, Google aur
+    /// screen reader ke liye). Stored beside the image path.</summary>
+    public string? HeroAlt { get; set; }
+
     public string? Body { get; set; }
+
+    /// <summary>Shipped (default) text for Title / Meta / Page name. Shown
+    /// greyed under an empty field so the team sees exactly what runs live
+    /// when the field is left blank (issue 3).</summary>
+    public string TitleFallback { get; set; } = "";
+
+    public string MetaFallback { get; set; } = "";
+
+    public string PageNameFallback { get; set; } = "";
+
+    /// <summary>Undo snapshot of the last save of this page's fields.</summary>
+    public UndoSnapshot? Undo { get; set; }
+
+    /// <summary>Undo snapshot of the last FAQ save for this page.</summary>
+    public UndoSnapshot? FaqUndo { get; set; }
 
     /// <summary>False for pages with no 6-field content form (homepage, hubs, guides) — they only get the FAQs section.</summary>
     public bool HasFields { get; set; } = true;

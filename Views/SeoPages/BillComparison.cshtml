@@ -20,7 +20,7 @@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
-        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", Content.Get("tools.compare", "hero", ""))
+        @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", new HeroImageModel(Content.Get("tools.compare", "hero", ""), Content.Get("tools.compare", "hero.alt", "")))
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.compare", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.compare", "title", "Compare your electricity bills")</h1>
         <p>@Content.Get("tools.compare", "lead", "Two bills, side by side: how much the units and the amount changed, and the likely reasons — a slab jump, more usage, or an estimated reading.")</p>

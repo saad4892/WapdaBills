@@ -1,9 +1,12 @@
-@* Floating Meter Dost widget: every page except /assistant (that page
-   already has the full chat). The widget needs assistant.js too, so both
-   scripts load here only on widget pages; /assistant loads assistant.js
-   from its own Scripts section instead — never both. *@
+@* Floating Meter Dost widget: every front-end page except /assistant
+   (that page already has the full chat) and except /admin, where it
+   overlapped the Save button (issue 14, Saad 2026-12-12). The widget
+   needs assistant.js too, so both scripts load here only on widget
+   pages; /assistant loads assistant.js from its own Scripts section
+   instead — never both. *@
 @{
-    var showAssistantWidget = !Context.Request.Path.StartsWithSegments("/assistant");
+    var showAssistantWidget = !Context.Request.Path.StartsWithSegments("/assistant")
+        && !Context.Request.Path.StartsWithSegments("/admin");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -84,16 +87,21 @@
 <body class="@(showAssistantWidget ? "has-assistant-widget" : null)">
     @if (User.Identity?.IsAuthenticated == true)
     {
+        @* Admin top menu (issues 10 + 15): every admin screen is one click
+           away, and the labels are FIXED in code — the team cannot rename
+           them, so training names never change under them. *@
         <div class="admin-strip">
             <div class="strip-inner">
-                <span>@Content.Get("brand", "adminstrip.admin", "Admin")</span>
-                <a href="/admin">@Content.Get("brand", "adminstrip.desk", "Desk")</a>
-                <a href="/admin/content">Content</a>
-                <a href="/admin/guides">@Content.Get("brand", "adminstrip.guides", "Guides")</a>
-                <a href="/admin/seo">@Content.Get("brand", "adminstrip.search", "Search")</a>
+                <span>Admin</span>
+                <a href="/admin">Desk</a>
+                <a href="/admin/pages">Pages</a>
+                <a href="/admin/content">Site content</a>
+                <a href="/admin/guides">Guides</a>
+                <a href="/admin/tools">Tool images</a>
+                <a href="/admin/seo">Homepage Google Title</a>
                 <form method="post" action="/admin/logout">
                     @Html.AntiForgeryToken()
-                    <button type="submit">@Content.Get("brand", "adminstrip.logout", "Log out")</button>
+                    <button type="submit">Log out</button>
                 </form>
             </div>
         </div>
@@ -122,6 +130,10 @@
     {
         <script src="~/js/assistant.js" asp-append-version="true"></script>
         <script src="~/js/assistant-widget.js" asp-append-version="true"></script>
+    }
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/js/admin.js" asp-append-version="true"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
 </body>

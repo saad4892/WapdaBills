@@ -60,6 +60,13 @@ public class ContentSettingsService
             System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : fallback;
     }
 
+    /// <summary>Raw stored value for one key, or null when no row exists.
+    /// Unlike <see cref="Get"/> this never substitutes a fallback — the
+    /// admin forms use it to tell "team wrote this" apart from "shipped
+    /// text is running" (issue 3) and to snapshot values for undo.</summary>
+    public string? Stored(string group, string key) =>
+        Values.TryGetValue(group + "\n" + key, out var value) ? value : null;
+
     /// <summary>All stored values for one group (admin form), keyed by key.</summary>
     public IReadOnlyDictionary<string, string> GetGroup(string group)
     {
@@ -382,6 +389,13 @@ public class ContentSettingsService
         var key = slug is null ? null : $"nav.tool.{slug}.image";
         var fallback = slug is null ? "/img/tools/bill-checker.png" : $"/img/tools/{slug}.png";
         return key is null ? fallback : Get("providers", key, fallback);
+    }
+
+    /// <summary>Alt text for a tool card image (Admin → Tool images).</summary>
+    public string NavImageAlt(NavLink link)
+    {
+        var slug = ToolSlug(link);
+        return slug is null ? "" : Get("providers", $"nav.tool.{slug}.image.alt", "");
     }
 
     private static string? ToolSlug(NavLink link)

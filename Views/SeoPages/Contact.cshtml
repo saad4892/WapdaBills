@@ -4,7 +4,7 @@
    example.com — it disappears as soon as Saad enters the real addresses. *@
 @model ContactFormModel
 @{
-    var publicEmail = Content.Get("contact", "contact.email.public", ViewData["PublicEmail"] as string ?? "privacy@example.com");
+    var publicEmail = Content.Get("contact", "contact.email.public", ViewData["PublicEmail"] as string ?? "wapdabills@gmail.com");
     var privacyEmail = Content.Get("contact", "contact.email.privacy", ViewData["PrivacyEmail"] as string ?? publicEmail);
     var sent = ViewData["ContactSent"] as bool? == true;
     var showPlaceholderNote = publicEmail.Contains("example.com", StringComparison.OrdinalIgnoreCase)

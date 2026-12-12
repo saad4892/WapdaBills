@@ -30,8 +30,12 @@ public class AdminController : Controller
     public async Task<IActionResult> Index()
     {
         ViewData["Title"] = "Admin";
+        // Issue 13: every count on the Desk is computed, never hardcoded —
+        // the old hardcoded "24 pages" was wrong (there are 48).
         ViewBag.Guides = await _db.BlogPosts.CountAsync();
-        ViewBag.ContentFields = ContentDefaults.TotalFields;
+        ViewBag.Pages = PageDefs().Count;
+        ViewBag.Tools = ToolImageItems().Count;
+        ViewBag.ContentFields = AdminHelp.VisibleTotalFields;
         return View();
     }
 
@@ -60,16 +64,28 @@ public class AdminController : Controller
             Group = def.Id,
             Title = def.Title,
             Description = def.Description,
-            Fields = def.Fields.Select(field => new ContentFieldForm
-            {
-                Key = field.Key,
-                Label = field.Label,
-                Value = stored.TryGetValue(field.Key, out var value) ? value : field.Default,
-                Multiline = field.Multiline,
-                Rows = field.Rows,
-                Optional = field.Optional,
-                Hint = field.Hint,
-            }).ToList(),
+            // Issue 1/15: duplicate fields (edited in Admin → Pages) and the
+            // locked admin-menu labels are not rendered as inputs; their
+            // stored data stays untouched. The MovedNote explains where
+            // those things are edited now.
+            MovedNote = AdminHelp.GroupMovedNote(def.Id),
+            PreviewUrl = AdminHelp.GroupPreviewUrl(def.Id),
+            Undo = LoadUndo(AdminUndo.ContentScope(def.Id)),
+            Fields = def.Fields
+                .Where(field => !AdminHelp.IsHiddenField(def.Id, field.Key))
+                .Select(field => new ContentFieldForm
+                {
+                    Key = field.Key,
+                    Label = field.Label,
+                    Value = stored.TryGetValue(field.Key, out var value) ? value : field.Default,
+                    Multiline = field.Multiline,
+                    Rows = field.Rows,
+                    Optional = field.Optional,
+                    Hint = field.Hint,
+                    RichText = AdminHelp.IsRichTextField(def.Id, field.Key),
+                    UrduHelp = AdminHelp.UrduHelp(def.Id, field.Key),
+                    CharLimit = AdminHelp.CharLimit(def.Id, field.Key),
+                }).ToList(),
         };
         return View(form);
     }
@@ -88,6 +104,14 @@ public class AdminController : Controller
         input.Group = def.Id;
         input.Title = def.Title;
         input.Description = def.Description;
+        input.MovedNote = AdminHelp.GroupMovedNote(def.Id);
+        input.PreviewUrl = AdminHelp.GroupPreviewUrl(def.Id);
+        input.Undo = LoadUndo(AdminUndo.ContentScope(def.Id));
+        // Hidden duplicate fields are never rendered; if a stale form posts
+        // one anyway, ignore it so the canonical place stays the only writer.
+        input.Fields = input.Fields
+            .Where(field => !AdminHelp.IsHiddenField(def.Id, field.Key))
+            .ToList();
         foreach (var field in input.Fields)
         {
             var fieldDef = def.Fields.FirstOrDefault(f => string.Equals(f.Key, field.Key, StringComparison.Ordinal));
@@ -101,6 +125,9 @@ public class AdminController : Controller
             field.Rows = fieldDef.Rows;
             field.Optional = fieldDef.Optional;
             field.Hint = fieldDef.Hint;
+            field.RichText = AdminHelp.IsRichTextField(def.Id, field.Key);
+            field.UrduHelp = AdminHelp.UrduHelp(def.Id, field.Key);
+            field.CharLimit = AdminHelp.CharLimit(def.Id, field.Key);
             // Empty form values bind as null; treat them as empty so the
             // required check below reports them instead of throwing.
             var value = (field.Value ?? "").Trim();
@@ -118,6 +145,13 @@ public class AdminController : Controller
         {
             return View(input);
         }
+
+        // Issue 9: snapshot the previous values first, so "Undo last save"
+        // can bring them back. One level, per group.
+        await SnapshotAsync(
+            AdminUndo.ContentScope(def.Id),
+            $"{def.Title} (Site content)",
+            input.Fields.Select(field => (def.Id, field.Key)));
 
         var now = DateTime.UtcNow;
         foreach (var field in input.Fields)
@@ -303,21 +337,47 @@ public class AdminController : Controller
         return View(BuildPageForm(page));
     }
 
-    private PageEditForm BuildPageForm(PageDef page) => new()
+    private PageEditForm BuildPageForm(PageDef page)
     {
-        Kind = page.Kind,
-        Id = page.Id,
-        DisplayName = page.DisplayName,
-        Url = page.Url,
-        HasFields = page.HasFields,
-        Title = page.HasFields ? _content.Get(page.Group, page.TitleKey, PageFallback(page, "title")) : "",
-        MetaDescription = page.HasFields ? _content.Get(page.Group, page.MetaKey, PageFallback(page, "meta")) : "",
-        PageName = page.HasFields ? _content.Get(page.Group, page.PageNameKey, PageFallback(page, "pagename")) : "",
-        HeroImage = page.HasFields ? _content.Get(page.Group, page.HeroKey, "") : "",
-        Body = page.HasFields ? _content.Get(page.Group, page.BodyKey, "") : "",
-        Faqs = _content.PageFaqs(page.Url).ToList(),
-        RegionCardImages = RegionCardImageItems(page),
-    };
+        // Issue 3: the form shows only what the team actually wrote. When
+        // nothing is stored (or the stored row still holds the shipped
+        // text), the field is empty and the shipped text is shown greyed
+        // underneath — "khali chhoda to ye text live chalega" — so nobody
+        // thinks the page is empty.
+        string Written(string key, string fallback)
+        {
+            var raw = _content.Stored(page.Group, key);
+            return string.IsNullOrWhiteSpace(raw)
+                   || string.Equals(raw.Trim(), fallback.Trim(), StringComparison.Ordinal)
+                ? ""
+                : raw;
+        }
+
+        var titleFallback = page.HasFields ? PageFallback(page, "title") : "";
+        var metaFallback = page.HasFields ? PageFallback(page, "meta") : "";
+        var pageNameFallback = page.HasFields ? PageFallback(page, "pagename") : "";
+        return new PageEditForm
+        {
+            Kind = page.Kind,
+            Id = page.Id,
+            DisplayName = page.DisplayName,
+            Url = page.Url,
+            HasFields = page.HasFields,
+            Title = page.HasFields ? Written(page.TitleKey, titleFallback) : "",
+            MetaDescription = page.HasFields ? Written(page.MetaKey, metaFallback) : "",
+            PageName = page.HasFields ? Written(page.PageNameKey, pageNameFallback) : "",
+            TitleFallback = titleFallback,
+            MetaFallback = metaFallback,
+            PageNameFallback = pageNameFallback,
+            HeroImage = page.HasFields ? _content.Stored(page.Group, page.HeroKey) ?? "" : "",
+            HeroAlt = page.HasFields ? _content.Stored(page.Group, page.HeroKey + ".alt") ?? "" : "",
+            Body = page.HasFields ? _content.Stored(page.Group, page.BodyKey) ?? "" : "",
+            Faqs = _content.PageFaqs(page.Url).ToList(),
+            RegionCardImages = RegionCardImageItems(page),
+            Undo = LoadUndo(AdminUndo.PageScope(page.Kind, page.Id)),
+            FaqUndo = LoadUndo(AdminUndo.FaqScope(page.Url)),
+        };
+    }
 
     /// <summary>Region card images for the Regions hub page only; every
     /// other page gets an empty list, so the section never renders there.
@@ -353,11 +413,20 @@ public class AdminController : Controller
         input.Id = page.Id;
         input.DisplayName = page.DisplayName;
         input.Url = page.Url;
+        input.HasFields = page.HasFields;
         input.Title = (input.Title ?? "").Trim();
         input.MetaDescription = (input.MetaDescription ?? "").Trim();
         input.PageName = (input.PageName ?? "").Trim();
         input.Body = (input.Body ?? "").Trim();
-        input.HeroImage = _content.Get(page.Group, page.HeroKey, "");
+        input.HeroAlt = (input.HeroAlt ?? "").Trim();
+        input.TitleFallback = PageFallback(page, "title");
+        input.MetaFallback = PageFallback(page, "meta");
+        input.PageNameFallback = PageFallback(page, "pagename");
+        input.Faqs = _content.PageFaqs(page.Url).ToList();
+        input.RegionCardImages = RegionCardImageItems(page);
+        input.Undo = LoadUndo(AdminUndo.PageScope(page.Kind, page.Id));
+        input.FaqUndo = LoadUndo(AdminUndo.FaqScope(page.Url));
+        input.HeroImage = _content.Stored(page.Group, page.HeroKey) ?? "";
 
         if (hero is not null && hero.Length > 0)
         {
@@ -381,6 +450,17 @@ public class AdminController : Controller
             return View("EditPage", input);
         }
 
+        // Issue 9: snapshot previous values for one-level undo.
+        await SnapshotAsync(
+            AdminUndo.PageScope(page.Kind, page.Id),
+            $"{page.DisplayName} page",
+            new[]
+            {
+                (page.Group, page.TitleKey), (page.Group, page.MetaKey),
+                (page.Group, page.PageNameKey), (page.Group, page.BodyKey),
+                (page.Group, page.HeroKey), (page.Group, page.HeroKey + ".alt"),
+            });
+
         var now = DateTime.UtcNow;
         // Blank means "use the shipped text": store it as blank, which
         // ContentSettingsService.Get treats as "no override" (fallback).
@@ -388,6 +468,7 @@ public class AdminController : Controller
         await UpsertContentAsync(page.Group, page.MetaKey, input.MetaDescription, now);
         await UpsertContentAsync(page.Group, page.PageNameKey, input.PageName, now);
         await UpsertContentAsync(page.Group, page.BodyKey, input.Body, now);
+        await UpsertContentAsync(page.Group, page.HeroKey + ".alt", input.HeroAlt, now);
         if (input.HeroImage is null)
         {
             await DeleteContentAsync(page.Group, page.HeroKey);
@@ -514,6 +595,10 @@ public class AdminController : Controller
     private async Task SavePageFaqsAsync(PageDef page, IReadOnlyList<FaqItem> faqs)
     {
         var key = ContentSettingsService.NormalizePageUrl(page.Url);
+        await SnapshotAsync(
+            AdminUndo.FaqScope(page.Url),
+            $"{page.DisplayName} FAQs",
+            new[] { (ContentSettingsService.PageFaqsGroup, key) });
         if (faqs.Count == 0)
         {
             await DeleteContentAsync(ContentSettingsService.PageFaqsGroup, key);
@@ -628,6 +713,17 @@ public class AdminController : Controller
                 await DeleteContentAsync("providers", $"nav.tool.{item.Slug}.image");
                 changed++;
             }
+
+            // Alt text (issue 7): saved whether or not a new image came with it.
+            if (Request.Form.TryGetValue($"alt_{item.Slug}", out var alt))
+            {
+                var altText = alt.ToString().Trim();
+                if (!string.Equals(altText, item.AltText, StringComparison.Ordinal))
+                {
+                    await UpsertContentAsync("providers", $"nav.tool.{item.Slug}.image.alt", altText, now);
+                    changed++;
+                }
+            }
         }
 
         if (!ModelState.IsValid)
@@ -644,11 +740,93 @@ public class AdminController : Controller
     {
         var items = new List<ToolImageItem>
         {
-            new("bill-checker", "Electricity Bill Checker", "/", _content.NavImage(new NavLink("Electricity Bill Checker", "/"))),
+            new("bill-checker", "Electricity Bill Checker", "/",
+                _content.NavImage(new NavLink("Electricity Bill Checker", "/")),
+                _content.Stored("providers", "nav.tool.bill-checker.image.alt") ?? ""),
         };
         items.AddRange(SiteNav.ToolLinks.Select(link =>
-            new ToolImageItem(ContentSettingsService.ToolSlugFor(link) ?? "", link.Title, link.Href, _content.NavImage(link))));
+        {
+            var slug = ContentSettingsService.ToolSlugFor(link) ?? "";
+            return new ToolImageItem(slug, link.Title, link.Href, _content.NavImage(link),
+                _content.Stored("providers", $"nav.tool.{slug}.image.alt") ?? "");
+        }));
         return items;
+    }
+
+    // -- Undo last save (issue 9) -------------------------------------------
+    // Before a Pages / Site content / FAQ save, the previous values are
+    // snapshotted into ContentSettings ("adminundo", key = scope). Undo
+    // restores them (a null value deletes the row again) and clears the
+    // snapshot: one level, exactly the last save in that scope.
+
+    private UndoSnapshot? LoadUndo(string scope) =>
+        UndoSnapshot.FromJson(_content.Stored(AdminUndo.Group, scope));
+
+    private async Task SnapshotAsync(string scope, string label, IEnumerable<(string Group, string Key)> keys)
+    {
+        var entries = new List<UndoEntry>();
+        foreach (var (group, key) in keys)
+        {
+            var row = await _db.ContentSettings.AsNoTracking()
+                .FirstOrDefaultAsync(setting => setting.Group == group && setting.Key == key);
+            entries.Add(new UndoEntry(group, key, row?.Value));
+        }
+
+        var snapshot = new UndoSnapshot(label, DateTime.UtcNow, entries);
+        await UpsertContentAsync(AdminUndo.Group, scope, snapshot.ToJson(), DateTime.UtcNow);
+        await _db.SaveChangesAsync();
+    }
+
+    [HttpPost("/admin/undo")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Undo(string scope, string? returnUrl)
+    {
+        var snapshot = string.IsNullOrWhiteSpace(scope) ? null : LoadUndo(scope);
+        if (snapshot is null)
+        {
+            TempData["Saved"] = "Undo karne ke liye koi pichli save nahi mili.";
+        }
+        else
+        {
+            var now = DateTime.UtcNow;
+            foreach (var entry in snapshot.Entries)
+            {
+                if (entry.Value is null)
+                {
+                    await DeleteContentAsync(entry.Group, entry.Key);
+                }
+                else
+                {
+                    await UpsertContentAsync(entry.Group, entry.Key, entry.Value, now);
+                }
+            }
+
+            await DeleteContentAsync(AdminUndo.Group, scope);
+            await _db.SaveChangesAsync();
+            TempData["Saved"] = $"Undo ho gaya — {snapshot.Label} ki pichli values wapas aa gayi hain.";
+        }
+
+        return !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? Redirect(returnUrl)
+            : RedirectToAction(nameof(Index));
+    }
+
+    // -- Rich text editor image upload (issue 0) -----------------------------
+    // TinyMCE posts the file here; same validation as every other admin
+    // image upload (JPG/PNG/WebP, under 2 MB, saved under /media/). The
+    // alt text is typed in the editor's image dialog and stored in the
+    // article HTML itself.
+    [HttpPost("/admin/editor-image")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditorImage(IFormFile? file)
+    {
+        var (path, error) = await SaveImageAsync(file);
+        if (error is not null || path is null)
+        {
+            return BadRequest(new { error = new { message = error ?? "Image upload failed." } });
+        }
+
+        return Json(new { location = path });
     }
 
     private async Task UpsertContentAsync(string group, string key, string value, DateTime now)
@@ -745,33 +923,76 @@ public class AdminController : Controller
         ViewData["Title"] = id is null ? "New guide" : "Edit guide";
         if (id is null)
         {
+            ViewBag.ImageAlt = "";
+            ViewBag.OriginalSlug = "";
             return View(new BlogPost { IsPublished = true });
         }
 
-        var post = await _db.BlogPosts.FindAsync(id);
-        return post is null ? NotFound() : View(post);
+        // AsNoTracking: the body conversion below is for the editor only and
+        // must never persist until the team actually saves.
+        var post = await _db.BlogPosts.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        if (post is null)
+        {
+            return NotFound();
+        }
+
+        // Rich text editor (issue 0): an old plain-text guide is converted
+        // to the same HTML visitors see today, so the team edits formatted
+        // text — never ## signs. Saving stores HTML; the front end renders
+        // both formats (GuideBody).
+        post.Body = GuideBody.ToEditorHtml(post.Body);
+        ViewBag.ImageAlt = _content.Stored("guidealt", post.Slug) ?? "";
+        ViewBag.OriginalSlug = post.Slug;
+        return View(post);
     }
 
     [HttpPost("/admin/guides/edit/{id:int?}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditGuide(int? id, BlogPost input, IFormFile? cover, bool removeImage)
+    public async Task<IActionResult> EditGuide(int? id, BlogPost input, IFormFile? cover, bool removeImage,
+        string? imageAlt, bool slugAck)
     {
-        input.Title = input.Title.Trim();
+        // Empty form values bind as null; coalesce before trimming so
+        // clearing a field can never crash the save.
+        input.Title = (input.Title ?? "").Trim();
         input.Heading = input.Heading?.Trim();
-        input.Excerpt = input.Excerpt.Trim();
-        input.Body = input.Body.Trim();
-        input.MetaDescription = input.MetaDescription.Trim();
-        input.MetaKeywords = input.MetaKeywords.Trim();
+        input.Excerpt = (input.Excerpt ?? "").Trim();
+        input.Body = (input.Body ?? "").Trim();
+        input.MetaDescription = (input.MetaDescription ?? "").Trim();
+        input.MetaKeywords = (input.MetaKeywords ?? "").Trim();
         input.Slug = Slugger.Make(string.IsNullOrWhiteSpace(input.Slug) ? input.Title : input.Slug);
+        // Non-nullable string properties get an implicit "required" error
+        // when the team clears them; these fields may legitimately be
+        // empty, and Title/Body are checked manually below.
+        foreach (var optional in new[]
+                 {
+                     nameof(input.Title), nameof(input.Slug), nameof(input.Excerpt),
+                     nameof(input.Body), nameof(input.MetaDescription), nameof(input.MetaKeywords),
+                 })
+        {
+            ModelState.Remove(optional);
+        }
+
         if (input.Title.Length == 0 || input.Body.Length == 0 || input.Slug.Length == 0)
         {
-            ModelState.AddModelError(string.Empty, "Title and body are required.");
+            ModelState.AddModelError(string.Empty, "Title aur article dono zaroori hain — khali nahi chhod sakte.");
         }
 
         var slugTaken = await _db.BlogPosts.AnyAsync(post => post.Slug == input.Slug && post.Id != input.Id);
         if (slugTaken)
         {
-            ModelState.AddModelError(nameof(input.Slug), "That address is already used.");
+            ModelState.AddModelError(nameof(input.Slug), "Ye address pehle se kisi aur guide ka hai — doosra address likho.");
+        }
+
+        // Issue 6: changing an existing guide's address breaks Google
+        // ranking and old links, so it needs an explicit tick first.
+        BlogPost? existing = input.Id == 0 ? null : await _db.BlogPosts.FindAsync(input.Id);
+        var oldSlug = existing?.Slug;
+        var slugChanged = existing is not null
+            && !string.Equals(oldSlug, input.Slug, StringComparison.Ordinal);
+        if (slugChanged && !slugAck)
+        {
+            ModelState.AddModelError(nameof(input.Slug),
+                "Address (URL) badal raha hai — pehle neeche wala warning box tick karo, warna save nahi hoga. URL badalne se Google ranking aur purane links toot sakte hain.");
         }
 
         var imageError = await SaveImageAsync(cover);
@@ -783,6 +1004,8 @@ public class AdminController : Controller
         if (!ModelState.IsValid)
         {
             ViewData["Title"] = input.Id == 0 ? "New guide" : "Edit guide";
+            ViewBag.ImageAlt = imageAlt ?? "";
+            ViewBag.OriginalSlug = existing?.Slug ?? "";
             return View(input);
         }
 
@@ -795,7 +1018,7 @@ public class AdminController : Controller
         }
         else
         {
-            post = await _db.BlogPosts.FindAsync(input.Id) ?? throw new InvalidOperationException();
+            post = existing ?? throw new InvalidOperationException();
             post.Title = input.Title;
             post.Heading = input.Heading;
             post.Slug = input.Slug;
@@ -817,7 +1040,19 @@ public class AdminController : Controller
         }
 
         post.UpdatedAt = DateTime.UtcNow;
+
+        // Alt text for the cover image (issue 7), keyed by slug; follows
+        // the guide if its address changes.
+        var now = DateTime.UtcNow;
+        if (slugChanged && oldSlug is not null)
+        {
+            await DeleteContentAsync("guidealt", oldSlug);
+        }
+
+        await UpsertContentAsync("guidealt", post.Slug, (imageAlt ?? "").Trim(), now);
+
         await _db.SaveChangesAsync();
+        TempData["Saved"] = $"Guide saved: {post.Title}";
         return RedirectToAction(nameof(Guides));
     }
 
