@@ -1,3 +1,4 @@
+@inject WapdaBill.Data.AppDbContext AdminDb
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,16 +14,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
+            --primary: #159a12;
+            --primary-dark: #0f8a0e;
             --secondary: #64748b;
             --success: #10b981;
             --danger: #ef4444;
             --warning: #f59e0b;
             --info: #3b82f6;
             --dark: #1e293b;
-            --sidebar-bg: #0f172a;
-            --sidebar-hover: #1e293b;
+            --sidebar-bg: #052e16;
+            --sidebar-hover: #14532d;
             --light: #f1f5f9;
             --border: #e2e8f0;
             --sidebar-width: 260px;
@@ -47,7 +48,7 @@
             left: 0;
             bottom: 0;
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+            background: linear-gradient(180deg, #052e16 0%, #01411c 100%);
             color: #cbd5e1;
             display: flex;
             flex-direction: column;
@@ -68,7 +69,7 @@
             width: 40px;
             height: 40px;
             border-radius: 10px;
-            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            background: linear-gradient(135deg, var(--primary), #18a018);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -156,7 +157,7 @@
         .nav-link-custom.active {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: #fff;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 4px 12px rgba(21, 154, 18, 0.4);
         }
 
         .nav-link-custom.active i {
@@ -172,7 +173,7 @@
             transform: translateY(-50%);
             width: 4px;
             height: 24px;
-            background: #a5b4fc;
+            background: #86efac;
             border-radius: 0 4px 4px 0;
         }
 
@@ -321,7 +322,7 @@
             width: 34px;
             height: 34px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            background: linear-gradient(135deg, var(--primary), #18a018);
             color: #fff;
             display: flex;
             align-items: center;
@@ -409,7 +410,7 @@
 
         .form-control:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 3px rgba(21, 154, 18, 0.1);
         }
 
         .form-control::placeholder {
@@ -432,7 +433,7 @@
             background-color: var(--primary-dark);
             border-color: var(--primary-dark);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+            box-shadow: 0 4px 12px rgba(21, 154, 18, 0.35);
         }
 
         .btn-outline-primary {
@@ -496,7 +497,7 @@
         div.dataTables_wrapper .dataTables_filter input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 3px rgba(21, 154, 18, 0.1);
         }
 
         div.dataTables_wrapper .dataTables_length select {
@@ -590,6 +591,12 @@
     var path = Context.Request.Path.Value ?? "";
     var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
     var authed = User.Identity?.IsAuthenticated == true;
+    var unreadNotifications = 0;
+    if (authed)
+    {
+        try { unreadNotifications = AdminDb.AdminNotifications.Count(n => !n.IsRead); }
+        catch { unreadNotifications = 0; }
+    }
     bool Active(string prefix) => path.Equals(prefix, StringComparison.OrdinalIgnoreCase)
         || path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase);
     string Cls(bool on) => on ? "nav-link-custom active" : "nav-link-custom";
@@ -613,6 +620,7 @@ else
             <div class="nav-item"><a href="/admin/tools" class="@Cls(Active("/admin/tools"))"><i class="fas fa-toolbox"></i><span>Tools Management</span></a></div>
             <div class="nav-section-label">Content</div>
             <div class="nav-item"><a href="/admin/media" class="@Cls(Active("/admin/media"))"><i class="fas fa-images"></i><span>Media / Images</span></a></div>
+            <div class="nav-item"><a href="/admin/notifications" class="@Cls(Active("/admin/notifications"))"><i class="fas fa-bell"></i><span>Notifications</span>@if (unreadNotifications > 0) { <span class="badge bg-danger ms-auto">@unreadNotifications</span> }</a></div>
             <div class="nav-item"><a href="/admin/messages" class="@Cls(Active("/admin/messages"))"><i class="fas fa-envelope"></i><span>Contact Messages</span></a></div>
             <div class="nav-section-label">Site</div>
             <div class="nav-item"><a href="/admin/content/brand" class="@Cls(path == "/admin/content/brand")"><i class="fas fa-window-maximize"></i><span>Header / Footer / Brand</span></a></div>
@@ -634,10 +642,10 @@ else
     </aside>
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <header class="topbar">
-        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fas fa-bars"></i></button>
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="sidebar"><i class="fas fa-bars"></i></button>
         <div class="topbar-title">@pageTitle</div>
         <div class="topbar-right">
-            <a class="topbar-btn" href="/admin/messages" title="Contact messages"><i class="fas fa-bell"></i></a>
+            <a class="topbar-btn" href="/admin/notifications" title="Notifications"><i class="fas fa-bell"></i>@if (unreadNotifications > 0) { <span class="badge-count">@(unreadNotifications > 99 ? "99+" : unreadNotifications.ToString())</span> }</a>
             <a class="topbar-btn" href="/admin/content/brand" title="Header / Footer / Brand"><i class="fas fa-gear"></i></a>
             <div class="user-menu">
                 <div class="avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</div>
@@ -675,10 +683,38 @@ else
         function isMobile() { return window.innerWidth < 992; }
         if (toggleBtn && sidebar) {
             toggleBtn.addEventListener('click', function () {
-                if (!isMobile()) return;
+                if (!isMobile()) {
+                    const collapsed = document.body.classList.toggle('sidebar-collapsed');
+                    toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+                    return;
+                }
                 const open = sidebar.classList.toggle('open');
                 if (backdrop) backdrop.classList.toggle('show', open);
                 document.body.style.overflow = open ? 'hidden' : '';
+                toggleBtn.setAttribute('aria-expanded', String(open));
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                    if (backdrop) backdrop.classList.remove('show');
+                    document.body.style.overflow = '';
+                }
+            });
+            window.addEventListener('resize', function () {
+                if (!isMobile()) {
+                    sidebar.classList.remove('open');
+                    if (backdrop) backdrop.classList.remove('show');
+                    document.body.style.overflow = '';
+                }
+            });
+            sidebar.querySelectorAll('a').forEach(function (a) {
+                a.addEventListener('click', function () {
+                    if (isMobile()) {
+                        sidebar.classList.remove('open');
+                        if (backdrop) backdrop.classList.remove('show');
+                        document.body.style.overflow = '';
+                    }
+                });
             });
         }
         if (backdrop) backdrop.addEventListener('click', function () {
@@ -709,6 +745,22 @@ else
             var faqCard = document.getElementById('cmsFaqsSection');
             if (faqCard) { faqCard.classList.remove('d-none'); faqCard.scrollIntoView(); }
         }
+    });
+    // SweetAlert confirm for every destructive form (no plain confirm()).
+    document.addEventListener('submit', function (e) {
+        var form = e.target.closest('form[data-swal-confirm]');
+        if (!form || form.dataset.swalDone) return;
+        e.preventDefault();
+        if (!window.Swal) { form.dataset.swalDone = '1'; form.submit(); return; }
+        Swal.fire({
+            title: form.dataset.swalTitle || 'Are you sure?',
+            text: form.dataset.swalConfirm,
+            icon: 'warning', showCancelButton: true,
+            confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b',
+            confirmButtonText: form.dataset.swalButton || 'Yes, do it!', cancelButtonText: 'Cancel'
+        }).then(function (result) {
+            if (result.isConfirmed) { form.dataset.swalDone = '1'; form.submit(); }
+        });
     });
     window.adminToast = function (text, ok) {
         if (window.Toastify) Toastify({ text: text, duration: 3000, close: true, gravity: "top", position: "right",

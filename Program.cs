@@ -116,6 +116,14 @@ await using (var scope = app.Services.CreateAsyncScope())
         );
         CREATE UNIQUE INDEX IF NOT EXISTS "IX_CmsCustomPages_Slug" ON "CmsCustomPages" ("Slug");
         """);
+    // Admin notifications bell (additive only, Saad 2026-12-16).
+    await db.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "AdminNotifications" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_AdminNotifications" PRIMARY KEY AUTOINCREMENT,
+            "Action" TEXT NOT NULL, "Title" TEXT NOT NULL, "Url" TEXT NULL,
+            "IsRead" INTEGER NOT NULL, "CreatedAt" TEXT NOT NULL
+        );
+        """);
     await ContentSeeder.SeedAsync(db);
 }
 

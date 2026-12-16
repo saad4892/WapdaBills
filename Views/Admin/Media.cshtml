@@ -15,6 +15,8 @@
         @Html.AntiForgeryToken()
         <label class="field-label" for="media-image">Upload a new image (JPG, PNG or WebP, under 2 MB)</label>
         <input id="media-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" required />
+        <label class="field-label" for="media-alt">Image Alt Text</label>
+        <input class="number" id="media-alt" name="imageAlt" maxlength="500" placeholder="Describe this image for search engines and screen readers" />
         <div class="actions">
             <button class="btn btn-gold" type="submit">Upload to server</button>
         </div>
@@ -29,11 +31,18 @@
         @foreach (var item in Model)
         {
             <div class="media-item" data-filter-row data-search="@item.Name @item.Url">
-                <img src="@item.Url" alt="" loading="lazy" />
+                <img src="@item.Url" alt="@item.AltText" loading="lazy" />
                 <code>@item.Url</code>
                 <p class="field-hint">@(item.Size / 1024) KB · @item.ModifiedUtc.ToString("d MMM yyyy")@(item.IsLegacy ? " · older upload" : "")</p>
+                <form method="post" action="/admin/media/alt">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="url" value="@item.Url" />
+                    <label class="field-label" for="alt-@item.Name">Image Alt Text</label>
+                    <input class="number" id="alt-@item.Name" name="imageAlt" maxlength="500" value="@item.AltText" placeholder="Describe this image" />
+                    <div class="actions"><button class="btn btn-ghost" type="submit">Save alt text</button></div>
+                </form>
                 <form method="post" action="/admin/media/delete"
-                      onsubmit="return confirm('Delete this image file from the server? Pages using it will show a broken image.');">
+                      data-swal-confirm="Delete this image file from the server? Pages using it will show a broken image." data-swal-button="Yes, delete it!">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="url" value="@item.Url" />
                     <button class="btn btn-danger" type="submit">Delete file</button>

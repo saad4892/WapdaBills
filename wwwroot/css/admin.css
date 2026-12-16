@@ -2,7 +2,7 @@
    Layout CSS (sidebar/topbar/cards/tables) is in _AdminLayout like
    Dogzora; this file maps the older admin view classes onto the same
    Bootstrap look and adds dashboard/FAQ/editor extras. Admin only. */
-.admin-login-main{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#0f172a 0%,#1e1b4b 100%)}
+.admin-login-main{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#052e16 0%,#01411c 100%)}
 .login-shell{width:100%;max-width:420px}
 .login-card{background:#fff;border-radius:14px;padding:34px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 .login-card h1{font-size:1.4rem;font-weight:700;color:var(--dark)}
@@ -12,7 +12,7 @@
 .page-card h1,.admin-card h1,.page-intro h1,.admin-hero h1{font-size:1.3rem;font-weight:700;color:var(--dark)}
 .field-label{display:block;font-weight:500;color:var(--dark);margin:18px 0 8px;font-size:.95rem}
 input.number,textarea.number,select.number{width:100%;border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:.95rem;background:#fff;color:var(--dark)}
-input.number:focus,textarea.number:focus,select.number:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.1);outline:none}
+input.number:focus,textarea.number:focus,select.number:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(21,154,18,.1);outline:none}
 input[readonly]{background:#f8fafc;color:var(--secondary)}
 textarea.text-area{resize:vertical}
 input[type="file"]{font-size:.9rem}
@@ -43,7 +43,7 @@ input[type="file"]{font-size:.9rem}
 .story-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .status-pill{background:#ecfdf5;color:#065f46;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700}
 .status-pill--muted{background:#f1f5f9;color:var(--secondary)}
-.kind-badge{background:#eef2ff;color:var(--primary-dark);border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.kind-badge{background:#dff3dc;color:var(--primary-dark);border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:700;white-space:nowrap}
 
 /* Dashboard */
 .stat-card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px;display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--dark);height:100%}
@@ -85,3 +85,114 @@ input[type="file"]{font-size:.9rem}
 .tox-tinymce{border-radius:10px!important;border-color:var(--border)!important}
 .cms-meta-line{color:var(--secondary);font-size:.9rem}
 @media (max-width:991.98px){.chart-box{height:240px}}
+
+/* ===== Fully responsive admin (Saad 2026-12-16) ===== */
+html,body{max-width:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+.main-content,.card,.card-body,.row>*{min-width:0}
+code{word-break:break-all}
+.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px}
+.table-responsive>.table{min-width:680px}
+.table td a{word-break:break-all}
+.btn-group{flex-wrap:wrap;gap:4px}
+.btn-group>.btn{border-radius:8px!important}
+.schema-textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;line-height:1.5;background:#0f172a;color:#e2e8f0;min-height:180px}
+.schema-textarea:focus{background:#0f172a;color:#fff}
+.schema-textarea::placeholder{color:#94a3b8}
+body.sidebar-collapsed .sidebar{transform:translateX(-100%)}
+body.sidebar-collapsed .topbar{left:0}
+body.sidebar-collapsed .main-content{margin-left:0}
+.tox-tinymce{max-width:100%}
+.tox .tox-toolbar__group{flex-wrap:wrap}
+.swal2-popup{max-width:calc(100vw - 24px)!important}
+.toastify{max-width:calc(100vw - 24px)}
+@media (max-width:1199.98px){.stat-card{padding:16px}.chart-box{height:260px}}
+@media (max-width:991.98px){
+  .sidebar{width:min(85vw,var(--sidebar-width))}
+  .main-content{padding:calc(var(--topbar-height) + 18px) 18px 32px}
+  .topbar{padding:0 16px;gap:10px}
+  .chart-box{height:240px}
+  .admin-tool-meta{min-width:0}
+}
+@media (max-width:767.98px){
+  :root{--topbar-height:58px}
+  .main-content{padding:calc(var(--topbar-height) + 14px) 12px 28px}
+  .page-header{margin-bottom:16px}
+  .page-header h2{font-size:1.2rem}
+  .page-header .page-subtitle{font-size:.8rem}
+  .card{margin-bottom:16px;border-radius:12px}
+  .card-header{padding:14px 16px}
+  .card-body,.page-card,.admin-card,.page-intro,.admin-hero,.admin-panel{padding:16px}
+  .form-control,.form-select,input.number,textarea.number,select.number{font-size:16px;padding:11px 13px}
+  .btn{padding:10px 14px}
+  .d-flex.flex-wrap.gap-2.pt-3>.btn,.actions>.btn{flex:1 1 auto;text-align:center}
+  .topbar-title{font-size:.95rem}
+  .user-menu .user-name{display:none}
+  .user-menu{padding:4px;border:none}
+  .topbar-btn{width:36px;height:36px}
+  .stat-card{padding:14px;gap:12px}
+  .stat-icon{width:44px;height:44px;font-size:1.05rem}
+  .stat-card strong{font-size:1.2rem}
+  .chart-box{height:220px}
+  div.dataTables_wrapper .row{row-gap:8px}
+  div.dataTables_wrapper .dataTables_filter,div.dataTables_wrapper .dataTables_length,div.dataTables_wrapper .dataTables_info,div.dataTables_wrapper .dataTables_paginate{text-align:left!important}
+  div.dataTables_wrapper .dataTables_filter label{display:flex;align-items:center;gap:8px;width:100%}
+  div.dataTables_wrapper .dataTables_filter input{min-width:0;flex:1;width:100%;margin-left:0;font-size:16px}
+  div.dataTables_wrapper .dataTables_paginate .pagination{flex-wrap:wrap;row-gap:6px}
+  .table thead th,.table tbody td{padding:11px 12px}
+  .admin-row{flex-direction:column;align-items:stretch;gap:10px}
+  .admin-row .btn{align-self:flex-start}
+  .recent-row{flex-wrap:wrap}
+  .media-grid{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr))}
+  .admin-stats{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+  .admin-thumb{max-width:100%}
+  .faq-row{padding:13px}
+  .modal-dialog{margin:10px}
+  .modal-body,.modal-header,.modal-footer{padding:16px}
+}
+@media (max-width:575.98px){
+  .topbar-right .topbar-btn{display:none}
+  .topbar{padding:0 10px}
+  .sidebar-toggle{padding:8px 6px}
+  .login-card{padding:24px 18px}
+  .admin-login-main{padding:14px}
+  .chart-box{height:200px}
+  .stat-card span{font-size:.8rem}
+  .card-header .btn{width:100%}
+  .section-title{margin-bottom:14px}
+  .section-divider{margin:22px 0}
+}
+@media (max-width:374.98px){
+  .main-content{padding-left:9px;padding-right:9px}
+  .card-body,.page-card,.admin-card{padding:13px}
+  .stat-icon{width:38px;height:38px}
+  .topbar-title{max-width:42vw}
+}
+
+/* ===== WapdaBills green theme consistency (Saad 2026-12-16) ===== */
+:root{--primary:#159a12;--primary-dark:#0f8a0e}
+.form-control,.form-select,input.number,textarea.number,select.number{border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--dark);width:100%}
+.form-control:not(textarea),.form-select,input.number:not(textarea),select.number{min-height:46px}
+textarea.form-control,textarea.number{line-height:1.55;resize:vertical}
+.form-control:focus,.form-select:focus,input.number:focus,textarea.number:focus,select.number:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(21,154,18,.14);outline:none}
+input[type="file"].form-control{padding:9px 13px}
+.form-label,.field-label{font-weight:600;color:var(--dark)}
+.btn{border-radius:10px;font-weight:600}
+.btn-primary,.btn-gold{background:linear-gradient(135deg,#159a12,#0f8a0e);border-color:#0f8a0e;color:#fff}
+.btn-primary:hover,.btn-gold:hover{background:linear-gradient(135deg,#0f8a0e,#0b6e0a);border-color:#0b6e0a;color:#fff}
+.btn-outline-primary{color:var(--primary-dark);border-color:var(--primary)}
+.btn-outline-primary:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+.text-primary{color:var(--primary-dark)!important}
+.bg-primary{background-color:var(--primary)!important}
+.card,.page-card,.admin-card{border-radius:14px}
+.card-header h5{font-weight:700;color:var(--dark)}
+.table thead th{background:#f0fdf4;color:#14532d}
+.badge{border-radius:999px;padding:5px 10px;font-weight:600}
+.form-check-input:checked{background-color:var(--primary);border-color:var(--primary)}
+.page-link{color:var(--primary-dark)}
+.page-item.active .page-link{background-color:var(--primary);border-color:var(--primary)}
+.nav-link-custom.active{background:linear-gradient(135deg,#159a12,#0f8a0e);box-shadow:0 4px 12px rgba(21,154,18,.4)}
+.notification-unread{background:#f0fdf4}
+.topbar-btn .badge-count{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:.68rem;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+.stat-icon,.stat-icon i{color:#fff!important}
+@media (max-width:575.98px){.topbar-right .topbar-btn{display:flex}.topbar-right .topbar-btn[title="Header / Footer / Brand"]{display:none}}

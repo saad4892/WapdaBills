@@ -32,6 +32,13 @@ public static class AdminHelp
             return true;
         }
 
+        // Header/brand card at the top of the Brand screen is the one
+        // place for site name, tagline, logo and logo alt text.
+        if (group == "brand" && key is "name" or "tagline" or "logo" or "logo.alt")
+        {
+            return true;
+        }
+
         // Issue 1: DISCO article + page name live in Admin → Pages (same keys).
         if (group == "providers")
         {
@@ -80,7 +87,7 @@ public static class AdminHelp
     /// of its fields moved to their canonical place. HTML with admin links.</summary>
     public static string? GroupMovedNote(string group) => group switch
     {
-        "brand" => "The admin menu names (Desk, Pages, Site content, Guides, Tool images, Homepage Google Title, Log out) are <strong>fixed</strong> — changing the names used in training would confuse the team, so they cannot be changed here.",
+        "brand" => "Site name, tagline and logo are managed in the <strong>Header / Brand</strong> card at the top of this screen. The fields below are the remaining header, footer and shared labels.",
         "providers" => "The DISCO <strong>article</strong> and <strong>page name</strong> have been removed from here — they are now edited only in <a href=\"/admin/pages\">Admin → Pages</a> (open the DISCO page). Only the company details (name, coverage, head office) and menu names stay here.",
         "sections" => "The homepage <strong>FAQs</strong> have been removed from here — they are now edited only in the FAQs section at the bottom of <a href=\"/admin/pages/edit/home/home\">Admin → Pages → Homepage</a>.",
         _ when ToolGroups.Contains(group) =>

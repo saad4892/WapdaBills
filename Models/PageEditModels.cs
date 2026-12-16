@@ -114,7 +114,7 @@ public class PageEditForm
 /// <summary>One region card's image in the Admin → Pages → Regions form:
 /// the effective image (uploaded, or the shipped default) and whether a
 /// custom upload is set (only then is "Remove" offered).</summary>
-public sealed record RegionCardImageItem(string Slug, string Name, string Image, bool HasCustom);
+public sealed record RegionCardImageItem(string Slug, string Name, string Image, bool HasCustom, string AltText = "");
 
 /// <summary>One section field of a page, edited inside that page's own CMS
 /// edit screen (Saad 2026-12-16: no separate Site Content screen — Home

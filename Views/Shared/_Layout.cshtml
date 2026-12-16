@@ -16,7 +16,14 @@
     <title>@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))</title>
     <meta name="description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
     <meta name="theme-color" content="#159a12" />
+    @if (!string.IsNullOrWhiteSpace(Content.Get("brand", "logo", "")))
+    {
+        <link rel="icon" href="@Content.Get("brand", "logo", "")" />
+    }
+    else
+    {
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23159a12'/%3E%3Cpath d='M37 8 L17 35 H28 L24 56 L47 28 H36 Z' fill='white'/%3E%3C/svg%3E" />
+    }
     @* Robots: resolved by SeoFilter into ViewData["Robots"] (test-domain
        noindex from NoIndexMiddleware, or a per-page noindex set by the
        action). Falls back to the middleware decision if the filter did not
@@ -26,7 +33,7 @@
     <meta property="og:description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
     <meta property="og:type" content="@(ViewData["OgType"] ?? "website")" />
     <meta property="og:locale" content="en_PK" />
-    <meta property="og:site_name" content="iWAPDA Bills" />
+    <meta property="og:site_name" content="@Content.Get("brand", "name", "iWAPDA Bills")" />
     <meta property="og:image" content="@($"{SiteUrl.Origin(Context.Request)}/img/og-image.png")" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "iWAPDA Bills"))" />

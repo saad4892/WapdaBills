@@ -23,9 +23,11 @@ public static class ContentDefaults
         new("brand", "Brand & layout",
             "Brand name, taglines, header and footer text, and the labels shared by every page.",
             [
-                new("name", "Brand name", "iWAPDA Bills"),
+                new("name", "Site name (header)", "iWAPDA Bills"),
+                new("logo", "Header logo / icon image URL", "", Optional: true),
+                new("logo.alt", "Header logo alt text", "iWAPDA Bills logo", Optional: true),
                 new("title.attr", "Brand link title (header)", "iWAPDA Bills — Pakistan electricity bill checker"),
-                new("tagline", "Header tagline", "Pakistan electricity lookup"),
+                new("tagline", "Header tagline / description under site name", "Pakistan electricity lookup"),
                 new("footer.tagline", "Footer tagline", "Free public utility helper for DISCO duplicate bills"),
                 new("footer.mission", "Footer mission paragraph",
                     "A free public utility helper that helps consumers check publicly available duplicate electricity bills online across Pakistan’s distribution companies — no account, no fee, no waiting in line.", Multiline: true),

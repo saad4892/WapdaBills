@@ -110,10 +110,10 @@
                         <textarea asp-for="MetaDescription" class="form-control" rows="3" placeholder="Meta description for SEO" data-char-limit="150"></textarea>
                     </div>
                     <div class="form-group mb-4">
-                        <label class="form-label" for="pageSchema">Page Schema</label>
-                        <textarea class="form-control" id="pageSchema" name="pageSchema" rows="8"
-                                  placeholder="Paste full &lt;script type=&quot;application/ld+json&quot;&gt;...&lt;/script&gt; OR raw JSON only">@ViewBag.PageSchema</textarea>
-                        <small class="text-muted">Invalid JSON will not save, so the page can never break.</small>
+                        <label class="form-label" for="pageSchema"><i class="fas fa-code me-1"></i> Page Schema (JSON-LD)</label>
+                        <textarea class="form-control schema-textarea" id="pageSchema" name="pageSchema" rows="8" spellcheck="false"
+                                  placeholder="{&quot;@@context&quot;:&quot;https://schema.org&quot;,&quot;@@type&quot;:&quot;Article&quot;,&quot;headline&quot;:&quot;Guide title&quot;}">@ViewBag.PageSchema</textarea>
+                        <small class="text-muted d-block mt-1">Paste raw JSON-LD or a full <code>&lt;script type="application/ld+json"&gt;</code> tag. On save it is added to this guide's front-end <code>&lt;head&gt;</code>. Invalid JSON will not save, so the page can never break. Leave empty for no custom schema.</small>
                     </div>
 
                     <div class="section-divider"></div>

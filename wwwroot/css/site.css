@@ -5154,3 +5154,6 @@ html[dir="rtl"] .assistant-widget__panel {
     border: 1px solid #cfd8dc; padding: 8px 10px; text-align: left; vertical-align: top;
 }
 .article-body th, .content-card th { background: #eef6ee; font-weight: 700; }
+
+.mark--logo{background:#fff;overflow:hidden;padding:0}
+.mark--logo img{width:100%;height:100%;object-fit:contain;display:block}

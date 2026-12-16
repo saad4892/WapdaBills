@@ -128,9 +128,10 @@
                     </div>
 
                     <div class="form-group mb-4">
-                        <label asp-for="PageSchema" class="form-label">Page Schema</label>
-                        <textarea asp-for="PageSchema" class="form-control" rows="8" placeholder="Paste full &lt;script type=&quot;application/ld+json&quot;&gt;...&lt;/script&gt; OR raw JSON only"></textarea>
-                        <small class="text-muted">JSON-LD schema for Google. Invalid JSON will not save, so the page can never break.</small>
+                        <label asp-for="PageSchema" class="form-label"><i class="fas fa-code me-1"></i> Page Schema (JSON-LD)</label>
+                        <textarea asp-for="PageSchema" class="form-control schema-textarea" rows="8" spellcheck="false" placeholder="{&quot;@@context&quot;:&quot;https://schema.org&quot;,&quot;@@type&quot;:&quot;WebPage&quot;,&quot;name&quot;:&quot;Page name&quot;}"></textarea>
+                        <small class="text-muted d-block mt-1">Paste raw JSON-LD or a full <code>&lt;script type="application/ld+json"&gt;</code> tag. On save it is added to this page's front-end <code>&lt;head&gt;</code>. Invalid JSON will not save, so the page can never break. Leave empty for no custom schema.</small>
+                        <span asp-validation-for="PageSchema" class="field-error"></span>
                     </div>
 
                     <div class="section-divider"></div>
@@ -187,13 +188,6 @@
                         </div>
                     }
 
-                    @if (Model.RegionCardImages.Count > 0)
-                    {
-                        <div class="section-divider"></div>
-                        <div class="section-title"><i class="fas fa-images me-2"></i>Region Card Images</div>
-                        <p class="text-muted small">Saved with the separate button under the cards. JPG, PNG or WebP, under 2 MB, best 800 × 400.</p>
-                    }
-
                     <div class="section-divider"></div>
                     <div class="section-title"><i class="fas fa-align-left me-2"></i>Page Content</div>
                     <p class="text-muted small mb-3">Five editors, all visible. Images inserted in an editor upload to the server (<code>/uploads</code>) and their URL is stored — always write alt text in “Alternative description”. Empty editors show nothing on the front page.</p>
@@ -244,10 +238,12 @@
                         @foreach (var item in Model.RegionCardImages)
                         {
                             <div class="col-md-6 mb-4">
-                                <img class="admin-thumb" src="@item.Image" alt="" />
+                                <img class="admin-thumb" src="@item.Image" alt="@item.AltText" />
                                 <strong>@item.Name</strong>
                                 <label class="form-label mt-2" for="region-image-@item.Slug">New image</label>
                                 <input id="region-image-@item.Slug" name="image_@item.Slug" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                                <label class="form-label mt-2" for="region-alt-@item.Slug">Image Alt Text</label>
+                                <input id="region-alt-@item.Slug" name="alt_@item.Slug" class="form-control" maxlength="500" value="@item.AltText" placeholder="Describe this image for search engines and screen readers" />
                                 @if (item.HasCustom)
                                 {
                                     <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Remove — bring back the built-in image</label>

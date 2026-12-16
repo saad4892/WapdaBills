@@ -26,6 +26,59 @@ public class AdminController : Controller
         _content = content;
     }
 
+    // Notifications bell (Saad 2026-12-16): every add/update/delete
+    // in admin writes one row; bell shows unread count.
+    private async Task NotifyAsync(string action, string title, string? url = null)
+    {
+        _db.AdminNotifications.Add(new AdminNotification
+        {
+            Action = action, Title = title, Url = url,
+            IsRead = false, CreatedAt = DateTime.UtcNow,
+        });
+        await _db.SaveChangesAsync();
+    }
+
+    [HttpGet("/admin/notifications")]
+    public async Task<IActionResult> Notifications()
+    {
+        ViewData["Title"] = "Notifications";
+        var rows = await _db.AdminNotifications.AsNoTracking()
+            .OrderByDescending(n => n.CreatedAt).Take(200).ToListAsync();
+        ViewBag.Unread = rows.Count(n => !n.IsRead);
+        return View(rows);
+    }
+
+    [HttpPost("/admin/notifications/read-all")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> NotificationsReadAll()
+    {
+        var unread = await _db.AdminNotifications.Where(n => !n.IsRead).ToListAsync();
+        foreach (var n in unread) n.IsRead = true;
+        await _db.SaveChangesAsync();
+        TempData["Saved"] = "All notifications marked as read.";
+        return RedirectToAction(nameof(Notifications));
+    }
+
+    [HttpPost("/admin/notifications/read/{id:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> NotificationRead(int id)
+    {
+        var row = await _db.AdminNotifications.FindAsync(id);
+        if (row is not null) { row.IsRead = true; await _db.SaveChangesAsync(); }
+        return RedirectToAction(nameof(Notifications));
+    }
+
+    [HttpPost("/admin/notifications/clear")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> NotificationsClear()
+    {
+        var rows = await _db.AdminNotifications.ToListAsync();
+        _db.AdminNotifications.RemoveRange(rows);
+        await _db.SaveChangesAsync();
+        TempData["Saved"] = "Notifications cleared.";
+        return RedirectToAction(nameof(Notifications));
+    }
+
     [HttpGet("/admin")]
     public async Task<IActionResult> Index()
     {
@@ -81,6 +134,10 @@ public class AdminController : Controller
         }
 
         ViewData["Title"] = def.Title;
+        ViewBag.BrandName = _content.Get("brand", "name", "iWAPDA Bills");
+        ViewBag.BrandTagline = _content.Get("brand", "tagline", "Pakistan electricity lookup");
+        ViewBag.BrandLogo = _content.Get("brand", "logo", "");
+        ViewBag.BrandLogoAlt = _content.Get("brand", "logo.alt", "iWAPDA Bills logo");
         var stored = await _db.ContentSettings
             .Where(setting => setting.Group == def.Id)
             .ToDictionaryAsync(setting => setting.Key, setting => setting.Value, StringComparer.Ordinal);
@@ -113,6 +170,51 @@ public class AdminController : Controller
                 }).ToList(),
         };
         return View(form);
+    }
+
+    // Header / Brand card (Saad 2026-12-16): logo/icon upload, site
+    // name and the tagline/description under it — bound to the front
+    // header (and footer/favicon). Logo file goes to /uploads on the
+    // server; only its URL + alt text are stored in the database.
+    [HttpPost("/admin/content/brand/header")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BrandHeader(string? siteName, string? tagline,
+        string? logoAlt, IFormFile? logo, bool removeLogo)
+    {
+        siteName = (siteName ?? "").Trim();
+        tagline = (tagline ?? "").Trim();
+        logoAlt = (logoAlt ?? "").Trim();
+        if (siteName.Length == 0 || tagline.Length == 0)
+        {
+            TempData["MediaError"] = "Site name and tagline are both required.";
+            return RedirectToAction(nameof(ContentGroup), new { group = "brand" });
+        }
+
+        string? newLogo = null;
+        if (logo is not null && logo.Length > 0)
+        {
+            var (path, error) = await SaveImageAsync(logo);
+            if (error is not null)
+            {
+                TempData["MediaError"] = error;
+                return RedirectToAction(nameof(ContentGroup), new { group = "brand" });
+            }
+            newLogo = path;
+        }
+
+        await SnapshotAsync(AdminUndo.ContentScope("brand"), "Header / Brand",
+            new[] { ("brand", "name"), ("brand", "tagline"), ("brand", "logo"), ("brand", "logo.alt") });
+        var now = DateTime.UtcNow;
+        await UpsertContentAsync("brand", "name", siteName, now);
+        await UpsertContentAsync("brand", "tagline", tagline, now);
+        await UpsertContentAsync("brand", "logo.alt",
+            logoAlt.Length > 0 ? logoAlt : siteName + " logo", now);
+        if (removeLogo) await UpsertContentAsync("brand", "logo", "", now);
+        else if (newLogo is not null) await UpsertContentAsync("brand", "logo", newLogo, now);
+        await _db.SaveChangesAsync();
+        await NotifyAsync("Updated", "Header / Brand updated (logo, site name, tagline)", "/admin/content/brand");
+        TempData["Saved"] = "Header / Brand saved — site name, tagline and logo are live in the front header.";
+        return RedirectToAction(nameof(ContentGroup), new { group = "brand" });
     }
 
     [HttpPost("/admin/content/{group}")]
@@ -207,6 +309,7 @@ public class AdminController : Controller
         }
 
         await _db.SaveChangesAsync();
+        await NotifyAsync("Updated", $"{def.Title} updated", $"/admin/content/{def.Id}");
         TempData["Saved"] = $"{def.Title} saved.";
         return RedirectToAction(nameof(ContentGroup), new { group = def.Id });
     }
@@ -528,6 +631,7 @@ public class AdminController : Controller
         {
             _db.ContactMessages.Remove(message);
             await _db.SaveChangesAsync();
+            await NotifyAsync("Deleted", "Contact message deleted", "/admin/messages");
             TempData["Saved"] = "Message deleted.";
         }
 
@@ -554,7 +658,8 @@ public class AdminController : Controller
                 if (file.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif" or ".svg")
                 {
                     items.Add(new MediaFileItem(
-                        $"/{folder}/{file.Name}", file.Name, file.Length, file.LastWriteTimeUtc, legacy));
+                        $"/{folder}/{file.Name}", file.Name, file.Length, file.LastWriteTimeUtc, legacy,
+                        _content.Get("mediaalt", file.Name, "")));
                 }
             }
         }
@@ -571,17 +676,40 @@ public class AdminController : Controller
 
     [HttpPost("/admin/media/upload")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> MediaUpload(IFormFile? image)
+    public async Task<IActionResult> MediaUpload(IFormFile? image, string? imageAlt)
     {
         var (path, error) = await SaveImageAsync(image);
+        if (error is null && path is not null && !string.IsNullOrWhiteSpace(imageAlt))
+        {
+            await UpsertContentAsync("mediaalt",
+                System.IO.Path.GetFileName(path), imageAlt.Trim(), DateTime.UtcNow);
+            await _db.SaveChangesAsync();
+        }
+        if (error is null) await NotifyAsync("Added", $"Media image uploaded: {path}", "/admin/media");
         TempData[error is null ? "Saved" : "MediaError"] =
             error ?? $"Image uploaded to the server: {path} — copy this URL wherever it is needed.";
         return RedirectToAction(nameof(Media));
     }
 
+    [HttpPost("/admin/media/alt")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MediaAlt(string? url, string? imageAlt)
+    {
+        var name = System.IO.Path.GetFileName(url ?? "");
+        if (name.Length > 0)
+        {
+            await UpsertContentAsync("mediaalt", name,
+                (imageAlt ?? "").Trim(), DateTime.UtcNow);
+            await _db.SaveChangesAsync();
+            await NotifyAsync("Updated", $"Media alt text updated: {name}", "/admin/media");
+            TempData["Saved"] = $"Alt text saved for {name}.";
+        }
+        return RedirectToAction(nameof(Media));
+    }
+
     [HttpPost("/admin/media/delete")]
     [ValidateAntiForgeryToken]
-    public IActionResult MediaDelete(string? url)
+    public async Task<IActionResult> MediaDelete(string? url)
     {
         // Only plain filenames inside /uploads or /media may be deleted —
         // never a path, so nothing outside those folders can be touched.
@@ -591,6 +719,7 @@ public class AdminController : Controller
         if (name.Length > 0 && System.IO.File.Exists(full))
         {
             System.IO.File.Delete(full);
+            await NotifyAsync("Deleted", $"Media image deleted: /{folder}/{name}", "/admin/media");
             TempData["Saved"] = $"Deleted /{folder}/{name}. If a page was using this image, upload it again or pick another.";
         }
         else
@@ -741,7 +870,9 @@ public class AdminController : Controller
         {
             var stored = _content.Get(RegionCards.Group, card.Key, "");
             var hasCustom = !string.IsNullOrWhiteSpace(stored);
-            return new RegionCardImageItem(card.Slug, card.Name, hasCustom ? stored : card.DefaultImage, hasCustom);
+            var alt = _content.Get(RegionCards.Group, card.Key + ".alt", "");
+            return new RegionCardImageItem(card.Slug, card.Name, hasCustom ? stored : card.DefaultImage, hasCustom,
+                string.IsNullOrWhiteSpace(alt) ? card.Alt : alt);
         }).ToList();
     }
 
@@ -863,6 +994,7 @@ public class AdminController : Controller
         }
 
         await _db.SaveChangesAsync();
+        await NotifyAsync("Updated", $"CMS page updated: {page.DisplayName} ({page.Url})", $"/admin/pages/edit/{page.Kind}/{page.Id}");
         TempData["Saved"] = $"{page.DisplayName} saved.";
         return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
     }
@@ -936,6 +1068,7 @@ public class AdminController : Controller
                 ContentSettingsService.NormalizePageUrl(oldUrl));
             await _db.SaveChangesAsync();
         }
+        await NotifyAsync(isNew ? "Added" : "Updated", $"CMS page {(isNew ? "added" : "updated")}: {page.PageName} (/{page.Slug})", $"/admin/pages/edit/custom/{page.Id}");
         TempData["Saved"] = $"{page.PageName} saved.";
         return RedirectToAction(nameof(EditPage), new { kind = "custom", id = page.Id });
     }
@@ -951,6 +1084,7 @@ public class AdminController : Controller
             if (custom is null) return NotFound();
             custom.IsActive = !custom.IsActive; custom.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
+            await NotifyAsync("Updated", $"CMS page {(custom.IsActive ? "activated" : "deactivated")}: {custom.PageName}", "/admin/pages");
             return Json(new { success = true, active = custom.IsActive, message = $"{custom.PageName} is now {(custom.IsActive ? "Active" : "Inactive")}." });
         }
         var page = FindPage(kind, id);
@@ -969,6 +1103,7 @@ public class AdminController : Controller
                 ContentSettingsService.CmsKey(page.Url, "active"), active ? "true" : "false", DateTime.UtcNow);
         }
         await _db.SaveChangesAsync();
+        await NotifyAsync("Updated", $"Page {(active ? "activated" : "deactivated")}: {page.DisplayName}", "/admin/pages");
         return Json(new { success = true, active, message = $"{page.DisplayName} is now {(active ? "Active" : "Inactive")}." });
     }
 
@@ -982,8 +1117,10 @@ public class AdminController : Controller
             if (custom is null) return NotFound();
             await DeleteContentAsync(ContentSettingsService.PageFaqsGroup,
                 ContentSettingsService.NormalizePageUrl("/" + custom.Slug));
+            var deletedName = custom.PageName;
             _db.CmsCustomPages.Remove(custom);
             await _db.SaveChangesAsync();
+            await NotifyAsync("Deleted", $"CMS page deleted: {deletedName}", "/admin/pages");
             return Json(new { success = true, message = "Page deleted." });
         }
         var page = FindPage(kind, id);
@@ -995,6 +1132,7 @@ public class AdminController : Controller
             await DeleteContentAsync(ContentSettingsService.PageFaqsGroup,
                 ContentSettingsService.NormalizePageUrl(page.Url));
             await _db.SaveChangesAsync();
+            await NotifyAsync("Deleted", $"Guide deleted: {page.DisplayName}", "/admin/guides");
             return Json(new { success = true, message = "Guide deleted." });
         }
         // Built-in page: the route is code, so Delete clears every CMS
@@ -1012,6 +1150,7 @@ public class AdminController : Controller
                 await DeleteContentAsync(page.Group, key);
         }
         await _db.SaveChangesAsync();
+        await NotifyAsync("Deleted", $"CMS content cleared: {page.DisplayName}", "/admin/pages");
         return Json(new { success = true, message = $"{page.DisplayName}: CMS content cleared — built-in page restored to shipped content." });
     }
 
@@ -1041,7 +1180,8 @@ public class AdminController : Controller
 
         faqs.Add(new FaqItem(question, answer));
         await SavePageFaqsAsync(page, faqs);
-        TempData["Saved"] = "FAQ added.";
+        await NotifyAsync("Added", "FAQ added", "/admin/pages");
+            TempData["Saved"] = "FAQ added.";
         return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
     }
 
@@ -1065,6 +1205,7 @@ public class AdminController : Controller
         var faqs = _content.PageFaqs(page.Url).ToList();
         faqs.AddRange(parsed);
         await SavePageFaqsAsync(page, faqs);
+        await NotifyAsync("Added", $"{parsed.Count} FAQ(s) added (bulk)", "/admin/pages");
         TempData["Saved"] = skipped == 0
             ? $"{parsed.Count} FAQ(s) added."
             : $"{parsed.Count} FAQ(s) added; {skipped} block(s) skipped (a question with no answer).";
@@ -1097,7 +1238,8 @@ public class AdminController : Controller
 
         faqs[index] = new FaqItem(question, answer);
         await SavePageFaqsAsync(page, faqs);
-        TempData["Saved"] = "FAQ updated.";
+        await NotifyAsync("Updated", "FAQ updated", "/admin/pages");
+            TempData["Saved"] = "FAQ updated.";
         return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
     }
 
@@ -1119,7 +1261,8 @@ public class AdminController : Controller
 
         faqs.RemoveAt(index);
         await SavePageFaqsAsync(page, faqs);
-        TempData["Saved"] = "FAQ deleted.";
+        await NotifyAsync("Deleted", "FAQ deleted", "/admin/pages");
+            TempData["Saved"] = "FAQ deleted.";
         return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
     }
 
@@ -1187,6 +1330,11 @@ public class AdminController : Controller
                 await UpsertContentAsync(RegionCards.Group, card.Key, "", now);
                 changed++;
             }
+            if (Request.Form.TryGetValue($"alt_{card.Slug}", out var altValue))
+            {
+                await UpsertContentAsync(RegionCards.Group, card.Key + ".alt",
+                    altValue.ToString().Trim(), now);
+            }
         }
 
         await _db.SaveChangesAsync();
@@ -1197,6 +1345,7 @@ public class AdminController : Controller
         }
         else
         {
+            if (changed > 0) await NotifyAsync("Updated", $"Region card images updated ({changed})", "/admin/pages");
             TempData["Saved"] = changed == 0 ? "No region card images changed." : $"{changed} region card image(s) saved.";
         }
 
@@ -1264,6 +1413,7 @@ public class AdminController : Controller
         }
 
         await _db.SaveChangesAsync();
+        if (changed > 0) await NotifyAsync("Updated", $"Tool card images updated ({changed})", "/admin/tools");
         TempData["Saved"] = changed == 0 ? "No tool images changed." : $"{changed} tool image(s) saved.";
         return RedirectToAction(nameof(Tools));
     }
@@ -1335,6 +1485,7 @@ public class AdminController : Controller
 
             await DeleteContentAsync(AdminUndo.Group, scope);
             await _db.SaveChangesAsync();
+            await NotifyAsync("Updated", $"Undo applied: {snapshot.Label}", "/admin/undo-center");
             TempData["Saved"] = $"Undo done — the previous values for {snapshot.Label} are back.";
         }
 
@@ -1541,6 +1692,13 @@ public class AdminController : Controller
                 "The address (URL) is changing — first tick the warning box below, or it will not save. Changing the URL can break the Google ranking and old links.");
         }
 
+        var schemaRaw = (pageSchema ?? "").Trim();
+        if (schemaRaw.Length > 0 && ContentSettingsService.CleanSchemaJson(schemaRaw) is null)
+        {
+            ModelState.AddModelError("pageSchema",
+                "Page Schema is not valid JSON. Paste raw JSON or a full ld+json script tag, or leave it empty.");
+        }
+
         var imageError = await SaveImageAsync(cover);
         if (imageError.Error is not null)
         {
@@ -1617,6 +1775,7 @@ public class AdminController : Controller
         await UpsertContentAsync(cmspage, GKey("metakeywords"), post.MetaKeywords, now);
 
         await _db.SaveChangesAsync();
+        await NotifyAsync(input.Id == 0 ? "Added" : "Updated", $"Guide {(input.Id == 0 ? "added" : "updated")}: {post.Title}", "/admin/guides");
         TempData["Saved"] = $"Guide saved: {post.Title}";
         return RedirectToAction(nameof(Guides));
     }
@@ -1628,8 +1787,10 @@ public class AdminController : Controller
         var post = await _db.BlogPosts.FindAsync(id);
         if (post is not null)
         {
+            var title = post.Title;
             _db.BlogPosts.Remove(post);
             await _db.SaveChangesAsync();
+            await NotifyAsync("Deleted", $"Guide deleted: {title}", "/admin/guides");
         }
 
         return RedirectToAction(nameof(Guides));

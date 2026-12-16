@@ -20,7 +20,7 @@
                     <span>Saved @row.Snapshot.SavedAtUtc.ToString("d MMM yyyy, HH:mm") UTC · @row.Snapshot.Entries.Count field(s) · @row.Scope</span>
                 </div>
                 <form method="post" action="/admin/undo"
-                      onsubmit="return confirm('Bring back the previous values? The current save will be replaced.');">
+                      data-swal-confirm="Bring back the previous values? The current save will be replaced." data-swal-button="Yes, undo it!">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="scope" value="@row.Scope" />
                     <input type="hidden" name="returnUrl" value="/admin/undo-center" />

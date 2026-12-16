@@ -6,25 +6,25 @@
 @if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
 <div class="row g-4 mb-4">
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/pages">
-        <span class="stat-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fas fa-file-lines"></i></span>
+        <span class="stat-icon" style="background:linear-gradient(135deg,#159a12,#0f8a0e)"><i class="fas fa-file-lines"></i></span>
         <span><strong>@ViewBag.Pages</strong><span>CMS Pages</span></span></a></div>
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/guides">
-        <span class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-newspaper"></i></span>
+        <span class="stat-icon" style="background:linear-gradient(135deg,#16a34a,#15803d)"><i class="fas fa-newspaper"></i></span>
         <span><strong>@ViewBag.Guides</strong><span>Guides (@ViewBag.PublishedGuides published)</span></span></a></div>
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/pages">
-        <span class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-circle-question"></i></span>
+        <span class="stat-icon" style="background:linear-gradient(135deg,#65a30d,#4d7c0f)"><i class="fas fa-circle-question"></i></span>
         <span><strong>@ViewBag.FaqCount</strong><span>FAQs added from admin</span></span></a></div>
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/tools">
-        <span class="stat-icon" style="background:linear-gradient(135deg,#3b82f6,#2563eb)"><i class="fas fa-toolbox"></i></span>
+        <span class="stat-icon" style="background:linear-gradient(135deg,#14b8a6,#0f766e)"><i class="fas fa-toolbox"></i></span>
         <span><strong>@ViewBag.Tools</strong><span>Tools / Calculators</span></span></a></div>
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/media">
-        <span class="stat-icon" style="background:linear-gradient(135deg,#ec4899,#db2777)"><i class="fas fa-images"></i></span>
+        <span class="stat-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a)"><i class="fas fa-images"></i></span>
         <span><strong>@ViewBag.MediaFiles</strong><span>Media files on server</span></span></a></div>
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/messages">
-        <span class="stat-icon" style="background:linear-gradient(135deg,#14b8a6,#0d9488)"><i class="fas fa-envelope"></i></span>
+        <span class="stat-icon" style="background:linear-gradient(135deg,#84cc16,#65a30d)"><i class="fas fa-envelope"></i></span>
         <span><strong>@ViewBag.Messages</strong><span>Contact messages</span></span></a></div>
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/pages/create">
-        <span class="stat-icon" style="background:linear-gradient(135deg,#f97316,#ea580c)"><i class="fas fa-plus"></i></span>
+        <span class="stat-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)"><i class="fas fa-plus"></i></span>
         <span><strong>@ViewBag.CustomPages</strong><span>Custom CMS pages — create new</span></span></a></div>
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/content/brand">
         <span class="stat-icon" style="background:linear-gradient(135deg,#64748b,#475569)"><i class="fas fa-window-maximize"></i></span>
@@ -78,7 +78,7 @@
     (function () {
         var byType = @Html.Raw(JsonSerializer.Serialize(ViewBag.PagesByType));
         var byDay = @Html.Raw(JsonSerializer.Serialize(ViewBag.EditsByDay));
-        var colors = ['#6366f1','#10b981','#f59e0b','#3b82f6','#ec4899','#14b8a6','#f97316','#64748b'];
+        var colors = ['#159a12','#0f8a0e','#65a30d','#14b8a6','#f59e0b','#3b82f6','#64748b','#94a3b8'];
         if (window.Chart) {
             new Chart(document.getElementById('pagesChart'), {
                 type: 'doughnut',
@@ -91,7 +91,7 @@
                 type: 'bar',
                 data: { labels: byDay.map(x => x.Label),
                         datasets: [{ label: 'Fields edited', data: byDay.map(x => x.Count),
-                                     backgroundColor: 'rgba(99,102,241,.75)', borderColor: '#4f46e5',
+                                     backgroundColor: 'rgba(21,154,18,.75)', borderColor: '#0f8a0e',
                                      borderWidth: 1, borderRadius: 6 }] },
                 options: { responsive: true, maintainAspectRatio: false,
                            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },

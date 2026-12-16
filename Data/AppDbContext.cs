@@ -19,6 +19,8 @@ public class AppDbContext : DbContext
 
     public DbSet<CmsCustomPage> CmsCustomPages => Set<CmsCustomPage>();
 
+    public DbSet<AdminNotification> AdminNotifications => Set<AdminNotification>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ContentSetting>().HasIndex(setting => new { setting.Group, setting.Key }).IsUnique();

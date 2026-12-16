@@ -13,7 +13,7 @@
 
     tinymce.init({
         selector: "textarea.rich-editor",
-        height: 460,
+        height: window.innerWidth < 768 ? 320 : 460,
         menubar: "edit view insert format table",
         plugins: "advlist autolink lists link image table code fullscreen preview wordcount searchreplace anchor charmap",
         toolbar:

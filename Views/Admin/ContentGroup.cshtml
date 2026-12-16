@@ -2,7 +2,7 @@
 
 <div class="wrap">
     <section class="page-card admin-card">
-        <p class="eyebrow">Site content</p>
+        <p class="eyebrow">Header / Footer / Brand</p>
         <h1>@Model.Title</h1>
         <p>@Model.Description</p>
         <p class="field-hint">Fields are already filled in — the text you see is what is live now. Saving makes it live at once.</p>
@@ -22,6 +22,61 @@
             <a class="btn btn-ghost" href="@Model.PreviewUrl" target="_blank" rel="noopener">Preview — view the live page (saved version)</a>
             @await Html.PartialAsync("_UndoButton", (AdminUndo.ContentScope(Model.Group), Model.Undo, $"/admin/content/{Model.Group}"))
         </div>
+
+        @if (Model.Group == "brand")
+        {
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="mb-0"><i class="fas fa-window-maximize text-primary me-2"></i> Header / Brand</h5></div>
+                <div class="card-body">
+                    <p class="text-muted">Logo/icon, site name and the tagline/description under it — exactly as they show in the front header (logo also in footer and browser tab icon). Saving makes it live at once.</p>
+                    @if (TempData["MediaError"] is string brandError)
+                    {
+                        <div class="alert" role="alert">@brandError</div>
+                    }
+                    <form method="post" enctype="multipart/form-data" action="/admin/content/brand/header">
+                        @Html.AntiForgeryToken()
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label" for="brand-logo">Logo / Icon Image</label>
+                                <input type="file" id="brand-logo" name="logo" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                                <small class="text-muted d-block mt-1">Uploads to the server (<code>/uploads</code>); only the URL is saved in the database. JPG, PNG or WebP, under 2 MB, square works best. Leave empty to keep the current logo.</small>
+                                @if (!string.IsNullOrWhiteSpace(ViewBag.BrandLogo as string))
+                                {
+                                    <div class="mt-2">
+                                        <label class="form-label">Current Logo:</label>
+                                        <div><img src="@ViewBag.BrandLogo" alt="@ViewBag.BrandLogoAlt" class="img-thumbnail" style="max-width:120px;max-height:120px;" /></div>
+                                        <small class="text-muted">URL in database: <code>@ViewBag.BrandLogo</code></small>
+                                        <label class="check-line"><input type="checkbox" name="removeLogo" value="true" /> Remove logo — bring back the built-in bolt icon</label>
+                                    </div>
+                                }
+                                <label class="form-label mt-3" for="brand-logo-alt">Logo Alt Text</label>
+                                <input class="form-control" id="brand-logo-alt" name="logoAlt" maxlength="500" value="@ViewBag.BrandLogoAlt" placeholder="Describe the logo for search engines and screen readers" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="brand-site-name">Site Name</label>
+                                <input class="form-control" id="brand-site-name" name="siteName" maxlength="120" value="@ViewBag.BrandName" placeholder="iWAPDA Bills" required />
+                                <label class="form-label mt-3" for="brand-tagline">Tagline / Description (under site name)</label>
+                                <input class="form-control" id="brand-tagline" name="tagline" maxlength="160" value="@ViewBag.BrandTagline" placeholder="Pakistan electricity lookup" required />
+                                <div class="mt-4 p-3 border rounded d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrWhiteSpace(ViewBag.BrandLogo as string))
+                                    {
+                                        <img src="@ViewBag.BrandLogo" alt="@ViewBag.BrandLogoAlt" style="width:44px;height:44px;object-fit:contain;" />
+                                    }
+                                    else
+                                    {
+                                        <span style="width:44px;height:44px;border-radius:12px;background:linear-gradient(160deg,#1cab17,#0f8a0e);display:grid;place-items:center;color:#fff;font-size:1.2rem;"><i class="fas fa-bolt"></i></span>
+                                    }
+                                    <span><strong class="d-block">@ViewBag.BrandName</strong><small class="text-muted">@ViewBag.BrandTagline</small></span>
+                                </div>
+                                <small class="text-muted">Header preview (saved version)</small>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Save Header / Brand</button>
+                    </form>
+                </div>
+            </div>
+        }
+
         <label class="field-label" for="field-search">Search fields</label>
         <input class="number admin-search" id="field-search" type="search" placeholder="Type a field name — for example coverage, heading, email" data-filter-target="#field-list" />
         <form method="post" action="/admin/content/@Model.Group">
@@ -61,7 +116,7 @@
             </div>
             <div class="actions">
                 <button class="btn btn-gold" type="submit">Save @Model.Title</button>
-                <a class="btn btn-ghost" href="/admin/content">All sections</a>
+                <a class="btn btn-ghost" href="/admin/pages">CMS Pages</a>
             </div>
         </form>
     </section>

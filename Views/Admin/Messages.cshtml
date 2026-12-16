@@ -21,7 +21,7 @@
                     <span>@message.Message</span>
                 </div>
                 <form method="post" action="/admin/messages/delete/@message.Id"
-                      onsubmit="return confirm('Delete this message?');">
+                      data-swal-confirm="Delete this message?" data-swal-button="Yes, delete it!">
                     @Html.AntiForgeryToken()
                     <button class="btn btn-danger" type="submit">Delete</button>
                 </form>
