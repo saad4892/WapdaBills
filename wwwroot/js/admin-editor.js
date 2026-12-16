@@ -69,6 +69,7 @@
             "h2 { font-size: 28px; font-weight: 500; } h3 { font-size: 24px; font-weight: 500; }" +
             "h4 { font-size: 20px; font-weight: 500; } img { max-width: 100%; height: auto; }" +
             "table { border-collapse: collapse; width: 100%; } td, th { border: 1px solid #cfd8dc; padding: 8px; }",
+        content_css: "/lib/tinymce/skins/content/default/content.min.css",
         branding: false,
         promotion: false,
         license_key: "gpl"

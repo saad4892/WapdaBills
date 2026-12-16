@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>@ViewData["Title"] - iWAPDA Bills Admin</title>
-    <link href="~/lib/admin/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="~/lib/admin/all.min.css" />
-    <link rel="stylesheet" href="~/lib/admin/sweetalert2.min.css" />
-    <link rel="stylesheet" href="~/lib/admin/toastify.min.css" />
-    <link rel="stylesheet" href="~/lib/admin/dataTables.bootstrap5.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="~/lib/admin/bootstrap.min.css" asp-append-version="true" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/admin/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/admin/sweetalert2.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/admin/toastify.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/admin/dataTables.bootstrap5.min.css" asp-append-version="true" />
+    <link rel="preload" href="~/lib/admin/webfonts/fa-solid-900.woff2" asp-append-version="true" as="font" type="font/woff2" crossorigin>
     <style>
         :root {
             --primary: #159a12;
@@ -30,8 +30,16 @@
             --topbar-height: 64px;
         }
 
-        * {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        body, button, input, select, textarea {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        .fa, .fas, .fa-solid, .far, .fa-regular {
+            font-family: 'Font Awesome 6 Free' !important;
+        }
+
+        .fab, .fa-brands {
+            font-family: 'Font Awesome 6 Brands' !important;
         }
 
         body {
@@ -667,13 +675,13 @@ else
         @RenderBody()
     </main>
 }
-<script src="~/lib/admin/bootstrap.bundle.min.js"></script>
-<script src="~/lib/admin/jquery-3.7.0.min.js"></script>
-<script src="~/lib/admin/jquery.dataTables.min.js"></script>
-<script src="~/lib/admin/dataTables.bootstrap5.min.js"></script>
-<script src="~/lib/admin/sweetalert2.all.min.js"></script>
-<script src="~/lib/admin/toastify.js"></script>
-<script src="~/lib/admin/chart.umd.min.js"></script>
+<script src="~/lib/admin/bootstrap.bundle.min.js" asp-append-version="true"></script>
+<script src="~/lib/admin/jquery-3.7.0.min.js" asp-append-version="true"></script>
+<script src="~/lib/admin/jquery.dataTables.min.js" asp-append-version="true"></script>
+<script src="~/lib/admin/dataTables.bootstrap5.min.js" asp-append-version="true"></script>
+<script src="~/lib/admin/sweetalert2.all.min.js" asp-append-version="true"></script>
+<script src="~/lib/admin/toastify.js" asp-append-version="true"></script>
+<script src="~/lib/admin/chart.umd.min.js" asp-append-version="true"></script>
 <script src="~/js/admin.js" asp-append-version="true"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
