@@ -100,6 +100,22 @@ await using (var scope = app.Services.CreateAsyncScope())
         );
         CREATE UNIQUE INDEX IF NOT EXISTS "IX_ContentSettings_Group_Key" ON "ContentSettings" ("Group", "Key");
         """);
+    // Dogzora-style Create New Page table (additive only, Saad 2026-12-16).
+    await db.Database.ExecuteSqlRawAsync("""
+        CREATE TABLE IF NOT EXISTS "CmsCustomPages" (
+            "Id" INTEGER NOT NULL CONSTRAINT "PK_CmsCustomPages" PRIMARY KEY AUTOINCREMENT,
+            "PageName" TEXT NOT NULL, "Slug" TEXT NOT NULL, "PageHeading" TEXT NOT NULL,
+            "PageType" TEXT NOT NULL, "IsActive" INTEGER NOT NULL,
+            "PageImage" TEXT NULL, "PageImageAlt" TEXT NULL,
+            "MetaTitle" TEXT NOT NULL, "MetaKeywords" TEXT NOT NULL,
+            "MetaDescription" TEXT NOT NULL, "PageSchema" TEXT NOT NULL,
+            "PublishedAt" TEXT NULL, "ReadMinutes" INTEGER NULL,
+            "Description1" TEXT NOT NULL, "Description2" TEXT NOT NULL,
+            "Description3" TEXT NOT NULL, "InfoOne" TEXT NOT NULL, "InfoTwo" TEXT NOT NULL,
+            "CreatedAt" TEXT NOT NULL, "UpdatedAt" TEXT NOT NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS "IX_CmsCustomPages_Slug" ON "CmsCustomPages" ("Slug");
+        """);
     await ContentSeeder.SeedAsync(db);
 }
 
@@ -119,6 +135,30 @@ app.UseMiddleware<NoIndexMiddleware>();
 
 // 301 trailing-slash / upper-case / /Home aliases to the canonical URL.
 app.UseMiddleware<CanonicalRedirectMiddleware>();
+
+// CMS Active/Inactive (Dogzora-style): a built-in page switched Inactive
+// in Admin -> CMS Pages returns 404 until switched back. Default (no row)
+// is Active, so nothing changes until the admin toggles a page.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? "/";
+    if (HttpMethods.IsGet(context.Request.Method)
+        && !path.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)
+        && !path.Contains('.'))
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var key = ContentSettingsService.CmsKey(path, "active");
+        var row = await db.ContentSettings.AsNoTracking()
+            .FirstOrDefaultAsync(setting => setting.Group == ContentSettingsService.CmsPageGroup && setting.Key == key);
+        if (row is not null && string.Equals(row.Value, "false", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+    }
+    await next();
+});
 
 app.UseStaticFiles();
 app.UseRouting();

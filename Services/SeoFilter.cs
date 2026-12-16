@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Filters;
 using WapdaBill.Data;
 
@@ -33,6 +34,30 @@ public class SeoFilter : IAsyncActionFilter
         if (noIndex)
         {
             context.HttpContext.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        }
+
+        // Per-page CMS meta/schema (Admin -> CMS Pages -> Edit): filled
+        // fields win over the page's shipped title/description; empty
+        // fields change nothing. Schema is validated JSON only.
+        var path = context.HttpContext.Request.Path.Value ?? "/";
+        if (!path.StartsWith("/admin", StringComparison.OrdinalIgnoreCase))
+        {
+            var prefix = ContentSettingsService.CmsKey(path, "");
+            var cms = await _db.ContentSettings.AsNoTracking()
+                .Where(setting => setting.Group == ContentSettingsService.CmsPageGroup
+                                  && setting.Key.StartsWith(prefix))
+                .ToDictionaryAsync(setting => setting.Key[prefix.Length..], setting => setting.Value);
+            if (cms.TryGetValue("metatitle", out var metaTitle) && !string.IsNullOrWhiteSpace(metaTitle))
+                controller.ViewData["Title"] = metaTitle;
+            if (cms.TryGetValue("metadescription", out var metaDesc) && !string.IsNullOrWhiteSpace(metaDesc))
+                controller.ViewData["Description"] = metaDesc;
+            if (cms.TryGetValue("metakeywords", out var metaKeys) && !string.IsNullOrWhiteSpace(metaKeys))
+                controller.ViewData["Keywords"] = metaKeys;
+            if (cms.TryGetValue("schema", out var schema))
+            {
+                var clean = ContentSettingsService.CleanSchemaJson(schema);
+                if (clean is not null) controller.ViewData["CmsSchema"] = clean;
+            }
         }
 
         var settings = await _db.SiteSettings.FindAsync(1);

@@ -2,81 +2,719 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>@ViewData["Title"] — iWAPDA Bills Admin</title>
+    <title>@ViewData["Title"] - iWAPDA Bills Admin</title>
+    <link href="~/lib/admin/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/admin/all.min.css" />
+    <link rel="stylesheet" href="~/lib/admin/sweetalert2.min.css" />
+    <link rel="stylesheet" href="~/lib/admin/toastify.min.css" />
+    <link rel="stylesheet" href="~/lib/admin/dataTables.bootstrap5.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1e293b;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --light: #f1f5f9;
+            --border: #e2e8f0;
+            --sidebar-width: 260px;
+            --topbar-height: 64px;
+        }
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            z-index: 1040;
+            transition: transform 0.3s ease;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand .brand-text {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .sidebar-brand .brand-text small {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 0 24px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+
+        .nav-section-label {
+            padding: 16px 24px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+        }
+
+        .nav-item {
+            margin: 2px 12px;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-link-custom i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-custom:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+
+        .nav-link-custom:hover i {
+            color: var(--primary);
+            transform: translateX(2px);
+        }
+
+        .nav-link-custom.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .nav-link-custom.active i {
+            color: #fff;
+            transform: none;
+        }
+
+        .nav-link-custom.active::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: #a5b4fc;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-footer .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success), #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sidebar-footer .user-info .name {
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-footer .user-info .role {
+            color: #64748b;
+            font-size: 0.7rem;
+        }
+
+        /* ===== Topbar ===== */
+        .topbar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            height: var(--topbar-height);
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 24px;
+            z-index: 1030;
+            transition: left 0.3s ease;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--dark);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--light);
+        }
+
+        .topbar-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topbar-btn {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .topbar-btn:hover {
+            background: var(--light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .topbar-btn .badge-dot {
+            position: absolute;
+            top: 8px;
+            right: 9px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px 6px 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--dark);
+            background: #fff;
+        }
+
+        .user-menu:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .user-menu .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .user-menu .user-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--dark);
+            white-space: nowrap;
+        }
+
+        .user-menu i {
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+
+        /* ===== Main content ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: calc(var(--topbar-height) + 24px) 24px 40px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .page-header .page-subtitle {
+            color: var(--secondary);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* ===== Cards ===== */
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 18px 24px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .table {
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+
+        .table thead {
+            background-color: #f8fafc;
+            color: var(--secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table thead th {
+            padding: 14px 16px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .table tbody td {
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-color: var(--border);
+            color: var(--dark);
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        div.dataTables_wrapper {
+            padding-top: 4px;
+        }
+
+        div.dataTables_wrapper .dataTables_filter {
+            margin-bottom: 16px;
+        }
+
+        div.dataTables_wrapper .dataTables_filter input {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            margin-left: 8px;
+            min-width: 240px;
+        }
+
+        div.dataTables_wrapper .dataTables_filter input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        div.dataTables_wrapper .dataTables_length select {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin: 0 6px;
+        }
+
+        div.dataTables_wrapper .dataTables_info,
+        div.dataTables_wrapper .dataTables_paginate {
+            padding-top: 12px;
+        }
+
+        div.dataTables_wrapper .dataTables_paginate .paginate_button {
+            border-radius: 8px !important;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 32px 0;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content {
+            border-radius: 14px;
+            border: none;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 24px;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border);
+            padding: 16px 24px;
+        }
+
+        /* Sidebar backdrop for mobile */
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 1035;
+            display: none;
+        }
+
+        /* ===== Responsive ===== */
+        @@media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop.show {
+                display: block;
+            }
+
+            .topbar {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
-<body class="admin-body">
+<body>
 @{
     var path = Context.Request.Path.Value ?? "";
-    var kind = Context.Request.Query["kind"].ToString();
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+    var authed = User.Identity?.IsAuthenticated == true;
     bool Active(string prefix) => path.Equals(prefix, StringComparison.OrdinalIgnoreCase)
         || path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase);
-    string Cls(bool on) => on ? "admin-nav-link is-active" : "admin-nav-link";
-    var authed = User.Identity?.IsAuthenticated == true;
+    string Cls(bool on) => on ? "nav-link-custom active" : "nav-link-custom";
 }
 @if (!authed)
 {
-    <main class="admin-login-main">
-        @RenderBody()
-    </main>
+    <main class="admin-login-main">@RenderBody()</main>
 }
 else
 {
-    <div class="admin-shell">
-        <aside class="admin-sidebar" id="admin-sidebar">
-            <a class="admin-brand" href="/admin">
-                <span class="admin-brand-mark">iW</span>
-                <span><strong>iWAPDA Bills</strong><small>Admin Panel</small></span>
-            </a>
-            <nav class="admin-nav" aria-label="Admin">
-                <p class="admin-nav-heading">Main</p>
-                <a class="@Cls(path == "/admin")" href="/admin">Dashboard</a>
-                <a class="@Cls(Active("/admin/pages") && kind == "")" href="/admin/pages">CMS Pages</a>
-
-                <p class="admin-nav-heading">Content</p>
-                <a class="@Cls(Active("/admin/guides"))" href="/admin/guides">Guides / Blog</a>
-                <a class="@Cls(Active("/admin/faqs"))" href="/admin/faqs">FAQs Manager</a>
-                <a class="@Cls(Active("/admin/tools"))" href="/admin/tools">Tools Management</a>
-                <a class="@Cls(Active("/admin/pages") && kind == "disco")" href="/admin/pages?kind=disco">DISCO Pages</a>
-                <a class="@Cls(Active("/admin/pages") && kind == "region")" href="/admin/pages?kind=region">Region Pages</a>
-                <a class="@Cls(Active("/admin/content"))" href="/admin/content">Site Content</a>
-
-                <p class="admin-nav-heading">Site</p>
-                <a class="@Cls(path == "/admin/content/brand")" href="/admin/content/brand">Header / Footer / Brand</a>
-                <a class="@Cls(Active("/admin/seo"))" href="/admin/seo">SEO Settings</a>
-                <a class="@Cls(Active("/admin/messages"))" href="/admin/messages">Contact Messages</a>
-                <a class="@Cls(Active("/admin/media"))" href="/admin/media">Media / Images</a>
-
-                <p class="admin-nav-heading">System</p>
-                <a class="@Cls(Active("/admin/undo-center"))" href="/admin/undo-center">Undo / History</a>
-                <a class="admin-nav-link" href="/" target="_blank" rel="noopener">View Website ↗</a>
-            </nav>
-            <form method="post" action="/admin/logout" class="admin-logout">
-                @Html.AntiForgeryToken()
-                <button type="submit">Log out</button>
-            </form>
-        </aside>
-        <div class="admin-main">
-            <header class="admin-topbar">
-                <button class="admin-menu-btn" type="button" data-admin-menu aria-label="Open menu">☰</button>
-                <div>
-                    <strong>@ViewData["Title"]</strong>
-                    <span>Changes save to the live site at once.</span>
-                </div>
-                <div class="admin-user">
-                    <span class="admin-avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</span>
-                    <span>@User.Identity?.Name</span>
-                </div>
-            </header>
-            <main class="admin-content">
-                @RenderBody()
-            </main>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+            <div class="brand-text">iWAPDA Bills<small>Admin Panel</small></div>
         </div>
-    </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Main</div>
+            <div class="nav-item"><a href="/admin" class="@Cls(path == "/admin")"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a></div>
+            <div class="nav-item"><a href="/admin/pages" class="@Cls(Active("/admin/pages"))"><i class="fas fa-file-lines"></i><span>CMS Pages</span></a></div>
+            <div class="nav-item"><a href="/admin/guides" class="@Cls(Active("/admin/guides"))"><i class="fas fa-newspaper"></i><span>Guides / Blog</span></a></div>
+            <div class="nav-item"><a href="/admin/tools" class="@Cls(Active("/admin/tools"))"><i class="fas fa-toolbox"></i><span>Tools Management</span></a></div>
+            <div class="nav-section-label">Content</div>
+            <div class="nav-item"><a href="/admin/media" class="@Cls(Active("/admin/media"))"><i class="fas fa-images"></i><span>Media / Images</span></a></div>
+            <div class="nav-item"><a href="/admin/messages" class="@Cls(Active("/admin/messages"))"><i class="fas fa-envelope"></i><span>Contact Messages</span></a></div>
+            <div class="nav-section-label">Site</div>
+            <div class="nav-item"><a href="/admin/content/brand" class="@Cls(path == "/admin/content/brand")"><i class="fas fa-window-maximize"></i><span>Header / Footer / Brand</span></a></div>
+            <div class="nav-section-label">System</div>
+            <div class="nav-item"><a href="/admin/undo-center" class="@Cls(Active("/admin/undo-center"))"><i class="fas fa-clock-rotate-left"></i><span>Undo / History</span></a></div>
+            <div class="nav-item"><a href="/" target="_blank" rel="noopener" class="nav-link-custom"><i class="fas fa-arrow-up-right-from-square"></i><span>View Website</span></a></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</div>
+            <div class="user-info">
+                <div class="name">@User.Identity?.Name</div>
+                <div class="role">Administrator</div>
+            </div>
+            <form method="post" action="/admin/logout" class="ms-auto">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-light border-0" title="Logout" aria-label="Logout"><i class="fas fa-right-from-bracket"></i></button>
+            </form>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <header class="topbar">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title">@pageTitle</div>
+        <div class="topbar-right">
+            <a class="topbar-btn" href="/admin/messages" title="Contact messages"><i class="fas fa-bell"></i></a>
+            <a class="topbar-btn" href="/admin/content/brand" title="Header / Footer / Brand"><i class="fas fa-gear"></i></a>
+            <div class="user-menu">
+                <div class="avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</div>
+                <span class="user-name">@User.Identity?.Name</span>
+                <form method="post" action="/admin/logout" class="d-inline ms-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Logout"><i class="fas fa-right-from-bracket"></i></button>
+                </form>
+            </div>
+        </div>
+    </header>
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h2>@pageTitle</h2>
+                <div class="page-subtitle">Manage your iWAPDA Bills content</div>
+            </div>
+        </div>
+        @RenderBody()
+    </main>
 }
+<script src="~/lib/admin/bootstrap.bundle.min.js"></script>
+<script src="~/lib/admin/jquery-3.7.0.min.js"></script>
+<script src="~/lib/admin/jquery.dataTables.min.js"></script>
+<script src="~/lib/admin/dataTables.bootstrap5.min.js"></script>
+<script src="~/lib/admin/sweetalert2.all.min.js"></script>
+<script src="~/lib/admin/toastify.js"></script>
+<script src="~/lib/admin/chart.umd.min.js"></script>
 <script src="~/js/admin.js" asp-append-version="true"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        function isMobile() { return window.innerWidth < 992; }
+        if (toggleBtn && sidebar) {
+            toggleBtn.addEventListener('click', function () {
+                if (!isMobile()) return;
+                const open = sidebar.classList.toggle('open');
+                if (backdrop) backdrop.classList.toggle('show', open);
+                document.body.style.overflow = open ? 'hidden' : '';
+            });
+        }
+        if (backdrop) backdrop.addEventListener('click', function () {
+            sidebar.classList.remove('open'); backdrop.classList.remove('show');
+            document.body.style.overflow = '';
+        });
+        if (window.jQuery && $.fn.DataTable) {
+            $('.js-datatable').each(function () {
+                if ($.fn.DataTable.isDataTable(this)) return;
+                var order = [[0, 'asc']];
+                var orderAttr = this.getAttribute('data-dt-order');
+                if (orderAttr) { try { order = JSON.parse(orderAttr); } catch (e) {} }
+                $(this).DataTable({
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
+                    searching: true, ordering: true, order: order, autoWidth: false,
+                    language: {
+                        search: '', searchPlaceholder: 'Search records...',
+                        lengthMenu: 'Show _MENU_ records',
+                        info: 'Showing _START_ to _END_ of _TOTAL_ records',
+                        infoEmpty: 'No records available', zeroRecords: 'No matching records found'
+                    },
+                    columnDefs: [{ orderable: false, targets: 'no-sort' }]
+                });
+            });
+        }
+        if (window.location.hash === '#faqs') {
+            var faqCard = document.getElementById('cmsFaqsSection');
+            if (faqCard) { faqCard.classList.remove('d-none'); faqCard.scrollIntoView(); }
+        }
+    });
+    window.adminToast = function (text, ok) {
+        if (window.Toastify) Toastify({ text: text, duration: 3000, close: true, gravity: "top", position: "right",
+            style: { background: ok === false ? "linear-gradient(to right, #ef4444, #dc2626)" : "linear-gradient(to right, #10b981, #059669)" } }).showToast();
+    };
+</script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

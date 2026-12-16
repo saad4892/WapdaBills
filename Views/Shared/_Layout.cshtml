@@ -40,6 +40,14 @@
     {
         @Html.Raw(jsonLd)
     }
+    @if (ViewData["Keywords"] is string metaKeywords && !string.IsNullOrWhiteSpace(metaKeywords))
+    {
+        <meta name="keywords" content="@metaKeywords" />
+    }
+    @if (ViewData["CmsSchema"] is string cmsSchema)
+    {
+        @Html.Raw("<script type=\"application/ld+json\">" + cmsSchema + "</" + "script>")
+    }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     @* Prototype font: Poppins (400/500/600/700/800). Noto Nastaliq Urdu
@@ -93,12 +101,11 @@
         <div class="admin-strip">
             <div class="strip-inner">
                 <span>Admin</span>
-                <a href="/admin">Desk</a>
-                <a href="/admin/pages">Pages</a>
-                <a href="/admin/content">Site content</a>
+                <a href="/admin">Dashboard</a>
+                <a href="/admin/pages">CMS Pages</a>
                 <a href="/admin/guides">Guides</a>
-                <a href="/admin/tools">Tool images</a>
-                <a href="/admin/seo">Homepage Google Title</a>
+                <a href="/admin/tools">Tools</a>
+                <a href="/admin/pages/edit/home/home">Homepage CMS</a>
                 <form method="post" action="/admin/logout">
                     @Html.AntiForgeryToken()
                     <button type="submit">Log out</button>
@@ -111,6 +118,7 @@
 
     <main id="main">
         @RenderBody()
+        @await Html.PartialAsync("_CmsExtraSections")
     </main>
 
     @await Html.PartialAsync("_SiteFooter")

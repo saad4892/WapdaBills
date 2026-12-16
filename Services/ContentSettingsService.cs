@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using WapdaBill.Data;
 using WapdaBill.Models;
@@ -486,6 +487,33 @@ public class ContentSettingsService
         "Balochistan" => "balochistan",
         _ => key.Trim().ToLowerInvariant().Replace(" ", "-", StringComparison.Ordinal),
     };
+
+
+    // -- Dogzora CMS page fields (Saad 2026-12-16) -------------------------
+    // Extra per-page CMS fields (meta keywords, schema, publish date, read
+    // time, Description 2/3, Info One/Two, active flag) stored in group
+    // "cmspage", key = normalized page URL + "." + field. Empty/missing
+    // renders nothing on the front end, so pages stay exactly as shipped
+    // until the admin fills a field.
+    public const string CmsPageGroup = "cmspage";
+    public static string CmsKey(string url, string field) => NormalizePageUrl(url) + "." + field;
+    public string CmsField(string url, string field) => Stored(CmsPageGroup, CmsKey(url, field)) ?? "";
+    public bool CmsIsActive(string url) =>
+        !string.Equals(CmsField(url, "active"), "false", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Validates admin Page Schema: accepts raw JSON or a full
+    /// ld+json script tag, strips every script tag, and only returns the
+    /// JSON when it parses — a broken schema can never blank a page
+    /// (the Dogzora privacy-page lesson).</summary>
+    public static string? CleanSchemaJson(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        var text = Regex.Replace(raw, "<script[^>]*>", "", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, "</script\\s*>", "", RegexOptions.IgnoreCase).Trim();
+        if (text.Length == 0) return null;
+        try { using var doc = JsonDocument.Parse(text); return text; }
+        catch (JsonException) { return null; }
+    }
 
     private Dictionary<string, string> Values => _values ??= _db.ContentSettings
         .AsNoTracking()

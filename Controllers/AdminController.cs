@@ -29,7 +29,7 @@ public class AdminController : Controller
     [HttpGet("/admin")]
     public async Task<IActionResult> Index()
     {
-        ViewData["Title"] = "Admin";
+        ViewData["Title"] = "Dashboard";
         // Issue 13: every count on the Desk is computed, never hardcoded —
         // the old hardcoded "24 pages" was wrong (there are 48).
         ViewBag.Guides = await _db.BlogPosts.CountAsync();
@@ -41,6 +41,18 @@ public class AdminController : Controller
         ViewBag.FaqCount = pages.Sum(page => _content.PageFaqs(page.Url).Count);
         ViewBag.Messages = await _db.ContactMessages.CountAsync();
         ViewBag.MediaFiles = MediaFiles().Count;
+        ViewBag.PagesByType = pages.GroupBy(page => PageTypeLabel(page.Kind))
+            .Select(g => new { Label = g.Key, Count = g.Count() }).ToList();
+        ViewBag.CustomPages = await _db.CmsCustomPages.CountAsync();
+        var weekAgo = DateTime.UtcNow.Date.AddDays(-6);
+        var editRows = await _db.ContentSettings
+            .Where(setting => setting.Group != AdminUndo.Group && setting.UpdatedAt >= weekAgo)
+            .Select(setting => setting.UpdatedAt).ToListAsync();
+        ViewBag.EditsByDay = Enumerable.Range(0, 7).Select(i =>
+        {
+            var day = weekAgo.AddDays(i);
+            return new { Label = day.ToString("ddd"), Count = editRows.Count(t => t.Date == day) };
+        }).ToList();
         ViewBag.RecentEdits = await _db.ContentSettings
             .Where(setting => setting.Group != AdminUndo.Group)
             .OrderByDescending(setting => setting.UpdatedAt)
@@ -49,16 +61,19 @@ public class AdminController : Controller
         return View();
     }
 
+    // Site Content screen removed (Saad 2026-12-16): every page manages
+    // its own sections inside its CMS edit screen. Only Header/Footer/
+    // Brand (shared by all pages) keeps its own screen.
     [HttpGet("/admin/content")]
-    public IActionResult ContentGroups()
-    {
-        ViewData["Title"] = "Site content";
-        return View(ContentDefaults.Groups);
-    }
+    public IActionResult ContentGroups() => Redirect("/admin/pages");
 
     [HttpGet("/admin/content/{group}")]
     public async Task<IActionResult> ContentGroup(string group)
     {
+        if (!string.Equals(group, "brand", StringComparison.OrdinalIgnoreCase))
+        {
+            return Redirect("/admin/pages");
+        }
         var def = ContentDefaults.FindGroup(group);
         if (def is null)
         {
@@ -282,6 +297,20 @@ public class AdminController : Controller
             pages.Add(new PageDef("region", link.Href.Trim('/'), link.Title, link.Href, "", "", "", "", "", "", HasFields: false));
         }
 
+        // Info / legal pages — full CMS form + their own section fields.
+        foreach (var (slug, title) in new[]
+                 {
+                     ("about-us", "About Us"), ("privacy-policy", "Privacy Policy"),
+                     ("terms-and-conditions", "Terms & Conditions"), ("disclaimer", "Legal Disclaimer"),
+                     ("contact-us", "Contact Us"), ("faqs", "FAQs"),
+                     ("how-to-check-bill", "How to Check Bill"), ("online-bill-payment", "Online Bill Payment"),
+                     ("complaint-helpline", "Complaint Helpline"), ("find-number", "Find Reference Number"),
+                     ("assistant", "AI Bill Assistant")
+                 })
+        {
+            pages.Add(new PageDef("page", slug, title, "/" + slug, "", "", "", "", "", "", HasFields: false));
+        }
+
         // Guides — one per published blog post, so a guide created later
         // automatically gets the FAQs section. (Only published guides are
         // served on the front end, so only they are listed here.)
@@ -291,6 +320,18 @@ public class AdminController : Controller
         }
 
         return pages;
+    }
+
+    private PageDef? FindPageOrCustom(string kind, string id)
+    {
+        if (string.Equals(kind, "custom", StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(id, out var customId))
+        {
+            var custom = _db.CmsCustomPages.AsNoTracking().FirstOrDefault(c => c.Id == customId);
+            return custom is null ? null
+                : new PageDef("custom", id, custom.PageName, "/" + custom.Slug, "", "", "", "", "", "", HasFields: false);
+        }
+        return FindPage(kind, id);
     }
 
     private PageDef? FindPage(string kind, string id) =>
@@ -327,49 +368,144 @@ public class AdminController : Controller
         })?.Default ?? "";
     }
 
+
+    // -- Dogzora CMS helpers (Saad 2026-12-16) ------------------------------
+    private static string PageTypeLabel(string kind) => kind switch
+    {
+        "disco" => "DISCO Bill Page", "tool" => "Tool / Calculator", "home" => "Homepage",
+        "hub" => "Hub Page", "region" => "Region Page", "guide" => "Guide / Blog",
+        "page" => "Info Page", "custom" => "Custom Page", _ => kind,
+    };
+
+    private string Cms(string url, string field) => _content.CmsField(url, field);
+
+    /// <summary>Section fields belonging to this page, edited in the same
+    /// screen. Existing ContentSettings coordinates — front reads same rows.</summary>
+    private List<SectionFieldForm> PageSectionFields(PageDef page)
+    {
+        var wanted = new List<(string Group, Func<string, bool> Match)>();
+        switch (page.Kind)
+        {
+            case "home":
+                wanted.Add(("home", k => !k.StartsWith("seo.", StringComparison.Ordinal)));
+                wanted.Add(("sections", k => !k.Contains("faq", StringComparison.OrdinalIgnoreCase)));
+                break;
+            case "disco":
+                var code = page.Id == "ajked" ? "ajk" : page.Id;
+                wanted.Add(("providers", k =>
+                    (k.StartsWith($"disco.{code}.", StringComparison.Ordinal)
+                     && !k.EndsWith(".body", StringComparison.Ordinal)
+                     && !k.Contains(".seo.", StringComparison.Ordinal)
+                     && !k.EndsWith(".hero", StringComparison.Ordinal)
+                     && !k.EndsWith(".hero.alt", StringComparison.Ordinal))
+                    || (k.StartsWith($"nav.disco.{page.Id}.", StringComparison.Ordinal)
+                        && !k.EndsWith(".title", StringComparison.Ordinal))));
+                break;
+            case "tool":
+                wanted.Add((page.Group, k => k is not ("body" or "seo.title" or "description" or "title" or "hero" or "hero.alt")
+                                             && !k.StartsWith("faq.", StringComparison.Ordinal)));
+                break;
+            case "hub" when page.Id == "tools":
+                wanted.Add(("tools.hub", _ => true)); break;
+            case "hub" when page.Id == "regions":
+                wanted.Add(("regions", k => k.StartsWith("region.", StringComparison.Ordinal))); break;
+            case "hub" when page.Id == "offices":
+                wanted.Add(("faqs", k => k.StartsWith("offices.", StringComparison.Ordinal))); break;
+            case "hub" when page.Id == "resources":
+                wanted.Add(("faqs", k => k.StartsWith("resources.", StringComparison.Ordinal))); break;
+            case "hub" when page.Id == "guides":
+                wanted.Add(("legal", k => k.StartsWith("guides.index.", StringComparison.Ordinal))); break;
+            case "region":
+                var region = page.Id.Replace("-electricity-bills", "", StringComparison.Ordinal);
+                wanted.Add(("regions", k => k.StartsWith($"hub.{region}.", StringComparison.Ordinal))); break;
+            case "page" when page.Id == "faqs":
+                wanted.Add(("faqs", k => k is "faq.eyebrow" or "faq.heading" or "faq.lead")); break;
+            case "page" when page.Id == "find-number":
+                wanted.Add(("faqs", k => k.StartsWith("find.", StringComparison.Ordinal))); break;
+            case "page" when page.Id == "about-us":
+                wanted.Add(("legal", k => k.StartsWith("legal.about.", StringComparison.Ordinal))); break;
+            case "page" when page.Id == "privacy-policy":
+                wanted.Add(("legal", k => k.StartsWith("legal.privacy.", StringComparison.Ordinal))); break;
+            case "page" when page.Id == "terms-and-conditions":
+                wanted.Add(("legal", k => k.StartsWith("legal.terms.", StringComparison.Ordinal))); break;
+            case "page" when page.Id == "disclaimer":
+                wanted.Add(("legal", k => k.StartsWith("legal.disclaimer.", StringComparison.Ordinal))); break;
+            case "page" when page.Id == "contact-us":
+                wanted.Add(("legal", k => k.StartsWith("legal.contact.", StringComparison.Ordinal)
+                                          || k.StartsWith("contact.", StringComparison.Ordinal))); break;
+        }
+        var fields = new List<SectionFieldForm>();
+        foreach (var (group, match) in wanted)
+        {
+            var def = ContentDefaults.FindGroup(group);
+            if (def is null) continue;
+            foreach (var field in def.Fields.Where(f => match(f.Key) && !AdminHelp.IsHiddenField(group, f.Key)))
+            {
+                fields.Add(new SectionFieldForm
+                {
+                    Group = group, Key = field.Key, Label = field.Label,
+                    Value = _content.Get(group, field.Key, field.Default),
+                    Multiline = field.Multiline, Rows = field.Rows,
+                    RichText = AdminHelp.IsRichTextField(group, field.Key),
+                    Hint = field.Hint,
+                });
+            }
+        }
+        return fields;
+    }
+
+    private DateTime? PageUpdatedAt(PageDef page)
+    {
+        var rows = _db.ContentSettings.AsNoTracking()
+            .Where(setting =>
+                (setting.Group == ContentSettingsService.CmsPageGroup
+                 && setting.Key.StartsWith(ContentSettingsService.NormalizePageUrl(page.Url) + "."))
+                || (setting.Group == ContentSettingsService.PageFaqsGroup
+                    && setting.Key == ContentSettingsService.NormalizePageUrl(page.Url))
+                || (page.Group.Length > 0 && setting.Group == page.Group))
+            .Select(setting => (DateTime?)setting.UpdatedAt).ToList();
+        return rows.Count == 0 ? null : rows.Max();
+    }
+
     [HttpGet("/admin/pages")]
     public IActionResult Pages(string? kind)
     {
-        var pages = PageDefs();
-        ViewBag.FaqCounts = pages.ToDictionary(
-            page => page.Url, page => _content.PageFaqs(page.Url).Count);
-        if (!string.IsNullOrWhiteSpace(kind))
+        ViewData["Title"] = "CMS Pages";
+        ViewBag.Kind = kind ?? "";
+        var rows = PageDefs()
+            .Where(page => string.IsNullOrWhiteSpace(kind)
+                           || string.Equals(page.Kind, kind, StringComparison.OrdinalIgnoreCase))
+            .Select(page => new CmsPageRow(
+                page.Kind, page.Id,
+                string.IsNullOrWhiteSpace(Cms(page.Url, "name")) ? page.DisplayName : Cms(page.Url, "name"),
+                page.HasFields ? PageFallback(page, "pagename") : page.DisplayName,
+                PageTypeLabel(page.Kind), page.Url,
+                page.Kind == "guide"
+                    ? _db.BlogPosts.Where(b => b.Slug == page.Id).Select(b => b.IsPublished).FirstOrDefault()
+                    : _content.CmsIsActive(page.Url),
+                _content.PageFaqs(page.Url).Count,
+                page.Kind == "guide"
+                    ? _db.BlogPosts.Where(b => b.Slug == page.Id).Select(b => (DateTime?)b.UpdatedAt).FirstOrDefault()
+                    : PageUpdatedAt(page),
+                false))
+            .ToList();
+        if (string.IsNullOrWhiteSpace(kind) || string.Equals(kind, "custom", StringComparison.OrdinalIgnoreCase))
         {
-            pages = pages.Where(page =>
-                string.Equals(page.Kind, kind, StringComparison.OrdinalIgnoreCase)).ToList();
-            ViewData["Title"] = kind.ToLowerInvariant() switch
-            {
-                "disco" => "DISCO Pages",
-                "region" => "Region Pages",
-                "tool" => "Tool Pages",
-                "hub" => "Hub Pages",
-                "guide" => "Guide Pages",
-                _ => "CMS Pages",
-            };
-            ViewBag.Kind = kind;
+            rows.AddRange(_db.CmsCustomPages.AsNoTracking().OrderByDescending(c => c.UpdatedAt).ToList()
+                .Select(c => new CmsPageRow("custom", c.Id.ToString(), c.PageName,
+                    string.IsNullOrWhiteSpace(c.PageHeading) ? c.PageName : c.PageHeading,
+                    c.PageType, "/" + c.Slug, c.IsActive,
+                    _content.PageFaqs("/" + c.Slug).Count, c.UpdatedAt, true)));
         }
-        else
-        {
-            ViewData["Title"] = "CMS Pages";
-            ViewBag.Kind = "";
-        }
-
-        return View(pages);
+        return View(rows);
     }
 
     // -- FAQs Manager (Phase 1 rebuild): every page and its FAQ count in
     // one place; editing itself stays on the page form (one canonical
     // writer, same pagefaqs rows the front end reads).
+    // FAQs live inside each page's edit screen now (AddFaqs action).
     [HttpGet("/admin/faqs")]
-    public IActionResult Faqs()
-    {
-        ViewData["Title"] = "FAQs Manager";
-        var rows = PageDefs()
-            .Select(page => (Page: page, Faqs: _content.PageFaqs(page.Url)))
-            .ToList();
-        ViewBag.TotalFaqs = rows.Sum(row => row.Faqs.Count);
-        return View(rows);
-    }
+    public IActionResult Faqs() => Redirect("/admin/pages");
 
     // -- Contact Messages: the ContactMessages table existed but had no
     // admin screen; visitors' contact-form messages now show here.
@@ -485,23 +621,59 @@ public class AdminController : Controller
     [HttpGet("/admin/pages/edit/{kind}/{id}")]
     public IActionResult EditPage(string kind, string id)
     {
+        if (string.Equals(kind, "custom", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!int.TryParse(id, out var customId)) return NotFound();
+            var custom = _db.CmsCustomPages.AsNoTracking().FirstOrDefault(c => c.Id == customId);
+            if (custom is null) return NotFound();
+            ViewData["Title"] = "Edit CMS Page";
+            return View(CustomToForm(custom));
+        }
         var page = FindPage(kind, id);
         if (page is null)
         {
             return NotFound();
         }
 
-        ViewData["Title"] = $"Edit page — {page.DisplayName}";
+        ViewData["Title"] = "Edit CMS Page";
         return View(BuildPageForm(page));
     }
 
+    [HttpGet("/admin/pages/create")]
+    public IActionResult CreatePage()
+    {
+        ViewData["Title"] = "Create CMS Page";
+        return View("EditPage", new PageEditForm
+        {
+            Kind = "custom", Id = "0", IsCustom = true, HasFields = true,
+            PageType = "Custom Page", IsActive = true, DisplayName = "New Page",
+        });
+    }
+
+    private PageEditForm CustomToForm(CmsCustomPage c) => new()
+    {
+        Kind = "custom", Id = c.Id.ToString(), IsCustom = true, HasFields = true,
+        DisplayName = c.PageName, PageName = c.PageName, Url = "/" + c.Slug,
+        PageHeading = c.PageHeading, PageType = c.PageType, IsActive = c.IsActive,
+        HeroImage = c.PageImage ?? "", HeroAlt = c.PageImageAlt ?? "",
+        Title = c.MetaTitle, MetaKeywords = c.MetaKeywords, MetaDescription = c.MetaDescription,
+        PageSchema = c.PageSchema, PublishedAt = c.PublishedAt, ReadMinutes = c.ReadMinutes,
+        Body = c.Description1, Description2 = c.Description2, Description3 = c.Description3,
+        InfoOne = c.InfoOne, InfoTwo = c.InfoTwo,
+        Faqs = _content.PageFaqs("/" + c.Slug).ToList(),
+        FaqUndo = LoadUndo(AdminUndo.FaqScope("/" + c.Slug)),
+    };
+
+    private static readonly HashSet<string> ReservedSlugs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "admin", "api", "guides", "tools", "regions", "offices", "resources", "support",
+        "faqs", "assistant", "contact-us", "about-us", "privacy-policy", "terms-and-conditions",
+        "disclaimer", "find-number", "how-to-check-bill", "online-bill-payment", "complaint-helpline",
+        "sitemap.xml", "robots.txt", "uploads", "media", "css", "js", "img", "lib",
+    };
+
     private PageEditForm BuildPageForm(PageDef page)
     {
-        // Issue 3: the form shows only what the team actually wrote. When
-        // nothing is stored (or the stored row still holds the shipped
-        // text), the field is empty and the shipped text is shown greyed
-        // underneath — "leave empty and this text stays live" — so nobody
-        // thinks the page is empty.
         string Written(string key, string fallback)
         {
             var raw = _content.Stored(page.Group, key);
@@ -513,23 +685,40 @@ public class AdminController : Controller
 
         var titleFallback = page.HasFields ? PageFallback(page, "title") : "";
         var metaFallback = page.HasFields ? PageFallback(page, "meta") : "";
-        var pageNameFallback = page.HasFields ? PageFallback(page, "pagename") : "";
+        var pageNameFallback = page.HasFields ? PageFallback(page, "pagename") : page.DisplayName;
+        DateTime? publishDate = DateTime.TryParse(Cms(page.Url, "publishdate"), out var pd) ? pd : null;
+        int? readMinutes = int.TryParse(Cms(page.Url, "readminutes"), out var rm) ? rm : null;
         return new PageEditForm
         {
             Kind = page.Kind,
             Id = page.Id,
             DisplayName = page.DisplayName,
             Url = page.Url,
-            HasFields = page.HasFields,
-            Title = page.HasFields ? Written(page.TitleKey, titleFallback) : "",
-            MetaDescription = page.HasFields ? Written(page.MetaKey, metaFallback) : "",
-            PageName = page.HasFields ? Written(page.PageNameKey, pageNameFallback) : "",
+            HasFields = true,
+            PageType = PageTypeLabel(page.Kind),
+            IsActive = page.Kind == "guide"
+                ? _db.BlogPosts.Where(b => b.Slug == page.Id).Select(b => b.IsPublished).FirstOrDefault()
+                : _content.CmsIsActive(page.Url),
+            PageName = string.IsNullOrWhiteSpace(Cms(page.Url, "name")) ? page.DisplayName : Cms(page.Url, "name"),
+            PageHeading = page.HasFields ? Written(page.PageNameKey, pageNameFallback) : Cms(page.Url, "heading"),
+            Title = page.HasFields ? Written(page.TitleKey, titleFallback) : Cms(page.Url, "metatitle"),
+            MetaDescription = page.HasFields ? Written(page.MetaKey, metaFallback) : Cms(page.Url, "metadescription"),
+            MetaKeywords = Cms(page.Url, "metakeywords"),
+            PageSchema = Cms(page.Url, "schema"),
+            PublishedAt = publishDate,
+            ReadMinutes = readMinutes,
             TitleFallback = titleFallback,
             MetaFallback = metaFallback,
             PageNameFallback = pageNameFallback,
-            HeroImage = page.HasFields ? _content.Stored(page.Group, page.HeroKey) ?? "" : "",
-            HeroAlt = page.HasFields ? _content.Stored(page.Group, page.HeroKey + ".alt") ?? "" : "",
-            Body = page.HasFields ? _content.Stored(page.Group, page.BodyKey) ?? "" : "",
+            HeroImage = page.HasFields ? _content.Stored(page.Group, page.HeroKey) ?? "" : Cms(page.Url, "hero"),
+            HeroAlt = page.HasFields ? _content.Stored(page.Group, page.HeroKey + ".alt") ?? "" : Cms(page.Url, "hero.alt"),
+            Body = page.HasFields ? _content.Stored(page.Group, page.BodyKey) ?? "" : Cms(page.Url, "desc1"),
+            Description2 = Cms(page.Url, "desc2"),
+            Description3 = Cms(page.Url, "desc3"),
+            InfoOne = Cms(page.Url, "info1"),
+            InfoTwo = Cms(page.Url, "info2"),
+            SectionFields = PageSectionFields(page),
+            SectionsTitle = page.Kind == "home" ? "Homepage Sections" : $"{page.DisplayName} Sections",
             Faqs = _content.PageFaqs(page.Url).ToList(),
             RegionCardImages = RegionCardImageItems(page),
             Undo = LoadUndo(AdminUndo.PageScope(page.Kind, page.Id)),
@@ -560,85 +749,270 @@ public class AdminController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditPagePost(string kind, string id, PageEditForm input, IFormFile? hero, bool removeHero)
     {
+        ViewData["Title"] = "Edit CMS Page";
+        // Schema must be valid JSON (raw or ld+json script) or empty.
+        var schemaRaw = (input.PageSchema ?? "").Trim();
+        if (schemaRaw.Length > 0 && ContentSettingsService.CleanSchemaJson(schemaRaw) is null)
+        {
+            ModelState.AddModelError(nameof(input.PageSchema),
+                "Page Schema is not valid JSON. Paste raw JSON or a full ld+json script tag, or leave it empty.");
+        }
+
+        if (string.Equals(kind, "custom", StringComparison.OrdinalIgnoreCase))
+        {
+            return await SaveCustomPageAsync(id, input, hero, removeHero);
+        }
+
         var page = FindPage(kind, id);
         if (page is null)
         {
             return NotFound();
         }
 
-        ViewData["Title"] = $"Edit page — {page.DisplayName}";
-        input.Kind = page.Kind;
-        input.Id = page.Id;
-        input.DisplayName = page.DisplayName;
-        input.Url = page.Url;
-        input.HasFields = page.HasFields;
-        input.Title = (input.Title ?? "").Trim();
-        input.MetaDescription = (input.MetaDescription ?? "").Trim();
-        input.PageName = (input.PageName ?? "").Trim();
-        input.Body = (input.Body ?? "").Trim();
-        input.HeroAlt = (input.HeroAlt ?? "").Trim();
-        input.TitleFallback = PageFallback(page, "title");
-        input.MetaFallback = PageFallback(page, "meta");
-        input.PageNameFallback = PageFallback(page, "pagename");
-        input.Faqs = _content.PageFaqs(page.Url).ToList();
-        input.RegionCardImages = RegionCardImageItems(page);
-        input.Undo = LoadUndo(AdminUndo.PageScope(page.Kind, page.Id));
-        input.FaqUndo = LoadUndo(AdminUndo.FaqScope(page.Url));
-        input.HeroImage = _content.Stored(page.Group, page.HeroKey) ?? "";
-
+        var now = DateTime.UtcNow;
+        string? newHero = null;
         if (hero is not null && hero.Length > 0)
         {
             var (path, error) = await SaveImageAsync(hero);
-            if (error is not null)
-            {
-                ModelState.AddModelError(string.Empty, error);
-            }
-            else if (path is not null)
-            {
-                input.HeroImage = path;
-            }
-        }
-        else if (removeHero)
-        {
-            input.HeroImage = null;
+            if (error is not null) ModelState.AddModelError(string.Empty, error);
+            else newHero = path;
         }
 
         if (!ModelState.IsValid)
         {
-            return View("EditPage", input);
+            var form = BuildPageForm(page);
+            form.PageSchema = input.PageSchema;
+            return View("EditPage", form);
         }
 
-        // Issue 9: snapshot previous values for one-level undo.
-        await SnapshotAsync(
-            AdminUndo.PageScope(page.Kind, page.Id),
-            $"{page.DisplayName} page",
-            new[]
+        var cmspage = ContentSettingsService.CmsPageGroup;
+        string Key(string field) => ContentSettingsService.CmsKey(page.Url, field);
+        var snapshotKeys = new List<(string, string)>
+        {
+            (cmspage, Key("name")), (cmspage, Key("heading")), (cmspage, Key("metatitle")),
+            (cmspage, Key("metadescription")), (cmspage, Key("metakeywords")), (cmspage, Key("schema")),
+            (cmspage, Key("publishdate")), (cmspage, Key("readminutes")), (cmspage, Key("active")),
+            (cmspage, Key("desc1")), (cmspage, Key("desc2")), (cmspage, Key("desc3")),
+            (cmspage, Key("info1")), (cmspage, Key("info2")),
+            (cmspage, Key("hero")), (cmspage, Key("hero.alt")),
+        };
+        if (page.HasFields)
+        {
+            snapshotKeys.AddRange(new[]
             {
                 (page.Group, page.TitleKey), (page.Group, page.MetaKey),
                 (page.Group, page.PageNameKey), (page.Group, page.BodyKey),
                 (page.Group, page.HeroKey), (page.Group, page.HeroKey + ".alt"),
             });
-
-        var now = DateTime.UtcNow;
-        // Blank means "use the shipped text": store it as blank, which
-        // ContentSettingsService.Get treats as "no override" (fallback).
-        await UpsertContentAsync(page.Group, page.TitleKey, input.Title, now);
-        await UpsertContentAsync(page.Group, page.MetaKey, input.MetaDescription, now);
-        await UpsertContentAsync(page.Group, page.PageNameKey, input.PageName, now);
-        await UpsertContentAsync(page.Group, page.BodyKey, input.Body, now);
-        await UpsertContentAsync(page.Group, page.HeroKey + ".alt", input.HeroAlt, now);
-        if (input.HeroImage is null)
-        {
-            await DeleteContentAsync(page.Group, page.HeroKey);
         }
-        else if (hero is not null && hero.Length > 0)
+        snapshotKeys.AddRange((input.SectionFields ?? new()).Select(f => (f.Group, f.Key)));
+        await SnapshotAsync(AdminUndo.PageScope(page.Kind, page.Id), $"{page.DisplayName} page", snapshotKeys);
+
+        await UpsertContentAsync(cmspage, Key("name"), (input.PageName ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, Key("metakeywords"), (input.MetaKeywords ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, Key("schema"),
+            ContentSettingsService.CleanSchemaJson(schemaRaw) ?? "", now);
+        await UpsertContentAsync(cmspage, Key("publishdate"),
+            input.PublishedAt?.ToString("yyyy-MM-dd") ?? "", now);
+        await UpsertContentAsync(cmspage, Key("readminutes"),
+            input.ReadMinutes?.ToString() ?? "", now);
+        await UpsertContentAsync(cmspage, Key("desc2"), (input.Description2 ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, Key("desc3"), (input.Description3 ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, Key("info1"), (input.InfoOne ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, Key("info2"), (input.InfoTwo ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, Key("active"), input.IsActive ? "true" : "false", now);
+
+        if (page.HasFields)
         {
-            await UpsertContentAsync(page.Group, page.HeroKey, input.HeroImage, now);
+            await UpsertContentAsync(page.Group, page.TitleKey, (input.Title ?? "").Trim(), now);
+            await UpsertContentAsync(page.Group, page.MetaKey, (input.MetaDescription ?? "").Trim(), now);
+            await UpsertContentAsync(page.Group, page.PageNameKey, (input.PageHeading ?? "").Trim(), now);
+            await UpsertContentAsync(page.Group, page.BodyKey, (input.Body ?? "").Trim(), now);
+            await UpsertContentAsync(page.Group, page.HeroKey + ".alt", (input.HeroAlt ?? "").Trim(), now);
+            if (removeHero) await DeleteContentAsync(page.Group, page.HeroKey);
+            else if (newHero is not null) await UpsertContentAsync(page.Group, page.HeroKey, newHero, now);
+            // Mirror meta into cmspage so SeoFilter applies it uniformly.
+            await UpsertContentAsync(cmspage, Key("metatitle"), (input.Title ?? "").Trim(), now);
+            await UpsertContentAsync(cmspage, Key("metadescription"), (input.MetaDescription ?? "").Trim(), now);
+        }
+        else
+        {
+            await UpsertContentAsync(cmspage, Key("heading"), (input.PageHeading ?? "").Trim(), now);
+            await UpsertContentAsync(cmspage, Key("metatitle"), (input.Title ?? "").Trim(), now);
+            await UpsertContentAsync(cmspage, Key("metadescription"), (input.MetaDescription ?? "").Trim(), now);
+            await UpsertContentAsync(cmspage, Key("desc1"), (input.Body ?? "").Trim(), now);
+            await UpsertContentAsync(cmspage, Key("hero.alt"), (input.HeroAlt ?? "").Trim(), now);
+            if (removeHero) await UpsertContentAsync(cmspage, Key("hero"), "", now);
+            else if (newHero is not null) await UpsertContentAsync(cmspage, Key("hero"), newHero, now);
+        }
+
+        if (page.Kind == "guide")
+        {
+            var post = await _db.BlogPosts.FirstOrDefaultAsync(b => b.Slug == page.Id);
+            if (post is not null) { post.IsPublished = input.IsActive; post.UpdatedAt = now; }
+        }
+
+        // This page's own section fields — only coordinates this page owns.
+        var allowed = PageSectionFields(page).Select(f => f.Group + "\n" + f.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var field in input.SectionFields ?? new())
+        {
+            if (allowed.Contains(field.Group + "\n" + field.Key))
+            {
+                await UpsertContentAsync(field.Group, field.Key, (field.Value ?? "").Trim(), now);
+            }
         }
 
         await _db.SaveChangesAsync();
         TempData["Saved"] = $"{page.DisplayName} saved.";
         return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+    private async Task<IActionResult> SaveCustomPageAsync(string id, PageEditForm input, IFormFile? hero, bool removeHero)
+    {
+        var isNew = id == "0";
+        var slug = Slugger.Make((input.Url ?? "").Trim().Trim('/'));
+        if (string.IsNullOrWhiteSpace(input.PageName)) ModelState.AddModelError(nameof(input.PageName), "Page Name is required.");
+        if (slug.Length == 0) ModelState.AddModelError(nameof(input.Url), "URL is required, for example /my-new-page.");
+        if (ReservedSlugs.Contains(slug) || PageDefs().Any(pg => pg.Url == "/" + slug))
+            ModelState.AddModelError(nameof(input.Url), "That URL already belongs to a built-in page. Choose another URL.");
+        var taken = await _db.CmsCustomPages.AnyAsync(c => c.Slug == slug && c.Id.ToString() != id);
+        if (taken) ModelState.AddModelError(nameof(input.Url), "That URL already belongs to another CMS page.");
+
+        string? newHero = null;
+        if (hero is not null && hero.Length > 0)
+        {
+            var (path, error) = await SaveImageAsync(hero);
+            if (error is not null) ModelState.AddModelError(string.Empty, error);
+            else newHero = path;
+        }
+
+        if (!ModelState.IsValid)
+        {
+            input.Kind = "custom"; input.Id = id; input.IsCustom = true; input.HasFields = true;
+            input.DisplayName = input.PageName ?? "New Page"; input.PageType = "Custom Page";
+            input.Faqs = isNew ? new() : _content.PageFaqs("/" + slug).ToList();
+            return View("EditPage", input);
+        }
+
+        CmsCustomPage page;
+        if (isNew)
+        {
+            page = new CmsCustomPage { CreatedAt = DateTime.UtcNow };
+            _db.CmsCustomPages.Add(page);
+        }
+        else
+        {
+            page = await _db.CmsCustomPages.FindAsync(int.Parse(id)) ?? throw new InvalidOperationException();
+        }
+        var oldUrl = "/" + page.Slug;
+        page.PageName = (input.PageName ?? "").Trim();
+        page.Slug = slug;
+        page.PageHeading = (input.PageHeading ?? "").Trim();
+        page.PageType = string.IsNullOrWhiteSpace(input.PageType) ? "Custom Page" : input.PageType.Trim();
+        page.IsActive = input.IsActive;
+        page.MetaTitle = (input.Title ?? "").Trim();
+        page.MetaKeywords = (input.MetaKeywords ?? "").Trim();
+        page.MetaDescription = (input.MetaDescription ?? "").Trim();
+        page.PageSchema = ContentSettingsService.CleanSchemaJson(input.PageSchema) ?? "";
+        page.PublishedAt = input.PublishedAt;
+        page.ReadMinutes = input.ReadMinutes;
+        page.Description1 = (input.Body ?? "").Trim();
+        page.Description2 = (input.Description2 ?? "").Trim();
+        page.Description3 = (input.Description3 ?? "").Trim();
+        page.InfoOne = (input.InfoOne ?? "").Trim();
+        page.InfoTwo = (input.InfoTwo ?? "").Trim();
+        page.PageImageAlt = (input.HeroAlt ?? "").Trim();
+        if (removeHero) page.PageImage = null;
+        else if (newHero is not null) page.PageImage = newHero;
+        page.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        // FAQs follow the page if its URL changed.
+        if (!isNew && oldUrl != "/" + slug && _content.PageFaqs(oldUrl).Count > 0)
+        {
+            await UpsertContentAsync(ContentSettingsService.PageFaqsGroup,
+                ContentSettingsService.NormalizePageUrl("/" + slug),
+                ContentSettingsService.PageFaqsToJson(_content.PageFaqs(oldUrl).ToList()), DateTime.UtcNow);
+            await DeleteContentAsync(ContentSettingsService.PageFaqsGroup,
+                ContentSettingsService.NormalizePageUrl(oldUrl));
+            await _db.SaveChangesAsync();
+        }
+        TempData["Saved"] = $"{page.PageName} saved.";
+        return RedirectToAction(nameof(EditPage), new { kind = "custom", id = page.Id });
+    }
+
+    // Dogzora listing actions: Active/Inactive toggle + Delete (AJAX, SweetAlert).
+    [HttpPost("/admin/pages/toggle/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TogglePage(string kind, string id)
+    {
+        if (string.Equals(kind, "custom", StringComparison.OrdinalIgnoreCase))
+        {
+            var custom = await _db.CmsCustomPages.FindAsync(int.Parse(id));
+            if (custom is null) return NotFound();
+            custom.IsActive = !custom.IsActive; custom.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+            return Json(new { success = true, active = custom.IsActive, message = $"{custom.PageName} is now {(custom.IsActive ? "Active" : "Inactive")}." });
+        }
+        var page = FindPage(kind, id);
+        if (page is null) return NotFound();
+        bool active;
+        if (page.Kind == "guide")
+        {
+            var post = await _db.BlogPosts.FirstOrDefaultAsync(b => b.Slug == page.Id);
+            if (post is null) return NotFound();
+            post.IsPublished = !post.IsPublished; post.UpdatedAt = DateTime.UtcNow; active = post.IsPublished;
+        }
+        else
+        {
+            active = !_content.CmsIsActive(page.Url);
+            await UpsertContentAsync(ContentSettingsService.CmsPageGroup,
+                ContentSettingsService.CmsKey(page.Url, "active"), active ? "true" : "false", DateTime.UtcNow);
+        }
+        await _db.SaveChangesAsync();
+        return Json(new { success = true, active, message = $"{page.DisplayName} is now {(active ? "Active" : "Inactive")}." });
+    }
+
+    [HttpPost("/admin/pages/delete/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePage(string kind, string id)
+    {
+        if (string.Equals(kind, "custom", StringComparison.OrdinalIgnoreCase))
+        {
+            var custom = await _db.CmsCustomPages.FindAsync(int.Parse(id));
+            if (custom is null) return NotFound();
+            await DeleteContentAsync(ContentSettingsService.PageFaqsGroup,
+                ContentSettingsService.NormalizePageUrl("/" + custom.Slug));
+            _db.CmsCustomPages.Remove(custom);
+            await _db.SaveChangesAsync();
+            return Json(new { success = true, message = "Page deleted." });
+        }
+        var page = FindPage(kind, id);
+        if (page is null) return NotFound();
+        if (page.Kind == "guide")
+        {
+            var post = await _db.BlogPosts.FirstOrDefaultAsync(b => b.Slug == page.Id);
+            if (post is not null) _db.BlogPosts.Remove(post);
+            await DeleteContentAsync(ContentSettingsService.PageFaqsGroup,
+                ContentSettingsService.NormalizePageUrl(page.Url));
+            await _db.SaveChangesAsync();
+            return Json(new { success = true, message = "Guide deleted." });
+        }
+        // Built-in page: the route is code, so Delete clears every CMS
+        // override + FAQs for it — the page returns to shipped content.
+        var prefix = ContentSettingsService.NormalizePageUrl(page.Url) + ".";
+        var rows = await _db.ContentSettings
+            .Where(setting => (setting.Group == ContentSettingsService.CmsPageGroup && setting.Key.StartsWith(prefix))
+                              || (setting.Group == ContentSettingsService.PageFaqsGroup
+                                  && setting.Key == ContentSettingsService.NormalizePageUrl(page.Url)))
+            .ToListAsync();
+        _db.ContentSettings.RemoveRange(rows);
+        if (page.HasFields)
+        {
+            foreach (var key in new[] { page.TitleKey, page.MetaKey, page.PageNameKey, page.BodyKey, page.HeroKey, page.HeroKey + ".alt" })
+                await DeleteContentAsync(page.Group, key);
+        }
+        await _db.SaveChangesAsync();
+        return Json(new { success = true, message = $"{page.DisplayName}: CMS content cleared — built-in page restored to shipped content." });
     }
 
     // -- Per-page FAQs (Saad 2026-12-11): the FAQs section at the bottom of
@@ -650,7 +1024,7 @@ public class AdminController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PageFaqAdd(string kind, string id, string? question, string? answer)
     {
-        var page = FindPage(kind, id);
+        var page = FindPageOrCustom(kind, id);
         if (page is null)
         {
             return NotFound();
@@ -675,7 +1049,7 @@ public class AdminController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PageFaqBulk(string kind, string id, string? bulkText)
     {
-        var page = FindPage(kind, id);
+        var page = FindPageOrCustom(kind, id);
         if (page is null)
         {
             return NotFound();
@@ -701,7 +1075,7 @@ public class AdminController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PageFaqEdit(string kind, string id, int index, string? question, string? answer)
     {
-        var page = FindPage(kind, id);
+        var page = FindPageOrCustom(kind, id);
         if (page is null)
         {
             return NotFound();
@@ -731,7 +1105,7 @@ public class AdminController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PageFaqDelete(string kind, string id, int index)
     {
-        var page = FindPage(kind, id);
+        var page = FindPageOrCustom(kind, id);
         if (page is null)
         {
             return NotFound();
@@ -837,7 +1211,7 @@ public class AdminController : Controller
     [HttpGet("/admin/tools")]
     public IActionResult Tools()
     {
-        ViewData["Title"] = "Tool images";
+        ViewData["Title"] = "Tools Management";
         return View(ToolImageItems());
     }
 
@@ -845,7 +1219,7 @@ public class AdminController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToolsPost()
     {
-        ViewData["Title"] = "Tool images";
+        ViewData["Title"] = "Tools Management";
         var now = DateTime.UtcNow;
         var changed = 0;
         foreach (var item in ToolImageItems())
@@ -1070,7 +1444,8 @@ public class AdminController : Controller
     [HttpGet("/admin/guides")]
     public async Task<IActionResult> Guides()
     {
-        ViewData["Title"] = "Manage guides";
+        ViewData["Title"] = "Guides / Blog";
+        ViewBag.FaqCounts = _db.BlogPosts.AsNoTracking().ToList().ToDictionary(b => b.Slug, b => _content.PageFaqs("/guides/" + b.Slug).Count);
         var posts = await _db.BlogPosts.OrderByDescending(post => post.UpdatedAt).ToListAsync();
         return View(posts);
     }
@@ -1083,6 +1458,9 @@ public class AdminController : Controller
         {
             ViewBag.ImageAlt = "";
             ViewBag.OriginalSlug = "";
+            ViewBag.Description2 = ""; ViewBag.Description3 = ""; ViewBag.InfoOne = ""; ViewBag.InfoTwo = "";
+            ViewBag.PageSchema = ""; ViewBag.ReadMinutes = "";
+            ViewBag.Faqs = new List<FaqItem>(); ViewBag.FaqUndo = null;
             return View(new BlogPost { IsPublished = true });
         }
 
@@ -1101,13 +1479,23 @@ public class AdminController : Controller
         post.Body = GuideBody.ToEditorHtml(post.Body);
         ViewBag.ImageAlt = _content.Stored("guidealt", post.Slug) ?? "";
         ViewBag.OriginalSlug = post.Slug;
+        var guideUrl = "/guides/" + post.Slug;
+        ViewBag.Description2 = Cms(guideUrl, "desc2");
+        ViewBag.Description3 = Cms(guideUrl, "desc3");
+        ViewBag.InfoOne = Cms(guideUrl, "info1");
+        ViewBag.InfoTwo = Cms(guideUrl, "info2");
+        ViewBag.PageSchema = Cms(guideUrl, "schema");
+        ViewBag.ReadMinutes = Cms(guideUrl, "readminutes");
+        ViewBag.Faqs = _content.PageFaqs(guideUrl).ToList();
+        ViewBag.FaqUndo = LoadUndo(AdminUndo.FaqScope(guideUrl));
         return View(post);
     }
 
     [HttpPost("/admin/guides/edit/{id:int?}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditGuide(int? id, BlogPost input, IFormFile? cover, bool removeImage,
-        string? imageAlt, bool slugAck)
+        string? imageAlt, bool slugAck, string? description2, string? description3,
+        string? infoOne, string? infoTwo, string? pageSchema, string? readMinutes)
     {
         // Empty form values bind as null; coalesce before trimming so
         // clearing a field can never crash the save.
@@ -1164,6 +1552,11 @@ public class AdminController : Controller
             ViewData["Title"] = input.Id == 0 ? "New guide" : "Edit guide";
             ViewBag.ImageAlt = imageAlt ?? "";
             ViewBag.OriginalSlug = existing?.Slug ?? "";
+            ViewBag.Description2 = description2 ?? ""; ViewBag.Description3 = description3 ?? "";
+            ViewBag.InfoOne = infoOne ?? ""; ViewBag.InfoTwo = infoTwo ?? "";
+            ViewBag.PageSchema = pageSchema ?? ""; ViewBag.ReadMinutes = readMinutes ?? "";
+            ViewBag.Faqs = existing is null ? new List<FaqItem>() : _content.PageFaqs("/guides/" + existing.Slug).ToList();
+            ViewBag.FaqUndo = existing is null ? null : LoadUndo(AdminUndo.FaqScope("/guides/" + existing.Slug));
             return View(input);
         }
 
@@ -1185,6 +1578,7 @@ public class AdminController : Controller
             post.MetaDescription = input.MetaDescription;
             post.MetaKeywords = input.MetaKeywords;
             post.IsPublished = input.IsPublished;
+            if (input.PublishedAt != default) post.PublishedAt = input.PublishedAt;
         }
 
         if (removeImage)
@@ -1209,6 +1603,19 @@ public class AdminController : Controller
 
         await UpsertContentAsync("guidealt", post.Slug, (imageAlt ?? "").Trim(), now);
 
+        // Extra editors + schema/read time for this guide (same screen).
+        var guideUrl = "/guides/" + post.Slug;
+        var cmspage = ContentSettingsService.CmsPageGroup;
+        string GKey(string field) => ContentSettingsService.CmsKey(guideUrl, field);
+        await UpsertContentAsync(cmspage, GKey("desc2"), (description2 ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, GKey("desc3"), (description3 ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, GKey("info1"), (infoOne ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, GKey("info2"), (infoTwo ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, GKey("schema"),
+            ContentSettingsService.CleanSchemaJson(pageSchema) ?? "", now);
+        await UpsertContentAsync(cmspage, GKey("readminutes"), (readMinutes ?? "").Trim(), now);
+        await UpsertContentAsync(cmspage, GKey("metakeywords"), post.MetaKeywords, now);
+
         await _db.SaveChangesAsync();
         TempData["Saved"] = $"Guide saved: {post.Title}";
         return RedirectToAction(nameof(Guides));
@@ -1229,6 +1636,8 @@ public class AdminController : Controller
     }
 
     [HttpGet("/admin/seo")]
+    public IActionResult SeoRedirect() => Redirect("/admin/pages/edit/home/home");
+
     public async Task<IActionResult> Seo()
     {
         ViewData["Title"] = "SEO Settings";

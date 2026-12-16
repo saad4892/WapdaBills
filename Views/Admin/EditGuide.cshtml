@@ -2,93 +2,191 @@
 @{
     var isNew = Model.Id == 0;
     var originalSlug = ViewBag.OriginalSlug as string ?? "";
+    ViewData["Title"] = isNew ? "Create Guide" : "Edit Guide";
+    var faqs = ViewBag.Faqs as List<FaqItem> ?? new List<FaqItem>();
 }
+@if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="mb-0"><i class="fas @(isNew ? "fa-plus-circle" : "fa-edit") text-primary me-2"></i> @(isNew ? "Create New Guide" : "Edit Guide")</h5>
+                @if (!isNew && Model.IsPublished)
+                {
+                    <a href="/guides/@originalSlug" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-arrow-up-right-from-square me-1"></i> Preview live guide: /guides/@originalSlug
+                    </a>
+                }
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Everything for this guide is in this one screen — fields, image, meta, schema, editors and FAQs below.</p>
+                @if (!ViewData.ModelState.IsValid) { <div class="alert" asp-validation-summary="All"></div> }
 
-<section class="page-card admin-card">
-        <p class="eyebrow">Guide</p>
-        <h1>@(isNew ? "New guide" : "Edit guide")</h1>
-        <p>The guide article is written here. This guide's <strong>FAQs</strong> are not here — they are under this guide's page in <a href="/admin/pages">Admin → Pages</a>.</p>
-        @if (!isNew)
-        {
-            <div class="actions admin-top-actions">
-                @if (Model.IsPublished)
-                {
-                    <a class="btn btn-ghost" href="/guides/@originalSlug" target="_blank" rel="noopener">Preview — view the live guide (saved version): /guides/@originalSlug</a>
-                }
-                else
-                {
-                    <span class="field-hint">This guide is <strong>Hidden</strong> right now — visitors cannot see it. Tick Published and save to make it live.</span>
-                }
+                <form method="post" enctype="multipart/form-data" action="/admin/guides/edit">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="ImagePath" />
+
+                    <div class="section-title"><i class="fas fa-info-circle me-2"></i>Basic Information</div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Title" class="form-label">Page Name</label>
+                                <input asp-for="Title" class="form-control" placeholder="Enter guide title" data-char-limit="60" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Slug" class="form-label">URL <span class="text-danger">*</span></label>
+                                <input asp-for="Slug" class="form-control" placeholder="how-to-check-bill" />
+                                <small class="text-muted">For example <em>how-to-check-bill</em> means /guides/how-to-check-bill. Leave empty and it is made from the title.</small>
+                            </div>
+                        </div>
+                    </div>
+                    @if (!isNew)
+                    {
+                        <div class="slug-warning"><strong>⚠ Changing the URL is risky.</strong>
+                            <span>Changing the address can break Google ranking and old links.</span>
+                            <label class="check-line"><input type="checkbox" name="slugAck" value="true" /> I understand — change the address; ranking and links may break</label>
+                        </div>
+                    }
+                    <div class="form-group mb-4">
+                        <label asp-for="Heading" class="form-label">Page Heading</label>
+                        <input asp-for="Heading" class="form-control" placeholder="Leave empty to use the title as the heading" />
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Page Type</label>
+                                <input class="form-control" value="Guide / Blog" readonly />
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-group mb-3">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsPublished" class="form-check-input" />
+                                    <label asp-for="IsPublished" class="form-check-label">Active</label>
+                                </div>
+                                <small class="text-muted">Inactive guides are hidden on the website.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="Excerpt" class="form-label">Short Summary</label>
+                        <textarea asp-for="Excerpt" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="cover" class="form-label">Page Image</label>
+                        <input type="file" id="cover" name="cover" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                        <label class="form-label mt-2" for="imageAlt">Page Image Alt Text</label>
+                        <input class="form-control" id="imageAlt" name="imageAlt" value="@ViewBag.ImageAlt" maxlength="500"
+                               placeholder="Describe this image for search engines and screen readers" />
+                        <small class="text-muted d-block">Images upload to the server (<code>/uploads</code>) and only the URL is saved in the database. JPG, PNG or WebP, under 2 MB, best 1200 × 630.</small>
+                        @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                        {
+                            <div class="mt-2">
+                                <label class="form-label">Current Image:</label>
+                                <div><img src="@Model.ImagePath" alt="@ViewBag.ImageAlt" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" /></div>
+                                <small class="text-muted">URL in database: <code>@Model.ImagePath</code></small>
+                                <label class="check-line"><input type="checkbox" name="removeImage" value="true" /> Remove the current image</label>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="section-divider"></div>
+                    <div class="section-title"><i class="fas fa-search me-2"></i>SEO Meta Tags</div>
+                    <div class="form-group mb-4">
+                        <label class="form-label">Meta Title</label>
+                        <input class="form-control" value="@Model.Title" readonly />
+                        <small class="text-muted">The Page Name above is used as the meta title.</small>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="MetaKeywords" class="form-label">Meta Keywords</label>
+                        <input asp-for="MetaKeywords" class="form-control" placeholder="Meta keywords (comma separated)" />
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="MetaDescription" class="form-label">Meta Description</label>
+                        <textarea asp-for="MetaDescription" class="form-control" rows="3" placeholder="Meta description for SEO" data-char-limit="150"></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="pageSchema">Page Schema</label>
+                        <textarea class="form-control" id="pageSchema" name="pageSchema" rows="8"
+                                  placeholder="Paste full &lt;script type=&quot;application/ld+json&quot;&gt;...&lt;/script&gt; OR raw JSON only">@ViewBag.PageSchema</textarea>
+                        <small class="text-muted">Invalid JSON will not save, so the page can never break.</small>
+                    </div>
+
+                    <div class="section-divider"></div>
+                    <div class="section-title"><i class="fas fa-newspaper me-2"></i>Blog Options <span class="text-muted">(Optional)</span></div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="PublishedAt" class="form-label">Publish Date</label>
+                                <input asp-for="PublishedAt" type="date" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label" for="readMinutes">Read Time (minutes)</label>
+                                <input class="form-control" id="readMinutes" name="readMinutes" type="number" min="1" max="999"
+                                       placeholder="e.g. 5" value="@ViewBag.ReadMinutes" />
+                                <small class="text-muted">Leave empty to hide read time.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"></div>
+                    <div class="section-title"><i class="fas fa-align-left me-2"></i>Page Content</div>
+                    <p class="text-muted small mb-3">Five editors, all visible. Images inserted in an editor upload to the server (<code>/uploads</code>) and their URL is stored — always write alt text in “Alternative description”.</p>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Body" class="form-label">Description 1</label>
+                        <textarea asp-for="Body" class="form-control rich-editor" id="Description1" rows="14" placeholder="Main content section 1"></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="Description2">Description 2</label>
+                        <textarea class="form-control rich-editor" id="Description2" name="description2" rows="10" placeholder="Main content section 2">@ViewBag.Description2</textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="Description3">Description 3</label>
+                        <textarea class="form-control rich-editor" id="Description3" name="description3" rows="10" placeholder="Main content section 3">@ViewBag.Description3</textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="InfoOne">Info One</label>
+                        <textarea class="form-control rich-editor" id="InfoOne" name="infoOne" rows="10" placeholder="Additional info section 1">@ViewBag.InfoOne</textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="InfoTwo">Info Two</label>
+                        <textarea class="form-control rich-editor" id="InfoTwo" name="infoTwo" rows="10" placeholder="Additional info section 2">@ViewBag.InfoTwo</textarea>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 pt-3">
+                        <input type="submit" value="@(isNew ? "Create Guide" : "Save Changes")" class="btn btn-primary px-4" />
+                        <a href="#faqs" class="btn btn-outline-success px-4" onclick="document.getElementById('cmsFaqsSection').scrollIntoView({behavior:'smooth'});return false;">
+                            <i class="fas fa-circle-question me-2"></i> FAQs
+                        </a>
+                        <a href="/admin/guides" class="btn btn-outline-secondary px-4">
+                            <i class="fas fa-arrow-left me-2"></i> Back to List
+                        </a>
+                    </div>
+                </form>
             </div>
-        }
-        @if (!ViewData.ModelState.IsValid)
-        {
-            <div class="alert" asp-validation-summary="All"></div>
-        }
-        <div class="admin-tabs" role="tablist" data-admin-tabs>
-            <button type="button" class="admin-tab is-active" data-tab="basic">Basic</button>
-            <button type="button" class="admin-tab" data-tab="content">Content Editor</button>
-            <button type="button" class="admin-tab" data-tab="seo">SEO</button>
-            <button type="button" class="admin-tab" data-tab="image">Image</button>
         </div>
-        <form method="post" enctype="multipart/form-data" action="/admin/guides/edit">
-            @Html.AntiForgeryToken()
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="ImagePath" />
-            <div class="admin-tab-panel" data-panel="basic">
-            <label class="field-label" asp-for="Title">Guide title</label>
-            <input class="number" asp-for="Title" data-char-limit="60" />
-            <p class="field-hint field-help-note">The title shown in the guides list and in Google search. Keep it to 60 characters.</p>
-            <label class="field-label" asp-for="Heading">Main page heading</label>
-            <input class="number" asp-for="Heading" placeholder="Leave empty to use the title as the heading" />
-            <label class="field-label" asp-for="Slug">Page address (URL)</label>
-            <input class="number" asp-for="Slug" placeholder="Leave empty and it will be made from the title" />
-            <p class="field-hint field-help-note">For example <em>how-to-check-bill</em> means /guides/how-to-check-bill.</p>
-            @if (!isNew)
-            {
-                <div class="slug-warning"><strong>⚠ Changing the address is risky.</strong>
-                <span>Changing the URL can break the Google ranking and old links.</span>
-                <label class="check-line"><input type="checkbox" name="slugAck" value="true" /> I understand — change the address; ranking and links may break</label></div>
-            }
-            <label class="field-label" asp-for="Excerpt">Short summary</label>
-            <textarea class="number text-area" asp-for="Excerpt" rows="3"></textarea>
-            <label class="check-line"><input asp-for="IsPublished" /> Published (visitors can see it)</label>
-            </div>
-            <div class="admin-tab-panel" data-panel="content" hidden>
-            <label class="field-label" asp-for="Body">Guide article (content editor)</label>
-            <textarea class="number text-area rich-editor" asp-for="Body" rows="14"></textarea>
-            <p class="field-hint">Images inserted here upload to the server (<code>/uploads</code>) and their URL is stored in the article — always write alt text in “Alternative description”.</p>
-            </div>
-            <div class="admin-tab-panel" data-panel="seo" hidden>
-            <label class="field-label" asp-for="MetaDescription">Google description</label>
-            <textarea class="number text-area" asp-for="MetaDescription" rows="3" data-char-limit="150"></textarea>
-            <label class="field-label" asp-for="MetaKeywords">Keywords (words for Google)</label>
-            <input class="number" asp-for="MetaKeywords" />
-            <p class="field-hint field-help-note">Words separated by commas, for example: reference number, duplicate bill, LESCO.</p>
-            </div>
-            <div class="admin-tab-panel" data-panel="image" hidden>
-            <label class="field-label" for="cover">Guide cover image</label>
-            @if (!string.IsNullOrWhiteSpace(Model.ImagePath)) { <img class="admin-thumb" src="@Model.ImagePath" alt="@ViewBag.ImageAlt" /> <p class="field-hint">Current image URL stored in database: <code>@Model.ImagePath</code></p> }
-            <input id="cover" name="cover" type="file" accept=".jpg,.jpeg,.png,.webp" />
-            <p class="field-hint">The file uploads to the server (<code>/uploads</code>) and only its URL is saved. JPG, PNG or WebP, under 2 MB. Best size: 1200 × 630.</p>
-            <label class="field-label" for="imageAlt">Image alt text (what the image shows)</label>
-            <input class="number" id="imageAlt" name="imageAlt" value="@ViewBag.ImageAlt" placeholder="For example: Picture of the reference number on an electricity bill" />
-            @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
-            { <label class="check-line"><input type="checkbox" name="removeImage" value="true" /> Remove the current image</label> }
-            </div>
-            <div class="admin-savebar">
-                <button class="btn btn-gold" type="submit">Save guide</button>
-                <a class="btn btn-ghost" href="/admin/guides">Cancel</a>
-            </div>
-        </form>
+
         @if (!isNew)
         {
-            <form method="post" action="/admin/guides/delete/@Model.Id" class="danger-form" onsubmit="return confirm('This guide will be deleted forever. Are you sure?');">
-                @Html.AntiForgeryToken()
-                <button class="btn btn-danger" type="submit">Delete guide</button>
-            </form>
+            @await Html.PartialAsync("_PageFaqsCard",
+                ("guide", originalSlug, "/guides/" + originalSlug, faqs,
+                 (UndoSnapshot?)ViewBag.FaqUndo, $"/admin/guides/edit/{Model.Id}"))
         }
-</section>
+        else
+        {
+            <div class="card mt-4" id="cmsFaqsSection">
+                <div class="card-body text-muted">Save the guide first, then its FAQs section will appear here in the same screen.</div>
+            </div>
+        }
+    </div>
+</div>
 
 @section Scripts {
     @await Html.PartialAsync("_EditorScripts")

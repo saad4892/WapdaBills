@@ -1,0 +1,28 @@
+@model CmsCustomPage
+<article class="article content-card">
+    <p class="eyebrow proto-eyebrow">@Model.PageType</p>
+    <h1>@(string.IsNullOrWhiteSpace(Model.PageHeading) ? Model.PageName : Model.PageHeading)</h1>
+    @if (Model.PublishedAt is not null || Model.ReadMinutes is not null)
+    {
+        <div class="article-meta-row">
+            @if (Model.PublishedAt is not null) { <span class="pill pill--green num">@Model.PublishedAt.Value.ToString("d MMMM yyyy")</span> }
+            @if (Model.ReadMinutes is not null) { <span class="last-checked">@Model.ReadMinutes min read</span> }
+        </div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.PageImage))
+    {
+        <img class="article-cover" src="@Model.PageImage" alt="@Model.PageImageAlt" />
+    }
+    <div class="article-body">
+        @foreach (var block in new[] { Model.Description1, Model.Description2, Model.Description3, Model.InfoOne, Model.InfoTwo })
+        {
+            if (!string.IsNullOrWhiteSpace(block))
+            {
+                @Html.Raw(block)
+            }
+        }
+    </div>
+</article>
+<div class="wrap">
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/" + Model.Slug))
+</div>

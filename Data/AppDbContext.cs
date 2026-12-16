@@ -17,12 +17,15 @@ public class AppDbContext : DbContext
 
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
+    public DbSet<CmsCustomPage> CmsCustomPages => Set<CmsCustomPage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ContentSetting>().HasIndex(setting => new { setting.Group, setting.Key }).IsUnique();
         modelBuilder.Entity<ContentSetting>().Property(setting => setting.Group).HasMaxLength(60);
         modelBuilder.Entity<ContentSetting>().Property(setting => setting.Key).HasMaxLength(120);
         modelBuilder.Entity<BlogPost>().HasIndex(post => post.Slug).IsUnique();
+        modelBuilder.Entity<CmsCustomPage>().HasIndex(page => page.Slug).IsUnique();
         modelBuilder.Entity<ContactMessage>(entity =>
         {
             entity.Property(m => m.Name).HasMaxLength(80);

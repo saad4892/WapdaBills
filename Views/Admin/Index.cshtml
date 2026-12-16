@@ -1,40 +1,103 @@
+@using System.Text.Json
 @{
     ViewData["Title"] = "Dashboard";
     var recent = ViewBag.RecentEdits as List<ContentSetting> ?? new List<ContentSetting>();
 }
-<section class="admin-hero">
-    <p class="eyebrow">Admin Panel</p>
-    <h1>Dashboard</h1>
-    <p>Manage the whole website from here — CMS pages, guides, FAQs, tools, images and site text. Saving makes the change live at once; every screen also has “Undo last save”.</p>
-</section>
-<div class="admin-stats">
-    <a class="admin-stat" href="/admin/pages"><strong>@ViewBag.Pages</strong><span>CMS Pages — title, meta, heading, hero image, article and FAQs for every page.</span></a>
-    <a class="admin-stat" href="/admin/guides"><strong>@ViewBag.Guides</strong><span>Guides / Blog — @ViewBag.PublishedGuides published.</span></a>
-    <a class="admin-stat" href="/admin/faqs"><strong>@ViewBag.FaqCount</strong><span>FAQs added from admin, across all pages.</span></a>
-    <a class="admin-stat" href="/admin/content"><strong>@ViewBag.ContentFields</strong><span>Site content fields — every heading, label and text.</span></a>
-    <a class="admin-stat" href="/admin/tools"><strong>@ViewBag.Tools</strong><span>Tools — card images and alt text.</span></a>
-    <a class="admin-stat" href="/admin/media"><strong>@ViewBag.MediaFiles</strong><span>Media files uploaded to the server.</span></a>
-    <a class="admin-stat" href="/admin/messages"><strong>@ViewBag.Messages</strong><span>Contact messages from visitors.</span></a>
-    <a class="admin-stat" href="/admin/seo"><strong>SEO</strong><span>Homepage Google title, description and keywords.</span></a>
+@if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/pages">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fas fa-file-lines"></i></span>
+        <span><strong>@ViewBag.Pages</strong><span>CMS Pages</span></span></a></div>
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/guides">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-newspaper"></i></span>
+        <span><strong>@ViewBag.Guides</strong><span>Guides (@ViewBag.PublishedGuides published)</span></span></a></div>
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/pages">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-circle-question"></i></span>
+        <span><strong>@ViewBag.FaqCount</strong><span>FAQs added from admin</span></span></a></div>
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/tools">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#3b82f6,#2563eb)"><i class="fas fa-toolbox"></i></span>
+        <span><strong>@ViewBag.Tools</strong><span>Tools / Calculators</span></span></a></div>
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/media">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#ec4899,#db2777)"><i class="fas fa-images"></i></span>
+        <span><strong>@ViewBag.MediaFiles</strong><span>Media files on server</span></span></a></div>
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/messages">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#14b8a6,#0d9488)"><i class="fas fa-envelope"></i></span>
+        <span><strong>@ViewBag.Messages</strong><span>Contact messages</span></span></a></div>
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/pages/create">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#f97316,#ea580c)"><i class="fas fa-plus"></i></span>
+        <span><strong>@ViewBag.CustomPages</strong><span>Custom CMS pages — create new</span></span></a></div>
+    <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/content/brand">
+        <span class="stat-icon" style="background:linear-gradient(135deg,#64748b,#475569)"><i class="fas fa-window-maximize"></i></span>
+        <span><strong>@ViewBag.ContentFields</strong><span>Content fields across site</span></span></a></div>
 </div>
-<div class="admin-grid-2">
-    <section class="admin-panel">
-        <h2>Quick actions</h2>
-        <div class="quick-links">
-            <a href="/admin/pages">Edit a CMS page →</a>
-            <a href="/admin/guides/edit">Write a new guide →</a>
-            <a href="/admin/faqs">Manage FAQs →</a>
-            <a href="/admin/content/brand">Header / Footer / Brand →</a>
-            <a href="/admin/media">Upload an image →</a>
-            <a href="/admin/undo-center">Undo / History →</a>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-pie text-primary me-2"></i> Pages by Type</h5></div>
+            <div class="card-body"><div class="chart-box"><canvas id="pagesChart"></canvas></div></div>
         </div>
-    </section>
-    <section class="admin-panel">
-        <h2>Recent edits</h2>
-        @if (recent.Count == 0) { <p class="field-hint">No edits saved yet.</p> }
-        @foreach (var row in recent)
-        {
-            <div class="recent-row"><code>@row.Group / @row.Key</code><time>@row.UpdatedAt.ToString("d MMM, HH:mm") UTC</time></div>
-        }
-    </section>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-line text-primary me-2"></i> Content Edits — Last 7 Days</h5></div>
+            <div class="card-body"><div class="chart-box"><canvas id="editsChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-bolt text-primary me-2"></i> Quick Actions</h5></div>
+            <div class="card-body">
+                <div class="quick-links">
+                    <a href="/admin/pages/create"><i class="fas fa-plus me-2"></i>Create New Page</a>
+                    <a href="/admin/pages"><i class="fas fa-file-lines me-2"></i>Edit a CMS page</a>
+                    <a href="/admin/pages/edit/home/home"><i class="fas fa-house me-2"></i>Homepage — all sections</a>
+                    <a href="/admin/guides/edit"><i class="fas fa-pen me-2"></i>Write a new guide</a>
+                    <a href="/admin/media"><i class="fas fa-upload me-2"></i>Upload an image</a>
+                    <a href="/admin/undo-center"><i class="fas fa-clock-rotate-left me-2"></i>Undo / History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-clock-rotate-left text-primary me-2"></i> Recent Edits</h5></div>
+            <div class="card-body">
+                @if (recent.Count == 0) { <p class="text-muted mb-0">No edits saved yet.</p> }
+                @foreach (var row in recent)
+                {
+                    <div class="recent-row"><code>@row.Group / @row.Key</code><time>@row.UpdatedAt.ToString("d MMM, HH:mm") UTC</time></div>
+                }
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+<script>
+    (function () {
+        var byType = @Html.Raw(JsonSerializer.Serialize(ViewBag.PagesByType));
+        var byDay = @Html.Raw(JsonSerializer.Serialize(ViewBag.EditsByDay));
+        var colors = ['#6366f1','#10b981','#f59e0b','#3b82f6','#ec4899','#14b8a6','#f97316','#64748b'];
+        if (window.Chart) {
+            new Chart(document.getElementById('pagesChart'), {
+                type: 'doughnut',
+                data: { labels: byType.map(x => x.Label),
+                        datasets: [{ data: byType.map(x => x.Count), backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+                options: { responsive: true, maintainAspectRatio: false,
+                           plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter' } } } } }
+            });
+            new Chart(document.getElementById('editsChart'), {
+                type: 'bar',
+                data: { labels: byDay.map(x => x.Label),
+                        datasets: [{ label: 'Fields edited', data: byDay.map(x => x.Count),
+                                     backgroundColor: 'rgba(99,102,241,.75)', borderColor: '#4f46e5',
+                                     borderWidth: 1, borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false,
+                           scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                           plugins: { legend: { display: false } } }
+            });
+        }
+    })();
+</script>
+}

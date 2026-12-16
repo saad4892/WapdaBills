@@ -1,180 +1,279 @@
 @model PageEditForm
-<section class="page-card admin-card">
-    <p class="eyebrow">CMS Page · @Model.Kind</p>
-    <h1>Edit page — @Model.DisplayName</h1>
-    @if (Model.HasFields)
-    {
-        <p>Use the tabs below — Basic, SEO, Image, Content, FAQs. <strong>If you leave a field empty, the built-in text stays live</strong> — that text is shown in grey, so the page is never empty. The page address (URL) is fixed.</p>
-    }
-    else if (Model.Kind == "guide")
-    {
-        <p>Only this guide's <strong>FAQs</strong> are here; they show under the guide. The guide <strong>article</strong> is edited in <a href="/admin/guides">Guides / Blog</a>.</p>
-    }
-    else
-    {
-        <p>This page has no content fields — only the FAQs section below@(Model.RegionCardImages.Count > 0 ? " and the region card images" : ""). The page address (URL) is fixed.</p>
-    }
-    @if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
-    @if (TempData["FaqError"] is string faqError) { <div class="alert" role="alert">@faqError</div> }
-    @if (!ViewData.ModelState.IsValid) { <div class="alert" asp-validation-summary="All"></div> }
-    <div class="actions admin-top-actions">
-        <a class="btn btn-ghost" href="@Model.Url" target="_blank" rel="noopener">Preview live page: @Model.Url ↗</a>
-        <a class="btn btn-ghost" href="/admin/pages">All CMS pages</a>
-    </div>
-    @if (Model.HasFields)
-    {
-        @await Html.PartialAsync("_UndoButton", (AdminUndo.PageScope(Model.Kind, Model.Id), Model.Undo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
-        <div class="admin-tabs" role="tablist" data-admin-tabs>
-            <button type="button" class="admin-tab is-active" data-tab="basic">Basic</button>
-            <button type="button" class="admin-tab" data-tab="seo">SEO</button>
-            <button type="button" class="admin-tab" data-tab="image">Image</button>
-            <button type="button" class="admin-tab" data-tab="content">Content Editor</button>
-            <button type="button" class="admin-tab" data-tab="faqs-tab">FAQs (@Model.Faqs.Count)</button>
-        </div>
-        <form method="post" enctype="multipart/form-data" action="/admin/pages/edit/@Model.Kind/@Model.Id">
-            @Html.AntiForgeryToken()
-            <input type="hidden" asp-for="Kind" />
-            <input type="hidden" asp-for="Id" />
-            <div class="admin-tab-panel" data-panel="basic">
-                <label class="field-label" asp-for="PageName">Page name (main heading)</label>
-                <input class="number" asp-for="PageName" />
-                <p class="field-hint field-help-note">The main heading at the top of the page. The same name also appears in the menu.</p>
-                @if (string.IsNullOrWhiteSpace(Model.PageName) && !string.IsNullOrWhiteSpace(Model.PageNameFallback))
-                { <p class="shipped-text">Leave empty and this text stays live: <span>@Model.PageNameFallback</span></p> }
-                <label class="field-label" asp-for="Url">Page address (URL) — fixed</label>
-                <input class="number" asp-for="Url" readonly />
-            </div>
-            <div class="admin-tab-panel" data-panel="seo" hidden>
-                <label class="field-label" asp-for="Title">Google title (Meta title)</label>
-                <input class="number" asp-for="Title" data-char-limit="60" />
-                <p class="field-hint field-help-note">The title shown in search results and the browser tab. Keep it to 60 characters.</p>
-                @if (string.IsNullOrWhiteSpace(Model.Title) && !string.IsNullOrWhiteSpace(Model.TitleFallback))
-                { <p class="shipped-text">Leave empty and this text stays live: <span>@Model.TitleFallback</span></p> }
-                <label class="field-label" asp-for="MetaDescription">Google description (Meta description)</label>
-                <textarea class="number text-area" asp-for="MetaDescription" rows="3" data-char-limit="150"></textarea>
-                <p class="field-hint field-help-note">The short description shown under the title in search results. Keep it to 150 characters.</p>
-                @if (string.IsNullOrWhiteSpace(Model.MetaDescription) && !string.IsNullOrWhiteSpace(Model.MetaFallback))
-                { <p class="shipped-text">Leave empty and this text stays live: <span>@Model.MetaFallback</span></p> }
-            </div>
-            <div class="admin-tab-panel" data-panel="image" hidden>
-                <label class="field-label" for="hero">Large image at the top of the page (hero image)</label>
-                @if (!string.IsNullOrWhiteSpace(Model.HeroImage)) { <img class="admin-thumb" src="@Model.HeroImage" alt="@Model.HeroAlt" /> <p class="field-hint">Current image URL stored in database: <code>@Model.HeroImage</code></p> }
-                <input id="hero" name="hero" type="file" accept=".jpg,.jpeg,.png,.webp" />
-                <p class="field-hint">The file uploads to the server (<code>/uploads</code>) and only its URL is saved. JPG, PNG or WebP, under 2 MB. Best size: 1600 × 900. Leave empty to keep the current image.</p>
-                <label class="field-label" asp-for="HeroAlt">Image alt text (what the image shows)</label>
-                <input class="number" asp-for="HeroAlt" placeholder="For example: Picture of checking a LESCO bill" />
-                <p class="field-hint field-help-note">It tells Google and screen readers what is in the image. Always write it.</p>
-                @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
-                { <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove the current image</label> }
-            </div>
-            <div class="admin-tab-panel" data-panel="content" hidden>
-                <label class="field-label" asp-for="Body">Page article (content editor)</label>
-                <textarea class="number text-area rich-editor" asp-for="Body" rows="14"></textarea>
-                <p class="field-hint">Headings, bold, links, tables and images come from the editor buttons. Images inserted here upload to the server (<code>/uploads</code>) and their URL is stored in the article — always write alt text in “Alternative description”. Leave empty and no article will show.</p>
-            </div>
-            <div class="admin-savebar">
-                <button class="btn btn-gold" type="submit">Save page</button>
-                <a class="btn btn-ghost" href="/admin/pages">All CMS pages</a>
-            </div>
-        </form>
-    }
-    <div class="admin-tab-panel" data-panel="faqs-tab" @(Model.HasFields ? "hidden" : "")>
-        @* Region card images — only on the Regions hub page form. *@
-        @if (Model.RegionCardImages.Count > 0)
-        {
-            <h2>Region card images</h2>
-            <p class="field-hint">Images shown on the cards on the /regions page. JPG, PNG or WebP, under 2 MB. Best size: 800 × 400. Removing an image brings back the built-in image.</p>
-            @if (TempData["RegionImageError"] is string regionImageError)
-            {
-                <div class="alert" role="alert">@regionImageError</div>
-            }
-            <form method="post" enctype="multipart/form-data" action="/admin/pages/region-images/@Model.Kind/@Model.Id">
-                @Html.AntiForgeryToken()
-                @foreach (var item in Model.RegionCardImages)
+@{
+    var isNew = Model.IsCustom && Model.Id == "0";
+    ViewData["Title"] = isNew ? "Create CMS Page" : "Edit CMS Page";
+}
+@if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="mb-0"><i class="fas @(isNew ? "fa-plus-circle" : "fa-edit") text-primary me-2"></i> @(isNew ? "Create New CMS Page" : "Edit CMS Page")</h5>
+                @if (!isNew)
                 {
-                    <div class="admin-tool-row">
-                        <img class="admin-thumb" src="@item.Image" alt="" />
-                        <div class="admin-tool-meta">
-                            <strong>@item.Name</strong>
-                            <label class="field-label" for="region-image-@item.Slug">New image</label>
-                            <input id="region-image-@item.Slug" name="image_@item.Slug" type="file" accept=".jpg,.jpeg,.png,.webp" />
-                            @if (item.HasCustom)
-                            {
-                                <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Remove — bring back the built-in image</label>
-                            }
+                    <a href="@Model.Url" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-arrow-up-right-from-square me-1"></i> Preview live page: @Model.Url
+                    </a>
+                }
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Everything for this page is managed in this one screen. Leave a field empty and the built-in text stays live — the page is never empty. Editors left empty show nothing extra on the front page.</p>
+                @if (!ViewData.ModelState.IsValid) { <div class="alert" asp-validation-summary="All"></div> }
+                @await Html.PartialAsync("_UndoButton", (AdminUndo.PageScope(Model.Kind, Model.Id), Model.Undo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
+
+                <form method="post" enctype="multipart/form-data" action="/admin/pages/edit/@Model.Kind/@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Kind" />
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="section-title"><i class="fas fa-info-circle me-2"></i>Basic Information</div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="PageName" class="form-label">Page Name</label>
+                                <input asp-for="PageName" class="form-control" placeholder="Enter page name" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Url" class="form-label">URL @if (Model.IsCustom) { <span class="text-danger">*</span> }</label>
+                                @if (Model.IsCustom)
+                                {
+                                    <input asp-for="Url" class="form-control" placeholder="/my-new-page" required />
+                                    <small class="text-muted">The page will live at this address, for example /my-new-page.</small>
+                                }
+                                else
+                                {
+                                    <input asp-for="Url" class="form-control" readonly />
+                                    <small class="text-muted">Built-in page address — fixed.</small>
+                                }
+                            </div>
                         </div>
                     </div>
-                }
-                <div class="actions">
-                    <button class="btn btn-gold" type="submit">Save region card images</button>
-                </div>
-            </form>
-        }
 
-        @* FAQs for this page — shown at the bottom of the page. *@
-        <h2 id="faqs">FAQs for this page</h2>
-        <p>These FAQs show under <a href="@Model.Url" target="_blank" rel="noopener">@Model.Url</a>. @if (Model.Faqs.Count == 0)
+                    <div class="form-group mb-4">
+                        <label asp-for="PageHeading" class="form-label">Page Heading</label>
+                        <input asp-for="PageHeading" class="form-control" placeholder="Enter page heading" />
+                        @if (string.IsNullOrWhiteSpace(Model.PageHeading) && !string.IsNullOrWhiteSpace(Model.PageNameFallback))
+                        { <p class="shipped-text">Leave empty and this heading stays live: <span>@Model.PageNameFallback</span></p> }
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="PageType" class="form-label">Page Type <span class="text-muted">(Optional)</span></label>
+                                @if (Model.IsCustom)
+                                {
+                                    <select asp-for="PageType" class="form-select">
+                                        <option>Custom Page</option>
+                                        <option>Info Page</option>
+                                        <option>Guide / Blog</option>
+                                        <option>Tool / Calculator</option>
+                                    </select>
+                                }
+                                else
+                                {
+                                    <input asp-for="PageType" class="form-control" readonly />
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-group mb-3">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsActive" class="form-check-input" />
+                                    <label asp-for="IsActive" class="form-check-label">Active</label>
+                                </div>
+                                <small class="text-muted">Inactive pages are hidden on the website.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="hero" class="form-label">Page Image</label>
+                        <input type="file" id="hero" name="hero" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/*" />
+                        <label asp-for="HeroAlt" class="form-label mt-2">Page Image Alt Text</label>
+                        <input asp-for="HeroAlt" class="form-control" maxlength="500" placeholder="Describe this image for search engines and screen readers" />
+                        <small class="text-muted d-block">Images upload to the server (<code>/uploads</code>) and only the URL is saved in the database. Allowed: JPG, JPEG, PNG, WEBP (Max 2MB).</small>
+                        @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
+                        {
+                            <div class="mt-2">
+                                <label class="form-label">Current Image:</label>
+                                <div><img src="@Model.HeroImage" alt="@Model.HeroAlt" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" /></div>
+                                <small class="text-muted">URL in database: <code>@Model.HeroImage</code></small>
+                                <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove the current image</label>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="section-divider"></div>
+                    <div class="section-title"><i class="fas fa-search me-2"></i>SEO Meta Tags</div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Title" class="form-label">Meta Title</label>
+                        <input asp-for="Title" class="form-control" placeholder="Meta title for SEO" data-char-limit="60" />
+                        @if (string.IsNullOrWhiteSpace(Model.Title) && !string.IsNullOrWhiteSpace(Model.TitleFallback))
+                        { <p class="shipped-text">Leave empty and this title stays live: <span>@Model.TitleFallback</span></p> }
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="MetaKeywords" class="form-label">Meta Keywords</label>
+                        <input asp-for="MetaKeywords" class="form-control" placeholder="Meta keywords (comma separated)" />
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="MetaDescription" class="form-label">Meta Description</label>
+                        <textarea asp-for="MetaDescription" class="form-control" rows="3" placeholder="Meta description for SEO" data-char-limit="150"></textarea>
+                        @if (string.IsNullOrWhiteSpace(Model.MetaDescription) && !string.IsNullOrWhiteSpace(Model.MetaFallback))
+                        { <p class="shipped-text">Leave empty and this description stays live: <span>@Model.MetaFallback</span></p> }
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="PageSchema" class="form-label">Page Schema</label>
+                        <textarea asp-for="PageSchema" class="form-control" rows="8" placeholder="Paste full &lt;script type=&quot;application/ld+json&quot;&gt;...&lt;/script&gt; OR raw JSON only"></textarea>
+                        <small class="text-muted">JSON-LD schema for Google. Invalid JSON will not save, so the page can never break.</small>
+                    </div>
+
+                    <div class="section-divider"></div>
+                    <div class="section-title"><i class="fas fa-newspaper me-2"></i>Blog Options <span class="text-muted">(Optional)</span></div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="PublishedAt" class="form-label">Publish Date</label>
+                                <input asp-for="PublishedAt" type="date" class="form-control" />
+                                <small class="text-muted">Leave empty to hide the date.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="ReadMinutes" class="form-label">Read Time (minutes)</label>
+                                <input asp-for="ReadMinutes" type="number" min="1" max="999" class="form-control" placeholder="e.g. 5" />
+                                <small class="text-muted">Leave empty to hide read time.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.SectionFields.Count > 0)
+                    {
+                        <div class="section-divider"></div>
+                        <div class="section-title"><i class="fas fa-layer-group me-2"></i>@Model.SectionsTitle</div>
+                        <p class="text-muted small mb-3">These are this page's own sections — hero text, cards and labels. The text shown is what is live now; saving makes it live at once. Search: <input type="search" class="form-control form-control-sm d-inline-block w-auto ms-2" placeholder="Type a field name" data-filter-target="#section-fields" /></p>
+                        <div id="section-fields">
+                        @for (var i = 0; i < Model.SectionFields.Count; i++)
+                        {
+                            var field = Model.SectionFields[i];
+                            <div class="form-group mb-4" data-filter-row data-search="@field.Label @field.Key">
+                                <input type="hidden" asp-for="SectionFields[i].Group" />
+                                <input type="hidden" asp-for="SectionFields[i].Key" />
+                                <label class="form-label" asp-for="SectionFields[i].Value">@field.Label</label>
+                                @if (field.RichText)
+                                {
+                                    <textarea class="form-control rich-editor" asp-for="SectionFields[i].Value" rows="10"></textarea>
+                                }
+                                else if (field.Multiline)
+                                {
+                                    <textarea class="form-control" asp-for="SectionFields[i].Value" rows="@field.Rows"></textarea>
+                                }
+                                else
+                                {
+                                    <input class="form-control" asp-for="SectionFields[i].Value" />
+                                }
+                                @if (!string.IsNullOrWhiteSpace(field.Hint))
+                                {
+                                    <small class="text-muted">@field.Hint</small>
+                                }
+                            </div>
+                        }
+                        </div>
+                    }
+
+                    @if (Model.RegionCardImages.Count > 0)
+                    {
+                        <div class="section-divider"></div>
+                        <div class="section-title"><i class="fas fa-images me-2"></i>Region Card Images</div>
+                        <p class="text-muted small">Saved with the separate button under the cards. JPG, PNG or WebP, under 2 MB, best 800 × 400.</p>
+                    }
+
+                    <div class="section-divider"></div>
+                    <div class="section-title"><i class="fas fa-align-left me-2"></i>Page Content</div>
+                    <p class="text-muted small mb-3">Five editors, all visible. Images inserted in an editor upload to the server (<code>/uploads</code>) and their URL is stored — always write alt text in “Alternative description”. Empty editors show nothing on the front page.</p>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Body" class="form-label">Description 1</label>
+                        <textarea asp-for="Body" class="form-control rich-editor" id="Description1" rows="10" placeholder="Main content section 1"></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="Description2" class="form-label">Description 2</label>
+                        <textarea asp-for="Description2" class="form-control rich-editor" id="Description2" rows="10" placeholder="Main content section 2"></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="Description3" class="form-label">Description 3</label>
+                        <textarea asp-for="Description3" class="form-control rich-editor" id="Description3" rows="10" placeholder="Main content section 3"></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="InfoOne" class="form-label">Info One</label>
+                        <textarea asp-for="InfoOne" class="form-control rich-editor" id="InfoOne" rows="10" placeholder="Additional info section 1"></textarea>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label asp-for="InfoTwo" class="form-label">Info Two</label>
+                        <textarea asp-for="InfoTwo" class="form-control rich-editor" id="InfoTwo" rows="10" placeholder="Additional info section 2"></textarea>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 pt-3">
+                        <input type="submit" value="@(isNew ? "Create Page" : "Save Changes")" class="btn btn-primary px-4" />
+                        <a href="#faqs" class="btn btn-outline-success px-4" onclick="document.getElementById('cmsFaqsSection').scrollIntoView({behavior:'smooth'});return false;">
+                            <i class="fas fa-circle-question me-2"></i> FAQs
+                        </a>
+                        <a href="/admin/pages" class="btn btn-outline-secondary px-4">
+                            <i class="fas fa-arrow-left me-2"></i> Back to List
+                        </a>
+                    </div>
+                </form>
+
+                @if (Model.RegionCardImages.Count > 0)
+                {
+                    <div class="section-divider"></div>
+                    <div class="section-title"><i class="fas fa-images me-2"></i>Region Card Images</div>
+                    @if (TempData["RegionImageError"] is string regionImageError)
+                    {
+                        <div class="alert" role="alert">@regionImageError</div>
+                    }
+                    <form method="post" enctype="multipart/form-data" action="/admin/pages/region-images/@Model.Kind/@Model.Id">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                        @foreach (var item in Model.RegionCardImages)
+                        {
+                            <div class="col-md-6 mb-4">
+                                <img class="admin-thumb" src="@item.Image" alt="" />
+                                <strong>@item.Name</strong>
+                                <label class="form-label mt-2" for="region-image-@item.Slug">New image</label>
+                                <input id="region-image-@item.Slug" name="image_@item.Slug" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                                @if (item.HasCustom)
+                                {
+                                    <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Remove — bring back the built-in image</label>
+                                }
+                            </div>
+                        }
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4">Save Region Card Images</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (!isNew)
         {
-            <span>No FAQs added yet — the page is showing its built-in FAQs, or none.</span>
+            @await Html.PartialAsync("_PageFaqsCard",
+                (Model.Kind, Model.Id, Model.Url, Model.Faqs, Model.FaqUndo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
         }
         else
         {
-            <span>This page has @Model.Faqs.Count FAQ(s).</span>
-        }</p>
-        @await Html.PartialAsync("_UndoButton", (AdminUndo.FaqScope(Model.Url), Model.FaqUndo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
-
-        @if (Model.Faqs.Count > 0)
-        {
-            <h3>Current FAQs</h3>
-            @for (var i = 0; i < Model.Faqs.Count; i++)
-            {
-                var faq = Model.Faqs[i];
-                <form method="post" action="/admin/pages/faq/edit/@Model.Kind/@Model.Id/@i">
-                    @Html.AntiForgeryToken()
-                    <label class="field-label" for="faq-q-@i">Question @(i + 1)</label>
-                    <input class="number" id="faq-q-@i" name="question" value="@faq.Question" />
-                    <label class="field-label" for="faq-a-@i">Answer @(i + 1)</label>
-                    <textarea class="number text-area" id="faq-a-@i" name="answer" rows="3">@faq.Answer</textarea>
-                    <div class="actions">
-                        <button class="btn btn-gold" type="submit">Save FAQ</button>
-                    </div>
-                </form>
-                <form method="post" action="/admin/pages/faq/delete/@Model.Kind/@Model.Id/@i" onsubmit="return confirm('Delete this FAQ?');">
-                    @Html.AntiForgeryToken()
-                    <div class="actions">
-                        <button class="btn btn-ghost" type="submit">Delete FAQ @(i + 1)</button>
-                    </div>
-                </form>
-            }
+            <div class="card mt-4" id="cmsFaqsSection">
+                <div class="card-body text-muted">Save the page first, then its FAQs section will appear here in the same screen.</div>
+            </div>
         }
-
-        <h3>Add one FAQ</h3>
-        <form method="post" action="/admin/pages/faq/add/@Model.Kind/@Model.Id">
-            @Html.AntiForgeryToken()
-            <label class="field-label" for="faq-new-q">Question</label>
-            <input class="number" id="faq-new-q" name="question" />
-            <label class="field-label" for="faq-new-a">Answer</label>
-            <textarea class="number text-area" id="faq-new-a" name="answer" rows="3"></textarea>
-            <div class="actions">
-                <button class="btn btn-gold" type="submit">Add FAQ</button>
-            </div>
-        </form>
-
-        <h3>Add several at once (bulk)</h3>
-        <form method="post" action="/admin/pages/faq/bulk/@Model.Kind/@Model.Id">
-            @Html.AntiForgeryToken()
-            <label class="field-label" for="faq-bulk">Paste FAQs</label>
-            <textarea class="number text-area" id="faq-bulk" name="bulkText" rows="10" placeholder="What is the reference number?&#10;&#10;It is the 14-digit number at the top left of a paper bill.&#10;&#10;Which company should I select?&#10;&#10;Select the distribution company printed on the bill."></textarea>
-            <p class="field-hint">Format: first the Question, then a blank line, then the Answer, then a blank line, then the next Question — and so on. Do not put a blank line inside an answer. A question with no answer after it will be skipped.</p>
-            <div class="actions">
-                <button class="btn btn-gold" type="submit">Add all FAQs</button>
-            </div>
-        </form>
-        <div class="actions">
-            <a class="btn btn-ghost" href="/admin/pages">All pages</a>
-        </div>
     </div>
-</section>
+</div>
 
 @section Scripts {
     @await Html.PartialAsync("_EditorScripts")

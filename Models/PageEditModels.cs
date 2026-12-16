@@ -60,6 +60,25 @@ public class PageEditForm
 
     public string? Body { get; set; }
 
+    // -- Dogzora-exact CMS fields (Saad 2026-12-16). Description1 is Body
+    // above (the existing article key for DISCO/tool pages, the cmspage
+    // desc1 key for every other page); the rest are stored per page URL in
+    // ContentSettings group "cmspage" and rendered by _CmsExtraSections /
+    // SeoFilter only when filled — empty means the front page is unchanged.
+    public string? PageHeading { get; set; }
+    public string? MetaKeywords { get; set; }
+    public string? PageSchema { get; set; }
+    public DateTime? PublishedAt { get; set; }
+    public int? ReadMinutes { get; set; }
+    public string? Description2 { get; set; }
+    public string? Description3 { get; set; }
+    public string? InfoOne { get; set; }
+    public string? InfoTwo { get; set; }
+    public bool IsActive { get; set; } = true;
+    public string PageType { get; set; } = "";
+    /// <summary>True for pages created with Create New Page (CmsCustomPages table).</summary>
+    public bool IsCustom { get; set; }
+
     /// <summary>Shipped (default) text for Title / Meta / Page name. Shown
     /// greyed under an empty field so the team sees exactly what runs live
     /// when the field is left blank (issue 3).</summary>
@@ -85,9 +104,31 @@ public class PageEditForm
     /// (Admin → Pages → Regions); empty on every other page, so the
     /// "Region card images" section renders only there.</summary>
     public List<RegionCardImageItem> RegionCardImages { get; set; } = new();
+
+    /// <summary>This page's own section fields (hero text, cards, labels…)
+    /// edited in the same screen — there is no separate Site Content.</summary>
+    public List<SectionFieldForm> SectionFields { get; set; } = new();
+    public string SectionsTitle { get; set; } = "";
 }
 
 /// <summary>One region card's image in the Admin → Pages → Regions form:
 /// the effective image (uploaded, or the shipped default) and whether a
 /// custom upload is set (only then is "Remove" offered).</summary>
 public sealed record RegionCardImageItem(string Slug, string Name, string Image, bool HasCustom);
+
+/// <summary>One section field of a page, edited inside that page's own CMS
+/// edit screen (Saad 2026-12-16: no separate Site Content screen — Home
+/// manages home sections, a DISCO page manages its company fields, etc.).
+/// Group/Key are the existing ContentSettings coordinates, so the front
+/// end reads exactly the same rows as before.</summary>
+public class SectionFieldForm
+{
+    public string Group { get; set; } = "";
+    public string Key { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string? Value { get; set; } = "";
+    public bool Multiline { get; set; }
+    public int Rows { get; set; } = 3;
+    public bool RichText { get; set; }
+    public string? Hint { get; set; }
+}

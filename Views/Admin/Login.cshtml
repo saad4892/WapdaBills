@@ -1,26 +1,31 @@
 @{
-    ViewData["Title"] = "Admin login";
+    ViewData["Title"] = "Admin Login";
 }
-
-<div class="wrap">
-    <div class="login-shell">
-        <div class="login-card">
-            <p class="eyebrow">Admin desk</p>
-            <h1>Sign in</h1>
-            <p>Sign in to manage guides and the home page search listing.</p>
-            @if (ViewData["Error"] is string error)
-            {
-                <div class="alert" role="alert">@error</div>
-            }
-            <form method="post" action="/admin/login">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-                <label class="field-label" for="username">Username</label>
-                <input class="number" id="username" name="username" autocomplete="username" />
-                <label class="field-label" for="password">Password</label>
-                <input class="number" id="password" name="password" type="password" autocomplete="current-password" />
-                <button class="btn btn-gold" type="submit">Sign in</button>
-            </form>
+<div class="login-shell">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <div class="brand-icon mx-auto mb-3" style="width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;color:#fff;font-size:1.5rem;">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h1 class="mb-1">iWAPDA Bills</h1>
+            <p class="text-muted mb-0">Admin Panel — sign in to continue</p>
         </div>
+        @if (ViewData["Error"] is string error)
+        {
+            <div class="alert" role="alert">@error</div>
+        }
+        <form method="post" action="/admin/login">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <div class="form-group mb-3">
+                <label class="form-label" for="username">Username</label>
+                <input class="form-control" id="username" name="username" autocomplete="username" placeholder="Enter username" />
+            </div>
+            <div class="form-group mb-4">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" />
+            </div>
+            <button class="btn btn-primary" type="submit"><i class="fas fa-right-to-bracket me-2"></i> Sign In</button>
+        </form>
     </div>
 </div>

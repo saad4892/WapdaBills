@@ -1,0 +1,50 @@
+@* Extra CMS editors for this page (Admin -> CMS Pages -> Edit:
+   Description 1 for pages without a built-in article, Description 2/3,
+   Info One/Two, publish date, read time). Every field is empty by
+   default and this partial renders NOTHING until the admin fills one,
+   so the front page is unchanged. HTML is allowed; only the
+   authenticated admin can write it. *@
+@{
+    var cmsPath = Context.Request.Path.Value ?? "/";
+    var desc1 = Content.CmsField(cmsPath, "desc1");
+    var desc2 = Content.CmsField(cmsPath, "desc2");
+    var desc3 = Content.CmsField(cmsPath, "desc3");
+    var info1 = Content.CmsField(cmsPath, "info1");
+    var info2 = Content.CmsField(cmsPath, "info2");
+    var heading = Content.CmsField(cmsPath, "heading");
+    var hero = Content.CmsField(cmsPath, "hero");
+    var heroAlt = Content.CmsField(cmsPath, "hero.alt");
+    var publishDate = Content.CmsField(cmsPath, "publishdate");
+    var readMinutes = Content.CmsField(cmsPath, "readminutes");
+    var hasAny = new[] { desc1, desc2, desc3, info1, info2, hero, publishDate, readMinutes }
+        .Any(v => !string.IsNullOrWhiteSpace(v));
+}
+@if (hasAny && !cmsPath.StartsWith("/admin", StringComparison.OrdinalIgnoreCase))
+{
+    <div class="wrap">
+        <section class="inner-section content-card" aria-label="Page content">
+            @if (!string.IsNullOrWhiteSpace(heading) && !string.IsNullOrWhiteSpace(desc1))
+            {
+                <h2>@heading</h2>
+            }
+            @if (!string.IsNullOrWhiteSpace(publishDate) || !string.IsNullOrWhiteSpace(readMinutes))
+            {
+                <p class="cms-meta-line">
+                    @if (!string.IsNullOrWhiteSpace(publishDate)) { <span>Published @publishDate</span> }
+                    @if (!string.IsNullOrWhiteSpace(readMinutes)) { <span>@readMinutes min read</span> }
+                </p>
+            }
+            @if (!string.IsNullOrWhiteSpace(hero))
+            {
+                <img class="page-hero-img" src="@hero" alt="@heroAlt" />
+            }
+            @foreach (var block in new[] { desc1, desc2, desc3, info1, info2 })
+            {
+                if (!string.IsNullOrWhiteSpace(block))
+                {
+                    <div class="cms-editor-block">@Html.Raw(block)</div>
+                }
+            }
+        </section>
+    </div>
+}
