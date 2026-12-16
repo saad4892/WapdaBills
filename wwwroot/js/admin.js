@@ -74,3 +74,32 @@
         });
     });
 })();
+
+// Admin shell: mobile sidebar + CMS form tabs (Phase 1 rebuild).
+(function () {
+    "use strict";
+    var menuBtn = document.querySelector("[data-admin-menu]");
+    var sidebar = document.getElementById("admin-sidebar");
+    if (menuBtn && sidebar) {
+        menuBtn.addEventListener("click", function () { sidebar.classList.toggle("is-open"); });
+    }
+    document.querySelectorAll("[data-admin-tabs]").forEach(function (tablist) {
+        var tabs = tablist.querySelectorAll("[data-tab]");
+        function activate(name) {
+            tabs.forEach(function (t) { t.classList.toggle("is-active", t.getAttribute("data-tab") === name); });
+            document.querySelectorAll("[data-panel]").forEach(function (panel) {
+                panel.hidden = panel.getAttribute("data-panel") !== name;
+            });
+            // TinyMCE sized itself while hidden; nudge it when shown.
+            if (window.tinymce) {
+                window.tinymce.editors && Object.values(window.tinymce.editors).forEach(function (ed) {
+                    try { ed.execCommand("mceAutoResize"); } catch (e) { /* editor not ready */ }
+                });
+            }
+        }
+        tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () { activate(tab.getAttribute("data-tab")); });
+        });
+        if (window.location.hash === "#faqs") activate("faqs-tab");
+    });
+})();

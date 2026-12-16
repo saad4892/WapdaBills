@@ -1,34 +1,40 @@
 @{
-    ViewData["Title"] = "Admin";
+    ViewData["Title"] = "Dashboard";
+    var recent = ViewBag.RecentEdits as List<ContentSetting> ?? new List<ContentSetting>();
 }
-
-<div class="wrap">
-    <section class="admin-hero">
-        <p class="eyebrow">Admin</p>
-        <h1>Content desk</h1>
-        <p>Change all website text, guides and images from here. Saving makes the change live at once — if you make a mistake, every screen also has “Undo last save”.</p>
+<section class="admin-hero">
+    <p class="eyebrow">Admin Panel</p>
+    <h1>Dashboard</h1>
+    <p>Manage the whole website from here — CMS pages, guides, FAQs, tools, images and site text. Saving makes the change live at once; every screen also has “Undo last save”.</p>
+</section>
+<div class="admin-stats">
+    <a class="admin-stat" href="/admin/pages"><strong>@ViewBag.Pages</strong><span>CMS Pages — title, meta, heading, hero image, article and FAQs for every page.</span></a>
+    <a class="admin-stat" href="/admin/guides"><strong>@ViewBag.Guides</strong><span>Guides / Blog — @ViewBag.PublishedGuides published.</span></a>
+    <a class="admin-stat" href="/admin/faqs"><strong>@ViewBag.FaqCount</strong><span>FAQs added from admin, across all pages.</span></a>
+    <a class="admin-stat" href="/admin/content"><strong>@ViewBag.ContentFields</strong><span>Site content fields — every heading, label and text.</span></a>
+    <a class="admin-stat" href="/admin/tools"><strong>@ViewBag.Tools</strong><span>Tools — card images and alt text.</span></a>
+    <a class="admin-stat" href="/admin/media"><strong>@ViewBag.MediaFiles</strong><span>Media files uploaded to the server.</span></a>
+    <a class="admin-stat" href="/admin/messages"><strong>@ViewBag.Messages</strong><span>Contact messages from visitors.</span></a>
+    <a class="admin-stat" href="/admin/seo"><strong>SEO</strong><span>Homepage Google title, description and keywords.</span></a>
+</div>
+<div class="admin-grid-2">
+    <section class="admin-panel">
+        <h2>Quick actions</h2>
+        <div class="quick-links">
+            <a href="/admin/pages">Edit a CMS page →</a>
+            <a href="/admin/guides/edit">Write a new guide →</a>
+            <a href="/admin/faqs">Manage FAQs →</a>
+            <a href="/admin/content/brand">Header / Footer / Brand →</a>
+            <a href="/admin/media">Upload an image →</a>
+            <a href="/admin/undo-center">Undo / History →</a>
+        </div>
     </section>
-
-    <div class="admin-stats">
-        <a class="admin-stat" href="/admin/pages">
-            <strong>@ViewBag.Pages pages</strong>
-            <span>Pages — one simple form for every page: Google title, Google description, page name, top image, article and FAQs.</span>
-        </a>
-        <a class="admin-stat" href="/admin/guides">
-            <strong>@ViewBag.Guides guides</strong>
-            <span>Guides — write and publish bill articles.</span>
-        </a>
-        <a class="admin-stat" href="/admin/content">
-            <strong>@ViewBag.ContentFields fields</strong>
-            <span>Site content — every heading, label and text on the website.</span>
-        </a>
-        <a class="admin-stat" href="/admin/tools">
-            <strong>@ViewBag.Tools tools</strong>
-            <span>Tool images — the card images on the Tools page and their alt text.</span>
-        </a>
-        <a class="admin-stat" href="/admin/seo">
-            <strong>Homepage Google Title</strong>
-            <span>Only the homepage Google title, description and keywords.</span>
-        </a>
-    </div>
+    <section class="admin-panel">
+        <h2>Recent edits</h2>
+        @if (recent.Count == 0) { <p class="field-hint">No edits saved yet.</p> }
+        @foreach (var row in recent)
+        {
+            <div class="recent-row"><code>@row.Group / @row.Key</code><time>@row.UpdatedAt.ToString("d MMM, HH:mm") UTC</time></div>
+        }
+    </section>
 </div>

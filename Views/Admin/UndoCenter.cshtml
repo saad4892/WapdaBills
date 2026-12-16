@@ -1,0 +1,32 @@
+@model List<(string Scope, UndoSnapshot? Snapshot)>
+<section class="page-card admin-card">
+    <p class="eyebrow">System</p>
+    <h1>Undo / History</h1>
+    <p>Before every save, the previous values are kept here — one level per screen, exactly the last save. Undo brings those values back and clears that entry.</p>
+    @if (TempData["Saved"] is string saved)
+    {
+        <div class="saved" role="status">@saved</div>
+    }
+    @if (Model.Count == 0)
+    {
+        <p class="field-hint">Nothing to undo right now. After the next save, its previous values will appear here.</p>
+    }
+    <div class="admin-table">
+        @foreach (var row in Model)
+        {
+            <div class="admin-row">
+                <div>
+                    <strong>@row.Snapshot!.Label</strong>
+                    <span>Saved @row.Snapshot.SavedAtUtc.ToString("d MMM yyyy, HH:mm") UTC · @row.Snapshot.Entries.Count field(s) · @row.Scope</span>
+                </div>
+                <form method="post" action="/admin/undo"
+                      onsubmit="return confirm('Bring back the previous values? The current save will be replaced.');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="scope" value="@row.Scope" />
+                    <input type="hidden" name="returnUrl" value="/admin/undo-center" />
+                    <button class="btn btn-ghost" type="submit">↩ Undo this save</button>
+                </form>
+            </div>
+        }
+    </div>
+</section>

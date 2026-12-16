@@ -8,13 +8,27 @@ namespace WapdaBill.Controllers;
 
 public class HomeController : Controller
 {
+    private readonly ContentSettingsService _content;
+
+    public HomeController(ContentSettingsService content)
+    {
+        _content = content;
+    }
+
+    // Effective homepage SEO text: what Admin → SEO Settings saved
+    // (ContentSettings "home" seo.*), else the shipped text below — so
+    // the front page is unchanged until the admin actually edits it.
+    public const string DefaultTitle = "Check Electricity Bill Online in Pakistan | WAPDA Bills";
+    public const string DefaultDescription =
+        "Check your duplicate electricity bill online in Pakistan for LESCO, MEPCO, IESCO, K-Electric and all DISCOs. Free, fast, by reference number.";
+    public const string DefaultKeywords =
+        "check electricity bill online Pakistan, LESCO bill, MEPCO bill, IESCO bill, FESCO bill, K-Electric bill, duplicate bill, reference number";
+
     public IActionResult Index(string? company, string? region)
     {
-        ViewData["Title"] = "Check Electricity Bill Online in Pakistan | WAPDA Bills";
-        ViewData["Description"] =
-            "Check your duplicate electricity bill online in Pakistan for LESCO, MEPCO, IESCO, K-Electric and all DISCOs. Free, fast, by reference number.";
-        ViewData["Keywords"] =
-            "check electricity bill online Pakistan, LESCO bill, MEPCO bill, IESCO bill, FESCO bill, K-Electric bill, duplicate bill, reference number";
+        ViewData["Title"] = _content.Get("home", "seo.title", DefaultTitle);
+        ViewData["Description"] = _content.Get("home", "seo.description", DefaultDescription);
+        ViewData["Keywords"] = _content.Get("home", "seo.keywords", DefaultKeywords);
 
         var form = new LookupForm();
         var disco = DiscoCatalog.Find(company);

@@ -33,9 +33,19 @@ public class AdminController : Controller
         // Issue 13: every count on the Desk is computed, never hardcoded —
         // the old hardcoded "24 pages" was wrong (there are 48).
         ViewBag.Guides = await _db.BlogPosts.CountAsync();
-        ViewBag.Pages = PageDefs().Count;
+        ViewBag.PublishedGuides = await _db.BlogPosts.CountAsync(post => post.IsPublished);
+        var pages = PageDefs();
+        ViewBag.Pages = pages.Count;
         ViewBag.Tools = ToolImageItems().Count;
         ViewBag.ContentFields = AdminHelp.VisibleTotalFields;
+        ViewBag.FaqCount = pages.Sum(page => _content.PageFaqs(page.Url).Count);
+        ViewBag.Messages = await _db.ContactMessages.CountAsync();
+        ViewBag.MediaFiles = MediaFiles().Count;
+        ViewBag.RecentEdits = await _db.ContentSettings
+            .Where(setting => setting.Group != AdminUndo.Group)
+            .OrderByDescending(setting => setting.UpdatedAt)
+            .Take(8)
+            .ToListAsync();
         return View();
     }
 
@@ -318,10 +328,158 @@ public class AdminController : Controller
     }
 
     [HttpGet("/admin/pages")]
-    public IActionResult Pages()
+    public IActionResult Pages(string? kind)
     {
-        ViewData["Title"] = "Pages";
-        return View(PageDefs());
+        var pages = PageDefs();
+        ViewBag.FaqCounts = pages.ToDictionary(
+            page => page.Url, page => _content.PageFaqs(page.Url).Count);
+        if (!string.IsNullOrWhiteSpace(kind))
+        {
+            pages = pages.Where(page =>
+                string.Equals(page.Kind, kind, StringComparison.OrdinalIgnoreCase)).ToList();
+            ViewData["Title"] = kind.ToLowerInvariant() switch
+            {
+                "disco" => "DISCO Pages",
+                "region" => "Region Pages",
+                "tool" => "Tool Pages",
+                "hub" => "Hub Pages",
+                "guide" => "Guide Pages",
+                _ => "CMS Pages",
+            };
+            ViewBag.Kind = kind;
+        }
+        else
+        {
+            ViewData["Title"] = "CMS Pages";
+            ViewBag.Kind = "";
+        }
+
+        return View(pages);
+    }
+
+    // -- FAQs Manager (Phase 1 rebuild): every page and its FAQ count in
+    // one place; editing itself stays on the page form (one canonical
+    // writer, same pagefaqs rows the front end reads).
+    [HttpGet("/admin/faqs")]
+    public IActionResult Faqs()
+    {
+        ViewData["Title"] = "FAQs Manager";
+        var rows = PageDefs()
+            .Select(page => (Page: page, Faqs: _content.PageFaqs(page.Url)))
+            .ToList();
+        ViewBag.TotalFaqs = rows.Sum(row => row.Faqs.Count);
+        return View(rows);
+    }
+
+    // -- Contact Messages: the ContactMessages table existed but had no
+    // admin screen; visitors' contact-form messages now show here.
+    [HttpGet("/admin/messages")]
+    public async Task<IActionResult> Messages()
+    {
+        ViewData["Title"] = "Contact Messages";
+        var messages = await _db.ContactMessages
+            .OrderByDescending(message => message.CreatedAt)
+            .ToListAsync();
+        return View(messages);
+    }
+
+    [HttpPost("/admin/messages/delete/{id:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteMessage(int id)
+    {
+        var message = await _db.ContactMessages.FindAsync(id);
+        if (message is not null)
+        {
+            _db.ContactMessages.Remove(message);
+            await _db.SaveChangesAsync();
+            TempData["Saved"] = "Message deleted.";
+        }
+
+        return RedirectToAction(nameof(Messages));
+    }
+
+    // -- Media / Images: every uploaded image lives as a file on the
+    // server under wwwroot/uploads (older uploads under wwwroot/media);
+    // the database only stores the URL. This screen lists both folders,
+    // uploads new images to /uploads, and can delete a file.
+    private List<MediaFileItem> MediaFiles()
+    {
+        var items = new List<MediaFileItem>();
+        foreach (var (folder, legacy) in new[] { ("uploads", false), ("media", true) })
+        {
+            var dir = System.IO.Path.Combine(_env.WebRootPath, folder);
+            if (!Directory.Exists(dir))
+            {
+                continue;
+            }
+
+            foreach (var file in new DirectoryInfo(dir).EnumerateFiles())
+            {
+                if (file.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif" or ".svg")
+                {
+                    items.Add(new MediaFileItem(
+                        $"/{folder}/{file.Name}", file.Name, file.Length, file.LastWriteTimeUtc, legacy));
+                }
+            }
+        }
+
+        return items.OrderByDescending(item => item.ModifiedUtc).ToList();
+    }
+
+    [HttpGet("/admin/media")]
+    public IActionResult Media()
+    {
+        ViewData["Title"] = "Media / Images";
+        return View(MediaFiles());
+    }
+
+    [HttpPost("/admin/media/upload")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MediaUpload(IFormFile? image)
+    {
+        var (path, error) = await SaveImageAsync(image);
+        TempData[error is null ? "Saved" : "MediaError"] =
+            error ?? $"Image uploaded to the server: {path} — copy this URL wherever it is needed.";
+        return RedirectToAction(nameof(Media));
+    }
+
+    [HttpPost("/admin/media/delete")]
+    [ValidateAntiForgeryToken]
+    public IActionResult MediaDelete(string? url)
+    {
+        // Only plain filenames inside /uploads or /media may be deleted —
+        // never a path, so nothing outside those folders can be touched.
+        var name = System.IO.Path.GetFileName(url ?? "");
+        var folder = (url ?? "").StartsWith("/media/", StringComparison.Ordinal) ? "media" : "uploads";
+        var full = System.IO.Path.Combine(_env.WebRootPath, folder, name);
+        if (name.Length > 0 && System.IO.File.Exists(full))
+        {
+            System.IO.File.Delete(full);
+            TempData["Saved"] = $"Deleted /{folder}/{name}. If a page was using this image, upload it again or pick another.";
+        }
+        else
+        {
+            TempData["MediaError"] = "That file was not found on the server.";
+        }
+
+        return RedirectToAction(nameof(Media));
+    }
+
+    // -- Undo / History: every one-level undo snapshot currently stored,
+    // with the same restore action the individual screens use.
+    [HttpGet("/admin/undo-center")]
+    public async Task<IActionResult> UndoCenter()
+    {
+        ViewData["Title"] = "Undo / History";
+        var rows = await _db.ContentSettings
+            .Where(setting => setting.Group == AdminUndo.Group)
+            .ToListAsync();
+        var snapshots = rows
+            .Select(row => (Scope: row.Key, Snapshot: UndoSnapshot.FromJson(row.Value)))
+            .Where(row => row.Snapshot is not null)
+            .OrderByDescending(row => row.Snapshot!.SavedAtUtc)
+            .ToList();
+        return View(snapshots);
     }
 
     [HttpGet("/admin/pages/edit/{kind}/{id}")]
@@ -813,7 +971,7 @@ public class AdminController : Controller
 
     // -- Rich text editor image upload (issue 0) -----------------------------
     // TinyMCE posts the file here; same validation as every other admin
-    // image upload (JPG/PNG/WebP, under 2 MB, saved under /media/). The
+    // image upload (JPG/PNG/WebP, under 2 MB, saved under /uploads/). The
     // alt text is typed in the editor's image dialog and stored in the
     // article HTML itself.
     [HttpPost("/admin/editor-image")]
@@ -1073,8 +1231,14 @@ public class AdminController : Controller
     [HttpGet("/admin/seo")]
     public async Task<IActionResult> Seo()
     {
-        ViewData["Title"] = "Search listing";
+        ViewData["Title"] = "SEO Settings";
         var settings = await _db.SiteSettings.FindAsync(1) ?? new SiteSetting { Id = 1 };
+        // Show what is actually live on the homepage: the admin-saved
+        // home seo.* values, else the shipped homepage text. (The seeded
+        // SiteSettings title was never what the homepage rendered.)
+        settings.SiteTitle = _content.Get("home", "seo.title", HomeController.DefaultTitle);
+        settings.MetaDescription = _content.Get("home", "seo.description", HomeController.DefaultDescription);
+        settings.MetaKeywords = _content.Get("home", "seo.keywords", HomeController.DefaultKeywords);
         return View(settings);
     }
 
@@ -1088,7 +1252,7 @@ public class AdminController : Controller
         if (input.SiteTitle.Length == 0 || input.MetaDescription.Length == 0)
         {
             ModelState.AddModelError(string.Empty, "Title and description are required.");
-            ViewData["Title"] = "Search listing";
+            ViewData["Title"] = "SEO Settings";
             return View(input);
         }
 
@@ -1105,8 +1269,14 @@ public class AdminController : Controller
             settings.MetaKeywords = input.MetaKeywords;
         }
 
+        // Write the keys the homepage actually reads, so saving here
+        // changes the live homepage title/description/keywords.
+        var now = DateTime.UtcNow;
+        await UpsertContentAsync("home", "seo.title", input.SiteTitle, now);
+        await UpsertContentAsync("home", "seo.description", input.MetaDescription, now);
+        await UpsertContentAsync("home", "seo.keywords", input.MetaKeywords, now);
         await _db.SaveChangesAsync();
-        TempData["Saved"] = "Search listing saved.";
+        TempData["Saved"] = "SEO settings saved — the homepage now uses them.";
         return RedirectToAction(nameof(Seo));
     }
 
@@ -1128,11 +1298,13 @@ public class AdminController : Controller
             return (null, "Images must be under 2 MB.");
         }
 
-        var folder = System.IO.Path.Combine(_env.WebRootPath, "media");
+        // Images are files on the server (wwwroot/uploads, like Dogzora);
+        // only the returned URL is stored in the database / article HTML.
+        var folder = System.IO.Path.Combine(_env.WebRootPath, "uploads");
         Directory.CreateDirectory(folder);
         var name = $"{Guid.NewGuid():N}{extension}";
         await using var stream = System.IO.File.Create(System.IO.Path.Combine(folder, name));
         await cover.CopyToAsync(stream);
-        return ("/media/" + name, null);
+        return ("/uploads/" + name, null);
     }
 }

@@ -10,3 +10,8 @@ tools/PitcRelay/relay.local.env
 tools/PitcRelay/tunnel.url.txt
 tools/PitcRelay/LIVE_ENV.txt
 tools/PitcRelay/publish/
+
+# Runtime uploads live on the server, not in git
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+wwwroot/media/

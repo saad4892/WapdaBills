@@ -1,0 +1,20 @@
+@model List<(PageDef Page, IReadOnlyList<FaqItem> Faqs)>
+<section class="page-card admin-card">
+    <p class="eyebrow">Content</p>
+    <h1>FAQs Manager</h1>
+    <p>@ViewBag.TotalFaqs FAQ(s) added from admin across @Model.Count pages. Open a page to add, edit, delete or bulk-paste its FAQs — they show at the bottom of that page. A page with no admin FAQs shows its built-in FAQs, or none.</p>
+    <label class="field-label" for="faq-search">Search pages</label>
+    <input class="number admin-search" id="faq-search" type="search" placeholder="Type a page name or address" data-filter-target="#faq-list" />
+    <div class="admin-table" id="faq-list">
+        @foreach (var row in Model)
+        {
+            <div class="admin-row" data-filter-row data-search="@row.Page.DisplayName @row.Page.Url @row.Page.Kind">
+                <div>
+                    <strong>@row.Page.DisplayName</strong> <span class="kind-badge">@row.Page.Kind</span>
+                    <span>@row.Page.Url · @row.Faqs.Count FAQ(s)@(row.Faqs.Count > 0 ? " — first: " + row.Faqs[0].Question : "")</span>
+                </div>
+                <a class="btn btn-ghost" href="/admin/pages/edit/@row.Page.Kind/@row.Page.Id#faqs">Manage FAQs</a>
+            </div>
+        }
+    </div>
+</section>

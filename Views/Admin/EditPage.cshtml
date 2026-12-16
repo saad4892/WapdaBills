@@ -1,91 +1,84 @@
 @model PageEditForm
-
-<div class="wrap">
-    <section class="page-card admin-card">
-        <p class="eyebrow">Page</p>
-        <h1>Edit page — @Model.DisplayName</h1>
-        @if (Model.HasFields)
-        {
-            <p>Under every field it says where that text appears. <strong>If you leave a field empty, the built-in text stays live</strong> — that text is shown in grey below, so the page is never empty. The page address (URL) is fixed and cannot be changed here.</p>
-        }
-        else if (Model.Kind == "guide")
-        {
-            <p>Only this guide's <strong>FAQs</strong> are here; they show under the guide. The guide <strong>article</strong> (title, text, image) is edited in <a href="/admin/guides">Admin → Guides</a>.</p>
-        }
-        else if (Model.RegionCardImages.Count > 0)
-        {
-            <p>This page has no content fields — only the region card images and the FAQs section below. The page address (URL) is fixed.</p>
-        }
-        else
-        {
-            <p>This page has no content fields — only the FAQs section below. The page address (URL) is fixed.</p>
-        }
-        @if (TempData["Saved"] is string saved)
-        {
-            <div class="saved" role="status">@saved</div>
-        }
-        @if (TempData["FaqError"] is string faqError)
-        {
-            <div class="alert" role="alert">@faqError</div>
-        }
-        @if (!ViewData.ModelState.IsValid)
-        {
-            <div class="alert" asp-validation-summary="All"></div>
-        }
-        <div class="actions admin-top-actions">
-            <a class="btn btn-ghost" href="@Model.Url" target="_blank" rel="noopener">Preview — view the live page (saved version): @Model.Url</a>
+<section class="page-card admin-card">
+    <p class="eyebrow">CMS Page · @Model.Kind</p>
+    <h1>Edit page — @Model.DisplayName</h1>
+    @if (Model.HasFields)
+    {
+        <p>Use the tabs below — Basic, SEO, Image, Content, FAQs. <strong>If you leave a field empty, the built-in text stays live</strong> — that text is shown in grey, so the page is never empty. The page address (URL) is fixed.</p>
+    }
+    else if (Model.Kind == "guide")
+    {
+        <p>Only this guide's <strong>FAQs</strong> are here; they show under the guide. The guide <strong>article</strong> is edited in <a href="/admin/guides">Guides / Blog</a>.</p>
+    }
+    else
+    {
+        <p>This page has no content fields — only the FAQs section below@(Model.RegionCardImages.Count > 0 ? " and the region card images" : ""). The page address (URL) is fixed.</p>
+    }
+    @if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
+    @if (TempData["FaqError"] is string faqError) { <div class="alert" role="alert">@faqError</div> }
+    @if (!ViewData.ModelState.IsValid) { <div class="alert" asp-validation-summary="All"></div> }
+    <div class="actions admin-top-actions">
+        <a class="btn btn-ghost" href="@Model.Url" target="_blank" rel="noopener">Preview live page: @Model.Url ↗</a>
+        <a class="btn btn-ghost" href="/admin/pages">All CMS pages</a>
+    </div>
+    @if (Model.HasFields)
+    {
+        @await Html.PartialAsync("_UndoButton", (AdminUndo.PageScope(Model.Kind, Model.Id), Model.Undo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
+        <div class="admin-tabs" role="tablist" data-admin-tabs>
+            <button type="button" class="admin-tab is-active" data-tab="basic">Basic</button>
+            <button type="button" class="admin-tab" data-tab="seo">SEO</button>
+            <button type="button" class="admin-tab" data-tab="image">Image</button>
+            <button type="button" class="admin-tab" data-tab="content">Content Editor</button>
+            <button type="button" class="admin-tab" data-tab="faqs-tab">FAQs (@Model.Faqs.Count)</button>
         </div>
-        @if (Model.HasFields)
-        {
-            @await Html.PartialAsync("_UndoButton", (AdminUndo.PageScope(Model.Kind, Model.Id), Model.Undo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
-            <form method="post" enctype="multipart/form-data" action="/admin/pages/edit/@Model.Kind/@Model.Id">
-                @Html.AntiForgeryToken()
-                <input type="hidden" asp-for="Kind" />
-                <input type="hidden" asp-for="Id" />
-                <label class="field-label" asp-for="Title">Google title</label>
-                <input class="number" asp-for="Title" data-char-limit="60" />
-                <p class="field-hint field-help-note">The title shown in search results and the browser tab. Keep it to 60 characters. Example: “LESCO Bill Online — Duplicate Bill Check”.</p>
-                @if (string.IsNullOrWhiteSpace(Model.Title) && !string.IsNullOrWhiteSpace(Model.TitleFallback))
-                {
-                    <p class="shipped-text">Leave empty and this text stays live: <span>@Model.TitleFallback</span></p>
-                }
-                <label class="field-label" asp-for="MetaDescription">Google description</label>
-                <textarea class="number text-area" asp-for="MetaDescription" rows="3" data-char-limit="150"></textarea>
-                <p class="field-hint field-help-note">The short description shown under the title in search results. Keep it to 150 characters.</p>
-                @if (string.IsNullOrWhiteSpace(Model.MetaDescription) && !string.IsNullOrWhiteSpace(Model.MetaFallback))
-                {
-                    <p class="shipped-text">Leave empty and this text stays live: <span>@Model.MetaFallback</span></p>
-                }
+        <form method="post" enctype="multipart/form-data" action="/admin/pages/edit/@Model.Kind/@Model.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Kind" />
+            <input type="hidden" asp-for="Id" />
+            <div class="admin-tab-panel" data-panel="basic">
                 <label class="field-label" asp-for="PageName">Page name (main heading)</label>
                 <input class="number" asp-for="PageName" />
                 <p class="field-hint field-help-note">The main heading at the top of the page. The same name also appears in the menu.</p>
                 @if (string.IsNullOrWhiteSpace(Model.PageName) && !string.IsNullOrWhiteSpace(Model.PageNameFallback))
-                {
-                    <p class="shipped-text">Leave empty and this text stays live: <span>@Model.PageNameFallback</span></p>
-                }
+                { <p class="shipped-text">Leave empty and this text stays live: <span>@Model.PageNameFallback</span></p> }
                 <label class="field-label" asp-for="Url">Page address (URL) — fixed</label>
                 <input class="number" asp-for="Url" readonly />
-                <label class="field-label" for="hero">Large image at the top of the page</label>
+            </div>
+            <div class="admin-tab-panel" data-panel="seo" hidden>
+                <label class="field-label" asp-for="Title">Google title (Meta title)</label>
+                <input class="number" asp-for="Title" data-char-limit="60" />
+                <p class="field-hint field-help-note">The title shown in search results and the browser tab. Keep it to 60 characters.</p>
+                @if (string.IsNullOrWhiteSpace(Model.Title) && !string.IsNullOrWhiteSpace(Model.TitleFallback))
+                { <p class="shipped-text">Leave empty and this text stays live: <span>@Model.TitleFallback</span></p> }
+                <label class="field-label" asp-for="MetaDescription">Google description (Meta description)</label>
+                <textarea class="number text-area" asp-for="MetaDescription" rows="3" data-char-limit="150"></textarea>
+                <p class="field-hint field-help-note">The short description shown under the title in search results. Keep it to 150 characters.</p>
+                @if (string.IsNullOrWhiteSpace(Model.MetaDescription) && !string.IsNullOrWhiteSpace(Model.MetaFallback))
+                { <p class="shipped-text">Leave empty and this text stays live: <span>@Model.MetaFallback</span></p> }
+            </div>
+            <div class="admin-tab-panel" data-panel="image" hidden>
+                <label class="field-label" for="hero">Large image at the top of the page (hero image)</label>
+                @if (!string.IsNullOrWhiteSpace(Model.HeroImage)) { <img class="admin-thumb" src="@Model.HeroImage" alt="@Model.HeroAlt" /> <p class="field-hint">Current image URL stored in database: <code>@Model.HeroImage</code></p> }
                 <input id="hero" name="hero" type="file" accept=".jpg,.jpeg,.png,.webp" />
-                <p class="field-hint">JPG, PNG or WebP, under 2 MB. Best size: 1600 × 900 (wide image). Leave empty to keep the current image.</p>
+                <p class="field-hint">The file uploads to the server (<code>/uploads</code>) and only its URL is saved. JPG, PNG or WebP, under 2 MB. Best size: 1600 × 900. Leave empty to keep the current image.</p>
                 <label class="field-label" asp-for="HeroAlt">Image alt text (what the image shows)</label>
                 <input class="number" asp-for="HeroAlt" placeholder="For example: Picture of checking a LESCO bill" />
                 <p class="field-hint field-help-note">It tells Google and screen readers what is in the image. Always write it.</p>
                 @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
-                {
-                    <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove the current image</label>
-                    <img class="admin-thumb" src="@Model.HeroImage" alt="@Model.HeroAlt" />
-                }
-                <label class="field-label" asp-for="Body">Page article</label>
+                { <label class="check-line"><input type="checkbox" name="removeHero" value="true" /> Remove the current image</label> }
+            </div>
+            <div class="admin-tab-panel" data-panel="content" hidden>
+                <label class="field-label" asp-for="Body">Page article (content editor)</label>
                 <textarea class="number text-area rich-editor" asp-for="Body" rows="14"></textarea>
-                <p class="field-hint">Write the article in simple text — headings, bold, links, images and tables all come from the buttons above. No code needed. When you add an image, always write its alt text in “Alternative description” (JPG/PNG/WebP, under 2 MB). Leave empty and no article will show on the page.</p>
-                <div class="actions">
-                    <button class="btn btn-gold" type="submit">Save page</button>
-                    <a class="btn btn-ghost" href="/admin/pages">All pages</a>
-                </div>
-            </form>
-        }
-
+                <p class="field-hint">Headings, bold, links, tables and images come from the editor buttons. Images inserted here upload to the server (<code>/uploads</code>) and their URL is stored in the article — always write alt text in “Alternative description”. Leave empty and no article will show.</p>
+            </div>
+            <div class="admin-savebar">
+                <button class="btn btn-gold" type="submit">Save page</button>
+                <a class="btn btn-ghost" href="/admin/pages">All CMS pages</a>
+            </div>
+        </form>
+    }
+    <div class="admin-tab-panel" data-panel="faqs-tab" @(Model.HasFields ? "hidden" : "")>
         @* Region card images — only on the Regions hub page form. *@
         @if (Model.RegionCardImages.Count > 0)
         {
@@ -119,7 +112,7 @@
         }
 
         @* FAQs for this page — shown at the bottom of the page. *@
-        <h2>FAQs for this page</h2>
+        <h2 id="faqs">FAQs for this page</h2>
         <p>These FAQs show under <a href="@Model.Url" target="_blank" rel="noopener">@Model.Url</a>. @if (Model.Faqs.Count == 0)
         {
             <span>No FAQs added yet — the page is showing its built-in FAQs, or none.</span>
@@ -180,8 +173,8 @@
         <div class="actions">
             <a class="btn btn-ghost" href="/admin/pages">All pages</a>
         </div>
-    </section>
-</div>
+    </div>
+</section>
 
 @section Scripts {
     @await Html.PartialAsync("_EditorScripts")

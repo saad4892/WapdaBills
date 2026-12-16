@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] — iWAPDA Bills Admin</title>
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+@{
+    var path = Context.Request.Path.Value ?? "";
+    var kind = Context.Request.Query["kind"].ToString();
+    bool Active(string prefix) => path.Equals(prefix, StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase);
+    string Cls(bool on) => on ? "admin-nav-link is-active" : "admin-nav-link";
+    var authed = User.Identity?.IsAuthenticated == true;
+}
+@if (!authed)
+{
+    <main class="admin-login-main">
+        @RenderBody()
+    </main>
+}
+else
+{
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <a class="admin-brand" href="/admin">
+                <span class="admin-brand-mark">iW</span>
+                <span><strong>iWAPDA Bills</strong><small>Admin Panel</small></span>
+            </a>
+            <nav class="admin-nav" aria-label="Admin">
+                <p class="admin-nav-heading">Main</p>
+                <a class="@Cls(path == "/admin")" href="/admin">Dashboard</a>
+                <a class="@Cls(Active("/admin/pages") && kind == "")" href="/admin/pages">CMS Pages</a>
+
+                <p class="admin-nav-heading">Content</p>
+                <a class="@Cls(Active("/admin/guides"))" href="/admin/guides">Guides / Blog</a>
+                <a class="@Cls(Active("/admin/faqs"))" href="/admin/faqs">FAQs Manager</a>
+                <a class="@Cls(Active("/admin/tools"))" href="/admin/tools">Tools Management</a>
+                <a class="@Cls(Active("/admin/pages") && kind == "disco")" href="/admin/pages?kind=disco">DISCO Pages</a>
+                <a class="@Cls(Active("/admin/pages") && kind == "region")" href="/admin/pages?kind=region">Region Pages</a>
+                <a class="@Cls(Active("/admin/content"))" href="/admin/content">Site Content</a>
+
+                <p class="admin-nav-heading">Site</p>
+                <a class="@Cls(path == "/admin/content/brand")" href="/admin/content/brand">Header / Footer / Brand</a>
+                <a class="@Cls(Active("/admin/seo"))" href="/admin/seo">SEO Settings</a>
+                <a class="@Cls(Active("/admin/messages"))" href="/admin/messages">Contact Messages</a>
+                <a class="@Cls(Active("/admin/media"))" href="/admin/media">Media / Images</a>
+
+                <p class="admin-nav-heading">System</p>
+                <a class="@Cls(Active("/admin/undo-center"))" href="/admin/undo-center">Undo / History</a>
+                <a class="admin-nav-link" href="/" target="_blank" rel="noopener">View Website ↗</a>
+            </nav>
+            <form method="post" action="/admin/logout" class="admin-logout">
+                @Html.AntiForgeryToken()
+                <button type="submit">Log out</button>
+            </form>
+        </aside>
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button class="admin-menu-btn" type="button" data-admin-menu aria-label="Open menu">☰</button>
+                <div>
+                    <strong>@ViewData["Title"]</strong>
+                    <span>Changes save to the live site at once.</span>
+                </div>
+                <div class="admin-user">
+                    <span class="admin-avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</span>
+                    <span>@User.Identity?.Name</span>
+                </div>
+            </header>
+            <main class="admin-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+<script src="~/js/admin.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

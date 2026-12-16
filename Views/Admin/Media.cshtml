@@ -1,0 +1,44 @@
+@model List<MediaFileItem>
+<section class="page-card admin-card">
+    <p class="eyebrow">Site</p>
+    <h1>Media / Images (@Model.Count)</h1>
+    <p>Images are uploaded as files to the server (<code>/uploads</code>); the database only stores the image URL. Editor, hero, guide and tool image uploads all land here. Copy a URL to use an image anywhere. Deleting a file that a page still uses will break that image — check first.</p>
+    @if (TempData["Saved"] is string saved)
+    {
+        <div class="saved" role="status">@saved</div>
+    }
+    @if (TempData["MediaError"] is string error)
+    {
+        <div class="alert" role="alert">@error</div>
+    }
+    <form method="post" enctype="multipart/form-data" action="/admin/media/upload">
+        @Html.AntiForgeryToken()
+        <label class="field-label" for="media-image">Upload a new image (JPG, PNG or WebP, under 2 MB)</label>
+        <input id="media-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" required />
+        <div class="actions">
+            <button class="btn btn-gold" type="submit">Upload to server</button>
+        </div>
+    </form>
+    <label class="field-label" for="media-search">Search media</label>
+    <input class="number admin-search" id="media-search" type="search" placeholder="Type part of a file name" data-filter-target="#media-grid" />
+    @if (Model.Count == 0)
+    {
+        <p class="field-hint">No uploaded images yet.</p>
+    }
+    <div class="media-grid" id="media-grid">
+        @foreach (var item in Model)
+        {
+            <div class="media-item" data-filter-row data-search="@item.Name @item.Url">
+                <img src="@item.Url" alt="" loading="lazy" />
+                <code>@item.Url</code>
+                <p class="field-hint">@(item.Size / 1024) KB · @item.ModifiedUtc.ToString("d MMM yyyy")@(item.IsLegacy ? " · older upload" : "")</p>
+                <form method="post" action="/admin/media/delete"
+                      onsubmit="return confirm('Delete this image file from the server? Pages using it will show a broken image.');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="url" value="@item.Url" />
+                    <button class="btn btn-danger" type="submit">Delete file</button>
+                </form>
+            </div>
+        }
+    </div>
+</section>
