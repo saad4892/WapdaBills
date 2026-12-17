@@ -176,7 +176,9 @@ app.Use(async (context, next) =>
 });
 
 // Perf (2026-12-17): long cache for static assets. Versioned (?v=)
-   // CSS/JS and fonts are immutable; images get a week. HTML stays no-cache.
+   // CSS/JS and fonts are immutable; images get 30 days (round 2: was a
+   // week; WebP logos/hero are not in nginx's 60s static-extension rule,
+   // so this header is what browsers actually see for them). HTML no-cache.
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
@@ -186,7 +188,7 @@ app.UseStaticFiles(new StaticFileOptions
         if (versioned || path.StartsWith("/fonts/", StringComparison.OrdinalIgnoreCase))
             ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         else if (path.StartsWith("/img/", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase))
-            ctx.Context.Response.Headers.CacheControl = "public, max-age=604800";
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=2592000";
     }
 });
 app.UseRouting();
