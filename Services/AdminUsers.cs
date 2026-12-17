@@ -59,6 +59,7 @@ public class AdminUsers
         new("tools", "Tools Management", "fa-toolbox", new[] { "/admin/tools" }),
         new("media", "Media / Images", "fa-images", new[] { "/admin/media", "/admin/editor-image" }),
         new("messages", "Contact Messages", "fa-envelope", new[] { "/admin/messages" }),
+        new("reminders", "Bill Reminders", "fa-bell", new[] { "/admin/reminders" }),
         new("brand", "Header / Footer / Brand", "fa-window-maximize", new[] { "/admin/content" }),
         new("seo", "SEO Settings", "fa-magnifying-glass-chart", new[] { "/admin/seo" }),
         new("notifications", "Notifications", "fa-bell", new[] { "/admin/notifications" }),
@@ -71,10 +72,10 @@ public class AdminUsers
 
     public static string[] RolePreset(string role) => role switch
     {
-        "Content Manager" => new[] { "dashboard", "pages", "guides", "tools", "media", "notifications", "undo" },
+        "Content Manager" => new[] { "dashboard", "pages", "guides", "tools", "media", "reminders", "notifications", "undo" },
         "Editor" => new[] { "dashboard", "pages", "guides", "media", "notifications" },
         "SEO Manager" => new[] { "dashboard", "pages", "guides", "seo", "notifications", "activity" },
-        "Support" => new[] { "dashboard", "messages", "notifications" },
+        "Support" => new[] { "dashboard", "messages", "reminders", "notifications" },
         "Viewer" => new[] { "dashboard", "notifications" },
         _ => new[] { "dashboard" }
     };

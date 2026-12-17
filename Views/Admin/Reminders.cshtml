@@ -1,0 +1,78 @@
+@model List<WapdaBill.Services.BillReminders.Signup>
+@{
+    var s = (WapdaBill.Services.BillReminders.Settings)ViewBag.Settings;
+}
+<section class="page-card admin-card">
+    <p class="eyebrow">Site</p>
+    <h1>Bill Reminders (@ViewBag.Total)</h1>
+    <p>Visitors who asked for a free email reminder 2–3 days before their bill due date, newest first.</p>
+    <div class="saved" role="status" style="background:#fff7e6;border-color:#f5d48a;color:#7a5200">
+        <strong>Note:</strong> Reminder emails are not being sent yet. Signups are being collected here;
+        email sending will start once an email service is connected.
+    </div>
+    @if (TempData["Saved"] is string saved)
+    {
+        <div class="saved" role="status">@saved</div>
+    }
+
+    <h2 style="margin-top:26px">Popup Settings</h2>
+    <form method="post" action="/admin/reminders/settings">
+        @Html.AntiForgeryToken()
+        <label style="display:flex;gap:10px;align-items:center;font-weight:600">
+            <input type="checkbox" name="enabled" value="true" @(s.Enabled ? "checked" : "") />
+            Show the Bill Reminder popup on the website
+        </label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:16px">
+            <label>Show after (seconds)
+                <input type="number" name="delaySeconds" value="@s.DelaySeconds" min="0" max="600" class="form-control" />
+            </label>
+            <label>Or after scrolling (%)
+                <input type="number" name="scrollPercent" value="@s.ScrollPercent" min="0" max="100" class="form-control" />
+            </label>
+            <label>After closing, hide for (days)
+                <input type="number" name="suppressDays" value="@s.SuppressDays" min="0" max="365" class="form-control" />
+            </label>
+        </div>
+        <label style="display:block;margin-top:14px">Popup heading
+            <input type="text" name="heading" value="@s.Heading" class="form-control" />
+        </label>
+        <label style="display:block;margin-top:14px">Popup text
+            <textarea name="subText" rows="2" class="form-control">@s.SubText</textarea>
+        </label>
+        <label style="display:block;margin-top:14px">Button text
+            <input type="text" name="buttonText" value="@s.ButtonText" class="form-control" />
+        </label>
+        <button class="btn btn-success" type="submit" style="margin-top:16px">Save Settings</button>
+    </form>
+
+    <h2 style="margin-top:32px">Signups</h2>
+    <form method="get" action="/admin/reminders" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <input type="search" name="q" value="@ViewBag.Query" placeholder="Search email or reference…" class="form-control" style="max-width:340px" />
+        <button class="btn btn-outline-success" type="submit">Search</button>
+        <a class="btn btn-outline-secondary" href="/admin/reminders/export">Export CSV</a>
+    </form>
+    @if (Model.Count == 0)
+    {
+        <p class="field-hint">No signups yet.</p>
+    }
+    <div class="admin-table">
+        @foreach (var x in Model)
+        {
+            <div class="admin-row">
+                <div>
+                    <strong><a href="mailto:@x.Email">@x.Email</a></strong>
+                    <span>
+                        @(string.IsNullOrEmpty(x.Reference) ? "No reference number" : $"Reference: {x.Reference}")
+                        · @(DateTime.TryParse(x.CreatedAt, out var at) ? at.ToString("d MMM yyyy, HH:mm") + " UTC" : x.CreatedAt)
+                        @if (!string.IsNullOrEmpty(x.Source)) { <text>· from @x.Source</text> }
+                    </span>
+                </div>
+                <form method="post" action="/admin/reminders/delete/@x.Id"
+                      data-swal-confirm="Delete this signup?" data-swal-button="Yes, delete it!">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </div>
+        }
+    </div>
+</section>

@@ -652,6 +652,9 @@ else
             @if (Can("messages")) {
             <div class="nav-item"><a href="/admin/messages" class="@Cls(Active("/admin/messages"))"><i class="fas fa-envelope"></i><span>Contact Messages</span></a></div>
             }
+            @if (Can("reminders")) {
+            <div class="nav-item"><a href="/admin/reminders" class="@Cls(Active("/admin/reminders"))"><i class="fas fa-bell"></i><span>Bill Reminders</span></a></div>
+            }
             <div class="nav-section-label">Site</div>
             @if (Can("brand")) {
             <div class="nav-item"><a href="/admin/content/brand" class="@Cls(path == "/admin/content/brand")"><i class="fas fa-window-maximize"></i><span>Header / Footer / Brand</span></a></div>

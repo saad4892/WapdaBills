@@ -21,6 +21,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<SeoFilter>();
 builder.Services.AddSingleton<AdminUsers>();
+builder.Services.AddSingleton<BillReminders>();
 builder.Services.AddScoped<AdminAccessFilter>();
 builder.Services.AddScoped<ContentSettingsService>();
 builder.Services.AddControllersWithViews(options =>

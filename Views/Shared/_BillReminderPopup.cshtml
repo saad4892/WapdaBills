@@ -1,0 +1,60 @@
+@inject WapdaBill.Services.BillReminders Reminders
+@{
+    var s = Reminders.GetSettings();
+}
+@if (s.Enabled)
+{
+<div id="billReminder" class="brp-overlay" hidden
+     data-delay="@s.DelaySeconds" data-scroll="@s.ScrollPercent" data-suppress="@s.SuppressDays"
+     role="dialog" aria-modal="true" aria-labelledby="brpHeading">
+    <div class="brp-card">
+        <button type="button" class="brp-close" data-brp-close aria-label="Close">&times;</button>
+        <div class="brp-left">
+            <span class="brp-chip">FREE BILL REMINDER</span>
+            <div class="brp-bell" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                <i></i>
+            </div>
+            <h2>Your bill, on time, every month</h2>
+            <p>Most people open their bill after the due date and pay the late surcharge. One short email fixes that.</p>
+            <ul>
+                <li>Reminder 2–3 days before the due date</li>
+                <li>Shows your bill amount and due date</li>
+                <li>Works for LESCO, FESCO, MEPCO and all DISCOs</li>
+            </ul>
+        </div>
+        <div class="brp-right">
+            <div data-brp-form>
+                <h2 id="brpHeading">@s.Heading</h2>
+                <p class="brp-sub">@s.SubText</p>
+                <label for="brpEmail">Email address</label>
+                <div class="brp-input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                    <input id="brpEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+                </div>
+                <label for="brpRef">Reference number <span>(optional)</span></label>
+                <div class="brp-input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                    <input id="brpRef" type="text" inputmode="numeric" placeholder="e.g. 14 2531 049382 7" autocomplete="off" />
+                </div>
+                <p class="brp-hint">Add it and the reminder will include your exact bill amount.</p>
+                <p class="brp-error" data-brp-error hidden></p>
+                <button type="button" class="brp-btn" data-brp-submit>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                    <span>@s.ButtonText</span>
+                </button>
+                <button type="button" class="brp-no" data-brp-close>No thanks, I'll check myself</button>
+                <p class="brp-privacy">No spam — one reminder email per month. We never share your email. Unsubscribe anytime.</p>
+            </div>
+            <div data-brp-success hidden>
+                <div class="brp-success-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <h2>You're All Set!</h2>
+                <p class="brp-sub" data-brp-success-text>We will email you 2–3 days before your bill due date every month.</p>
+                <button type="button" class="brp-btn" data-brp-done><span>Done</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+}

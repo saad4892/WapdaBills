@@ -137,10 +137,16 @@
         @await Html.PartialAsync("_AssistantWidget")
     }
 
+    @if (!Context.Request.Path.StartsWithSegments("/admin"))
+    {
+        @await Html.PartialAsync("_BillReminderPopup")
+    }
+
     <script src="~/js/i18n.js" asp-append-version="true"></script>
     <script src="~/js/nav.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/bill-checker.js" asp-append-version="true"></script>
+    <script src="~/js/bill-reminder.js" asp-append-version="true"></script>
     @if (showAssistantWidget)
     {
         <script src="~/js/assistant.js" asp-append-version="true"></script>

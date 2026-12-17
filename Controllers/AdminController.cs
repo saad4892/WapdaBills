@@ -18,14 +18,16 @@ public class AdminController : Controller
     private readonly IWebHostEnvironment _env;
     private readonly ContentSettingsService _content;
     private readonly AdminUsers _users;
+    private readonly BillReminders _reminders;
 
-    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env, ContentSettingsService content, AdminUsers users)
+    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env, ContentSettingsService content, AdminUsers users, BillReminders reminders)
     {
         _db = db;
         _config = config;
         _env = env;
         _content = content;
         _users = users;
+        _reminders = reminders;
     }
 
     // Notifications bell (Saad 2026-12-16): every add/update/delete
@@ -668,6 +670,60 @@ public class AdminController : Controller
         }
 
         return items.OrderByDescending(item => item.ModifiedUtc).ToList();
+    }
+
+
+    // -- Bill Reminders (Saad 2026-12-17): popup signups + popup settings.
+    // Email sending is NOT set up yet; this screen only collects/manages.
+    [HttpGet("/admin/reminders")]
+    public IActionResult Reminders(string? q)
+    {
+        ViewData["Title"] = "Bill Reminders";
+        var all = _reminders.GetAll();
+        if (!string.IsNullOrWhiteSpace(q))
+            all = all.Where(x => x.Email.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || x.Reference.Contains(q)).ToList();
+        ViewBag.Settings = _reminders.GetSettings();
+        ViewBag.Query = q ?? "";
+        ViewBag.Total = _reminders.GetAll().Count;
+        return View(all);
+    }
+
+    [HttpPost("/admin/reminders/settings")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReminderSettings(bool enabled, int delaySeconds, int scrollPercent,
+        int suppressDays, string? heading, string? subText, string? buttonText)
+    {
+        _reminders.SaveSettings(new BillReminders.Settings
+        {
+            Enabled = enabled, DelaySeconds = delaySeconds, ScrollPercent = scrollPercent,
+            SuppressDays = suppressDays, Heading = heading ?? "", SubText = subText ?? "",
+            ButtonText = buttonText ?? ""
+        });
+        await NotifyAsync("Updated", "Bill Reminder popup settings updated", "/admin/reminders");
+        TempData["Saved"] = "Popup settings saved.";
+        return Redirect("/admin/reminders");
+    }
+
+    [HttpPost("/admin/reminders/delete/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReminderDelete(string id)
+    {
+        if (_reminders.Delete(id))
+        {
+            await NotifyAsync("Deleted", "Bill reminder signup deleted", "/admin/reminders");
+            TempData["Saved"] = "Signup deleted.";
+        }
+        return Redirect("/admin/reminders");
+    }
+
+    [HttpGet("/admin/reminders/export")]
+    public IActionResult ReminderExport()
+    {
+        var sb = new System.Text.StringBuilder("Email,Reference,Source,Signed up (UTC)\n");
+        foreach (var x in _reminders.GetAll())
+            sb.AppendLine($"\"{x.Email}\",\"{x.Reference}\",\"{x.Source}\",\"{x.CreatedAt}\"");
+        return File(System.Text.Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", "bill-reminders.csv");
     }
 
     [HttpGet("/admin/media")]

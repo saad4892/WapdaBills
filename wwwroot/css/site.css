@@ -5157,3 +5157,51 @@ html[dir="rtl"] .assistant-widget__panel {
 
 .mark--logo{background:#fff;overflow:hidden;padding:0}
 .mark--logo img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* Bill Reminder popup — Sample 1 exact (Saad 2026-12-17) */
+.brp-overlay{position:fixed;inset:0;z-index:1400;background:rgba(4,32,16,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.brp-overlay[hidden]{display:none}
+.brp-card{position:relative;display:flex;width:100%;max-width:880px;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.35);font-family:inherit}
+.brp-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:#eef2ee;color:#334155;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.brp-left{flex:0 0 42%;background:linear-gradient(160deg,#17a814,#0d7a0a);color:#fff;padding:34px 30px;position:relative;overflow:hidden}
+.brp-left::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.08);right:-140px;bottom:-160px}
+.brp-chip{display:inline-block;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 14px;font-size:11px;font-weight:700;letter-spacing:.12em}
+.brp-bell{position:relative;width:64px;height:64px;margin:26px 0 20px;border-radius:18px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.brp-bell svg{width:32px;height:32px}
+.brp-bell i{position:absolute;top:12px;right:14px;width:10px;height:10px;border-radius:50%;background:#fbbf24}
+.brp-left h2{font-size:30px;line-height:1.15;margin:0 0 14px;color:#fff}
+.brp-left p{font-size:15px;line-height:1.55;color:rgba(255,255,255,.92);margin:0 0 22px}
+.brp-left ul{list-style:none;margin:0;padding:0;position:relative;z-index:1}
+.brp-left li{font-size:14.5px;line-height:1.45;padding-left:26px;position:relative;margin-bottom:13px}
+.brp-left li::before{content:"✓";position:absolute;left:0;font-weight:700}
+.brp-right{flex:1;padding:38px 40px 30px}
+.brp-right h2{font-size:28px;line-height:1.2;margin:0 34px 12px 0;color:#0f172a}
+.brp-sub{font-size:15.5px;line-height:1.55;color:#475569;margin:0 0 22px}
+.brp-right label{display:block;font-size:14px;font-weight:600;color:#1e293b;margin:0 0 7px}
+.brp-right label span{font-weight:400;color:#64748b}
+.brp-input{display:flex;align-items:center;gap:10px;border:1.5px solid #d7e0d7;border-radius:12px;padding:0 14px;margin-bottom:16px;background:#fff}
+.brp-input:focus-within{border-color:#159a12;box-shadow:0 0 0 3px rgba(21,154,18,.15)}
+.brp-input svg{width:19px;height:19px;color:#94a3b8;flex:0 0 auto}
+.brp-input input{flex:1;border:0;outline:0;height:50px;font-size:16px;background:transparent;color:#0f172a;min-width:0}
+.brp-hint{font-size:13px;color:#64748b;margin:-8px 0 16px}
+.brp-error{background:#fef2f2;color:#b91c1c;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.brp-btn{width:100%;height:54px;border:0;border-radius:12px;background:#159a12;color:#fff;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 24px rgba(21,154,18,.32)}
+.brp-btn svg{width:20px;height:20px}
+.brp-btn:hover{background:#12850f}
+.brp-btn:disabled{opacity:.65;cursor:wait}
+.brp-no{display:block;margin:16px auto 4px;background:none;border:0;color:#475569;font-size:14.5px;text-decoration:underline;cursor:pointer}
+.brp-privacy{font-size:12.5px;line-height:1.5;color:#94a3b8;text-align:center;margin:12px 0 0}
+.brp-success-icon{width:66px;height:66px;border-radius:50%;background:#e7f6e7;color:#159a12;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.brp-success-icon svg{width:32px;height:32px}
+@media (max-width:640px){
+  .brp-overlay{padding:10px;align-items:flex-end}
+  .brp-card{flex-direction:column;max-height:calc(100dvh - 20px)}
+  .brp-left{flex:none;padding:22px 22px 18px}
+  .brp-bell{width:48px;height:48px;margin:16px 0 12px;border-radius:14px}
+  .brp-bell svg{width:25px;height:25px}
+  .brp-left h2{font-size:23px;margin-bottom:8px}
+  .brp-left p{font-size:14px;margin-bottom:14px}
+  .brp-left li{font-size:13.5px;margin-bottom:8px}
+  .brp-right{padding:24px 22px 22px}
+  .brp-right h2{font-size:23px}
+}
