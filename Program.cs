@@ -20,13 +20,19 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped<SeoFilter>();
+builder.Services.AddSingleton<AdminUsers>();
+builder.Services.AddScoped<AdminAccessFilter>();
 builder.Services.AddScoped<ContentSettingsService>();
-builder.Services.AddControllersWithViews(options => options.Filters.AddService<SeoFilter>());
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.AddService<SeoFilter>();
+    options.Filters.AddService<AdminAccessFilter>();
+});
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/admin/login";
-        options.AccessDeniedPath = "/admin/login";
+        options.AccessDeniedPath = "/admin/access-denied";
         options.Cookie.Name = "wapda.admin";
         options.Cookie.HttpOnly = true;
     });

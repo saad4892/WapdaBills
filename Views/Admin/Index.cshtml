@@ -4,6 +4,16 @@
     var recent = ViewBag.RecentEdits as List<ContentSetting> ?? new List<ContentSetting>();
 }
 @if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
+<div class="welcome-hero">
+    <div>
+        <h3>Welcome back, @WapdaBill.Services.AdminUsers.DisplayName(User)</h3>
+        <p>@WapdaBill.Services.AdminUsers.RoleOf(User) · Pages, guides, tools, messages and activity at a glance.</p>
+    </div>
+    <div class="welcome-actions">
+        <a class="btn btn-light" href="/admin/pages/create"><i class="fas fa-plus me-2"></i>New Page</a>
+        <a class="btn btn-outline-light" href="/" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square me-2"></i>View Site</a>
+    </div>
+</div>
 <div class="row g-4 mb-4">
     <div class="col-md-6 col-xl-3"><a class="stat-card" href="/admin/pages">
         <span class="stat-icon" style="background:linear-gradient(135deg,#159a12,#0f8a0e)"><i class="fas fa-file-lines"></i></span>
@@ -56,6 +66,19 @@
                     <a href="/admin/media"><i class="fas fa-upload me-2"></i>Upload an image</a>
                     <a href="/admin/undo-center"><i class="fas fa-clock-rotate-left me-2"></i>Undo / History</a>
                 </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-list-check text-primary me-2"></i> Recent Activity</h5></div>
+            <div class="card-body">
+                @{ var recentActivity = ViewBag.RecentActivity as List<WapdaBill.Services.AdminUsers.ActivityEvent> ?? new(); }
+                @if (recentActivity.Count == 0) { <p class="text-muted mb-0">No tracked activity yet. Admin actions will appear here with the person's name.</p> }
+                @foreach (var row in recentActivity)
+                {
+                    <div class="recent-row"><span><strong>@row.Name</strong> · @row.Action · <span class="text-capitalize">@row.Detail</span></span><time>@(DateTime.TryParse(row.At, out var at) ? at.ToString("d MMM, HH:mm") + " UTC" : row.At)</time></div>
+                }
             </div>
         </div>
     </div>

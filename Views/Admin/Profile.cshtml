@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "My Profile";
+    var sections = ViewBag.Sections as List<string> ?? new();
+}
+@if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
+@if (TempData["Error"] is string err) { <div class="alert" role="alert">@err</div> }
+<div class="card">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-user-gear text-primary me-2"></i> My Profile</h5></div>
+    <div class="card-body">
+        <form method="post" action="/admin/profile" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="row g-4">
+                <div class="col-lg-4 text-center">
+                    @if (!string.IsNullOrEmpty(ViewBag.AvatarUrl as string))
+                    { <img src="@ViewBag.AvatarUrl" alt="" class="profile-preview" id="avatarPreview" /> }
+                    else { <span class="profile-preview profile-preview-initials" id="avatarPreview">@WapdaBill.Services.AdminUsers.Initials(ViewBag.Name)</span> }
+                    <label class="form-label d-block mt-3" for="image">Profile image</label>
+                    <input class="form-control" id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="field-hint">JPG, PNG or WebP, max 5 MB.</div>
+                    @if (!string.IsNullOrEmpty(ViewBag.AvatarUrl as string))
+                    {
+                        <label class="check-line justify-content-center">
+                            <input type="checkbox" name="removeImage" value="true" /><span>Remove current image</span>
+                        </label>
+                    }
+                    <div class="mt-3">
+                        <span class="badge bg-primary">@ViewBag.Role</span>
+                        <div class="text-muted small mt-2">@ViewBag.Email</div>
+                        @if (ViewBag.LastLogin is string last)
+                        {
+                            <div class="text-muted small">Last login: @(DateTime.TryParse(last, out var d) ? d.ToString("d MMM yyyy, HH:mm") + " UTC" : last)</div>
+                        }
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <label class="form-label" for="name">Full name</label>
+                    <input class="form-control" id="name" name="name" value="@ViewBag.Name" required />
+                    <div class="field-hint">Shown on the welcome screen, sidebar and activity tracking.</div>
+
+                    <h6 class="mt-4 mb-2"><i class="fas fa-lock text-primary me-2"></i>Your Section Access</h6>
+                    <div>
+                        @foreach (var sec in sections)
+                        {
+                            <span class="kind-badge me-1 mb-1 d-inline-block">@sec</span>
+                        }
+                    </div>
+
+                    <h6 class="mt-4 mb-2"><i class="fas fa-key text-primary me-2"></i>Change Password</h6>
+                    @if (ViewBag.IsMain == true)
+                    {
+                        <p class="text-muted small mb-0">The main admin password is set in server configuration and cannot be changed from the panel.</p>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="currentPassword">Current password</label>
+                                <input class="form-control" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="newPassword">New password</label>
+                                <input class="form-control" id="newPassword" name="newPassword" type="password" minlength="8" autocomplete="new-password" />
+                                <div class="field-hint">Leave both empty to keep your current password.</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" type="submit"><i class="fas fa-floppy-disk me-2"></i>Save Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    (function () {
+        var file = document.getElementById('image');
+        if (file) file.addEventListener('change', function () {
+            if (!file.files.length) return;
+            var url = URL.createObjectURL(file.files[0]);
+            var preview = document.getElementById('avatarPreview');
+            if (preview.tagName === 'IMG') { preview.src = url; }
+            else {
+                var img = document.createElement('img');
+                img.src = url; img.className = 'profile-preview'; img.id = 'avatarPreview'; img.alt = '';
+                preview.replaceWith(img);
+            }
+        });
+    })();
+</script>

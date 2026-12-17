@@ -1,0 +1,98 @@
+@using WapdaBill.Services
+@inject AdminUsers AdminUsersSvc
+@{
+    ViewData["Title"] = "Activity Tracking";
+    var rows = ViewBag.Rows as List<AdminUsers.ActivityEvent> ?? new();
+    var history = ViewBag.LoginHistory as List<AdminUsers.LoginEvent> ?? new();
+    var allUsers = ViewBag.AllUsers as List<(string Name, string Email)> ?? new();
+    string When(string iso) => DateTime.TryParse(iso, out var d) ? d.ToString("d MMM yyyy, HH:mm") + " UTC" : iso;
+    string Badge(string action) => action switch
+    {
+        "Created" => "bg-success",
+        "Deleted" => "bg-danger",
+        "Account frozen" => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+}
+<div class="card">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-list-check text-primary me-2"></i> Who did what</h5></div>
+    <div class="card-body">
+        <form method="get" action="/admin/activity" class="row g-2 mb-4">
+            <div class="col-md-3">
+                <select class="form-select" name="user">
+                    <option value="">All users</option>
+                    @foreach (var u in allUsers)
+                    {
+                        <option value="@u.Email" selected="@(ViewBag.FilterUser == u.Email)">@u.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="action">
+                    <option value="">All actions</option>
+                    @foreach (var a in new[] { "Created", "Updated", "Deleted", "Account frozen", "Account opened", "Password reset" })
+                    {
+                        <option value="@a" selected="@(ViewBag.FilterAction == a)">@a</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3"><input class="form-control" name="q" value="@ViewBag.FilterQ" placeholder="Search detail or section" /></div>
+            <div class="col-md-2"><input class="form-control" type="date" name="from" value="@ViewBag.FilterFrom" aria-label="From date" /></div>
+            <div class="col-md-2"><input class="form-control" type="date" name="to" value="@ViewBag.FilterTo" aria-label="To date" /></div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit"><i class="fas fa-filter me-2"></i>Filter</button>
+                <a class="btn btn-ghost" href="/admin/activity">Clear</a>
+            </div>
+        </form>
+        @if (rows.Count == 0)
+        {
+            <p class="text-muted mb-0">No activity matches. Actions appear here as admins create, update or delete content.</p>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>User</th><th>Action</th><th>Detail</th><th>Section</th><th>When</th></tr></thead>
+                <tbody>
+                @foreach (var r in rows)
+                {
+                    var profile = AdminUsersSvc.FindByEmail(r.Email);
+                    var avatar = profile != null ? AdminUsersSvc.AvatarUrl(profile.Id)
+                        : AdminUsersSvc.AvatarUrl(AdminUsers.MainAdminId);
+                    <tr>
+                        <td><div class="d-flex align-items-center gap-2">
+                            @if (!string.IsNullOrEmpty(avatar)) { <img src="@avatar" alt="" class="admin-avatar admin-avatar-sm" /> }
+                            else { <span class="admin-avatar admin-avatar-sm admin-avatar-initials">@AdminUsers.Initials(r.Name)</span> }
+                            <span><strong>@r.Name</strong><br /><span class="text-muted small">@r.Email</span></span>
+                        </div></td>
+                        <td><span class="badge @Badge(r.Action)">@r.Action</span></td>
+                        <td class="text-capitalize">@r.Detail</td>
+                        <td>@r.Section</td>
+                        <td>@When(r.At)</td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-right-to-bracket text-primary me-2"></i> Login History</h5></div>
+    <div class="card-body">
+        @if (history.Count == 0) { <p class="text-muted mb-0">No login activity yet.</p> }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>When</th><th>Name</th><th>Email / Username</th><th>Result</th><th>IP</th></tr></thead>
+                <tbody>
+                @foreach (var h in history)
+                {
+                    <tr><td>@When(h.At)</td><td><strong>@h.Name</strong></td><td>@h.Email</td>
+                        <td><span class="badge @(h.Result == "Signed in" ? "bg-success" : h.Result == "Failed" ? "bg-danger" : "bg-secondary")">@h.Result</span></td>
+                        <td>@h.Ip</td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </div>
+</div>

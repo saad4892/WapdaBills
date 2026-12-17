@@ -1,31 +1,74 @@
 @{
     ViewData["Title"] = "Admin Login";
 }
-<div class="login-shell">
-    <div class="login-card">
-        <div class="text-center mb-4">
-            <div class="brand-icon mx-auto mb-3" style="width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#159a12,#18a018);display:grid;place-items:center;color:#fff;font-size:1.5rem;">
-                <i class="fas fa-bolt"></i>
-            </div>
-            <h1 class="mb-1">iWAPDA Bills</h1>
-            <p class="text-muted mb-0">Admin Panel — sign in to continue</p>
+<div class="login-split">
+    <div class="login-visual">
+        <img src="~/img/hero-illustration.png" alt="Electricity meter and bill illustration" />
+        <div class="login-visual-caption">
+            <span class="login-chip"><i class="fas fa-bolt me-1"></i> iWAPDA BILLS ADMIN</span>
+            <h2>Check your bill,<br />anytime.</h2>
+            <p>Manage pages, guides, tools and everything iWAPDA Bills from one place.</p>
         </div>
-        @if (ViewData["Error"] is string error)
-        {
-            <div class="alert" role="alert">@error</div>
-        }
-        <form method="post" action="/admin/login">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-            <div class="form-group mb-3">
-                <label class="form-label" for="username">Username</label>
-                <input class="form-control" id="username" name="username" autocomplete="username" placeholder="Enter username" />
+    </div>
+    <div class="login-panel">
+        <div class="login-form-wrap">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="brand-icon" style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#159a12,#0f8a0e);display:grid;place-items:center;color:#fff;font-size:1.4rem;">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div>
+                    <div style="font-weight:800;font-size:1.25rem;color:var(--dark);line-height:1.1">iWAPDA Bills</div>
+                    <div style="color:var(--primary-dark);font-weight:700;font-size:.72rem;letter-spacing:1.2px">ADMIN PANEL</div>
+                </div>
             </div>
-            <div class="form-group mb-4">
-                <label class="form-label" for="password">Password</label>
-                <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" />
-            </div>
-            <button class="btn btn-primary" type="submit"><i class="fas fa-right-to-bracket me-2"></i> Sign In</button>
-        </form>
+            <h1 class="mb-1" style="font-size:1.55rem;font-weight:800;color:var(--dark)">Welcome back</h1>
+            <p class="text-muted mb-4">Sign in to your admin account to continue.</p>
+            @if (ViewData["Error"] is string error)
+            {
+                <div class="alert" role="alert"><i class="fas fa-circle-exclamation me-2"></i>@error</div>
+            }
+            <form method="post" action="/admin/login">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                <div class="form-group mb-3">
+                    <label class="form-label" for="username">Username or email</label>
+                    <input class="form-control" id="username" name="username" autocomplete="username" placeholder="Enter username or email" required />
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="password-wrap">
+                        <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+                        <button type="button" class="password-eye" id="passwordEye" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <label class="check-line mb-4">
+                    <input type="checkbox" name="rememberMe" value="true" />
+                    <span>Remember me</span>
+                </label>
+                <button class="btn btn-primary w-100" type="submit" id="loginBtn">
+                    <i class="fas fa-right-to-bracket me-2"></i> Sign In
+                </button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0" style="font-size:.85rem">
+                <i class="fas fa-shield-halved me-1"></i> Authorized admin access only
+            </p>
+        </div>
     </div>
 </div>
+<script>
+    (function () {
+        var eye = document.getElementById('passwordEye');
+        var pwd = document.getElementById('password');
+        if (eye && pwd) eye.addEventListener('click', function () {
+            var show = pwd.type === 'password';
+            pwd.type = show ? 'text' : 'password';
+            eye.innerHTML = '<i class="fas ' + (show ? 'fa-eye-slash' : 'fa-eye') + '"></i>';
+            eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        });
+        var form = document.querySelector('.login-form-wrap form');
+        if (form) form.addEventListener('submit', function () {
+            var btn = document.getElementById('loginBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Signing in...'; }
+        });
+    })();
+</script>

@@ -1,0 +1,109 @@
+@using WapdaBill.Services
+@inject AdminUsers AdminUsersSvc
+@{
+    var user = ViewBag.User as AdminUsers.AdminUser;
+    var isEdit = user != null;
+    ViewData["Title"] = isEdit ? "Edit Admin Profile" : "Create Admin Profile";
+    var avatar = isEdit ? AdminUsersSvc.AvatarUrl(user!.Id) : "";
+}
+@if (TempData["Error"] is string err) { <div class="alert" role="alert">@err</div> }
+<div class="card">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-user-gear text-primary me-2"></i> @(isEdit ? "Edit Admin Profile" : "Create Admin Profile")</h5></div>
+    <div class="card-body">
+        <form method="post" action="/admin/users/save" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@user?.Id" />
+            <div class="row g-4">
+                <div class="col-lg-4 text-center">
+                    @if (!string.IsNullOrEmpty(avatar))
+                    { <img src="@avatar" alt="" class="profile-preview" id="avatarPreview" /> }
+                    else { <span class="profile-preview profile-preview-initials" id="avatarPreview">@AdminUsers.Initials(user?.Name ?? "New User")</span> }
+                    <label class="form-label d-block mt-3" for="image">Profile image</label>
+                    <input class="form-control" id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="field-hint">JPG, PNG or WebP, max 5 MB. Shown as a circle.</div>
+                    @if (!string.IsNullOrEmpty(avatar))
+                    {
+                        <label class="check-line justify-content-center">
+                            <input type="checkbox" name="removeImage" value="true" /><span>Remove current image</span>
+                        </label>
+                    }
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name">Full name</label>
+                            <input class="form-control" id="name" name="name" value="@user?.Name" required placeholder="e.g. Ali Raza" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Email (login)</label>
+                            <input class="form-control" id="email" name="email" type="email" value="@user?.Email" required placeholder="name@example.com" />
+                        </div>
+                        @if (!isEdit)
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label" for="password">Password</label>
+                                <input class="form-control" id="password" name="password" type="password" minlength="8" required autocomplete="new-password" />
+                                <div class="field-hint">At least 8 characters. Share it with the user securely.</div>
+                            </div>
+                        }
+                        <div class="col-md-6">
+                            <label class="form-label" for="role">Role</label>
+                            <select class="form-select" id="role" name="role">
+                                @foreach (var role in AdminUsers.Roles)
+                                {
+                                    <option value="@role" selected="@(user?.Role == role)">@role</option>
+                                }
+                            </select>
+                            <div class="field-hint">Choosing a role fills the section access below. You can then tick or untick anything.</div>
+                        </div>
+                    </div>
+                    <h6 class="mt-4 mb-2"><i class="fas fa-lock text-primary me-2"></i>Section Access</h6>
+                    <p class="text-muted small">Only ticked sections will appear in this user's sidebar, and direct links to other sections will show Access Denied. Admin Users management always stays with the main admin.</p>
+                    <div class="row g-2">
+                        @foreach (var sec in AdminUsers.AllSections)
+                        {
+                            var checkedAttr = user == null
+                                ? AdminUsers.RolePreset("Editor").Contains(sec.Key)
+                                : user.Sections.Contains(sec.Key);
+                            <div class="col-md-6">
+                                <label class="section-check">
+                                    <input type="checkbox" name="sections" value="@sec.Key" checked="@checkedAttr" data-section="@sec.Key" />
+                                    <i class="fas @sec.Icon"></i><span>@sec.Label</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" type="submit"><i class="fas fa-floppy-disk me-2"></i>@(isEdit ? "Save Changes" : "Create Profile")</button>
+                <a class="btn btn-ghost" href="/admin/users">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    (function () {
+        var presets = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            AdminUsers.Roles.ToDictionary(r => r, r => AdminUsers.RolePreset(r))));
+        var role = document.getElementById('role');
+        if (role) role.addEventListener('change', function () {
+            var preset = presets[role.value] || ['dashboard'];
+            document.querySelectorAll('input[data-section]').forEach(function (box) {
+                box.checked = preset.indexOf(box.dataset.section) !== -1;
+            });
+        });
+        var file = document.getElementById('image');
+        if (file) file.addEventListener('change', function () {
+            if (!file.files.length) return;
+            var url = URL.createObjectURL(file.files[0]);
+            var preview = document.getElementById('avatarPreview');
+            if (preview.tagName === 'IMG') { preview.src = url; }
+            else {
+                var img = document.createElement('img');
+                img.src = url; img.className = 'profile-preview'; img.id = 'avatarPreview'; img.alt = '';
+                preview.replaceWith(img);
+            }
+        });
+    })();
+</script>

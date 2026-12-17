@@ -1,0 +1,150 @@
+@using WapdaBill.Services
+@inject AdminUsers AdminUsersSvc
+@{
+    ViewData["Title"] = "Admin Users";
+    var users = ViewBag.Users as List<AdminUsers.AdminUser> ?? new();
+    var history = ViewBag.LoginHistory as List<AdminUsers.LoginEvent> ?? new();
+    string When(string? iso) => DateTime.TryParse(iso, out var d) ? d.ToString("d MMM yyyy, HH:mm") + " UTC" : "—";
+}
+@if (TempData["Saved"] is string saved) { <div class="saved" role="status">@saved</div> }
+@if (TempData["Error"] is string err) { <div class="alert" role="alert">@err</div> }
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <h5 class="mb-0"><i class="fas fa-users-gear text-primary me-2"></i> Admin Users</h5>
+        <a href="/admin/users/create" class="btn btn-primary ms-auto"><i class="fas fa-user-plus me-2"></i>Create Admin Profile</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Profile</th><th>Role</th><th>Section Access</th><th>Status</th><th>Last Login</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrEmpty(ViewBag.MainAvatar as string))
+                                { <img src="@ViewBag.MainAvatar" alt="" class="admin-avatar" /> }
+                                else { <span class="admin-avatar admin-avatar-initials">@AdminUsers.Initials(ViewBag.MainName)</span> }
+                                <span><strong>@ViewBag.MainName</strong> <span class="badge bg-primary">Main Admin</span><br />
+                                <span class="text-muted small">@ViewBag.MainUsername</span></span>
+                            </div>
+                        </td>
+                        <td>Main Admin</td>
+                        <td><span class="status-pill">Full access — all sections</span></td>
+                        <td><span class="status-pill">Active</span></td>
+                        <td>—</td>
+                        <td class="text-end text-muted">Protected</td>
+                    </tr>
+                    @foreach (var u in users)
+                    {
+                        var avatar = AdminUsersSvc.AvatarUrl(u.Id);
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrEmpty(avatar))
+                                    { <img src="@avatar" alt="" class="admin-avatar" /> }
+                                    else { <span class="admin-avatar admin-avatar-initials">@AdminUsers.Initials(u.Name)</span> }
+                                    <span><strong>@u.Name</strong><br /><span class="text-muted small">@u.Email</span></span>
+                                </div>
+                            </td>
+                            <td>@u.Role</td>
+                            <td>
+                                @foreach (var key in u.Sections)
+                                {
+                                    <span class="kind-badge me-1 mb-1 d-inline-block">@(AdminUsers.AllSections.FirstOrDefault(s => s.Key == key)?.Label ?? key)</span>
+                                }
+                            </td>
+                            <td>
+                                @if (u.IsFrozen) { <span class="badge bg-danger">Frozen</span> }
+                                else { <span class="status-pill">Active</span> }
+                            </td>
+                            <td>@When(u.LastLoginAt)</td>
+                            <td class="text-end">
+                                <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                    <a class="btn btn-sm btn-outline-primary" href="/admin/users/edit/@u.Id" title="Edit"><i class="fas fa-pen"></i></a>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" title="Reset password"
+                                            data-bs-toggle="modal" data-bs-target="#resetModal"
+                                            data-user-id="@u.Id" data-user-name="@u.Name"><i class="fas fa-key"></i></button>
+                                    @if (u.IsFrozen)
+                                    {
+                                        <form method="post" action="/admin/users/unfreeze/@u.Id">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-sm btn-outline-success" type="submit" title="Open account"><i class="fas fa-lock-open"></i></button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" action="/admin/users/freeze/@u.Id"
+                                              data-swal-confirm="Freeze @u.Name? They will be signed out immediately and cannot sign in until you open the account."
+                                              data-swal-title="Freeze account" data-swal-button="Yes, freeze">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-sm btn-outline-warning" type="submit" title="Freeze account"><i class="fas fa-snowflake"></i></button>
+                                        </form>
+                                    }
+                                    <form method="post" action="/admin/users/delete/@u.Id"
+                                          data-swal-confirm="Delete the profile of @u.Name permanently?"
+                                          data-swal-title="Delete profile" data-swal-button="Yes, delete">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (users.Count == 0)
+        {
+            <p class="text-muted mb-0 mt-3">No sub-admin profiles yet. Use "Create Admin Profile" to add the first one — you set the name, email, password, role and section access.</p>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-right-to-bracket text-primary me-2"></i> Recent Login History</h5></div>
+    <div class="card-body">
+        @if (history.Count == 0) { <p class="text-muted mb-0">No login activity yet.</p> }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>When</th><th>Name</th><th>Email / Username</th><th>Result</th><th>IP</th></tr></thead>
+                <tbody>
+                @foreach (var h in history)
+                {
+                    <tr><td>@When(h.At)</td><td><strong>@h.Name</strong></td><td>@h.Email</td>
+                        <td><span class="badge @(h.Result == "Signed in" ? "bg-success" : h.Result == "Failed" ? "bg-danger" : "bg-secondary")">@h.Result</span></td>
+                        <td>@h.Ip</td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </div>
+</div>
+
+<div class="modal fade" id="resetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" id="resetForm">
+            @Html.AntiForgeryToken()
+            <div class="modal-header"><h5 class="modal-title">Reset Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body">
+                <p class="text-muted">Set a new password for <strong id="resetName"></strong>.</p>
+                <label class="form-label" for="resetPassword">New password</label>
+                <input class="form-control" id="resetPassword" name="newPassword" type="password" minlength="8" required autocomplete="new-password" />
+                <div class="field-hint">At least 8 characters.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Reset Password</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+<script>
+    document.getElementById('resetModal').addEventListener('show.bs.modal', function (e) {
+        var btn = e.relatedTarget;
+        document.getElementById('resetName').textContent = btn.dataset.userName;
+        document.getElementById('resetForm').action = '/admin/users/reset-password/' + btn.dataset.userId;
+    });
+</script>

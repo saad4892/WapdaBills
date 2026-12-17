@@ -196,3 +196,44 @@ input[type="file"].form-control{padding:9px 13px}
 .topbar-btn .badge-count{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:.68rem;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
 .stat-icon,.stat-icon i{color:#fff!important}
 @media (max-width:575.98px){.topbar-right .topbar-btn{display:flex}.topbar-right .topbar-btn[title="Header / Footer / Brand"]{display:none}}
+
+/* ===== Dogzora-style users/login/tracking (Saad 2026-12-17), Bills green ===== */
+.admin-login-main{min-height:100dvh;padding:0;display:block;background:#052e16}
+.login-split{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh;width:100%}
+.login-visual{position:relative;background:linear-gradient(160deg,#ecfdf5,#d1fae5 55%,#a7f3d0);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.login-visual img{width:100%;height:100%;object-fit:cover;object-position:center}
+.login-visual::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(180deg,transparent,rgba(5,46,22,.88))}
+.login-visual-caption{position:absolute;left:40px;right:40px;bottom:36px;z-index:1;color:#fff}
+.login-visual-caption h2{font-size:2rem;font-weight:800;line-height:1.15;margin:12px 0 8px}
+.login-visual-caption p{color:#d1fae5;margin:0;max-width:460px}
+.login-chip{background:var(--primary);color:#fff;border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:800;letter-spacing:1px}
+.login-panel{background:#fff;display:flex;align-items:center;justify-content:center;padding:40px 28px}
+.login-form-wrap{width:100%;max-width:430px}
+.password-wrap{position:relative}
+.password-wrap .form-control{padding-right:48px}
+.password-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--secondary);width:38px;height:38px;border-radius:8px}
+.password-eye:hover{color:var(--primary-dark);background:#f0fdf4}
+.admin-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.admin-avatar-sm{width:36px;height:36px}
+.admin-avatar-initials{display:grid;place-items:center;background:linear-gradient(135deg,#159a12,#0f8a0e);color:#fff;font-weight:700}
+.user-avatar-img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.avatar-img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.profile-preview{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid #d1fae5}
+.profile-preview-initials{display:inline-grid;place-items:center;background:linear-gradient(135deg,#159a12,#0f8a0e);color:#fff;font-size:2.6rem;font-weight:800}
+.section-check{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff;height:100%}
+.section-check:hover{border-color:var(--primary);background:#f0fdf4}
+.section-check input{width:18px;height:18px;accent-color:var(--primary)}
+.section-check i{color:var(--primary-dark);width:20px;text-align:center}
+.welcome-hero{background:linear-gradient(120deg,#052e16,#01411c 60%,#0f8a0e);color:#fff;border-radius:16px;padding:26px 28px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.welcome-hero h3{font-weight:800;margin:0 0 6px;font-size:1.5rem}
+.welcome-hero p{color:#bbf7d0;margin:0}
+.welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:860px){
+  .login-split{grid-template-columns:1fr}
+  .login-visual{min-height:240px;max-height:240px}
+  .login-visual-caption{left:20px;right:20px;bottom:18px}
+  .login-visual-caption h2{font-size:1.35rem}
+  .login-visual-caption p{display:none}
+  .login-panel{padding:28px 18px 36px;align-items:flex-start}
+}
+@media (max-width:380px){.login-visual{min-height:190px;max-height:190px}.profile-preview{width:120px;height:120px}}

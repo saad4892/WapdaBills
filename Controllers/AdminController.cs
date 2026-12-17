@@ -17,13 +17,15 @@ public class AdminController : Controller
     private readonly IConfiguration _config;
     private readonly IWebHostEnvironment _env;
     private readonly ContentSettingsService _content;
+    private readonly AdminUsers _users;
 
-    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env, ContentSettingsService content)
+    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env, ContentSettingsService content, AdminUsers users)
     {
         _db = db;
         _config = config;
         _env = env;
         _content = content;
+        _users = users;
     }
 
     // Notifications bell (Saad 2026-12-16): every add/update/delete
@@ -32,7 +34,7 @@ public class AdminController : Controller
     {
         _db.AdminNotifications.Add(new AdminNotification
         {
-            Action = action, Title = title, Url = url,
+            Action = action, Title = $"{AdminUsers.DisplayName(User)}: {title}", Url = url,
             IsRead = false, CreatedAt = DateTime.UtcNow,
         });
         await _db.SaveChangesAsync();
@@ -106,6 +108,7 @@ public class AdminController : Controller
             var day = weekAgo.AddDays(i);
             return new { Label = day.ToString("ddd"), Count = editRows.Count(t => t.Date == day) };
         }).ToList();
+        ViewBag.RecentActivity = _users.Activity(8);
         ViewBag.RecentEdits = await _db.ContentSettings
             .Where(setting => setting.Group != AdminUndo.Group)
             .OrderByDescending(setting => setting.UpdatedAt)
@@ -1543,7 +1546,7 @@ public class AdminController : Controller
 
     [HttpGet("/admin/login")]
     [AllowAnonymous]
-    public IActionResult Login(string? returnUrl)
+    public IActionResult Login(string? returnUrl, string? frozen)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
@@ -1552,44 +1555,319 @@ public class AdminController : Controller
 
         ViewData["Title"] = "Admin login";
         ViewData["ReturnUrl"] = returnUrl;
+        if (frozen == "1") ViewData["Error"] = "Your account has been frozen by the main admin. Please contact the main admin.";
         return View();
     }
 
     [HttpPost("/admin/login")]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(string username, string password, string? returnUrl)
+    public async Task<IActionResult> Login(string username, string password, string? returnUrl, bool rememberMe)
     {
-        var expectedUser = _config["Admin:Username"] ?? "";
+        var login = (username ?? "").Trim();
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
         var expectedPassword = _config["Admin:Password"] ?? "";
-        var userOk = string.Equals(username?.Trim(), expectedUser, StringComparison.Ordinal);
-        var passwordOk = string.Equals(password, expectedPassword, StringComparison.Ordinal);
-        if (!userOk || !passwordOk || expectedPassword.Length == 0)
+
+        // Main admin: existing config account, full access, never frozen.
+        if (_users.IsMainAdminLogin(login) && expectedPassword.Length > 0
+            && string.Equals(password, expectedPassword, StringComparison.Ordinal))
         {
-            ViewData["Title"] = "Admin login";
-            ViewData["Error"] = "Those details do not match.";
-            ViewData["ReturnUrl"] = returnUrl;
-            return View();
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.Name, _users.MainAdminName),
+                new(ClaimTypes.Email, login),
+                new(ClaimTypes.Role, "Main Admin"),
+                new("isMainAdmin", "true"),
+                new("uid", AdminUsers.MainAdminId),
+            };
+            await SignInClaimsAsync(claims, rememberMe);
+            _users.LogLogin(_users.MainAdminName, login, "Signed in", ip);
+            return AfterLogin(returnUrl);
         }
 
-        var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, expectedUser)],
-            CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        // Sub-admin profile: email + hashed password, section access applies.
+        var profile = _users.FindByEmail(login);
+        if (profile != null && AdminUsers.VerifyPassword(password ?? "", profile.PasswordHash))
         {
-            return Redirect(returnUrl);
+            if (profile.IsFrozen)
+            {
+                _users.LogLogin(profile.Name, profile.Email, "Blocked (frozen)", ip);
+                ViewData["Title"] = "Admin login";
+                ViewData["Error"] = "Your account has been frozen by the main admin. Please contact the main admin.";
+                ViewData["ReturnUrl"] = returnUrl;
+                return View();
+            }
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.Name, profile.Name),
+                new(ClaimTypes.Email, profile.Email),
+                new(ClaimTypes.Role, profile.Role),
+                new("uid", profile.Id),
+            };
+            claims.AddRange(profile.Sections.Select(section => new Claim("section", section)));
+            await SignInClaimsAsync(claims, rememberMe);
+            _users.RecordLogin(profile.Email);
+            _users.LogLogin(profile.Name, profile.Email, "Signed in", ip);
+            return AfterLogin(returnUrl);
         }
 
-        return RedirectToAction(nameof(Index));
+        _users.LogLogin(profile?.Name ?? login, login, "Failed", ip);
+        ViewData["Title"] = "Admin login";
+        ViewData["Error"] = "Those details do not match.";
+        ViewData["ReturnUrl"] = returnUrl;
+        return View();
     }
+
+    private async Task SignInClaimsAsync(List<Claim> claims, bool rememberMe)
+    {
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(new ClaimsPrincipal(identity),
+            new AuthenticationProperties { IsPersistent = rememberMe });
+    }
+
+    private IActionResult AfterLogin(string? returnUrl) =>
+        !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? Redirect(returnUrl)
+            : RedirectToAction(nameof(Index));
 
     [HttpPost("/admin/logout")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
+        _users.LogLogin(AdminUsers.DisplayName(User),
+            User.FindFirstValue(ClaimTypes.Email) ?? "", "Signed out",
+            HttpContext.Connection.RemoteIpAddress?.ToString() ?? "");
         await HttpContext.SignOutAsync();
         return RedirectToAction(nameof(Login));
+    }
+
+    [HttpGet("/admin/access-denied")]
+    public IActionResult AccessDenied()
+    {
+        ViewData["Title"] = "Access Denied";
+        return View();
+    }
+
+    [HttpGet("/admin/avatar/{id}")]
+    public IActionResult Avatar(string id)
+    {
+        var file = _users.AvatarFile(id);
+        if (file == null) return NotFound();
+        var type = Path.GetExtension(file).ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => "image/jpeg"
+        };
+        return PhysicalFile(file, type);
+    }
+
+    // ---- My Profile (every signed-in admin) ----
+    [HttpGet("/admin/profile")]
+    public IActionResult Profile()
+    {
+        ViewData["Title"] = "My Profile";
+        ViewBag.IsMain = AdminUsers.IsMainAdmin(User);
+        ViewBag.Name = AdminUsers.DisplayName(User);
+        ViewBag.Email = User.FindFirstValue(ClaimTypes.Email) ?? "";
+        ViewBag.Role = AdminUsers.RoleOf(User);
+        ViewBag.AvatarUrl = _users.CurrentAvatarUrl(User);
+        var profile = _users.FindByEmail((string)ViewBag.Email);
+        ViewBag.Sections = AdminUsers.IsMainAdmin(User)
+            ? AdminUsers.AllSections.Select(s => s.Label).ToList()
+            : (profile?.Sections ?? new List<string>())
+                .Select(k => AdminUsers.AllSections.FirstOrDefault(s => s.Key == k)?.Label ?? k).ToList();
+        ViewBag.LastLogin = profile?.LastLoginAt;
+        return View();
+    }
+
+    [HttpPost("/admin/profile")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ProfileSave(string name, IFormFile? image, bool removeImage,
+        string? currentPassword, string? newPassword)
+    {
+        name = (name ?? "").Trim();
+        if (name.Length == 0) { TempData["Error"] = "Name cannot be empty."; return Redirect("/admin/profile"); }
+        var isMain = AdminUsers.IsMainAdmin(User);
+        var email = User.FindFirstValue(ClaimTypes.Email) ?? "";
+        var id = isMain ? AdminUsers.MainAdminId : User.FindFirstValue("uid") ?? "";
+
+        if (removeImage) _users.RemoveAvatar(id);
+        var (imgOk, imgError) = _users.SaveAvatar(id, image);
+        if (!imgOk) { TempData["Error"] = imgError; return Redirect("/admin/profile"); }
+
+        if (isMain) _users.SetMainAdminName(name);
+        else _users.UpdateOwnName(email, name);
+
+        if (!string.IsNullOrEmpty(newPassword))
+        {
+            if (isMain)
+            {
+                TempData["Error"] = "The main admin password is set in server configuration and cannot be changed here.";
+                return Redirect("/admin/profile");
+            }
+            if (newPassword.Length < 8) { TempData["Error"] = "New password must be at least 8 characters."; return Redirect("/admin/profile"); }
+            if (!_users.ChangeOwnPassword(email, currentPassword ?? "", newPassword))
+            {
+                TempData["Error"] = "Current password is incorrect.";
+                return Redirect("/admin/profile");
+            }
+        }
+
+        // Refresh the name claim so welcome/sidebar update immediately.
+        var identity = (ClaimsIdentity)User.Identity!;
+        var nameClaim = identity.FindFirst(ClaimTypes.Name);
+        if (nameClaim != null) identity.RemoveClaim(nameClaim);
+        identity.AddClaim(new Claim(ClaimTypes.Name, name));
+        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+        TempData["Saved"] = "Profile updated.";
+        return Redirect("/admin/profile");
+    }
+
+    // ---- Admin Users (main admin only; enforced by AdminAccessFilter) ----
+    [HttpGet("/admin/users")]
+    public IActionResult Users()
+    {
+        ViewData["Title"] = "Admin Users";
+        ViewBag.Users = _users.GetAll();
+        ViewBag.MainName = _users.MainAdminName;
+        ViewBag.MainUsername = _users.MainAdminUsername;
+        ViewBag.MainAvatar = _users.AvatarUrl(AdminUsers.MainAdminId);
+        ViewBag.LoginHistory = _users.LoginHistory(15);
+        return View();
+    }
+
+    [HttpGet("/admin/users/create")]
+    public IActionResult UserCreate()
+    {
+        ViewData["Title"] = "Create Admin Profile";
+        ViewBag.User = null;
+        return View("UserForm");
+    }
+
+    [HttpGet("/admin/users/edit/{id}")]
+    public IActionResult UserEdit(string id)
+    {
+        var user = _users.FindById(id);
+        if (user == null) return NotFound();
+        ViewData["Title"] = "Edit Admin Profile";
+        ViewBag.User = user;
+        return View("UserForm");
+    }
+
+    [HttpPost("/admin/users/save")]
+    [ValidateAntiForgeryToken]
+    public IActionResult UserSave(string? id, string name, string email, string? password,
+        string role, List<string>? sections, IFormFile? image, bool removeImage)
+    {
+        name = (name ?? "").Trim();
+        email = (email ?? "").Trim();
+        role = AdminUsers.Roles.Contains(role) ? role : "Custom";
+        sections ??= new List<string>();
+        if (name.Length == 0 || !email.Contains('@'))
+        {
+            TempData["Error"] = "Please enter a name and a valid email.";
+            return Redirect(string.IsNullOrEmpty(id) ? "/admin/users/create" : $"/admin/users/edit/{id}");
+        }
+
+        string userId;
+        if (string.IsNullOrEmpty(id))
+        {
+            if (string.IsNullOrEmpty(password) || password.Length < 8)
+            {
+                TempData["Error"] = "Password must be at least 8 characters.";
+                return Redirect("/admin/users/create");
+            }
+            var (ok, error, newId) = _users.Create(name, email, password, role, sections,
+                AdminUsers.DisplayName(User));
+            if (!ok) { TempData["Error"] = error; return Redirect("/admin/users/create"); }
+            userId = newId;
+            TempData["Saved"] = $"Profile created for {name}.";
+        }
+        else
+        {
+            var (ok, error) = _users.Update(id, name, email, role, sections);
+            if (!ok) { TempData["Error"] = error; return Redirect($"/admin/users/edit/{id}"); }
+            userId = id;
+            TempData["Saved"] = $"Profile updated for {name}.";
+        }
+
+        if (removeImage) _users.RemoveAvatar(userId);
+        var (imgOk, imgError) = _users.SaveAvatar(userId, image);
+        if (!imgOk) TempData["Error"] = imgError;
+        return Redirect("/admin/users");
+    }
+
+    [HttpPost("/admin/users/freeze/{id}")]
+    [ValidateAntiForgeryToken]
+    public IActionResult UserFreeze(string id)
+    {
+        var user = _users.FindById(id);
+        if (user != null && _users.SetFrozen(id, true))
+            TempData["Saved"] = $"{user.Name} has been frozen and signed out.";
+        return Redirect("/admin/users");
+    }
+
+    [HttpPost("/admin/users/unfreeze/{id}")]
+    [ValidateAntiForgeryToken]
+    public IActionResult UserUnfreeze(string id)
+    {
+        var user = _users.FindById(id);
+        if (user != null && _users.SetFrozen(id, false))
+            TempData["Saved"] = $"{user.Name} can sign in again.";
+        return Redirect("/admin/users");
+    }
+
+    [HttpPost("/admin/users/delete/{id}")]
+    [ValidateAntiForgeryToken]
+    public IActionResult UserDelete(string id)
+    {
+        var user = _users.FindById(id);
+        if (user != null && _users.Delete(id))
+            TempData["Saved"] = $"Profile deleted for {user.Name}.";
+        return Redirect("/admin/users");
+    }
+
+    [HttpPost("/admin/users/reset-password/{id}")]
+    [ValidateAntiForgeryToken]
+    public IActionResult UserResetPassword(string id, string newPassword)
+    {
+        var user = _users.FindById(id);
+        if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 8)
+        {
+            TempData["Error"] = "New password must be at least 8 characters.";
+            return Redirect("/admin/users");
+        }
+        if (user != null && _users.ResetPassword(id, newPassword))
+            TempData["Saved"] = $"Password reset for {user.Name}.";
+        return Redirect("/admin/users");
+    }
+
+    // ---- Activity Tracking ----
+    [HttpGet("/admin/activity")]
+    public IActionResult Activity(string? user, string? action, string? q, string? from, string? to)
+    {
+        ViewData["Title"] = "Activity Tracking";
+        var rows = _users.Activity(1000).AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(user))
+            rows = rows.Where(r => r.Email.Equals(user, StringComparison.OrdinalIgnoreCase)
+                                   || r.Name.Equals(user, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(action))
+            rows = rows.Where(r => r.Action.Equals(action, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(q))
+            rows = rows.Where(r => (r.Detail + " " + r.Section + " " + r.Name)
+                .Contains(q, StringComparison.OrdinalIgnoreCase));
+        if (DateTime.TryParse(from, out var fromDate))
+            rows = rows.Where(r => DateTime.TryParse(r.At, out var at) && at.Date >= fromDate.Date);
+        if (DateTime.TryParse(to, out var toDate))
+            rows = rows.Where(r => DateTime.TryParse(r.At, out var at) && at.Date <= toDate.Date);
+        ViewBag.Rows = rows.Take(300).ToList();
+        ViewBag.AllUsers = _users.Activity(1000)
+            .Select(r => (r.Name, r.Email)).Distinct().ToList();
+        ViewBag.LoginHistory = _users.LoginHistory(50);
+        ViewBag.FilterUser = user; ViewBag.FilterAction = action;
+        ViewBag.FilterQ = q; ViewBag.FilterFrom = from; ViewBag.FilterTo = to;
+        return View();
     }
 
     [HttpGet("/admin/guides")]

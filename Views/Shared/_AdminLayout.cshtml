@@ -1,4 +1,5 @@
 @inject WapdaBill.Data.AppDbContext AdminDb
+@inject WapdaBill.Services.AdminUsers AdminUsersSvc
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>@ViewData["Title"] - iWAPDA Bills Admin</title>
+    <link rel="icon" href="~/favicon.ico" asp-append-version="true" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png" asp-append-version="true" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png" asp-append-version="true" />
+    <meta name="theme-color" content="#159a12" />
     <link href="~/lib/admin/bootstrap.min.css" asp-append-version="true" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/admin/all.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/admin/sweetalert2.min.css" asp-append-version="true" />
@@ -608,6 +614,10 @@
     bool Active(string prefix) => path.Equals(prefix, StringComparison.OrdinalIgnoreCase)
         || path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase);
     string Cls(bool on) => on ? "nav-link-custom active" : "nav-link-custom";
+    bool Can(string section) => WapdaBill.Services.AdminUsers.CanSee(User, section);
+    var displayName = WapdaBill.Services.AdminUsers.DisplayName(User);
+    var roleName = WapdaBill.Services.AdminUsers.RoleOf(User);
+    var avatarUrl = authed ? AdminUsersSvc.CurrentAvatarUrl(User) : "";
 }
 @if (!authed)
 {
@@ -623,24 +633,51 @@ else
         <nav class="sidebar-nav">
             <div class="nav-section-label">Main</div>
             <div class="nav-item"><a href="/admin" class="@Cls(path == "/admin")"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a></div>
+            @if (Can("pages")) {
             <div class="nav-item"><a href="/admin/pages" class="@Cls(Active("/admin/pages"))"><i class="fas fa-file-lines"></i><span>CMS Pages</span></a></div>
+            }
+            @if (Can("guides")) {
             <div class="nav-item"><a href="/admin/guides" class="@Cls(Active("/admin/guides"))"><i class="fas fa-newspaper"></i><span>Guides / Blog</span></a></div>
+            }
+            @if (Can("tools")) {
             <div class="nav-item"><a href="/admin/tools" class="@Cls(Active("/admin/tools"))"><i class="fas fa-toolbox"></i><span>Tools Management</span></a></div>
+            }
             <div class="nav-section-label">Content</div>
+            @if (Can("media")) {
             <div class="nav-item"><a href="/admin/media" class="@Cls(Active("/admin/media"))"><i class="fas fa-images"></i><span>Media / Images</span></a></div>
+            }
+            @if (Can("notifications")) {
             <div class="nav-item"><a href="/admin/notifications" class="@Cls(Active("/admin/notifications"))"><i class="fas fa-bell"></i><span>Notifications</span>@if (unreadNotifications > 0) { <span class="badge bg-danger ms-auto">@unreadNotifications</span> }</a></div>
+            }
+            @if (Can("messages")) {
             <div class="nav-item"><a href="/admin/messages" class="@Cls(Active("/admin/messages"))"><i class="fas fa-envelope"></i><span>Contact Messages</span></a></div>
+            }
             <div class="nav-section-label">Site</div>
+            @if (Can("brand")) {
             <div class="nav-item"><a href="/admin/content/brand" class="@Cls(path == "/admin/content/brand")"><i class="fas fa-window-maximize"></i><span>Header / Footer / Brand</span></a></div>
+            }
             <div class="nav-section-label">System</div>
+            @if (Can("undo")) {
             <div class="nav-item"><a href="/admin/undo-center" class="@Cls(Active("/admin/undo-center"))"><i class="fas fa-clock-rotate-left"></i><span>Undo / History</span></a></div>
+            }
+            <div class="nav-section-label">Administration</div>
+            @if (WapdaBill.Services.AdminUsers.IsMainAdmin(User))
+            {
+            <div class="nav-item"><a href="/admin/users" class="@Cls(Active("/admin/users"))"><i class="fas fa-users-gear"></i><span>Admin Users</span></a></div>
+            }
+            @if (Can("activity"))
+            {
+            <div class="nav-item"><a href="/admin/activity" class="@Cls(Active("/admin/activity"))"><i class="fas fa-list-check"></i><span>Activity Tracking</span></a></div>
+            }
+            <div class="nav-item"><a href="/admin/profile" class="@Cls(Active("/admin/profile"))"><i class="fas fa-user-gear"></i><span>My Profile</span></a></div>
             <div class="nav-item"><a href="/" target="_blank" rel="noopener" class="nav-link-custom"><i class="fas fa-arrow-up-right-from-square"></i><span>View Website</span></a></div>
         </nav>
         <div class="sidebar-footer">
-            <div class="user-avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</div>
+            @if (!string.IsNullOrEmpty(avatarUrl)) { <img src="@avatarUrl" alt="" class="user-avatar-img" /> }
+            else { <div class="user-avatar">@WapdaBill.Services.AdminUsers.Initials(displayName)</div> }
             <div class="user-info">
-                <div class="name">@User.Identity?.Name</div>
-                <div class="role">Administrator</div>
+                <div class="name">@displayName</div>
+                <div class="role">@roleName</div>
             </div>
             <form method="post" action="/admin/logout" class="ms-auto">
                 @Html.AntiForgeryToken()
@@ -653,11 +690,12 @@ else
         <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="sidebar"><i class="fas fa-bars"></i></button>
         <div class="topbar-title">@pageTitle</div>
         <div class="topbar-right">
-            <a class="topbar-btn" href="/admin/notifications" title="Notifications"><i class="fas fa-bell"></i>@if (unreadNotifications > 0) { <span class="badge-count">@(unreadNotifications > 99 ? "99+" : unreadNotifications.ToString())</span> }</a>
-            <a class="topbar-btn" href="/admin/content/brand" title="Header / Footer / Brand"><i class="fas fa-gear"></i></a>
+            @if (Can("notifications")) {<a class="topbar-btn" href="/admin/notifications" title="Notifications"><i class="fas fa-bell"></i>@if (unreadNotifications > 0) { <span class="badge-count">@(unreadNotifications > 99 ? "99+" : unreadNotifications.ToString())</span> }</a>}
+            @if (Can("brand")) {<a class="topbar-btn" href="/admin/content/brand" title="Header / Footer / Brand"><i class="fas fa-gear"></i></a>}
             <div class="user-menu">
-                <div class="avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</div>
-                <span class="user-name">@User.Identity?.Name</span>
+                @if (!string.IsNullOrEmpty(avatarUrl)) { <img src="@avatarUrl" alt="" class="avatar-img" /> }
+                else { <div class="avatar">@WapdaBill.Services.AdminUsers.Initials(displayName)</div> }
+                <a href="/admin/profile" class="user-name text-decoration-none">@displayName</a>
                 <form method="post" action="/admin/logout" class="d-inline ms-2">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Logout"><i class="fas fa-right-from-bracket"></i></button>
