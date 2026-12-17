@@ -41,6 +41,10 @@
     var appJson = JsonLd.WebApplication(SiteUrl.Origin(Context.Request));
 }
 
+@section Head {
+    <link rel="preload" as="image" href="~/img/hero-illustration-480.webp" media="(max-width: 767px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="~/img/hero-illustration.webp" media="(min-width: 768px)" fetchpriority="high" />
+}
 <div class="hero-band">
     <div class="wrap">
         <section class="home-hero" aria-labelledby="home-h1">
@@ -50,7 +54,7 @@
                 @Content.Get("home", "hero.lead", "Fast, free, live duplicate bills for LESCO, MEPCO, IESCO, K-Electric, FESCO, PESCO, GEPCO, HESCO, SEPCO, and QESCO — plus HAZECO and TESCO.")
             </p>
             <div class="hero-art" aria-hidden="true">
-                <img src="~/img/hero-illustration.png" alt="" />
+                <img src="~/img/hero-illustration.webp" srcset="/img/hero-illustration-480.webp 480w, /img/hero-illustration.webp 676w" sizes="(max-width: 767px) 92vw, 460px" width="676" height="423" fetchpriority="high" decoding="async" alt="" />
             </div>
         </section>
         @* NOTICE removed from the homepage hero (Saad, 2026-12-08):
@@ -186,7 +190,7 @@
             }
             <article class="disco-card" data-code="ajked" data-regions="Kashmir" data-cities="Azad Kashmir" data-name="AJKED Azad Jammu & Kashmir Electricity Department">
                 <a class="disco-card__media" href="@ajked.Href" aria-label="@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")">
-                    <span class="disco-logo"><img src="~/img/discos/ajked.jpg" alt="@Content.Get("home", "disco.ajked.name", "AJKED") logo" /></span>
+                    <span class="disco-logo"><img src="~/img/discos/ajked.jpg" width="80" height="80" loading="lazy" decoding="async" alt="@Content.Get("home", "disco.ajked.name", "AJKED") logo" /></span>
                 </a>
                 <div class="disco-card__body">
                     <h3 class="disco-card__name"><a href="@ajked.Href">@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")</a></h3>

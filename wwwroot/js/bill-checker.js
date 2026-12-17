@@ -658,6 +658,8 @@
 
     function showLoader() {
         if (loader) {
+            var gif = loader.querySelector(".bill-loader__gif");
+            if (gif && !gif.src && gif.dataset.src) gif.src = gif.dataset.src;
             loader.hidden = false;
         }
         if (loaderBar) {

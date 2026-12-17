@@ -55,11 +55,16 @@
     {
         @Html.Raw("<script type=\"application/ld+json\">" + cmsSchema + "</" + "script>")
     }
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    @* Prototype font: Poppins (400/500/600/700/800). Noto Nastaliq Urdu
-       stays for Urdu mode. *@
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+    @* Perf (2026-12-17, mobile PageSpeed 66): Poppins is self-hosted
+       (wwwroot/fonts, @font-face at the end of site.css) and the two
+       weights above the fold are preloaded, so text paints in Poppins
+       without a Google Fonts round-trip or a swap shift. Noto Nastaliq
+       Urdu loads on demand only when Urdu mode is on (pre-paint script
+       below + i18n.js toggle) — English visitors never download it. *@
+    <link rel="preload" href="~/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin />
+    @await RenderSectionAsync("Head", required: false)
     <script>
         // Pre-paint language: apply the stored EN/UR choice before first
         // paint so Urdu mode never flashes English. The full dictionary
@@ -70,34 +75,20 @@
                 if (lang !== "en" && lang !== "ur") lang = "en";
                 document.documentElement.lang = lang;
                 document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+                if (lang === "ur") {
+                    var l = document.createElement("link");
+                    l.rel = "stylesheet"; l.id = "nastaliq-font";
+                    l.href = "https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap";
+                    document.head.appendChild(l);
+                }
             } catch (e) { /* storage unavailable — stay English */ }
         })();
     </script>
-    @* Tailwind Play CDN — utilities only. Preflight is OFF so the existing
-       site.css base styles (and every other page) keep working; site.css
-       restores Tailwind's border behaviour for the utilities. *@
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        // Guarded: if the CDN below fails (offline), `tailwind` stays a
-        // plain object and this assignment cannot throw.
-        window.tailwind = window.tailwind || {};
-        tailwind.config = {
-            corePlugins: { preflight: false },
-            theme: {
-                extend: {
-                    colors: {
-                        primary: { DEFAULT: '#159a12', hover: '#0f8a0e', light: '#dff3dc' },
-                        accent: '#18a018'
-                    },
-                    fontFamily: {
-                        display: ['"Poppins"', 'sans-serif'],
-                        sans: ['Poppins', 'sans-serif']
-                    }
-                }
-            }
-        };
-    </script>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @* Perf (2026-12-17): the Tailwind Play CDN script was removed — it
+       blocked rendering on every page while no front-end markup used its
+       utilities (all styling is site.css). A small utility fallback set
+       lives at the end of site.css for any CMS-authored content. *@
+    <link rel="stylesheet" href="~/css/site.min.css" asp-append-version="true" />
 </head>
 <body class="@(showAssistantWidget ? "has-assistant-widget" : null)">
     @if (User.Identity?.IsAuthenticated == true)

@@ -16,7 +16,7 @@
     <a class="disco-card__media" href="@href" aria-label="@fullName">
         @if (!string.IsNullOrWhiteSpace(Model.Logo))
         {
-            <span class="disco-logo"><img src="~/img/discos/@Model.Logo" alt="@shortName logo" loading="lazy" /></span>
+            <span class="disco-logo"><img src="~/img/discos/@Model.Logo" width="80" height="80" alt="@shortName logo" loading="lazy" decoding="async" /></span>
         }
         else
         {

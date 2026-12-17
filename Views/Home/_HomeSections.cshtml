@@ -47,9 +47,9 @@
         <div class="tools-grid">
             @for (var i = 0; i < toolCards.Count; i++)
             {
-                var toolImg = i == 0 ? "tool-bill.png" : i == 1 ? "tool-clock.png" : "tool-chart.png";
+                var toolImg = i == 0 ? "tool-bill.webp" : i == 1 ? "tool-clock.webp" : "tool-chart.webp";
                 <a class="tools-card" href="@toolHrefs[i]">
-                    <span class="tools-card__img"><img src="~/img/@toolImg" alt="" width="285" height="320" loading="lazy" /></span>
+                    <span class="tools-card__img"><img src="~/img/@toolImg" alt="" width="285" height="320" loading="lazy" decoding="async" /></span>
                     <span class="tools-card__divider" aria-hidden="true"></span>
                     <span class="tools-card__body">
                         <h3>@toolCards[i].Title</h3>

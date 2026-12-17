@@ -310,6 +310,12 @@
     }
 
     function applyLang(lang) {
+        if (lang === "ur" && !document.getElementById("nastaliq-font")) {
+            var l = document.createElement("link");
+            l.rel = "stylesheet"; l.id = "nastaliq-font";
+            l.href = "https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap";
+            document.head.appendChild(l);
+        }
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
         textEls.forEach(function (item) {

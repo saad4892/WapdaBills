@@ -6,17 +6,17 @@
 @{
     var guideThumb = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        ["how-to-read-your-electricity-bill"] = "guide-bill.png",
-        ["protected-vs-unprotected-consumers"] = "guide-house.png",
-        ["check-bill-without-reference-number"] = "guide-checklist.png",
-        ["how-to-find-an-electricity-reference-number"] = "guide-bill.png",
-        ["what-u-and-r-mean-on-a-bill"] = "guide-bill.png",
-        ["which-disco-covers-your-city"] = "guide-house.png",
-        ["overbilling-and-bill-correction"] = "guide-checklist.png",
-        ["electricity-bill-installment-plan"] = "guide-house.png",
-        ["new-electricity-connection-pakistan"] = "guide-house.png",
-        ["solar-net-metering-pakistan"] = "guide-house.png",
-        ["how-to-spot-a-fake-wapda-job-fee"] = "guide-checklist.png",
+        ["how-to-read-your-electricity-bill"] = "guide-bill.webp",
+        ["protected-vs-unprotected-consumers"] = "guide-house.webp",
+        ["check-bill-without-reference-number"] = "guide-checklist.webp",
+        ["how-to-find-an-electricity-reference-number"] = "guide-bill.webp",
+        ["what-u-and-r-mean-on-a-bill"] = "guide-bill.webp",
+        ["which-disco-covers-your-city"] = "guide-house.webp",
+        ["overbilling-and-bill-correction"] = "guide-checklist.webp",
+        ["electricity-bill-installment-plan"] = "guide-house.webp",
+        ["new-electricity-connection-pakistan"] = "guide-house.webp",
+        ["solar-net-metering-pakistan"] = "guide-house.webp",
+        ["how-to-spot-a-fake-wapda-job-fee"] = "guide-checklist.webp",
     };
     string GuideTitle(BlogPost post)
     {
@@ -38,7 +38,7 @@
 <ul class="tool-link-grid">
     @foreach (var post in Model)
     {
-        var thumb = guideThumb.TryGetValue(post.Slug, out var t) ? t : "guide-bill.png";
+        var thumb = guideThumb.TryGetValue(post.Slug, out var t) ? t : "guide-bill.webp";
         <li><a class="tool-link-card" href="/guides/@post.Slug">
             <img class="tool-link-thumb" src="~/img/@thumb" alt="" loading="lazy" />
             <strong>@GuideTitle(post)</strong>

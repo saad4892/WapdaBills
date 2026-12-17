@@ -175,7 +175,20 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseStaticFiles();
+// Perf (2026-12-17): long cache for static assets. Versioned (?v=)
+   // CSS/JS and fonts are immutable; images get a week. HTML stays no-cache.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        var path = ctx.Context.Request.Path.Value ?? "";
+        var versioned = ctx.Context.Request.Query.ContainsKey("v");
+        if (versioned || path.StartsWith("/fonts/", StringComparison.OrdinalIgnoreCase))
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        else if (path.StartsWith("/img/", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase))
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=604800";
+    }
+});
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

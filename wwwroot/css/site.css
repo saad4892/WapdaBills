@@ -1206,7 +1206,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     z-index: 0;
     height: 30px;
     margin-top: 28px;
-    background: url("../img/skyline.png") repeat-x bottom left;
+    background: url("../img/skyline.webp") repeat-x bottom left;
     background-size: auto 30px;
     opacity: .75;
 }
@@ -2646,7 +2646,7 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
 .latest-item__cta { align-self: flex-start; background: #dff3dc; color: #0f7d0e; font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
 .latest-item:hover .latest-item__body strong { color: var(--primary); }
 .latest-item:hover .latest-item__cta { text-decoration: underline; }
-.latest-skyline { height: 30px; background: url("../img/skyline.png") repeat-x bottom left; background-size: auto 30px; margin-top: 40px; }
+.latest-skyline { height: 30px; background: url("../img/skyline.webp") repeat-x bottom left; background-size: auto 30px; margin-top: 40px; }
 @media (max-width: 1023px) {
     .latest-items.latest-items--grid { grid-template-columns: 1fr; gap: 20px; }
 }
@@ -5205,3 +5205,27 @@ html[dir="rtl"] .assistant-widget__panel {
   .brp-right{padding:24px 22px 22px}
   .brp-right h2{font-size:23px}
 }
+
+/* ==========================================================================
+   Perf (2026-12-17): self-hosted Poppins (latin subset, same family and
+   weights the Google Fonts stylesheet served) + a small utility fallback
+   replacing the removed Tailwind Play CDN for CMS-authored content.
+   site.min.css is generated from this file — regenerate after edits:
+   cleancss -o wwwroot/css/site.min.css wwwroot/css/site.css
+   ========================================================================== */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/poppins-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/poppins-500.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/poppins-600.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/poppins-700.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/poppins-800.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/poppins-900.woff2") format("woff2"); }
+/* Utility fallback (subset formerly provided by Tailwind CDN) */
+.flex { display: flex; } .grid { display: grid; } .hidden { display: none; }
+.block { display: block; } .inline-block { display: inline-block; }
+.relative { position: relative; } .absolute { position: absolute; }
+.w-full { width: 100%; } .h-full { height: 100%; } .mx-auto { margin-left: auto; margin-right: auto; }
+.text-center { text-align: center; } .font-bold { font-weight: 700; } .font-semibold { font-weight: 600; }
+.items-center { align-items: center; } .justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; } .flex-wrap { flex-wrap: wrap; }
+.rounded { border-radius: .25rem; } .bg-white { background-color: #fff; }
+.text-primary { color: #159a12; } .bg-primary { background-color: #159a12; }
