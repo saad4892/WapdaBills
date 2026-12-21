@@ -25,7 +25,7 @@
     var DRAG_THRESHOLD = 8;   /* px: less than this is a tap, not a drag */
     var EDGE = 8;             /* px: keep the launcher this far inside the viewport */
     var PANEL_GAP = 12;       /* px: gap between the launcher and the panel */
-    var BUBBLE_GAP = 16;      /* px: gap between the launcher and the bubble */
+    var BUBBLE_GAP = -2;      /* px vs launcher box; SVG body is inset ~14px, so visible gap stays small (Saad 2026-12-21) */
     var BUBBLE_FLIP_AT = 280; /* px: bubble flips to the other side near the edge */
     var POS_KEY = "meterDostPos";
 
@@ -79,7 +79,7 @@
         } catch (e) { return false; }
     }
 
-    /* Greeting bubble: sits beside the launcher (16px gap, bottom edge
+    /* Greeting bubble: sits beside the launcher (tight gap, bottom edge
        18px above the launcher's bottom edge, like the default CSS).
        Flips to the other side when the launcher is near the edge. */
     function placeBubble() {

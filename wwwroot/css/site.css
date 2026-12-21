@@ -4844,10 +4844,12 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
 }
 /* Greeting speech bubble beside the character, Kineto-style: green
    bubble, white text, tail pointing at the character. Pops in shortly
-   after load; hides while the chat panel is open. */
+   after load; hides while the chat panel is open. Offset is tight
+   (Saad 2026-12-21): the SVG body starts ~14px inside the 72px
+   launcher box, so 86px leaves only a small visible gap. */
 .assistant-widget__bubble {
     position: fixed;
-    right: 104px;
+    right: 86px;
     bottom: 34px;
     z-index: 600;
     max-width: 230px;
@@ -4974,7 +4976,7 @@ body.has-assistant-widget .back-to-top { bottom: 120px; }
 html[dir="rtl"] .assistant-widget__fab { right: auto; left: 16px; }
 html[dir="rtl"] .assistant-widget__bubble {
     right: auto;
-    left: 104px;
+    left: 86px;
     border-radius: 16px 16px 16px 4px;
 }
 html[dir="rtl"] .assistant-widget__bubble::after {
@@ -5000,7 +5002,7 @@ html[dir="rtl"] .assistant-widget__panel {
         bottom: calc(84px + env(safe-area-inset-bottom));
     }
     .assistant-widget__bubble {
-        right: 100px;
+        right: 82px;
         bottom: calc(96px + env(safe-area-inset-bottom));
         max-width: 200px;
         font-size: 13px;
@@ -5031,7 +5033,7 @@ html[dir="rtl"] .assistant-widget__panel {
     }
     .assistant-widget__panel.is-open ~ .assistant-widget__fab { display: none; }
     html[dir="rtl"] .assistant-widget__fab { right: auto; left: 14px; }
-    html[dir="rtl"] .assistant-widget__bubble { right: auto; left: 100px; }
+    html[dir="rtl"] .assistant-widget__bubble { right: auto; left: 82px; }
     html[dir="rtl"] .assistant-widget__panel { left: 0; right: 0; }
 }
 
