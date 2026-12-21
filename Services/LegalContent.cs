@@ -114,7 +114,8 @@ public static class LegalContent
     [
         new("Who we are",
         [
-            "Apna Bills is an independent consumer electricity bill checker portal for Pakistan. It is not a government or DISCO service. Our goal is to make it faster to select the correct Distribution Company (DISCO) and open a duplicate bill from the upstream record where available."
+            "Apna Bills is an independent consumer electricity bill checker portal for Pakistan. It is not a government or DISCO service. Our goal is to make it faster to select the correct Distribution Company (DISCO) and open a duplicate bill from the upstream record where available.",
+            "Apna Bills is run by the Apna Bills team in Pakistan. Guides are written and checked by the team against official DISCO and PITC pages, and each guide shows when it was last checked. Corrections are welcome at info@apnabills.pk."
         ]),
         new("What we do",
         [

@@ -22,9 +22,12 @@
     {
         var title = string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading;
         const string suffix = " | Apna Bills";
-        return title.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
-            ? title[..^suffix.Length].TrimEnd()
-            : title;
+        if (title.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+            title = title[..^suffix.Length].TrimEnd();
+        title = title.Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase);
+        if (title.EndsWith(" in", StringComparison.OrdinalIgnoreCase))
+            title = title[..^3].TrimEnd();
+        return title;
     }
 }
 
@@ -42,8 +45,8 @@
         <li><a class="tool-link-card" href="/guides/@post.Slug">
             <img class="tool-link-thumb" src="~/img/@thumb" alt="@GuideTitle(post) guide illustration" width="800" height="450" loading="lazy" decoding="async" />
             <strong>@GuideTitle(post)</strong>
-            <span>@post.Excerpt</span>
-            <span class="tool-link-go">@post.PublishedAt.ToString("d MMM yyyy") · Read</span>
+            <span>@post.Excerpt.Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase)</span>
+            <span class="tool-link-go">Updated @post.UpdatedAt.ToString("d MMM yyyy") · Read</span>
         </a></li>
     }
 </ul>

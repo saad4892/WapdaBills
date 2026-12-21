@@ -114,6 +114,7 @@ public static class ContentSeeder
 
         await SeedContentSettingsAsync(db);
         await AuditFix20261221Async(db);
+        await ClaudeFix20261222Async(db);
         await UnpublishDummyGuideAsync(db);
     }
 
@@ -428,6 +429,197 @@ public static class ContentSeeder
                 post.Body = body;
                 post.Excerpt = excerpt;
                 post.UpdatedAt = now;
+            }
+        }
+
+        db.ContentSettings.Add(new ContentSetting
+        {
+            Group = "brand",
+            Key = markerKey,
+            Value = "1",
+            UpdatedAt = now,
+        });
+        await db.SaveChangesAsync();
+    }
+
+
+    /// <summary>
+    /// Claude-audit fix round 2026-12-22 (Saad: fix sab issues). The
+    /// 2026-12-21 sweep stripped " 2027" only before |/-/$/?, leaving
+    /// "in 2027" stuffed through DISCO body copy, guide excerpts, alt
+    /// text and meta descriptions, plus dangling "in" headings it
+    /// created ("How to Read Your Electricity Bill in"). This one-time,
+    /// marker-guarded sweep cleans stored CMS content properly:
+    /// stuffed year phrases, dangling "in", legacy /blog and
+    /// /calculators links, the mismatched generator-fuel tool alt,
+    /// awkward templated DISCO phrasing, and the LESCO complaint-cell
+    /// wording (0320-0520888 is LESCO's published power-failure
+    /// complaint cell; 118 stays the primary complaint line).
+    /// Dated facts survive: month-year ranges ("December 2026 to
+    /// February 2027 bills") and "purchase price for 2027, ..." are
+    /// not touched. After the marker exists this never runs again.
+    /// </summary>
+    public static async Task ClaudeFix20261222Async(AppDbContext db)
+    {
+        const string markerKey = "claude.20261222.done";
+        if (await db.ContentSettings.AnyAsync(s => s.Group == "brand" && s.Key == markerKey))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        const string discoNames = "LESCO|MEPCO|IESCO|FESCO|GEPCO|PESCO|HAZECO|TESCO|HESCO|SEPCO|QESCO|AJKED|K-Electric";
+
+        static string Clean(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return value;
+            }
+
+            // Legacy internal links -> canonical hubs.
+            value = value
+                .Replace("href=\"/blog\"", "href=\"/guides\"", StringComparison.OrdinalIgnoreCase)
+                .Replace("href=\"/blog/", "href=\"/guides/", StringComparison.OrdinalIgnoreCase)
+                .Replace("href='/blog'", "href='/guides'", StringComparison.OrdinalIgnoreCase)
+                .Replace("href='/blog/", "href='/guides/", StringComparison.OrdinalIgnoreCase)
+                .Replace("](/blog)", "](/guides)", StringComparison.OrdinalIgnoreCase)
+                .Replace("](/blog/", "](/guides/", StringComparison.OrdinalIgnoreCase)
+                .Replace("href=\"/calculators\"", "href=\"/tools\"", StringComparison.OrdinalIgnoreCase)
+                .Replace("href='/calculators'", "href='/tools'", StringComparison.OrdinalIgnoreCase)
+                .Replace("](/calculators)", "](/tools)", StringComparison.OrdinalIgnoreCase);
+
+            // LESCO complaint wording: 118 first, complaint cell labelled
+            // for power failures (its published purpose).
+            value = value
+                .Replace("The LESCO complaint cell number is 0320-0520888. Use it for LESCO billing and supply complaints.",
+                    "For power failures, LESCO also lists its complaint cell on 0320-0520888. For billing complaints, call 118 first.",
+                    StringComparison.Ordinal)
+                .Replace("Call 118 for power complaints. The LESCO complaint cell number is 0320-0520888.",
+                    "Call 118 for complaints, or SMS 8118. For power failures, LESCO also lists its complaint cell on 0320-0520888.",
+                    StringComparison.Ordinal);
+
+            // Customer ID contradiction in meta copy.
+            value = value
+                .Replace("Enter your 14 digit reference number or customer ID and view your duplicate bill free.",
+                    "Enter your 14 digit reference number and view your duplicate bill free.",
+                    StringComparison.OrdinalIgnoreCase)
+                .Replace("reference number or customer ID", "reference number", StringComparison.OrdinalIgnoreCase);
+
+            // Awkward templated DISCO phrasing.
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                $@"This is the simple way for a bill check online ({discoNames}) users can do from home\.",
+                "This is the simple way for $1 users to check a bill from home.");
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                $@"For an online bill check ({discoNames}) (\w+) users follow the same steps",
+                "$1 users in $2 follow the same steps");
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                $@"A ({discoNames}) bill online check \w+ users do here also works for",
+                "The same $1 bill check also works for");
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                $@"This ({discoNames}) bill check online duplicate copy shows",
+                "This $1 duplicate bill copy shows");
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                $@"bill check online ({discoNames}) users",
+                "$1 users checking a bill online");
+            value = value.Replace("This electricity bill online check is free",
+                "This online electricity bill check is free", StringComparison.OrdinalIgnoreCase);
+
+            // Stuffed forward year: "in 2027" phrases anywhere.
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                @"\s+in 2027\b", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            // "check 2027 on ApnaBills" / "your 2027 bill" (not month-year).
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                @"(?<!\b(?:January|February|March|April|May|June|July|August|September|October|November|December))\s+2027(?=\s+\w)",
+                " ");
+            // Trailing stuffed year before punctuation / tag / end.
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                @"\s+2027(?=\s*(?:\||-|–|\?|\.|</h[1-6]>|</a>|""|$))", "",
+                System.Text.RegularExpressions.RegexOptions.Multiline);
+
+            // Dangling "in" left by year stripping.
+            value = value
+                .Replace(" in guide illustration", " guide illustration", StringComparison.OrdinalIgnoreCase)
+                .Replace(" in illustration", " illustration", StringComparison.OrdinalIgnoreCase);
+            value = System.Text.RegularExpressions.Regex.Replace(value,
+                @"\s+in(?=\s*(?:\||\?|</h[1-6]>|</a>|""|$))", "",
+                System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            return value;
+        }
+
+        var checkerAltWasGenerator = false;
+        foreach (var row in await db.ContentSettings.ToListAsync())
+        {
+            var updated = Clean(row.Value);
+            // Mismatched tool art/alt on the bill-checker card.
+            if (row.Group == "providers" && row.Key == "nav.tool.bill-checker.image.alt"
+                && updated.Contains("generator", StringComparison.OrdinalIgnoreCase))
+            {
+                checkerAltWasGenerator = true;
+                updated = "Electricity Bill Checker illustration";
+            }
+
+            if (updated != row.Value)
+            {
+                row.Value = updated;
+                row.UpdatedAt = now;
+            }
+        }
+
+        // If the checker card image itself is the generator upload,
+        // point it back at the shipped checker art.
+        var checkerImage = await db.ContentSettings.FirstOrDefaultAsync(
+            s => s.Group == "providers" && s.Key == "nav.tool.bill-checker.image");
+        if (checkerAltWasGenerator && checkerImage is not null
+            && checkerImage.Value.Contains("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            checkerImage.Value = "/img/tools/bill-checker.webp";
+            checkerImage.UpdatedAt = now;
+        }
+
+        foreach (var post in await db.BlogPosts.ToListAsync())
+        {
+            var title = Clean(post.Title);
+            var heading = post.Heading is null ? null : Clean(post.Heading);
+            var excerpt = Clean(post.Excerpt);
+            var body = Clean(post.Body);
+            var meta = Clean(post.MetaDescription);
+            if (title != post.Title || heading != post.Heading || excerpt != post.Excerpt
+                || body != post.Body || meta != post.MetaDescription)
+            {
+                post.Title = title;
+                post.Heading = heading;
+                post.Excerpt = excerpt;
+                post.Body = body;
+                post.MetaDescription = meta;
+                post.UpdatedAt = now;
+            }
+        }
+
+        foreach (var page in await db.CmsCustomPages.ToListAsync())
+        {
+            var name = Clean(page.PageName);
+            var heading = Clean(page.PageHeading);
+            var alt = page.PageImageAlt is null ? null : Clean(page.PageImageAlt);
+            var metaTitle = Clean(page.MetaTitle);
+            var metaDesc = Clean(page.MetaDescription);
+            var d1 = Clean(page.Description1);
+            var d2 = Clean(page.Description2);
+            var d3 = Clean(page.Description3);
+            if (name != page.PageName || heading != page.PageHeading || alt != page.PageImageAlt
+                || metaTitle != page.MetaTitle || metaDesc != page.MetaDescription
+                || d1 != page.Description1 || d2 != page.Description2 || d3 != page.Description3)
+            {
+                page.PageName = name;
+                page.PageHeading = heading;
+                page.PageImageAlt = alt;
+                page.MetaTitle = metaTitle;
+                page.MetaDescription = metaDesc;
+                page.Description1 = d1;
+                page.Description2 = d2;
+                page.Description3 = d3;
+                page.UpdatedAt = now;
             }
         }
 

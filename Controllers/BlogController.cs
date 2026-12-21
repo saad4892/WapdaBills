@@ -14,6 +14,15 @@ public class BlogController : Controller
         _db = db;
     }
 
+    // Legacy /blog URLs (still linked from older CMS copy) land on the
+    // guides hub / guide instead of a 404.
+    [HttpGet("/blog")]
+    public IActionResult BlogRedirect() => RedirectPermanent("/guides");
+
+    [HttpGet("/blog/{slug}")]
+    public IActionResult BlogPostRedirect(string slug) =>
+        RedirectPermanent("/guides/" + slug);
+
     [HttpGet("/guides")]
     public async Task<IActionResult> Index()
     {

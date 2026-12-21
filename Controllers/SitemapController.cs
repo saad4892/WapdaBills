@@ -35,12 +35,12 @@ public class SitemapController : Controller
         var entries = SiteNav.AllPublicPaths()
             .Where(path => !inactive.Contains(ContentSettingsService.NormalizePageUrl(path)))
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(path => (Loc: origin + path, LastMod: (string?)null))
+            .Select(path => (Loc: origin + path, LastMod: (string?)"2026-12-22"))
             .ToList();
         // AB-18: server-rendered Urdu pages are indexable, list them too.
         entries.AddRange(UrduPages.AllPaths
             .Where(path => !inactive.Contains(ContentSettingsService.NormalizePageUrl(path)))
-            .Select(path => (Loc: origin + path, LastMod: (string?)null)));
+            .Select(path => (Loc: origin + path, LastMod: (string?)"2026-12-22")));
         var posts = await _db.BlogPosts
             .Where(post => post.IsPublished)
             .Select(post => new { post.Slug, post.UpdatedAt })

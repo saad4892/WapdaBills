@@ -1,19 +1,26 @@
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
 @model BlogPost
 
+@{
+    var guideH1 = (string.IsNullOrWhiteSpace(Model.Heading) ? Model.Title : Model.Heading)
+        .Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase);
+    if (guideH1.EndsWith(" in", StringComparison.OrdinalIgnoreCase))
+        guideH1 = guideH1[..^3].TrimEnd();
+    var guideAlt = Content.Get("guidealt", Model.Slug, guideH1 + " illustration")
+        .Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase)
+        .Replace(" in guide illustration", " guide illustration", StringComparison.OrdinalIgnoreCase);
+}
 <article class="article content-card">
-    <div class="article-nav">
-        <a class="back" href="/guides"><span>@Content.Get("guides", "guides.detail.back", "All guides")</span></a>
-    </div>
     <p class="eyebrow proto-eyebrow">@Content.Get("guides", "guides.detail.eyebrow", "Guide")</p>
-    <h1>@(string.IsNullOrWhiteSpace(Model.Heading) ? Model.Title : Model.Heading)</h1>
+    <h1>@guideH1</h1>
     <div class="article-meta-row">
+        <span class="pill pill--green">By the Apna Bills team</span>
         <span class="pill pill--green num">@Model.PublishedAt.ToString("d MMMM yyyy")</span>
         <span class="last-checked">Last checked: @Model.UpdatedAt.ToString("d MMMM yyyy")</span>
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {
-        <img class="article-cover" src="@Model.ImagePath" alt="@Content.Get("guidealt", Model.Slug, Model.Title + " illustration")" decoding="async" @Html.Raw(WapdaBill.Services.ImageInfo.SizeAttributes(Model.ImagePath)) />
+        <img class="article-cover" src="@Model.ImagePath" alt="@guideAlt" decoding="async" @Html.Raw(WapdaBill.Services.ImageInfo.SizeAttributes(Model.ImagePath)) />
     }
     <div class="article-body">
         @Html.Raw(GuideBody.Render(Model.Body))

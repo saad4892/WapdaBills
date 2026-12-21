@@ -19,7 +19,7 @@
             <div class="actions">
                 @if (!string.IsNullOrWhiteSpace(hub.RegionKey))
                 {
-                    <a class="btn btn-gold proto-btn" href="@checkerUrl">@Content.Get("regions", "region.check.cta", "Check {label} bills").Replace("{label}", Content.HubLabel(hub))</a>
+                    <a class="btn btn-gold proto-btn" href="/#bill-form">@Content.Get("regions", "region.check.cta", "Check {label} bills").Replace("{label}", Content.HubLabel(hub))</a>
                 }
                 else
                 {
@@ -43,7 +43,7 @@
                     {
                         var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == company.Code);
                         var landingHref = landing?.Href ?? SiteNav.CheckerUrl(company.Code, hub.RegionKey);
-                        var checkHref = SiteNav.CheckerUrl(company.Code, hub.RegionKey);
+                        var checkHref = landingHref;
                         var shortName = Content.DiscoShortName(company);
                         var fullName = Content.DiscoFullName(company);
                         <article class="disco-card" data-regions="@string.Join("|", company.Regions)">
@@ -62,7 +62,7 @@
                                 <p class="disco-card__desc">@Content.DiscoCoverage(company)</p>
                             </div>
                             <div class="disco-card__foot">
-                                <a class="disco-card__check" href="@checkHref#bill-form">@Content.Get("brand", "common.checkbill", "Check bill")</a>
+                                <a class="disco-card__check" href="@checkHref">@Content.Get("brand", "common.checkbill", "Check bill")</a>
                             </div>
                         </article>
                     }

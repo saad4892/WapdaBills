@@ -117,6 +117,40 @@
     @await Html.PartialAsync("_SiteHeader")
 
     <main id="main">
+        @{
+            // Visible breadcrumb trail on every public page except home,
+            // admin, bill results and the assistant (schema already
+            // carried breadcrumbs; visitors and crawlers now see them).
+            var crumbPath = Context.Request.Path.Value ?? "/";
+            var showCrumbs = crumbPath != "/"
+                && !crumbPath.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)
+                && !crumbPath.StartsWith("/bill", StringComparison.OrdinalIgnoreCase)
+                && !crumbPath.StartsWith("/assistant", StringComparison.OrdinalIgnoreCase)
+                && !crumbPath.StartsWith("/ur", StringComparison.OrdinalIgnoreCase);
+            string? crumbParentLabel = null;
+            string? crumbParentHref = null;
+            if (SiteNav.FindDiscoByPath(crumbPath) is not null) { crumbParentLabel = "DISCOs"; crumbParentHref = "/offices"; }
+            else if (SiteNav.FindRegionByPath(crumbPath) is not null) { crumbParentLabel = "Regions"; crumbParentHref = "/regions"; }
+            else if (SiteNav.ToolLinks.Any(x => x.Href == crumbPath) || crumbPath == "/tools") { crumbParentLabel = "Tools"; crumbParentHref = "/tools"; }
+            else if (crumbPath.StartsWith("/guides", StringComparison.OrdinalIgnoreCase)) { crumbParentLabel = "Guides"; crumbParentHref = "/guides"; }
+            var crumbTitle = (ViewData["Title"] as string ?? "").Split('|')[0].Trim();
+            if (crumbTitle.EndsWith(" in", StringComparison.OrdinalIgnoreCase)) crumbTitle = crumbTitle[..^3].TrimEnd();
+        }
+        @if (showCrumbs && crumbTitle.Length > 0)
+        {
+            <div class="wrap">
+                <nav class="breadcrumbs" aria-label="Breadcrumb">
+                    <ol>
+                        <li><a href="/">Home</a></li>
+                        @if (crumbParentLabel is not null && crumbParentHref != crumbPath)
+                        {
+                            <li><a href="@crumbParentHref">@crumbParentLabel</a></li>
+                        }
+                        <li aria-current="page">@crumbTitle</li>
+                    </ol>
+                </nav>
+            </div>
+        }
         @RenderBody()
         @await Html.PartialAsync("_CmsExtraSections")
     </main>

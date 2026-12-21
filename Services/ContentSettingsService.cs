@@ -424,7 +424,20 @@ public class ContentSettingsService
         var slug = ToolSlug(link);
         var key = slug is null ? null : $"nav.tool.{slug}.image";
         var fallback = slug is null ? "/img/tools/bill-checker.webp" : $"/img/tools/{slug}.webp";
-        return key is null ? fallback : Get("providers", key, fallback);
+        if (key is null)
+        {
+            return fallback;
+        }
+
+        // A mismatched admin image (generator-fuel art on the bill
+        // checker card) must not ship: fall back to the shipped art.
+        var alt = Get("providers", $"nav.tool.{slug}.image.alt", "");
+        if (slug == "bill-checker" && alt.Contains("generator", StringComparison.OrdinalIgnoreCase))
+        {
+            return fallback;
+        }
+
+        return Get("providers", key, fallback);
     }
 
     /// <summary>Alt text for a tool card image (Admin → Tool images).</summary>
@@ -432,8 +445,15 @@ public class ContentSettingsService
     {
         // AB-20: descriptive default alt; admin-filled alt still wins.
         var slug = ToolSlug(link);
-        return slug is null ? $"{link.Title} illustration"
-            : Get("providers", $"nav.tool.{slug}.image.alt", $"{NavTitle(link)} illustration");
+        if (slug is null)
+        {
+            return $"{link.Title} illustration";
+        }
+
+        var alt = Get("providers", $"nav.tool.{slug}.image.alt", $"{NavTitle(link)} illustration");
+        return slug == "bill-checker" && alt.Contains("generator", StringComparison.OrdinalIgnoreCase)
+            ? "Electricity Bill Checker illustration"
+            : alt;
     }
 
     private static string? ToolSlug(NavLink link)

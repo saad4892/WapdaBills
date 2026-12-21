@@ -3,12 +3,13 @@
    homepage hub and the DISCO landing related grid. The logo file comes
    from DiscoCompany.Logo (wwwroot/img/discos/); a missing logo falls
    back to a circular monogram. The media + name link to the landing
-   page; the CTA opens the checker for that DISCO. *@
+   page; the CTA also goes to that landing page (which embeds the
+   checker), so card links never split equity to /?company= URLs. *@
 @model DiscoCompany
 @{
     var landing = SiteNav.DiscoLandings.FirstOrDefault(x => x.CompanyCode == Model.Code);
     var href = landing?.Href ?? SiteNav.CheckerUrl(Model.Code, Model.Regions[0]);
-    var checkHref = SiteNav.CheckerUrl(Model.Code, Model.Regions[0]) + "#bill-form";
+    var checkHref = href;
     var shortName = Content.DiscoShortName(Model);
     var fullName = Content.DiscoFullName(Model);
 }
