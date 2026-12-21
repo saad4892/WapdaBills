@@ -6,14 +6,42 @@
    authenticated admin can write it. *@
 @{
     var cmsPath = Context.Request.Path.Value ?? "/";
-    var desc1 = Content.CmsField(cmsPath, "desc1");
-    var desc2 = Content.CmsField(cmsPath, "desc2");
-    var desc3 = Content.CmsField(cmsPath, "desc3");
-    var info1 = Content.CmsField(cmsPath, "info1");
-    var info2 = Content.CmsField(cmsPath, "info2");
+    var isHome = cmsPath == "/";
+    // Saad 2026-12-22: the mobile-phone image section below the home
+    // Guides must not render. Ignore the home CMS hero and strip any
+    // image embedded in the home description/info blocks, while keeping
+    // their text. Other pages keep their CMS images unchanged.
+    static string StripHomeImages(string block) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Replace(
+                block,
+                @"<figure\b[^>]*>\s*(?:<img\b[^>]*>\s*)+(?:<figcaption\b[^>]*>.*?</figcaption>\s*)?</figure>",
+                "",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase
+                | System.Text.RegularExpressions.RegexOptions.Singleline),
+            @"<img\b[^>]*>",
+            "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    string HomeBlock(string field)
+    {
+        var block = Content.CmsField(cmsPath, field);
+        if (!isHome)
+        {
+            return block;
+        }
+
+        block = StripHomeImages(block);
+        var textOnly = System.Text.RegularExpressions.Regex.Replace(block, @"<[^>]+>|&nbsp;", "");
+        return string.IsNullOrWhiteSpace(textOnly) ? "" : block;
+    }
+    var desc1 = HomeBlock("desc1");
+    var desc2 = HomeBlock("desc2");
+    var desc3 = HomeBlock("desc3");
+    var info1 = HomeBlock("info1");
+    var info2 = HomeBlock("info2");
     var heading = Content.CmsField(cmsPath, "heading");
-    var hero = Content.CmsField(cmsPath, "hero");
-    var heroAlt = Content.CmsField(cmsPath, "hero.alt");
+    var hero = isHome ? "" : Content.CmsField(cmsPath, "hero");
+    var heroAlt = isHome ? "" : Content.CmsField(cmsPath, "hero.alt");
     var publishDate = Content.CmsField(cmsPath, "publishdate");
     var readMinutes = Content.CmsField(cmsPath, "readminutes");
     var hasAny = new[] { desc1, desc2, desc3, info1, info2, hero, publishDate, readMinutes }

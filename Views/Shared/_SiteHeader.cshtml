@@ -65,13 +65,11 @@
                                     <li>
                                         <a href="@item.Href" class="mega-link @(IsActive(item.Href) ? "is-on" : null)">
                                             <strong>@Content.NavTitle(item)</strong>
-                                            @* DISCO dropdown: sirf naam, description
-                                               text nahi (Saad 2026-12-21) taake
-                                               panel chota rahe. *@
-                                            @if (menu.Id != "discos" && !string.IsNullOrWhiteSpace(Content.NavDescription(item)))
-                                            {
-                                                <span>@Content.NavDescription(item)</span>
-                                            }
+                                            @* Header dropdowns: sirf heading/naam,
+                                               neeche description text nahi
+                                               (Saad 2026-12-22: By Region provider
+                                               names, Calculators & Utilities aur
+                                               Guides & Support descriptions removed). *@
                                         </a>
                                     </li>
                                 }
@@ -93,10 +91,6 @@
                                     <li>
                                         <a href="@item.Href" class="@(IsActive(item.Href) ? "is-on" : null)">
                                             <strong>@Content.NavTitle(item)</strong>
-                                            @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
-                                            {
-                                                <span>@Content.NavDescription(item)</span>
-                                            }
                                         </a>
                                     </li>
                                 }

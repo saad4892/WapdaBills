@@ -75,16 +75,15 @@
     --danger-bg: #fef2f2;
     --danger-line: #fecaca;
 
-    /* Typography system (Saad spec 2026-12-12): Poppins, weight 500,
-       no bold headings. Desktop sizes below; tablet (768–1023px) and
-       mobile (<=767px) token overrides follow the :root block.
-       Paragraphs: 16px / 500 / 1.7 at every width. --text-body and
+    /* Typography system (Saad spec 2026-12-22): Poppins global —
+       H1 36/700, H2 28/600, H3 22/600, H4 18/600, paragraph
+       16/400, buttons 16/600 at every width. --text-body and
        --lh-body remain the compact size for non-paragraph UI text
-       (nav, buttons, labels, tables, hints). */
-    --text-h1: 38px;
+       (nav, labels, tables, hints). */
+    --text-h1: 36px;
     --text-h2: 28px;
-    --text-h3: 24px;
-    --text-h4: 20px;
+    --text-h3: 22px;
+    --text-h4: 18px;
     --text-p: 16px;
     --lh-p: 1.7;
     --text-body: 15px;
@@ -130,17 +129,17 @@
    mobile <=767px. Paragraph size/line-height never change. */
 @media (max-width: 1023px) {
     :root {
-        --text-h1: 34px;
-        --text-h2: 26px;
+        --text-h1: 36px;
+        --text-h2: 28px;
         --text-h3: 22px;
-        --text-h4: 19px;
+        --text-h4: 18px;
     }
 }
 @media (max-width: 767px) {
     :root {
-        --text-h1: 30px;
-        --text-h2: 24px;
-        --text-h3: 21px;
+        --text-h1: 36px;
+        --text-h2: 28px;
+        --text-h3: 22px;
         --text-h4: 18px;
     }
 }
@@ -182,19 +181,18 @@ body {
 
 body.nav-open { overflow: hidden; }
 
-h1, h2, h3, h4 {
+h1, h2, h3, h4, h5, h6 {
     font-family: "Poppins", "Poppins Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    font-weight: 500;
     letter-spacing: -0.02em;
     line-height: var(--lh-heading);
     margin: 0;
 }
-h1 { font-size: var(--text-h1); }
-h2 { font-size: var(--text-h2); }
-h3 { font-size: var(--text-h3); }
-h4 { font-size: var(--text-h4); }
-/* Headings stay medium weight even with inline emphasis markup. */
-:is(h1, h2, h3, h4) :is(strong, b) { font-weight: inherit; }
+h1 { font-size: var(--text-h1); font-weight: 700; }
+h2 { font-size: var(--text-h2); font-weight: 600; }
+h3 { font-size: var(--text-h3); font-weight: 600; }
+h4, h5, h6 { font-size: var(--text-h4); font-weight: 600; }
+/* Headings keep their spec weight even with inline emphasis markup. */
+:is(h1, h2, h3, h4, h5, h6) :is(strong, b) { font-weight: inherit; }
 /* Brand wordmark is logo text, not a heading — keeps its weight. */
 .brand strong {
     font-family: "Poppins", "Poppins Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -204,7 +202,7 @@ h4 { font-size: var(--text-h4); }
 
 p {
     font-size: var(--text-p);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-p);
     margin: 0 0 16px;
 }
@@ -297,8 +295,8 @@ main { width: 100%; }
     padding: 0 20px;
     min-height: 48px;
     font: inherit;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 600;
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
@@ -793,7 +791,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     padding: 0 16px;
     border-bottom: 1px solid var(--line-soft);
 }
-.mobile-drawer__title { font-weight: 800; font-size: 16px; }
+.mobile-drawer__title { font-weight: 600; font-size: 16px; }
 .drawer-close {
     width: 44px; height: 44px;
     border: 0;
@@ -928,7 +926,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     gap: 28px;
     grid-column: 2 / -1;
 }
-.footer-col__title { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; }
+.footer-col__title { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; }
 .footer-col__trigger {
     display: none;
     width: 100%;
@@ -1153,8 +1151,8 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .bill-tool__meta[hidden], .bill-tool__number[hidden], .ru-row[hidden], .ke-note[hidden], #pitc-fields[hidden], #pitc-meta[hidden] { display: none !important; }
 
 /* ---------- Trust band (Saad 2026-12-08, reference screenshot) ---------
-   Full-bleed pale-mint band directly below the checker: rounded pill
-   bar with the 3 trust items, 4 white stat cards, faint transmission
+   Full-bleed pale-mint band directly below the checker: 4 white
+   stat cards (trust pill removed 2026-12-22), faint transmission
    towers + city skyline behind, green wave at the bottom. The band
    breaks out of .wrap (100vw trick); inner content stays .wrap wide.
    Nothing above the band changes, so the 1366x768 above-the-fold
@@ -1163,7 +1161,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
     position: relative;
     width: 100vw;
     margin: 32px 0 0 calc(50% - 50vw);
-    padding-top: 64px;
+    padding-top: 32px;
     overflow: hidden;
     background: linear-gradient(180deg, #f3fbf3 0%, #e9f6ea 100%);
 }
@@ -1216,10 +1214,10 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .trust-band__wave svg { display: block; width: 100%; height: 100%; }
 
 /* Trust stats — 4 white cards, not a ruled row. Each card: green-tint
-   circle icon on top, big green number, description below. The pill
-   and the grid both keep side margins on desktop so the towers show
-   in the margins, like the reference. */
-.trust-strip { margin-top: 28px; padding-bottom: 0; }
+   circle icon on top, big green number, description below. The grid
+   keeps side margins on desktop so the towers show in the margins. */
+/* No top margin (Saad 2026-12-22): cards sit at the top of the band. */
+.trust-strip { margin-top: 0; padding-bottom: 0; }
 .trust-strip__grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1970,7 +1968,7 @@ section.charges-band { margin-top: 0; }
    ========================================================================== */
 .legal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 32px; align-items: start; }
 .legal-rail { position: sticky; top: 92px; }
-.legal-rail__title { font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 12px; }
+.legal-rail__title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 12px; }
 .legal-body p { color: var(--ink-soft); max-width: 68ch; }
 .legal-meta { margin: 10px 0 0; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
 .legal-prose { max-width: 68ch; margin: 8px 0 28px; }
@@ -2504,9 +2502,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .coverage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .trust-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     /* Trust band on tablet and below: towers hidden (no side room),
-       pill + cards go full container width. */
+       cards go full container width. */
     .trust-band__tower { display: none; }
-    .home-features { margin-inline: 0; }
     .trust-strip__grid { margin-inline: 0; }
     .faq-layout { grid-template-columns: 1fr; gap: 20px; }
     .home-stories { grid-template-columns: 1fr; gap: 40px; }
@@ -3242,8 +3239,8 @@ html[dir="rtl"] .disco-chip { width: auto; min-width: 74px; }
    Physical left/right borders and paddings that separate fields are
    mirrored; logical properties (grid, flex, inset-inline) already
    mirror on their own. */
-html[dir="rtl"] h1 { font-size: 28px; }
-html[dir="rtl"] h2 { font-size: 26px; }
+html[dir="rtl"] h1 { font-size: 36px; }
+html[dir="rtl"] h2 { font-size: 28px; }
 html[dir="rtl"] h3 { font-size: 22px; }
 html[dir="rtl"] h4 { font-size: 18px; }
 html[dir="rtl"] .home-hero h1,
@@ -3253,16 +3250,6 @@ html[dir="rtl"] .hero-art { right: auto; left: -6px; }
 html[dir="rtl"] .nav-panel { left: auto; right: 0; }
 html[dir="rtl"] .checker-notice { border-left: 0; border-right: 4px solid #159a12; }
 html[dir="rtl"] .back-to-top { right: auto; left: 18px; }
-/* Trust pill in RTL: extra padding + arc move to the right edge.
-   Stat cards are symmetric (centered, full border), so they need no
-   RTL special-casing. */
-html[dir="rtl"] .home-features { padding: 20px 96px 20px 36px; }
-html[dir="rtl"] .home-features::before {
-    left: auto;
-    right: 12px;
-    transform: translateY(-50%) scaleX(-1);
-}
-html[dir="rtl"] .home-feature + .home-feature { border-left: 0; border-right: 1px solid #c9dcd2; }
 html[dir="rtl"] .why-item + .why-item { border-left: 0; border-right: 1px solid #c9dcd2; }
 @media (min-width: 1024px) {
     html[dir="rtl"] .bill-field--company { padding-right: 0; padding-left: 26px; }
@@ -3274,7 +3261,6 @@ html[dir="rtl"] .why-item + .why-item { border-left: 0; border-right: 1px solid 
     html[dir="rtl"] .bill-tool .bill-action { padding-left: 0; padding-right: 18px; }
 }
 @media (max-width: 860px) {
-    html[dir="rtl"] .home-feature + .home-feature { border-right: 0; }
     html[dir="rtl"] .why-item + .why-item { border-right: 0; }
     /* Nastaliq at 32px is oversized on a 375px screen (3 crowded lines);
        26px reads at the same visual size as the 30px Poppins H1. */
@@ -3660,8 +3646,9 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 }
 .proto-badge::before, .proto-eyebrow::before {
     content: "";
-    width: 15px;
-    height: 15px;
+    /* Smaller green dot (Saad 2026-12-22): 15px read too big. */
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: #159a12;
     flex: none;
@@ -3846,14 +3833,15 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .home-hero .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     background: #dff3dc;
     color: #12283f;
-    font-size: 16px;
+    /* Whole capsule smaller (Saad 2026-12-22). */
+    font-size: 14px;
     font-weight: 500;
     letter-spacing: normal;
     text-transform: none;
-    padding: 10px 20px 10px 16px;
+    padding: 7px 16px 7px 12px;
     border-radius: 999px;
     margin: 0 0 16px;
 }
@@ -3872,7 +3860,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 }
 @keyframes eyebrow-beep {
     0% { box-shadow: 0 0 0 0 rgba(21, 154, 18, .45); }
-    70% { box-shadow: 0 0 0 11px rgba(21, 154, 18, 0); }
+    70% { box-shadow: 0 0 0 8px rgba(21, 154, 18, 0); }
     100% { box-shadow: 0 0 0 0 rgba(21, 154, 18, 0); }
 }
 .home-hero h1 {
@@ -4254,7 +4242,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .home-hero h1 { font-size: var(--text-h1); }
     .home-hero__lead { margin-top: 16px; }
     .home-split-section, .home-split-section.band--white { padding-top: 20px; }
-    /* .trust-band carries the 32px gap above the pill now. */
+    /* .trust-band carries the gap above the stat cards. */
     /* Prototype checker grid (spec 2026-12-08): only three rows — alert,
        the two-field row, ke-note. The tabs and District field are gone
        with their elements, and row-gap is 0: the gaps come from margins
@@ -4292,82 +4280,6 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .bill-tool .bill-submit--full { padding: 0 22px; font-size: 17px; }
     .bill-tool .bill-action { max-width: 240px; }
     .bill-tool .field-label { font-size: 16px; }
-}
-
-/* ---------- Trust pill bar (prototype's 3, below the checker) ---------
-   Rounded white pill card (subtle shadow, green arc hugging the left
-   edge) holding the 3 trust items, separated by thin dividers.
-   Side margins leave room for the towers in the band margins. */
-.home-features {
-    margin: 0 96px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    position: relative;
-    z-index: 2;
-    background: #fff;
-    border: 1px solid #e2efe4;
-    border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(10, 31, 51, .08);
-    padding: 20px 36px 20px 96px;
-}
-/* Green arc hugging the pill's left edge (reference detail): a smooth
-   tapered crescent as an SVG, NOT a bordered box — the border version
-   rendered as a broken detached "C" (Saad 2026-12-08). The crescent
-   sits FULLY INSIDE the pill's left end (Saad 2026-12-09): the old
-   left:-12px straddled the edge so the green edge stuck OUT of the
-   pill. At left:12px it hugs the inner curve, no edge protrudes. */
-.home-features::before {
-    content: "";
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 38px;
-    height: calc(100% - 24px);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 120' preserveAspectRatio='none'%3E%3Cpath d='M44 4 C16 24 2 42 2 60 C2 78 16 96 44 116 C26 96 18 78 18 60 C18 42 26 24 44 4Z' fill='%23159a12'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
-    pointer-events: none;
-}
-.home-feature {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    justify-content: center;
-    padding: 6px 20px;
-    min-width: 0;
-}
-.home-feature + .home-feature { border-left: 1px solid #c9dcd2; }
-.home-feature__icon {
-    width: 58px;
-    height: 58px;
-    flex: none;
-    border-radius: 50%;
-    background: linear-gradient(160deg, #1cab17, #0f8a0e);
-    display: grid;
-    place-items: center;
-    box-shadow: 0 4px 10px rgba(15, 138, 14, .18);
-}
-.home-feature__icon svg { width: 30px; height: 30px; }
-.home-feature__icon--plain { background: none; box-shadow: none; }
-.home-feature__icon--plain svg { width: 54px; height: 54px; }
-.home-feature__text {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-.home-feature__title {
-    display: block;
-    font-size: 20px;
-    font-weight: 700;
-    color: #0e2438;
-    line-height: 1.2;
-}
-.home-feature__sub {
-    display: block;
-    font-size: 17px;
-    font-weight: 400;
-    color: #33475c;
-    line-height: 1.3;
 }
 
 /* ---------- Waves (homepage bottom only) ------------------------------- */
@@ -4491,13 +4403,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     .bill-tool .bill-submit--full { width: 100%; justify-content: center; }
     .bill-tool__head { flex-wrap: wrap; }
 
-    /* Trust pill stacks vertically on phones: rounded card, items
-       separated by top hairlines, arc hidden (no room for it). */
     .trust-band { padding-top: 32px; }
-    .home-features { margin: 0; grid-template-columns: 1fr; gap: 0; border-radius: 24px; padding: 8px 20px; }
-    .home-features::before { display: none; }
-    .home-feature { justify-content: flex-start; padding: 14px 4px; }
-    .home-feature + .home-feature { border-left: 0; border-top: 1px solid #c9dcd2; }
     .home-waves { height: 118px; margin-top: 32px; }
     .page-hero { padding: 26px 6px 0; }
     .content-card, .proto-card { padding: 22px 18px 24px; border-radius: 22px; }
@@ -4854,16 +4760,17 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
     right: 86px;
     bottom: 34px;
     z-index: 600;
-    max-width: 230px;
-    padding: 10px 14px;
+    /* Smaller bubble with room for the cross (Saad 2026-12-22). */
+    max-width: 190px;
+    padding: 8px 28px 8px 12px;
     background: var(--primary);
     color: #fff;
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: 13px;
+    line-height: 1.4;
     font-weight: 600;
-    border-radius: 16px 16px 4px 16px;
+    border-radius: 14px 14px 4px 14px;
     box-shadow: 0 8px 22px rgba(4, 61, 34, 0.3);
-    pointer-events: none;
+    pointer-events: auto;
     opacity: 0;
     transform: translateY(6px) scale(0.96);
     animation: bubbleIn 0.45s ease 0.7s forwards;
@@ -4878,6 +4785,26 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
     border-right: 0;
 }
 .assistant-widget.panel-open .assistant-widget__bubble { display: none; }
+/* Cross on the greeting bubble: hides it for this browser session
+   only (sessionStorage, Saad 2026-12-22) — next visit it returns. */
+.assistant-widget__bubble.is-hidden { display: none; }
+.assistant-widget__bubble-close {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, .85);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+.assistant-widget__bubble-close:hover { color: #fff; }
+html[dir="rtl"] .assistant-widget__bubble { padding: 8px 12px 8px 28px; }
+html[dir="rtl"] .assistant-widget__bubble-close { right: auto; left: 4px; }
 @keyframes bubbleIn { to { opacity: 1; transform: none; } }
 /* Click greeting: the character bounces and waves while the panel opens,
    with electric shockwave rings + a glow flash around it, Kineto-style. */
@@ -5006,8 +4933,8 @@ html[dir="rtl"] .assistant-widget__panel {
     .assistant-widget__bubble {
         right: 82px;
         bottom: calc(96px + env(safe-area-inset-bottom));
-        max-width: 200px;
-        font-size: 13px;
+        max-width: min(170px, calc(100vw - 112px));
+        font-size: 12.5px;
     }
     /* Smaller shockwave on mobile so the rings stay inside the viewport. */
     .assistant-widget__fab.greeting::before,
@@ -5034,6 +4961,10 @@ html[dir="rtl"] .assistant-widget__panel {
         flex-shrink: 0;
     }
     .assistant-widget__panel.is-open ~ .assistant-widget__fab { display: none; }
+    /* Drag the sheet down by its handle/head to close (2026-12-22):
+       touch-action none on the head so the drag is not a scroll. */
+    .assistant-widget__panel .assistant-chat__head { touch-action: none; cursor: grab; }
+    .assistant-widget__panel.is-dragging { transition: none; }
     html[dir="rtl"] .assistant-widget__fab { right: auto; left: 14px; }
     html[dir="rtl"] .assistant-widget__bubble { right: auto; left: 82px; }
     html[dir="rtl"] .assistant-widget__panel { left: 0; right: 0; }
@@ -5104,8 +5035,24 @@ html[dir="rtl"] .assistant-widget__panel {
 .city-suggest__disco { font-size: 13px; font-weight: 700; color: var(--primary); white-space: nowrap; }
 
 /* Whole DISCO card clickable: the CTA's ::after covers the card.
-   Inner links (logo, name, KE external) sit above the overlay. */
-.disco-card { position: relative; }
+   Inner links (logo, name, KE external) sit above the overlay.
+   The card is a navigation control, not editable/selectable text:
+   suppress the I-beam/blinking text caret and text selection. */
+.disco-card {
+    position: relative;
+    cursor: pointer;
+    caret-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.disco-card *, .disco-card *::before, .disco-card *::after {
+    cursor: pointer;
+    caret-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.disco-card img { -webkit-user-drag: none; }
 .disco-card__check::after { content: ""; position: absolute; inset: 0; }
 .disco-card__media, .disco-card__name a, .disco-card__external { position: relative; z-index: 1; }
 
@@ -5188,13 +5135,13 @@ html[dir="rtl"] .assistant-widget__panel {
 .brp-bell{position:relative;width:46px;height:46px;margin:16px 0 13px;border-radius:13px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 .brp-bell svg{width:23px;height:23px}
 .brp-bell i{position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#fbbf24}
-.brp-left h2,.brp-left-title{font-weight:800;font-size:23px;line-height:1.15;margin:0 0 9px;color:#fff}
+.brp-left h2,.brp-left-title{font-weight:600;font-size:23px;line-height:1.15;margin:0 0 9px;color:#fff}
 .brp-left p{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.92);margin:0 0 15px}
 .brp-left ul{list-style:none;margin:0;padding:0;position:relative;z-index:1}
 .brp-left li{font-size:13px;line-height:1.4;padding-left:22px;position:relative;margin-bottom:8px}
 .brp-left li::before{content:"✓";position:absolute;left:0;font-weight:700}
 .brp-right{flex:1;padding:26px 28px 20px;min-width:0}
-.brp-right h2,.brp-heading{font-weight:800;font-size:22px;line-height:1.2;margin:0 30px 8px 0;color:#0f172a}
+.brp-right h2,.brp-heading{font-weight:600;font-size:22px;line-height:1.2;margin:0 30px 8px 0;color:#0f172a}
 .brp-sub{font-size:14px;line-height:1.5;color:#475569;margin:0 0 16px}
 .brp-right label{display:block;font-size:13px;font-weight:600;color:#1e293b;margin:0 0 5px}
 .brp-right label span{font-weight:400;color:#64748b}
@@ -5218,11 +5165,11 @@ html[dir="rtl"] .assistant-widget__panel {
   .brp-left{flex:none;padding:16px 18px 12px}
   .brp-chip{font-size:9px;padding:3px 9px}
   .brp-bell{display:none}
-  .brp-left h2,.brp-left-title{font-weight:800;font-size:19px;margin:9px 0 5px}
+  .brp-left h2,.brp-left-title{font-weight:600;font-size:19px;margin:9px 0 5px}
   .brp-left p{font-size:12.5px;line-height:1.45;margin-bottom:9px}
   .brp-left li{font-size:12.5px;margin-bottom:4px;padding-left:19px}
   .brp-right{padding:18px 18px 16px}
-  .brp-right h2,.brp-heading{font-weight:800;font-size:20px;margin-bottom:6px}
+  .brp-right h2,.brp-heading{font-weight:600;font-size:20px;margin-bottom:6px}
   .brp-sub{font-size:13.5px;margin-bottom:13px}
   .brp-input input{height:42px;font-size:16px}
   .brp-btn{height:45px}
@@ -5354,21 +5301,22 @@ main .disco-card__name a, main a.story-card, main a.filter-chip {
     justify-content: center;
 }
 
-/* Footer brand column optimize (Saad 2026-12-21): horizontal logo plate
-   and mission text share one width/left edge; copyright centered;
-   disclaimer text white. */
-.footer-brand-block { max-width: 300px; }
+/* Footer brand column (Saad 2026-12-21, logo smaller 2026-12-22):
+   horizontal logo plate and mission text share one width/left edge;
+   copyright centered; disclaimer text white. The plate no longer
+   stretches the logo to the full column width. */
+.footer-brand-block { max-width: 260px; }
 .footer-brand-block .brand--footer { display: block; }
-.footer-logo-plate { display: block; width: 100%; box-sizing: border-box; padding: 12px 16px; }
-.brand-logo-img--footer { width: 100%; height: auto; max-width: none; }
+.footer-logo-plate { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 10px 14px; }
+.brand-logo-img--footer { width: 196px; height: auto; max-width: 100%; }
 .footer-mission { width: 100%; max-width: none; margin-top: 14px; text-align: left; }
 .footer-meta { justify-content: center; text-align: center; }
 .footer-meta p { width: 100%; max-width: none; text-align: center; }
 .footer-meta__links { justify-content: center; width: 100%; }
 .footer-disclaimer { color: #fff; }
 @media (max-width: 640px) {
-    .footer-brand-block { max-width: 320px; }
-    .brand-logo-img--footer { height: auto; }
+    .footer-brand-block { max-width: 260px; }
+    .brand-logo-img--footer { width: 176px; height: auto; }
 }
 
 /* Bill result: poora bill show ho, horizontal scroll na ho (Saad
@@ -5419,3 +5367,84 @@ main .disco-card__name a, main a.story-card, main a.filter-chip {
 .breadcrumbs a { color: #14743a; text-decoration: none; }
 .breadcrumbs a:hover { text-decoration: underline; }
 .breadcrumbs li[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+/* Typography spec 2026-12-22: buttons 16/600 global. Class-based
+   component buttons with their own size (checker submit, chips,
+   selects) keep their component sizing via higher specificity. */
+button, .btn, input[type="submit"], input[type="button"] {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Standard eyebrow size site-wide (Saad 2026-12-22): every eyebrow /
+   badge capsule — home hero, inner-page proto eyebrows (e.g. Offices
+   on the DISCO hub), section badges — is the same smaller size:
+   14px text, 7/16/7/12 padding, 8px gap, 9px green dot. Backgrounds
+   and colours keep their per-section values; only size is unified.
+   This block is last so it also wins over the mobile home-hero
+   eyebrow override above. */
+.eyebrow,
+.proto-badge,
+.proto-eyebrow,
+.tools-badge,
+.charges-badge,
+.latest-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: normal;
+    text-transform: none;
+    padding: 7px 16px 7px 12px;
+    border-radius: 999px;
+    margin: 0 0 16px;
+}
+/* Plain eyebrows (home DISCO section, result, error pages) get the
+   same mint capsule + dot as the proto eyebrows. */
+.eyebrow {
+    background: #dff3dc;
+    color: #12283f;
+}
+.eyebrow::before,
+.proto-badge::before,
+.proto-eyebrow::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #159a12;
+    flex: none;
+}
+/* Assistant eyebrow already carries its own dot span — no second dot,
+   and the flex gap replaces its inline margin. */
+.assistant-eyebrow::before { content: none; }
+.assistant-dot { width: 9px; height: 9px; margin-inline-end: 0; }
+/* Section badge dots/icons match the standard 9px dot. */
+.charges-badge__dot,
+.latest-badge__dot { width: 9px; height: 9px; }
+.tools-badge svg { width: 14px; height: 14px; }
+
+/* Breadcrumbs sit clear of the header (Saad 2026-12-22): was 14px
+   top padding, tucked right under the header pill; now 26px. */
+.breadcrumbs { padding: 26px 0 0; }
+/* Beat the higher-specificity home-hero eyebrow rules (incl. the
+   mobile override) so the home capsule + dot are standard too. */
+.home-hero .eyebrow {
+    font-size: 14px;
+    padding: 7px 16px 7px 12px;
+}
+.home-hero .eyebrow::before { width: 9px; height: 9px; }
+
+/* DISCO card button text white on green (Saad 2026-12-22): the
+   internal-links-green rule above (.content-card a:not(.btn) etc.)
+   outranked .disco-card__check, turning the button label green on
+   its green background on hub/region pages. */
+main a.disco-card__check,
+main a.disco-card__check:hover,
+main a.disco-card__check:focus-visible {
+    color: #fff;
+    text-decoration: none;
+}
+main a.disco-card__check span { color: inherit; }

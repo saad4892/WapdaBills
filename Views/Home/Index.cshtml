@@ -11,27 +11,6 @@
     var vm = BillCheckerViewModel.From(Model, selectedCompany, DiscoCatalog.All,
         selectedCompany is null ? null : Content.DiscoCoverage(selectedCompany));
 
-    // Prototype trust titles (fix 2026-12-08): the stored v2 values
-    // ("Live data from PITC" etc.) are treated as "never customised",
-    // so the prototype titles show on existing databases; any admin
-    // edit still wins. The .sub keys are new, so their fallbacks
-    // render as-is.
-    var trust1 = Content.Get("home", "hero.trust.1", "Live Data");
-    if (trust1 == "Live data from PITC")
-    {
-        trust1 = "Live Data";
-    }
-    var trust2 = Content.Get("home", "hero.trust.2", "Free Service");
-    if (trust2 == "Free, forever")
-    {
-        trust2 = "Free Service";
-    }
-    var trust3 = Content.Get("home", "hero.trust.3", "No Account Needed");
-    if (trust3 == "No account needed")
-    {
-        trust3 = "No Account Needed";
-    }
-
     // Structured data is built by Services/JsonLd (proper "@context"/"@type"
     // keys) — the old code built them with a string Replace on "type".
     // FAQPage JSON-LD from the SAME 5 Q&As shown on the page, so the schema
@@ -76,12 +55,10 @@
     <div class="wrap">
         @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
         <p class="independent-note">Independent helper, not affiliated with PITC, WAPDA or any DISCO. Your duplicate bill opens from the official PITC record.</p>
-        @* Prototype features row + trust stats sit directly below the
-           checker (fix 2026-12-08, above the fold at 1440x900) — above
-           the DISCO hub, not after it. *@
-        @* Trust pill + stat cards (Saad 2026-12-08, reference screenshot):
-           rounded pill bar with the 3 trust items, 4 white stat cards,
-           faint transmission towers + city skyline behind, green wave
+        @* Trust stat cards sit directly below the checker, above the
+           DISCO hub. The old 3-item trust pill was removed entirely
+           (Saad 2026-12-22) and the cards moved up with no top margin.
+           Faint transmission towers + city skyline behind, green wave
            at the bottom. Full-bleed mint band; content stays .wrap
            wide. The tower shape is defined once and reused twice. *@
         <section class="trust-band" aria-label="Service highlights">
@@ -108,36 +85,6 @@
             <svg class="trust-band__tower trust-band__tower--left" viewBox="0 0 140 260" aria-hidden="true" focusable="false"><use href="#tower-shape" /></svg>
             <svg class="trust-band__tower trust-band__tower--right" viewBox="0 0 140 260" aria-hidden="true" focusable="false"><use href="#tower-shape" /></svg>
             <div class="trust-band__inner">
-        <section class="home-features" aria-label="Service highlights">
-            <div class="home-feature">
-                <span class="home-feature__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="#fff"><path d="M13.2 2.2 4.6 13.4h5.2l-1.4 8.4 8.8-11.2h-5.3l1.3-8.4z" /></svg>
-                </span>
-                <span class="home-feature__text">
-                    <span class="home-feature__title" data-i18n="hero.trust.1">@trust1</span>
-                    <span class="home-feature__sub" data-i18n="hero.trust.1.sub">@Content.Get("home", "hero.trust.1.sub", "From PITC")</span>
-                </span>
-            </div>
-            <div class="home-feature">
-                <span class="home-feature__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 5.6v6c0 5-3.4 8.3-8 9.6C7.4 19.9 4 16.6 4 11.6v-6L12 2.8z" /><path d="m8.6 11.8 2.4 2.4 4.4-4.6" /></svg>
-                </span>
-                <span class="home-feature__text">
-                    <span class="home-feature__title" data-i18n="hero.trust.2">@trust2</span>
-                    <span class="home-feature__sub" data-i18n="hero.trust.2.sub">@Content.Get("home", "hero.trust.2.sub", "Forever")</span>
-                </span>
-            </div>
-            <div class="home-feature">
-                <span class="home-feature__icon home-feature__icon--plain" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#159a12" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15" /><rect x="3" y="14" width="4.4" height="6.4" rx="2.1" fill="#159a12" stroke="none" /><rect x="16.6" y="14" width="4.4" height="6.4" rx="2.1" fill="#159a12" stroke="none" /><path d="M19.5 20.4c-.6 1.3-2 2-4.2 2H13" /></svg>
-                </span>
-                <span class="home-feature__text">
-                    <span class="home-feature__title" data-i18n="hero.trust.3">@trust3</span>
-                    <span class="home-feature__sub" data-i18n="hero.trust.3.sub">@Content.Get("home", "hero.trust.3.sub", "Check anytime")</span>
-                </span>
-            </div>
-        </section>
-
         <section class="trust-strip" aria-label="At a glance">
             <div class="trust-strip__grid">
                 <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" /><path d="M12 22v-5" /></svg></span><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>

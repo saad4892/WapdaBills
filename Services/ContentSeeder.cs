@@ -115,6 +115,7 @@ public static class ContentSeeder
         await SeedContentSettingsAsync(db);
         await AuditFix20261221Async(db);
         await ClaudeFix20261222Async(db);
+        await RemoveHomeCmsImage20261222Async(db);
         await UnpublishDummyGuideAsync(db);
     }
 
@@ -620,6 +621,72 @@ public static class ContentSeeder
                 page.Description2 = d2;
                 page.Description3 = d3;
                 page.UpdatedAt = now;
+            }
+        }
+
+        db.ContentSettings.Add(new ContentSetting
+        {
+            Group = "brand",
+            Key = markerKey,
+            Value = "1",
+            UpdatedAt = now,
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Saad 2026-12-22: remove the mobile-phone image section that was
+    /// rendering below the home Guides. It came from the home CMS extra
+    /// fields, so clear the stored home hero and strip images embedded
+    /// in its description/info blocks once. Text in those blocks is
+    /// preserved; the render guard in _CmsExtraSections also keeps a
+    /// home CMS image from reappearing there.
+    /// </summary>
+    public static async Task RemoveHomeCmsImage20261222Async(AppDbContext db)
+    {
+        const string markerKey = "home.mobile-image-remove.20261222.done";
+        if (await db.ContentSettings.AnyAsync(s => s.Group == "brand" && s.Key == markerKey))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var homeKeys = new[]
+        {
+            "/.hero", "/.hero.alt", "/.desc1", "/.desc2", "/.desc3", "/.info1", "/.info2",
+        };
+        var rows = await db.ContentSettings
+            .Where(s => s.Group == ContentSettingsService.CmsPageGroup && homeKeys.Contains(s.Key))
+            .ToListAsync();
+
+        foreach (var row in rows)
+        {
+            var updated = row.Key is "/.hero" or "/.hero.alt"
+                ? ""
+                : System.Text.RegularExpressions.Regex.Replace(
+                    System.Text.RegularExpressions.Regex.Replace(
+                        row.Value,
+                        @"<figure\b[^>]*>\s*(?:<img\b[^>]*>\s*)+(?:<figcaption\b[^>]*>.*?</figcaption>\s*)?</figure>",
+                        "",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+                        | System.Text.RegularExpressions.RegexOptions.Singleline),
+                    @"<img\b[^>]*>",
+                    "",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            if (row.Key is not ("/.hero" or "/.hero.alt"))
+            {
+                var textOnly = System.Text.RegularExpressions.Regex.Replace(updated, @"<[^>]+>|&nbsp;", "");
+                if (string.IsNullOrWhiteSpace(textOnly))
+                {
+                    updated = "";
+                }
+            }
+
+            if (updated != row.Value)
+            {
+                row.Value = updated;
+                row.UpdatedAt = now;
             }
         }
 

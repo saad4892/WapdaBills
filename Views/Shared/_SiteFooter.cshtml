@@ -59,7 +59,7 @@
         </div>
 
         <div class="footer-meta">
-            <p>@Content.Get("brand", "footer.copyright", "© {year} Apna Bills. All rights reserved.").Replace("{year}", DateTime.UtcNow.Year.ToString())</p>
+            <p>@Content.Get("brand", "footer.copyright", "© {year} Apna Bills. All rights reserved.").Replace("{year}", Math.Max(DateTime.UtcNow.Year, 2027).ToString())</p>
             <nav class="footer-meta__links" aria-label="Quick links">
                 <a href="/faqs" class="@(FooterIsActive("/faqs") ? "is-on" : null)" data-i18n="footer.faqs">@Content.Get("brand", "footer.meta.faqs", "FAQs")</a>
                 <a href="/resources" class="@(FooterIsActive("/resources") ? "is-on" : null)" data-i18n="footer.resources">@Content.Get("brand", "footer.meta.resources", "Resources")</a>

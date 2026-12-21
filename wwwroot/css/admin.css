@@ -185,7 +185,7 @@ input[type="file"].form-control{padding:9px 13px}
 .text-primary{color:var(--primary-dark)!important}
 .bg-primary{background-color:var(--primary)!important}
 .card,.page-card,.admin-card{border-radius:14px}
-.card-header h5{font-weight:700;color:var(--dark)}
+.card-header h5{font-weight:600;color:var(--dark)}
 .table thead th{background:#f0fdf4;color:#14532d}
 .badge{border-radius:999px;padding:5px 10px;font-weight:600}
 .form-check-input:checked{background-color:var(--primary);border-color:var(--primary)}
@@ -204,7 +204,7 @@ input[type="file"].form-control{padding:9px 13px}
 .login-visual img{width:100%;height:100%;object-fit:cover;object-position:center}
 .login-visual::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(180deg,transparent,rgba(5,46,22,.88))}
 .login-visual-caption{position:absolute;left:40px;right:40px;bottom:36px;z-index:1;color:#fff}
-.login-visual-caption h2{font-size:2rem;font-weight:800;line-height:1.15;margin:12px 0 8px}
+.login-visual-caption h2{font-size:2rem;font-weight:600;line-height:1.15;margin:12px 0 8px}
 .login-visual-caption p{color:#d1fae5;margin:0;max-width:460px}
 .login-chip{background:var(--primary);color:#fff;border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:800;letter-spacing:1px}
 .login-panel{background:#fff;display:flex;align-items:center;justify-content:center;padding:40px 28px}
@@ -225,14 +225,14 @@ input[type="file"].form-control{padding:9px 13px}
 .section-check input{width:18px;height:18px;accent-color:var(--primary)}
 .section-check i{color:var(--primary-dark);width:20px;text-align:center}
 .welcome-hero{background:linear-gradient(120deg,#052e16,#01411c 60%,#0f8a0e);color:#fff;border-radius:16px;padding:26px 28px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
-.welcome-hero h3{font-weight:800;margin:0 0 6px;font-size:1.5rem}
+.welcome-hero h3{font-weight:600;margin:0 0 6px;font-size:1.5rem}
 .welcome-hero p{color:#bbf7d0;margin:0}
 .welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:860px){
   .login-split{grid-template-columns:1fr}
   .login-visual{min-height:240px;max-height:240px}
   .login-visual-caption{left:20px;right:20px;bottom:18px}
-  .login-visual-caption h2{font-size:1.35rem}
+  .login-visual-caption h2{font-size:1.35rem;font-weight:600}
   .login-visual-caption p{display:none}
   .login-panel{padding:28px 18px 36px;align-items:flex-start}
 }

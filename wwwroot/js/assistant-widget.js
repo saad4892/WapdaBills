@@ -28,6 +28,7 @@
     var BUBBLE_GAP = -2;      /* px vs launcher box; SVG body is inset ~14px, so visible gap stays small (Saad 2026-12-21) */
     var BUBBLE_FLIP_AT = 280; /* px: bubble flips to the other side near the edge */
     var POS_KEY = "meterDostPos";
+    var BUBBLE_HIDE_KEY = "meterDostBubbleHidden"; /* session only */
 
     var placed = false;       /* true once the launcher has an explicit position */
     var dragging = false;
@@ -115,6 +116,18 @@
             }
         }
         bubble.classList.toggle("bubble-flip", flip);
+        /* Small screens: never let the bubble run off either edge. */
+        var bw = bubble.offsetWidth;
+        if (bw && bubble.style.left) {
+            var bl = parseFloat(bubble.style.left);
+            if (bl + bw > vw - EDGE) bubble.style.left = Math.max(EDGE, vw - bw - EDGE) + "px";
+            if (bl < EDGE) bubble.style.left = EDGE + "px";
+        }
+        if (bw && bubble.style.right) {
+            var br = parseFloat(bubble.style.right);
+            if (br + bw > vw - EDGE) bubble.style.right = Math.max(EDGE, vw - bw - EDGE) + "px";
+            if (br < EDGE) bubble.style.right = EDGE + "px";
+        }
     }
 
     /* ---------- chat panel: next to the launcher ---------- */
@@ -261,6 +274,52 @@
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && isOpen()) close();
     });
+
+    /* Mobile sheet drag (Saad 2026-12-22): drag the open panel down
+       by its head/handle; past 90px it closes, otherwise it snaps
+       back. Desktop panel is not a sheet, so this is mobile only. */
+    var panelDragY = null, panelDragDy = 0;
+    panel.addEventListener("pointerdown", function (e) {
+        if (isDesktop() || !isOpen() || !e.isPrimary) return;
+        var head = panel.querySelector(".assistant-chat__head");
+        var r = panel.getBoundingClientRect();
+        var inHandle = e.clientY - r.top <= 28;
+        if (!inHandle && !(head && head.contains(e.target))) return;
+        if (e.target.closest("button")) return;
+        panelDragY = e.clientY; panelDragDy = 0;
+        panel.classList.add("is-dragging");
+        try { panel.setPointerCapture(e.pointerId); } catch (err) { /* synthetic */ }
+    });
+    panel.addEventListener("pointermove", function (e) {
+        if (panelDragY === null) return;
+        panelDragDy = Math.max(0, e.clientY - panelDragY);
+        panel.style.transform = "translateY(" + panelDragDy + "px)";
+    });
+    function endPanelDrag() {
+        if (panelDragY === null) return;
+        var shouldClose = panelDragDy > 90;
+        panelDragY = null; panelDragDy = 0;
+        panel.classList.remove("is-dragging");
+        panel.style.transform = "";
+        if (shouldClose) close();
+    }
+    panel.addEventListener("pointerup", endPanelDrag);
+    panel.addEventListener("pointercancel", endPanelDrag);
+
+    /* Greeting bubble cross (Saad 2026-12-22): hide for this browser
+       session only — sessionStorage, so it returns on the next visit. */
+    var bubbleClose = document.getElementById("assistantWidgetBubbleClose");
+    try {
+        if (bubble && sessionStorage.getItem(BUBBLE_HIDE_KEY) === "1") {
+            bubble.classList.add("is-hidden");
+        }
+    } catch (e) { /* storage unavailable — bubble just shows */ }
+    if (bubble && bubbleClose) {
+        bubbleClose.addEventListener("click", function () {
+            bubble.classList.add("is-hidden");
+            try { sessionStorage.setItem(BUBBLE_HIDE_KEY, "1"); } catch (e) { /* ignore */ }
+        });
+    }
 
     /* Restore the dropped spot (clamped to this viewport). */
     if (loadPos()) placeBubble();
