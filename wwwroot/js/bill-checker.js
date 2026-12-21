@@ -1,4 +1,4 @@
-/* iWAPDA Bills — bill checker (v4).
+/* Apna Bills — bill checker (v4).
    Modular ES6+ vanilla JavaScript, zero jQuery. Drives the shared
    _BillChecker form by id: input auto-formatting, DISCO auto-detect,
    localStorage saved bills, company sync, loading state, and the

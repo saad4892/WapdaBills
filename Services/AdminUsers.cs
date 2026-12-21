@@ -62,6 +62,7 @@ public class AdminUsers
         new("reminders", "Bill Reminders", "fa-bell", new[] { "/admin/reminders" }),
         new("brand", "Header / Footer / Brand", "fa-window-maximize", new[] { "/admin/content" }),
         new("seo", "SEO Settings", "fa-magnifying-glass-chart", new[] { "/admin/seo" }),
+        new("redirects", "SEO Redirects", "fa-signs-post", new[] { "/admin/redirects" }),
         new("notifications", "Notifications", "fa-bell", new[] { "/admin/notifications" }),
         new("undo", "Undo / History", "fa-clock-rotate-left", new[] { "/admin/undo-center", "/admin/undo" }),
         new("activity", "Activity Tracking", "fa-list-check", new[] { "/admin/activity" }),
@@ -74,7 +75,7 @@ public class AdminUsers
     {
         "Content Manager" => new[] { "dashboard", "pages", "guides", "tools", "media", "reminders", "notifications", "undo" },
         "Editor" => new[] { "dashboard", "pages", "guides", "media", "notifications" },
-        "SEO Manager" => new[] { "dashboard", "pages", "guides", "seo", "notifications", "activity" },
+        "SEO Manager" => new[] { "dashboard", "pages", "guides", "seo", "redirects", "notifications", "activity" },
         "Support" => new[] { "dashboard", "messages", "reminders", "notifications" },
         "Viewer" => new[] { "dashboard", "notifications" },
         _ => new[] { "dashboard" }

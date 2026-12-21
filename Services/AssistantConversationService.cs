@@ -685,7 +685,7 @@ public sealed class AssistantConversationService
             _ => "English"
         };
         var system = $"""
-            You are Meter Dost, the electricity bill assistant for iWAPDA Bills, a Pakistani
+            You are Meter Dost, the electricity bill assistant for Apna Bills, a Pakistani
             website that checks duplicate electricity bills for LESCO, MEPCO, IESCO, FESCO,
             GEPCO, PESCO, HAZECO, TESCO, HESCO, SEPCO, QESCO and K-Electric.
             Answer in the user's language: {langName}. Keep answers short and simple.
@@ -738,7 +738,7 @@ public sealed class AssistantConversationService
         }
 
         var sb = new StringBuilder();
-        sb.Append("[Retrieved from the iWAPDA Bills website — answer only from the passages below and the bill facts.]\n");
+        sb.Append("[Retrieved from the Apna Bills website — answer only from the passages below and the bill facts.]\n");
         var number = 0;
         foreach (var item in retrieved)
         {

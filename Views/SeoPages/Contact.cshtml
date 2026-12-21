@@ -4,7 +4,7 @@
    example.com — it disappears as soon as Saad enters the real addresses. *@
 @model ContactFormModel
 @{
-    var publicEmail = Content.Get("contact", "contact.email.public", ViewData["PublicEmail"] as string ?? "wapdabills@gmail.com");
+    var publicEmail = Content.Get("contact", "contact.email.public", ViewData["PublicEmail"] as string ?? "info@apnabills.pk");
     var privacyEmail = Content.Get("contact", "contact.email.privacy", ViewData["PrivacyEmail"] as string ?? publicEmail);
     var sent = ViewData["ContactSent"] as bool? == true;
     var showPlaceholderNote = publicEmail.Contains("example.com", StringComparison.OrdinalIgnoreCase)
@@ -16,7 +16,7 @@
         <p class="eyebrow proto-eyebrow">@Content.Get("legal", "legal.eyebrow", "Legal & policy")</p>
         <h1>@Content.Get("contact", "contact.heading", "Contact Us")</h1>
         <p class="section-lead">
-            @Content.Get("contact", "contact.lead", "Use this form for website feedback, privacy questions, or legal notices about WAPDA Bills. For bill disputes, outages, or meter issues, contact your DISCO directly.")
+            @Content.Get("contact", "contact.lead", "Use this form for website feedback, privacy questions, or legal notices about Apna Bills. For bill disputes, outages, or meter issues, contact your DISCO directly.")
         </p>
     </section>
 

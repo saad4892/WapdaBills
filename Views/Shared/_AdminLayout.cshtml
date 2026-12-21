@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>@ViewData["Title"] - iWAPDA Bills Admin</title>
+    <title>@ViewData["Title"] - Apna Bills Admin</title>
     <link rel="icon" href="~/favicon.ico" asp-append-version="true" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png" asp-append-version="true" />
     <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png" asp-append-version="true" />
@@ -628,7 +628,7 @@ else
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <div class="brand-icon"><i class="fas fa-bolt"></i></div>
-            <div class="brand-text">iWAPDA Bills<small>Admin Panel</small></div>
+            <div class="brand-text">Apna Bills<small>Admin Panel</small></div>
         </div>
         <nav class="sidebar-nav">
             <div class="nav-section-label">Main</div>
@@ -658,6 +658,9 @@ else
             <div class="nav-section-label">Site</div>
             @if (Can("brand")) {
             <div class="nav-item"><a href="/admin/content/brand" class="@Cls(path == "/admin/content/brand")"><i class="fas fa-window-maximize"></i><span>Header / Footer / Brand</span></a></div>
+            }
+            @if (Can("redirects")) {
+            <div class="nav-item"><a href="/admin/redirects" class="@Cls(Active("/admin/redirects"))"><i class="fas fa-signs-post"></i><span>SEO Redirects</span></a></div>
             }
             <div class="nav-section-label">System</div>
             @if (Can("undo")) {
@@ -710,7 +713,7 @@ else
         <div class="page-header">
             <div>
                 <h2>@pageTitle</h2>
-                <div class="page-subtitle">Manage your iWAPDA Bills content</div>
+                <div class="page-subtitle">Manage your Apna Bills content</div>
             </div>
         </div>
         @RenderBody()

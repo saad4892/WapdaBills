@@ -22,23 +22,8 @@
    [data-nav-item], the drawer + backdrop + accordions below. *@
 <header class="site-header" id="site-header">
     <div class="site-header__inner">
-        <a class="brand" asp-controller="Home" asp-action="Index" title="@Content.Get("brand", "title.attr", "iWAPDA Bills — Pakistan electricity bill checker")">
-            @if (!string.IsNullOrWhiteSpace(Content.Get("brand", "logo", "")))
-            {
-                <span class="mark mark--logo"><img src="@Content.Get("brand", "logo", "")" alt="@Content.Get("brand", "logo.alt", "iWAPDA Bills logo")" /></span>
-            }
-            else
-            {
-            <span class="mark" aria-hidden="true">
-                <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false">
-                    <path fill="#ffffff" d="M37 8 L17 35 H28 L24 56 L47 28 H36 Z" />
-                </svg>
-            </span>
-            }
-            <span>
-                <strong data-i18n="brand.name">@Content.Get("brand", "name", "iWAPDA Bills")</strong>
-                <small data-i18n="brand.tagline">@Content.Get("brand", "tagline", "Pakistan electricity lookup")</small>
-            </span>
+        <a class="brand" asp-controller="Home" asp-action="Index" title="@Content.Get("brand", "title.attr", "Apna Bills — Pakistan electricity bill checker")">
+            <img class="brand-logo-img" src="@(string.IsNullOrWhiteSpace(Content.Get("brand", "logo", "")) ? "/img/apna-bills-logo.png" : Content.Get("brand", "logo", ""))" alt="@Content.Get("brand", "logo.alt", "Apna Bills logo")" width="458" height="204" />
         </a>
 
         <nav class="primary-nav" id="primary-nav" aria-label="Primary">

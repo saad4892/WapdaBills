@@ -22,6 +22,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connect
 builder.Services.AddScoped<SeoFilter>();
 builder.Services.AddSingleton<AdminUsers>();
 builder.Services.AddSingleton<BillReminders>();
+builder.Services.AddSingleton<SeoRedirects>();
 builder.Services.AddScoped<AdminAccessFilter>();
 builder.Services.AddScoped<ContentSettingsService>();
 builder.Services.AddControllersWithViews(options =>
@@ -143,10 +144,13 @@ if (!app.Environment.IsDevelopment())
 // /api/* keeps its bare status code — see HomeController.NotFound).
 app.UseStatusCodePagesWithReExecute("/Home/NotFound");
 
-// Site-wide noindex while on the test domain (meta robots + X-Robots-Tag).
-// Registered before UseStaticFiles so static files are covered too.
-// Launch switch: Seo:AllowSearchIndexing in appsettings.json (see Services/SearchIndexing.cs).
+// Live site: public pages are indexable; only /admin gets noindex
+// (meta robots + X-Robots-Tag). See Services/SearchIndexing.cs.
 app.UseMiddleware<NoIndexMiddleware>();
+
+// Admin SEO Redirects (Dogzora-style): From -> To rules from
+// Admin -> SEO Redirects apply as 301 immediately on save.
+app.UseMiddleware<SeoRedirectMiddleware>();
 
 // 301 trailing-slash / upper-case / /Home aliases to the canonical URL.
 app.UseMiddleware<CanonicalRedirectMiddleware>();

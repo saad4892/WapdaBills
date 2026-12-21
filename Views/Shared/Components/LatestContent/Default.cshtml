@@ -9,7 +9,7 @@
    Thumbnails + the short reference descriptions are mapped by guide
    slug; an item without a mapping falls back to its DB excerpt and a
    generic guide thumbnail, so a future guide still renders. The title
-   drops a trailing " | WAPDA Bills" SEO suffix (display only) so card
+   drops a trailing " | Apna Bills" SEO suffix (display only) so card
    titles stay clean. Single "Guides" heading only (the centered H2);
    the old inner column header was removed — "View all" is a centered
    ghost button under the lead, like the FAQ's "All questions" button.
@@ -39,7 +39,7 @@
     string GuideTitle(BlogPost post)
     {
         var title = string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading;
-        const string suffix = " | WAPDA Bills";
+        const string suffix = " | Apna Bills";
         return title.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
             ? title[..^suffix.Length].TrimEnd()
             : title;

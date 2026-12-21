@@ -1,5 +1,5 @@
 /* ==========================================================================
-   iWAPDA Bills — design system v5 (prototype theme, Saad-approved
+   Apna Bills — design system v5 (prototype theme, Saad-approved
    2026-12-08). Source of truth = the homepage prototype
    (~/workspace/your_files/iwapda-bills-homepage-prototype/):
    Poppins, prototype greens (#159a12 / #18a018 / #0f7d0e), green button
@@ -2516,8 +2516,8 @@ a.row-item:hover .row-item__title, a.row-item:focus-visible .row-item__title { c
     .legal-nav { flex-direction: row; flex-wrap: wrap; gap: 4px 10px; }
 }
 
-/* ---------- Why Choose iWAPDA Bills (spec 2026-12-08, reference
-   screenshot): pale mint card, centered H2 with "iWAPDA" in green and
+/* ---------- Why Choose Apna Bills (spec 2026-12-08, reference
+   screenshot): pale mint card, centered H2 with "Apna" in green and
    short green rules on both sides, four features in a row with green
    circle icons. ---------- */
 .why-band { margin-top: var(--section); }
@@ -3932,7 +3932,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
     font-size: 15px;
     line-height: 1.55;
     color: #2c4257;
-    margin: 24px 40px 0;
+    margin: 24px 40px 18px;
     box-shadow: 0 4px 12px rgba(11, 60, 30, .05);
 }
 .checker-notice b { color: #0f7d0e; white-space: nowrap; }
@@ -4479,7 +4479,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
         width: min(520px, 100%);
         margin: 18px auto -6px;
     }
-    .checker-notice { margin: 26px 6px 0; }
+    .checker-notice { margin: 26px 6px 16px; }
     .home-split-section { padding-top: 26px; }
     .bill-tool { margin: 0; padding: 22px 18px 24px; border-radius: 22px; }
     .bill-tool .bill-number,
@@ -5247,3 +5247,88 @@ html[dir="rtl"] .assistant-widget__panel {
 .justify-between { justify-content: space-between; } .flex-wrap { flex-wrap: wrap; }
 .rounded { border-radius: .25rem; } .bg-white { background-color: #fff; }
 .text-primary { color: #159a12; } .bg-primary { background-color: #159a12; }
+
+/* Hero image as hero BACKGROUND (Saad, 2026-12-21): the CMS hero image
+   used to render as a wide banner above the hero text. Now it fills the
+   hero section behind the eyebrow/H1/lead, with a soft light overlay so
+   the text stays readable. Applies to every .page-hero that has a
+   direct .page-hero-img (DISCO landings + tool pages). */
+.page-hero:has(> .page-hero-img) {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 26px;
+    margin-top: 24px;
+    padding: 48px 40px 42px;
+}
+.page-hero:has(> .page-hero-img)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(244,251,244,.95) 0%, rgba(244,251,244,.82) 55%, rgba(244,251,244,.38) 100%);
+}
+.page-hero > .page-hero-img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    margin: 0;
+    border-radius: inherit;
+}
+.page-hero:has(> .page-hero-img) > *:not(.page-hero-img) {
+    position: relative;
+    z-index: 1;
+}
+@media (max-width: 860px) {
+    .page-hero:has(> .page-hero-img) { padding: 32px 22px 30px; margin-top: 16px; }
+    .page-hero:has(> .page-hero-img)::before {
+        background: linear-gradient(180deg, rgba(244,251,244,.94) 0%, rgba(244,251,244,.85) 70%, rgba(244,251,244,.55) 100%);
+    }
+}
+
+/* Apna Bills exact chosen logo (2026-12-21) */
+.brand-logo-img{height:52px;width:auto;max-width:190px;object-fit:contain;display:block}
+.footer-logo-plate{background:#fff;border-radius:14px;padding:10px 14px;display:inline-block}
+.brand-logo-img--footer{height:86px;max-width:230px}
+@media(max-width:640px){.brand-logo-img{height:42px;max-width:150px}.brand-logo-img--footer{height:72px}}
+
+/* Internal links green theme (Saad 2026-12-21): every plain link inside
+   page content is theme green; buttons/cards/nav/footer keep own colours. */
+main p a:not(.btn),
+main li a:not(.btn),
+main td a:not(.btn),
+.article-body a:not(.btn),
+.content-card a:not(.btn),
+.legal-prose a:not(.btn),
+.legal-body a:not(.btn),
+.faq a:not(.btn),
+.faq-intro a:not(.btn),
+.region-guide a:not(.btn),
+.inner-section a:not(.btn),
+.contact-info a:not(.btn),
+.breadcrumb a:not(.btn),
+.article-foot a:not(.btn),
+.article-nav a:not(.btn) {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+main p a:not(.btn):hover,
+main li a:not(.btn):hover,
+.article-body a:not(.btn):hover,
+.content-card a:not(.btn):hover,
+.faq a:not(.btn):hover,
+.region-guide a:not(.btn):hover,
+.inner-section a:not(.btn):hover {
+    color: var(--blue-dark);
+}
+/* Card links are not text links — keep their designed colours. */
+main li a.tool-link-card, main a.tools-card, main a.disco-card__media,
+main .disco-card__name a, main a.story-card, main a.filter-chip {
+    color: inherit; font-weight: inherit; text-decoration: none;
+}

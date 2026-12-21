@@ -1,4 +1,4 @@
-/* iWAPDA Bills — floating Meter Dost widget (every page except
+/* Apna Bills — floating Meter Dost widget (every page except
    /assistant). The chat itself is assistant.js (same backend, same
    localStorage conversation key as the /assistant page); this file only
    owns open / close, plus the draggable launcher (Saad 2026-12-09):

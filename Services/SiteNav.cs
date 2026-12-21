@@ -78,6 +78,8 @@ public static class SiteNav
         new("guides", "Guides & Support", GuideLinks, HubHref: "/guides")
     ];
 
+    // Footer summarized (Saad, 2026-12-21): exactly 4 links per column.
+    // Full lists stay in the header menus, hubs and sitemap.
     public static readonly IReadOnlyList<FooterColumn> FooterColumns =
     [
         new("Popular DISCOs",
@@ -85,31 +87,29 @@ public static class SiteNav
             new("LESCO Bill Online", "/lesco-bill", CompanyCode: "lesco"),
             new("MEPCO Bill Online", "/mepco-bill", CompanyCode: "mepco"),
             new("IESCO Bill Online", "/iesco-bill", CompanyCode: "iesco"),
-            new("FESCO Bill Online", "/fesco-bill", CompanyCode: "fesco"),
-            new("K-Electric Bill Online", "/kelectric-bill", CompanyCode: "ke"),
-            new("GEPCO Bill Online", "/gepco-bill", CompanyCode: "gepco"),
-            new("PESCO Bill Online", "/pesco-bill", CompanyCode: "pesco")
+            new("K-Electric Bill Online", "/kelectric-bill", CompanyCode: "ke")
         ]),
         new("Tools & Guides",
         [
             new("Bill Estimator Calculator", "/bill-calculator"),
             new("Peak Hours Chart", "/peak-hours-guide"),
             new("Per Unit Electricity Tariff", "/unit-rates-tariff"),
-            new("Online Bill Payment Guide", "/online-bill-payment"),
-            new("Find Reference Number Guide", "/how-to-check-bill"),
-            new("All DISCOs Helpline Numbers", "/complaint-helpline"),
-            new("AI Bill Assistant", "/assistant"),
-            new("All Calculators & Tools", "/tools")
+            new("Online Bill Payment Guide", "/online-bill-payment")
         ]),
         new("Regional Utility Portals",
         [
             new("Punjab Electricity Bills", "/punjab-electricity-bills"),
             new("Sindh Electricity Bills", "/sindh-electricity-bills"),
             new("KPK Electricity Bills", "/kpk-electricity-bills"),
-            new("Balochistan Electricity Bills", "/balochistan-electricity-bills"),
-            new("Kashmir & GB Electricity Bills", "/kashmir-gb-electricity-bills")
+            new("Balochistan Electricity Bills", "/balochistan-electricity-bills")
         ]),
-        new("Legal & Policy", LegalLinks)
+        new("Legal & Policy",
+        [
+            new("About Us", "/about-us"),
+            new("Contact Us", "/contact-us"),
+            new("Privacy Policy", "/privacy-policy"),
+            new("Terms of Service", "/terms-and-conditions")
+        ])
     ];
 
     public static IEnumerable<string> AllPublicPaths()
@@ -124,6 +124,7 @@ public static class SiteNav
         yield return "/offices";
         yield return "/regions";
         yield return "/support";
+        yield return "/assistant";
 
         foreach (var link in DiscoLandings.Concat(RegionLandings).Concat(ToolLinks).Concat(GuideLinks).Concat(LegalLinks))
         {

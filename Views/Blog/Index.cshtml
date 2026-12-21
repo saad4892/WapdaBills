@@ -21,7 +21,7 @@
     string GuideTitle(BlogPost post)
     {
         var title = string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading;
-        const string suffix = " | WAPDA Bills";
+        const string suffix = " | Apna Bills";
         return title.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
             ? title[..^suffix.Length].TrimEnd()
             : title;

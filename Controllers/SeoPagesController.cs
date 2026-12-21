@@ -48,7 +48,7 @@ public class SeoPagesController : Controller
         }
 
         // Titles/descriptions come from DiscoSeo (Phase 5 on-page plan), not
-        // from the nav title: e.g. "LESCO Bill Online Check | WAPDA Bills"
+        // from the nav title: e.g. "LESCO Bill Online Check | Apna Bills"
         // while the H1 stays "LESCO Bill Online". Admin → Pages can override
         // them per DISCO (providers/disco.{code}.seo.title and
         // .seo.description); blank means "use the shipped DiscoSeo text".
@@ -66,7 +66,7 @@ public class SeoPagesController : Controller
                 ?? (company is null
                     ? $"{link.Title}. {link.Description}. Check and open your electricity bill online in Pakistan."
                     : $"Check {company.ShortName} ({company.FullName}) electricity bills online. Coverage: {_content.DiscoCoverage(company)}."));
-        ViewData["Title"] = seoTitle + " | WAPDA Bills";
+        ViewData["Title"] = seoTitle + " | Apna Bills";
         ViewData["Description"] = seoDescription;
         ViewData["Keywords"] = $"{link.Title}, {company?.ShortName} bill, electricity bill Pakistan, duplicate bill";
         ViewData["NavLink"] = link;
@@ -102,7 +102,7 @@ public class SeoPagesController : Controller
             ? Array.Empty<DiscoCompany>()
             : DiscoCatalog.All.Where(c => c.Regions.Contains(link.RegionKey)).ToArray();
 
-        ViewData["Title"] = hub.MetaTitle + " | WAPDA Bills";
+        ViewData["Title"] = hub.MetaTitle + " | Apna Bills";
         ViewData["Description"] = hub.MetaDescription;
         ViewData["Keywords"] = hub.MetaKeywords;
         ViewData["NavLink"] = link;
@@ -654,8 +654,8 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "About Us",
-            "WAPDA Bills helps Pakistan consumers open electricity duplicate bills for LESCO, MEPCO, IESCO, FESCO and other DISCOs — free and independent.",
-            "about WAPDA Bills, electricity bill checker Pakistan");
+            "Apna Bills helps Pakistan consumers open electricity duplicate bills for LESCO, MEPCO, IESCO, FESCO and other DISCOs — free and independent.",
+            "about Apna Bills, electricity bill checker Pakistan");
         SetPageJsonLd("About Us", (string)ViewData["Description"]!);
         return View("About");
     }
@@ -668,8 +668,8 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "Privacy Policy",
-            "Privacy policy for WAPDA Bills covering AdSense cookies, logs, analytics, and bill lookup data practices.",
-            "privacy policy, AdSense cookies, WAPDA Bills privacy");
+            "Privacy policy for Apna Bills covering AdSense cookies, logs, analytics, and bill lookup data practices.",
+            "privacy policy, AdSense cookies, Apna Bills privacy");
         SetPageJsonLd("Privacy Policy", (string)ViewData["Description"]!);
         return View("Privacy");
     }
@@ -682,8 +682,8 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "Terms & Conditions",
-            "Terms and conditions for using the WAPDA Bills electricity bill checker: permitted use, no official affiliation, bill data, and liability limits.",
-            "terms and conditions, WAPDA Bills terms");
+            "Terms and conditions for using the Apna Bills electricity bill checker: permitted use, no official affiliation, bill data, and liability limits.",
+            "terms and conditions, Apna Bills terms");
         SetPageJsonLd("Terms & Conditions", (string)ViewData["Description"]!);
         return View("Terms");
     }
@@ -696,8 +696,8 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "Legal Disclaimer",
-            "Disclaimer: WAPDA Bills is a third-party helper with no official link to WAPDA, NEPRA or any government DISCO. Verify amounts on your bill.",
-            "legal disclaimer, WAPDA Bills disclaimer, third party");
+            "Disclaimer: Apna Bills is a third-party helper with no official link to WAPDA, NEPRA or any government DISCO. Verify amounts on your bill.",
+            "legal disclaimer, Apna Bills disclaimer, third party");
         SetPageJsonLd("Legal Disclaimer", (string)ViewData["Description"]!);
         return View("Disclaimer");
     }
@@ -749,15 +749,15 @@ public class SeoPagesController : Controller
     {
         SetMeta(
             "Contact Us",
-            "Contact WAPDA Bills for website feedback, privacy questions or legal notices. Tell us the page and what went wrong and we will look into it.",
-            "contact WAPDA Bills, privacy email, electricity bill support");
-        ViewData["PublicEmail"] = _config["Contact:PublicEmail"] ?? "wapdabills@gmail.com";
-        ViewData["PrivacyEmail"] = _config["Contact:PrivacyEmail"] ?? _config["Contact:PublicEmail"] ?? "wapdabills@gmail.com";
+            "Contact Apna Bills for website feedback, privacy questions or legal notices. Tell us the page and what went wrong and we will look into it.",
+            "contact Apna Bills, privacy email, electricity bill support");
+        ViewData["PublicEmail"] = _config["Contact:PublicEmail"] ?? "info@apnabills.pk";
+        ViewData["PrivacyEmail"] = _config["Contact:PrivacyEmail"] ?? _config["Contact:PublicEmail"] ?? "info@apnabills.pk";
     }
 
     private void SetMeta(string title, string description, string keywords)
     {
-        ViewData["Title"] = title + " | WAPDA Bills";
+        ViewData["Title"] = title + " | Apna Bills";
         ViewData["Description"] = description;
         ViewData["Keywords"] = keywords;
     }

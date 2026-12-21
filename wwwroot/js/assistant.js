@@ -1,4 +1,4 @@
-/* iWAPDA Bills — AI Assistant chat client (/assistant).
+/* Apna Bills — AI Assistant chat client (/assistant).
    Plain fetch JSON to /api/assistant/chat. No framework. The mascot state
    lives on #meterDost (data-state); the server only hints success/error —
    listening / thinking / responding are driven here from real activity. */

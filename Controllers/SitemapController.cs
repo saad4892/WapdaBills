@@ -51,10 +51,9 @@ public class SitemapController : Controller
     public IActionResult Robots()
     {
         var origin = SiteUrl.Origin(Request);
-        // /Bill/ and /api/ are disallowed: personal bill URLs must never be
-        // crawled (they are also noindexed). /admin/ is disallowed as well.
-        // No Disallow for the rest: crawlers must be able to fetch pages to
-        // see their noindex signals while this is a test domain.
+        // Live site: everything public is crawlable/indexable. Only the
+        // private areas are disallowed: /admin/ (login/panel), /Bill/
+        // (personal bill URLs, also noindexed) and /api/.
         var text = $"User-agent: *{Environment.NewLine}Allow: /{Environment.NewLine}" +
             $"Disallow: /admin/{Environment.NewLine}Disallow: /Bill/{Environment.NewLine}Disallow: /api/{Environment.NewLine}" +
             $"Sitemap: {origin}/sitemap.xml{Environment.NewLine}";

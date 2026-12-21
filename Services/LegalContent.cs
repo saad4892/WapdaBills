@@ -10,7 +10,7 @@ public static class LegalContent
     [
         new("Independent third-party helper",
         [
-            "WAPDA Bills is an independent, third-party consumer helper portal. It helps visitors locate and open duplicate electricity bills for Pakistan distribution companies where upstream records are available.",
+            "Apna Bills is an independent, third-party consumer helper portal. It helps visitors locate and open duplicate electricity bills for Pakistan distribution companies where upstream records are available.",
             "This website has no official link, endorsement, partnership, sponsorship, or affiliation with WAPDA, NEPRA, PITC, the Government of Pakistan, any provincial government, or any government-owned or regulated Distribution Company (DISCO), including but not limited to LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HAZECO, TESCO, HESCO, SEPCO, QESCO, or K-Electric."
         ]),
         new("No official status",
@@ -31,7 +31,7 @@ public static class LegalContent
     [
         new("Overview",
         [
-            "This Privacy Policy explains how WAPDA Bills handles information when you use our electricity bill checker website. By using the site, you acknowledge this policy."
+            "This Privacy Policy explains how Apna Bills handles information when you use our electricity bill checker website. By using the site, you acknowledge this policy."
         ]),
         new("Reference numbers and consumer IDs",
         [
@@ -82,7 +82,7 @@ public static class LegalContent
     [
         new("Agreement",
         [
-            "By accessing WAPDA Bills you agree to these Terms & Conditions. If you do not agree, do not use the site."
+            "By accessing Apna Bills you agree to these Terms & Conditions. If you do not agree, do not use the site."
         ]),
         new("Permitted use",
         [
@@ -90,7 +90,7 @@ public static class LegalContent
         ]),
         new("No official affiliation",
         [
-            "WAPDA Bills is not an official WAPDA, NEPRA, PITC, or DISCO website and is not a government service."
+            "Apna Bills is not an official WAPDA, NEPRA, PITC, or DISCO website and is not a government service."
         ]),
         new("Bill data and warranties",
         [
@@ -114,7 +114,7 @@ public static class LegalContent
     [
         new("Who we are",
         [
-            "WAPDA Bills is a consumer-facing electricity bill checker portal for Pakistan. Our goal is to make it faster to select the correct Distribution Company (DISCO) and open a duplicate bill from the upstream record where available."
+            "Apna Bills is a consumer-facing electricity bill checker portal for Pakistan. Our goal is to make it faster to select the correct Distribution Company (DISCO) and open a duplicate bill from the upstream record where available."
         ]),
         new("What we do",
         [

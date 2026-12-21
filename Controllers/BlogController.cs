@@ -17,7 +17,7 @@ public class BlogController : Controller
     [HttpGet("/guides")]
     public async Task<IActionResult> Index()
     {
-        ViewData["Title"] = "Electricity Bill Guides for Pakistan | WAPDA Bills";
+        ViewData["Title"] = "Electricity Bill Guides for Pakistan | Apna Bills";
         ViewData["Description"] = "Guides for reference numbers, the U and R code, DISCO coverage, bill charges and how to avoid fake WAPDA job fees — all in one place.";
         ViewData["Keywords"] = "electricity bill guide, reference number, DISCO coverage, WAPDA jobs scam";
         var url = SiteUrl.Canonical(Request);

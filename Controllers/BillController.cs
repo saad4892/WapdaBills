@@ -67,7 +67,7 @@ public class BillController : Controller
                 return View("~/Views/Home/Index.cshtml", form);
             }
 
-            ViewData["Title"] = "K-Electric Bill | WAPDA Bills";
+            ViewData["Title"] = "K-Electric Bill | Apna Bills";
             ViewData["Description"] = "K-Electric bills are not on the PITC portal. Use the 13-digit account number on the official K-Electric site, KE Live, or SMS 8119.";
             ViewData["Robots"] = "noindex, nofollow";
             ViewData["NoCanonical"] = true;
@@ -111,7 +111,7 @@ public class BillController : Controller
     /// </summary>
     private void SetHomeMeta()
     {
-        ViewData["Title"] = "Check Electricity Bill Online in Pakistan | WAPDA Bills";
+        ViewData["Title"] = "Check Electricity Bill Online in Pakistan | Apna Bills";
         ViewData["Description"] =
             "Check your duplicate electricity bill online in Pakistan for LESCO, MEPCO, IESCO, K-Electric and all DISCOs. Free, fast, by reference number.";
     }
@@ -269,7 +269,7 @@ public class BillController : Controller
     /// <summary>Bill-not-found renders the Missing view with a real 404 status (not a 200 soft-404).</summary>
     private IActionResult MissingResult(string message)
     {
-        ViewData["Title"] = "Bill not found | WAPDA Bills";
+        ViewData["Title"] = "Bill not found | Apna Bills";
         ViewData["Description"] = "This bill could not be opened. Check the reference number or company and try again.";
         ViewData["Message"] = message;
         Response.StatusCode = StatusCodes.Status404NotFound;

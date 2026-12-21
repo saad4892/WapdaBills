@@ -18,7 +18,7 @@ public class HomeController : Controller
     // Effective homepage SEO text: what Admin → SEO Settings saved
     // (ContentSettings "home" seo.*), else the shipped text below — so
     // the front page is unchanged until the admin actually edits it.
-    public const string DefaultTitle = "Check Electricity Bill Online in Pakistan | WAPDA Bills";
+    public const string DefaultTitle = "Check Electricity Bill Online in Pakistan | Apna Bills";
     public const string DefaultDescription =
         "Check your duplicate electricity bill online in Pakistan for LESCO, MEPCO, IESCO, K-Electric and all DISCOs. Free, fast, by reference number.";
     public const string DefaultKeywords =
@@ -68,8 +68,8 @@ public class HomeController : Controller
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        ViewData["Title"] = "Page not found | WAPDA Bills";
-        ViewData["Description"] = "The page you asked for does not exist on iWAPDA Bills. Check your electricity bill or browse the guides.";
+        ViewData["Title"] = "Page not found | Apna Bills";
+        ViewData["Description"] = "The page you asked for does not exist on Apna Bills. Check your electricity bill or browse the guides.";
         ViewData["Robots"] = "noindex, nofollow";
         ViewData["NoCanonical"] = true;
         return View();
@@ -78,7 +78,7 @@ public class HomeController : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        ViewData["Title"] = "Something went wrong | WAPDA Bills";
+        ViewData["Title"] = "Something went wrong | Apna Bills";
         ViewData["Description"] = "An error occurred while processing your request. Please try again — if it keeps happening, come back in a few minutes.";
         ViewData["Robots"] = "noindex, nofollow";
         ViewData["NoCanonical"] = true;

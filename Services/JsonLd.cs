@@ -31,7 +31,7 @@ public static class JsonLd
         {
             ["@type"] = "Organization",
             ["@id"] = origin + "/#organization",
-            ["name"] = "iWAPDA Bills",
+            ["name"] = "Apna Bills",
             ["url"] = origin + "/",
             ["description"] = "Free helper to check Pakistan electricity duplicate bills online for every distribution company."
         },
@@ -40,7 +40,7 @@ public static class JsonLd
             ["@type"] = "WebSite",
             ["@id"] = origin + "/#website",
             ["url"] = origin + "/",
-            ["name"] = "iWAPDA Bills",
+            ["name"] = "Apna Bills",
             ["publisher"] = new Dictionary<string, object?> { ["@id"] = origin + "/#organization" }
         }));
 
@@ -91,7 +91,7 @@ public static class JsonLd
     {
         ["@context"] = "https://schema.org",
         ["@type"] = "WebApplication",
-        ["name"] = "iWAPDA Bills",
+        ["name"] = "Apna Bills",
         ["url"] = origin + "/",
         ["applicationCategory"] = "UtilitiesApplication",
         ["operatingSystem"] = "Any",
@@ -117,12 +117,12 @@ public static class JsonLd
             ["author"] = new Dictionary<string, object?>
             {
                 ["@type"] = "Organization",
-                ["name"] = "iWAPDA Bills"
+                ["name"] = "Apna Bills"
             },
             ["publisher"] = new Dictionary<string, object?>
             {
                 ["@type"] = "Organization",
-                ["name"] = "iWAPDA Bills"
+                ["name"] = "Apna Bills"
             }
         });
 }

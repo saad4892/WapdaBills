@@ -16,7 +16,7 @@ public static class GuideSeedData
     [
         new()
         {
-            Title = "How to Read Your Electricity Bill in Pakistan | WAPDA Bills",
+            Title = "How to Read Your Electricity Bill in Pakistan | Apna Bills",
             Heading = "How to read your electricity bill in Pakistan",
             Slug = "how-to-read-your-electricity-bill",
             Excerpt = "Read your Pakistan electricity bill line by line — meter reading, energy charges, FPA, QTA, taxes and the two totals — and spot mistakes.",
@@ -113,7 +113,7 @@ public static class GuideSeedData
         },
         new()
         {
-            Title = "Protected vs Unprotected Consumers | WAPDA Bills",
+            Title = "Protected vs Unprotected Consumers | Apna Bills",
             Heading = "Protected vs unprotected consumers",
             Slug = "protected-vs-unprotected-consumers",
             Excerpt = "Protected means 200 units or less in each of the last six months. Cross 200 once and the whole bill jumps to unprotected rates.",
@@ -204,7 +204,7 @@ public static class GuideSeedData
         },
         new()
         {
-            Title = "Check Bill Without Reference Number | WAPDA Bills",
+            Title = "Check Bill Without Reference Number | Apna Bills",
             Heading = "Check your bill without a reference number",
             Slug = "check-bill-without-reference-number",
             Excerpt = "Lost your 14-digit reference number? Use the customer ID printed on any old bill to open your latest bill on the official PITC portal — no CNIC needed.",
@@ -295,7 +295,7 @@ public static class GuideSeedData
         },
         new()
         {
-            Title = "Overbilling? Correct Your Electricity Bill | WAPDA Bills",
+            Title = "Overbilling? Correct Your Electricity Bill | Apna Bills",
             Heading = "Overbilling? Correct your electricity bill",
             Slug = "overbilling-and-bill-correction",
             Excerpt = "Bill higher than it should be? Check the meter reading, the units and the slab first, then raise a correction with your DISCO through 118 or the PITC complaint portal.",
@@ -383,7 +383,7 @@ public static class GuideSeedData
         },
         new()
         {
-            Title = "Electricity Bill Installment Plan Pakistan | WAPDA Bills",
+            Title = "Electricity Bill Installment Plan Pakistan | Apna Bills",
             Heading = "Electricity bill installment plan",
             Slug = "electricity-bill-installment-plan",
             Excerpt = "A large electricity bill can be split into installments, but your DISCO decides. Who qualifies, what it costs, and how to apply.",
@@ -477,7 +477,7 @@ public static class GuideSeedData
         },
         new()
         {
-            Title = "New Electricity Connection in Pakistan | WAPDA Bills",
+            Title = "New Electricity Connection in Pakistan | Apna Bills",
             Heading = "New electricity connection in Pakistan",
             Slug = "new-electricity-connection-pakistan",
             Excerpt = "Apply for a new electricity connection online on the ENC portal, get a demand notice, pay it, and the meter is installed. Documents and steps inside.",
@@ -574,7 +574,7 @@ public static class GuideSeedData
         },
         new()
         {
-            Title = "Solar Net Metering in Pakistan | WAPDA Bills",
+            Title = "Solar Net Metering in Pakistan | Apna Bills",
             Heading = "Solar net metering in Pakistan",
             Slug = "solar-net-metering-pakistan",
             Excerpt = "Net metering is now net billing for new solar connections in Pakistan. What changed in 2026, what you are paid for exported units, and how to apply.",

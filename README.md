@@ -1,4 +1,4 @@
-# WapdaBills
+# Apna Bills (apnabills.pk)
 
 ## Bill lookup (PITC) and the CAPTCHA
 

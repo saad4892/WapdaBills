@@ -6,7 +6,7 @@ namespace WapdaBill.Controllers;
 
 /// <summary>
 /// AI Electricity Bill Assistant: the /assistant page and the JSON chat API.
-/// The page is a thin chat UI (noindex, like bill results). The API is
+/// The page is a public, indexable chat UI. The API is
 /// anonymous, body-capped, and rate-limited; bill lookup goes through the
 /// conversation service, which only calls PitcBillService.GetAsync().
 /// </summary>
@@ -24,11 +24,8 @@ public class AssistantController : Controller
     [HttpGet("/assistant")]
     public IActionResult Index()
     {
-        // Thin chat content — never indexed, never canonicalized.
-        ViewData["Title"] = "AI Electricity Bill Assistant | WAPDA Bills";
+        ViewData["Title"] = "AI Electricity Bill Assistant | Apna Bills";
         ViewData["Description"] = "Meet Meter Dost, your smart electricity bill assistant. Check your bill, find the due date, or understand your bill — in English, Urdu, or Roman Urdu.";
-        ViewData["Robots"] = "noindex, nofollow";
-        ViewData["NoCanonical"] = true;
         return View();
     }
 

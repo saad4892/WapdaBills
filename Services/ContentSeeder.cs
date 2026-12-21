@@ -196,8 +196,11 @@ public static class ContentSeeder
             // wapdabills@gmail.com for now. Saad will send the real address
             // later; swapping it is one field in Admin → Site content →
             // Contact. Only rows still holding the exact placeholder move.
-            ("contact", "contact.email.public", "privacy@example.com", "wapdabills@gmail.com"),
-            ("contact", "contact.email.privacy", "privacy@example.com", "wapdabills@gmail.com"),
+            ("contact", "contact.email.public", "privacy@example.com", "info@apnabills.pk"),
+            ("contact", "contact.email.privacy", "privacy@example.com", "info@apnabills.pk"),
+            ("contact", "contact.email.public", "wapdabills@gmail.com", "info@apnabills.pk"),
+            ("contact", "contact.email.privacy", "wapdabills@gmail.com", "info@apnabills.pk"),
+            ("home", "why.heading.highlight", "iWAPDA", "Apna"),
         };
         foreach (var fix in fixes)
         {
@@ -207,6 +210,58 @@ public static class ContentSeeder
             {
                 row.Value = fix.NewValue;
                 row.UpdatedAt = now;
+            }
+        }
+
+        // Rebrand 2026-12-21: domain apnabills.pk bought, site name is now
+        // Apna Bills everywhere. Existing CMS rows still hold the old brand
+        // in values (brand, legal, contact, page meta/FAQs), so replace the
+        // exact brand phrases in stored content. Generic WAPDA references
+        // (official body, job-fee guide, reference-number keywords) are NOT
+        // the brand and stay. Idempotent: after the first run no old phrase
+        // remains, so this is a no-op on later restarts.
+        static string Rebrand(string value) => value
+            .Replace("iWAPDA Bills", "Apna Bills", StringComparison.Ordinal)
+            .Replace("WAPDA Bills", "Apna Bills", StringComparison.Ordinal)
+            .Replace("wapdabills@gmail.com", "info@apnabills.pk", StringComparison.Ordinal)
+            .Replace("wapda-bills.duckdns.org", "apnabills.pk", StringComparison.Ordinal);
+        foreach (var row in await db.ContentSettings.ToListAsync())
+        {
+            var updated = Rebrand(row.Value);
+            if (updated != row.Value)
+            {
+                row.Value = updated;
+                row.UpdatedAt = now;
+            }
+        }
+        // Exact chosen Apna Bills logo (Saad 2026-12-21), one-time: set
+        // brand.logo to the built-in wordmark unless already set by this
+        // migration, so a later deliberate admin logo change is kept.
+        var logoMarker = await db.ContentSettings.FirstOrDefaultAsync(s => s.Group == "brand" && s.Key == "logo.apnabills2026");
+        if (logoMarker is null)
+        {
+            var logoRow = await db.ContentSettings.FirstOrDefaultAsync(s => s.Group == "brand" && s.Key == "logo");
+            if (logoRow is null)
+                db.ContentSettings.Add(new ContentSetting { Group = "brand", Key = "logo", Value = "/img/apna-bills-logo.png", UpdatedAt = now });
+            else { logoRow.Value = "/img/apna-bills-logo.png"; logoRow.UpdatedAt = now; }
+            db.ContentSettings.Add(new ContentSetting { Group = "brand", Key = "logo.apnabills2026", Value = "1", UpdatedAt = now });
+        }
+
+        foreach (var post in await db.BlogPosts.ToListAsync())
+        {
+            var title = Rebrand(post.Title);
+            var excerpt = Rebrand(post.Excerpt);
+            var body = Rebrand(post.Body);
+            var meta = Rebrand(post.MetaDescription);
+            var heading = post.Heading is null ? null : Rebrand(post.Heading);
+            if (title != post.Title || excerpt != post.Excerpt || body != post.Body || meta != post.MetaDescription || heading != post.Heading)
+            {
+                post.Title = title;
+                post.Excerpt = excerpt;
+                post.Body = body;
+                post.MetaDescription = meta;
+                post.Heading = heading;
+                post.UpdatedAt = now;
             }
         }
 

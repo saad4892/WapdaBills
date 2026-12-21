@@ -19,8 +19,9 @@ public class AdminController : Controller
     private readonly ContentSettingsService _content;
     private readonly AdminUsers _users;
     private readonly BillReminders _reminders;
+    private readonly SeoRedirects _redirects;
 
-    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env, ContentSettingsService content, AdminUsers users, BillReminders reminders)
+    public AdminController(AppDbContext db, IConfiguration config, IWebHostEnvironment env, ContentSettingsService content, AdminUsers users, BillReminders reminders, SeoRedirects redirects)
     {
         _db = db;
         _config = config;
@@ -28,6 +29,7 @@ public class AdminController : Controller
         _content = content;
         _users = users;
         _reminders = reminders;
+        _redirects = redirects;
     }
 
     // Notifications bell (Saad 2026-12-16): every add/update/delete
@@ -139,10 +141,10 @@ public class AdminController : Controller
         }
 
         ViewData["Title"] = def.Title;
-        ViewBag.BrandName = _content.Get("brand", "name", "iWAPDA Bills");
+        ViewBag.BrandName = _content.Get("brand", "name", "Apna Bills");
         ViewBag.BrandTagline = _content.Get("brand", "tagline", "Pakistan electricity lookup");
         ViewBag.BrandLogo = _content.Get("brand", "logo", "");
-        ViewBag.BrandLogoAlt = _content.Get("brand", "logo.alt", "iWAPDA Bills logo");
+        ViewBag.BrandLogoAlt = _content.Get("brand", "logo.alt", "Apna Bills logo");
         var stored = await _db.ContentSettings
             .Where(setting => setting.Group == def.Id)
             .ToDictionaryAsync(setting => setting.Key, setting => setting.Value, StringComparer.Ordinal);
@@ -724,6 +726,57 @@ public class AdminController : Controller
         foreach (var x in _reminders.GetAll())
             sb.AppendLine($"\"{x.Email}\",\"{x.Reference}\",\"{x.Source}\",\"{x.CreatedAt}\"");
         return File(System.Text.Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", "bill-reminders.csv");
+    }
+
+    // -- SEO Redirects (Saad 2026-12-21, Dogzora-style): From -> To
+    // rules apply on the front site as 301 immediately on save.
+    // File-based (App_Data/seo-redirects.json); DB untouched.
+    [HttpGet("/admin/redirects")]
+    public IActionResult Redirects(string? edit)
+    {
+        ViewData["Title"] = "SEO Redirects";
+        ViewBag.EditId = edit ?? "";
+        return View(_redirects.GetAll());
+    }
+
+    [HttpPost("/admin/redirects/add")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RedirectAdd(string? from, string? to)
+    {
+        var (ok, error) = _redirects.Add(from, to);
+        if (ok)
+        {
+            await NotifyAsync("Added", $"SEO redirect added: {from} -> {to}", "/admin/redirects");
+            TempData["Saved"] = "Redirect saved — it is live on the website now (301).";
+        }
+        else TempData["Error"] = error;
+        return Redirect("/admin/redirects");
+    }
+
+    [HttpPost("/admin/redirects/edit/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RedirectEdit(string id, string? from, string? to)
+    {
+        var (ok, error) = _redirects.Update(id, from, to);
+        if (ok)
+        {
+            await NotifyAsync("Updated", $"SEO redirect updated: {from} -> {to}", "/admin/redirects");
+            TempData["Saved"] = "Redirect updated — live on the website now (301).";
+        }
+        else TempData["Error"] = error;
+        return Redirect("/admin/redirects");
+    }
+
+    [HttpPost("/admin/redirects/delete/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RedirectDelete(string id)
+    {
+        if (_redirects.Delete(id))
+        {
+            await NotifyAsync("Deleted", "SEO redirect deleted", "/admin/redirects");
+            TempData["Saved"] = "Redirect deleted.";
+        }
+        return Redirect("/admin/redirects");
     }
 
     [HttpGet("/admin/media")]

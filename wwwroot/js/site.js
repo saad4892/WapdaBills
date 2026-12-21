@@ -1,4 +1,4 @@
-/* iWAPDA Bills — site-wide helpers (v5).
+/* Apna Bills — site-wide helpers (v5).
    The bill checker form is driven by bill-checker.js; this file owns
    the DISCO hub region filter on the homepage plus ONE generic
    initializer that wires every [data-themed-select] (Addendum

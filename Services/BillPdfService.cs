@@ -8,7 +8,7 @@ namespace WapdaBill.Services;
 
 /// <summary>
 /// Builds the bill PDF (redesigned 2026-12-11): a branded green header band
-/// with the iWAPDA Bills wordmark, a prominent "Amount due" card, a quick-facts
+/// with the Apna Bills wordmark, a prominent "Amount due" card, a quick-facts
 /// grid, then the full official bill from the PITC record — consumer and meter
 /// detail, charges, payment tiers and history — and a photo of the original
 /// bill at the end when one was captured. Only the eight real fields the PITC
@@ -23,7 +23,7 @@ public sealed class BillPdfService
     private const double PageHeight = 842; // A4
     private const double PageWidth = 595; // A4
     private const double ContentWidth = PageWidth - Margin * 2;
-    private const string SiteUrl = "https://wapda-bills.duckdns.org";
+    private const string SiteUrl = "https://apnabills.pk";
     private const string PitcUrl = "https://bill.pitc.com.pk";
     private static readonly XColor Green = XColor.FromArgb(0x15, 0x9A, 0x12);
     private static readonly XColor DarkGreen = XColor.FromArgb(0x0E, 0x6B, 0x0C);
@@ -39,7 +39,7 @@ public sealed class BillPdfService
     {
         var doc = new PdfDocument();
         doc.Info.Title = $"{disco.ShortName} Duplicate Bill — {number}";
-        doc.Info.Author = "iWAPDA Bills";
+        doc.Info.Author = "Apna Bills";
 
         var reference = string.IsNullOrWhiteSpace(summary.Reference) ? number : summary.Reference.Trim();
         using var canvas = new Canvas(doc, disco, summary.BillMonth, reference);
@@ -519,7 +519,7 @@ public sealed class BillPdfService
             };
             gfx.DrawPolygon(new XSolidBrush(White), bolt, XFillMode.Winding);
             // Wordmark + subtitle.
-            gfx.DrawString("iWAPDA Bills", new XFont("Helvetica", 20, XFontStyle.Bold), new XSolidBrush(White), Margin + 30, 26);
+            gfx.DrawString("Apna Bills", new XFont("Helvetica", 20, XFontStyle.Bold), new XSolidBrush(White), Margin + 30, 26);
             gfx.DrawString("Duplicate Electricity Bill", new XFont("Helvetica", 11, XFontStyle.Regular), new XSolidBrush(White), Margin + 30, 46);
             // Right side: DISCO + bill month (white, right-aligned).
             var rightX = PageWidth - Margin;
@@ -537,7 +537,7 @@ public sealed class BillPdfService
         private void DrawSmallHeader()
         {
             var gfx = _gfx!;
-            gfx.DrawString("iWAPDA Bills", new XFont("Helvetica", 10, XFontStyle.Bold), new XSolidBrush(Green), Margin, 26);
+            gfx.DrawString("Apna Bills", new XFont("Helvetica", 10, XFontStyle.Bold), new XSolidBrush(Green), Margin, 26);
             var title = $"{_disco.ShortName} Duplicate Bill — {_reference}";
             var titleFont = new XFont("Helvetica", 10, XFontStyle.Regular);
             var titleW = gfx.MeasureString(title, titleFont).Width;
@@ -554,12 +554,12 @@ public sealed class BillPdfService
             var gfx = _gfx;
             var footerY = PageHeight - 30;
             gfx.DrawLine(new XPen(Line, 0.5), Margin, footerY - 8, Margin + ContentWidth, footerY - 8);
-            var left = $"Generated on {GeneratedAtText()} · iWAPDA Bills";
+            var left = $"Generated on {GeneratedAtText()} · Apna Bills";
             gfx.DrawString(left, new XFont("Helvetica", 8.5, XFontStyle.Regular), new XSolidBrush(Muted), Margin, footerY);
             var pageText = $"Page {_pageNumber}";
             var pageFont = new XFont("Helvetica", 8.5, XFontStyle.Regular);
             gfx.DrawString(pageText, pageFont, new XSolidBrush(Muted), PageWidth - Margin - gfx.MeasureString(pageText, pageFont).Width, footerY);
-            var urlText = "wapda-bills.duckdns.org";
+            var urlText = "apnabills.pk";
             var urlFont = new XFont("Helvetica", 8.5, XFontStyle.Regular);
             var urlW = gfx.MeasureString(urlText, urlFont).Width;
             var urlX = PageWidth - Margin - gfx.MeasureString(pageText, pageFont).Width - 14 - urlW;

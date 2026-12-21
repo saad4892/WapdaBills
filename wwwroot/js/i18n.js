@@ -1,4 +1,4 @@
-/* iWAPDA Bills — EN/UR toggle (v4).
+/* Apna Bills — EN/UR toggle (v4).
    Urdu-only dictionary: English is NEVER stored here. On init the live
    server-rendered text of every [data-i18n] element is captured as its
    English value, so an admin edit in Site Content survives a toggle to
@@ -19,7 +19,7 @@
        bodies, DISCO descriptions, footer mission/disclaimer) is still
        intentionally NOT in this dictionary (spec §7.2 decision (a)). */
     var DICT = {
-        "brand.name": "آئی واپڈا بلز",
+        "brand.name": "اپنا بلز",
         "brand.tagline": "آن لائن بجلی کا بل چیک کریں — پورے پاکستان کے لیے",
         "skip.link": "مواد پر جائیں",
         "nav.home": "ہوم",
@@ -145,7 +145,7 @@
         "sections.tools.heading.after": "کو سمجھیں",
         "sections.tools.lead": "رقم کا اندازہ لگائیں، جانیں کہ پیک ریٹ کب لاگو ہوتے ہیں، اور وہ ٹیرف سلیب دیکھیں جو آپ کی قابلِ ادائیگی رقم طے کرتے ہیں۔",
         "why.heading.before": "کیوں منتخب کریں",
-        "why.heading.highlight": "آئی واپڈا",
+        "why.heading.highlight": "اپنا",
         "why.heading.after": "بلز؟",
         "why.lead": "اپنا بجلی کا بل آن لائن چیک کرنے کا تیز، قابلِ اعتماد اور آسان طریقہ",
         "why.1.title": "فوری نتیجہ",
