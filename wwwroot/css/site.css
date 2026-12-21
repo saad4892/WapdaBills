@@ -5371,10 +5371,11 @@ main .disco-card__name a, main a.story-card, main a.filter-chip {
 
 /* Header logo LEFT side par wapas + DISCO dropdown fix (Saad
    2026-12-21): logo center nahi, side par jaisa pehle tha. Dropdown
-   poori page par nahi, trigger ke neeche limited width/height. */
+   poori page par nahi, trigger ke neeche limited width/height.
+   Nav links ke darmiyan 15px gap (Saad 2026-12-21). */
 .site-header .brand { position: static; transform: none; }
 @media (min-width: 1280px) {
-    .site-header .primary-nav { margin: 0 auto; gap: 2px; }
+    .site-header .primary-nav { margin: 0 auto; gap: 15px; }
     .site-header .primary-nav__link, .site-header .nav-trigger { font-size: inherit; }
     .site-header .brand-logo-img { height: 52px; }
 }
