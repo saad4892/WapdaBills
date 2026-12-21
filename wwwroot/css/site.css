@@ -306,12 +306,6 @@ main { width: 100%; }
 }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(21, 154, 18, 0.15); }
 /* Proper SVG arrow icon used in buttons/links site-wide (no arrow character). */
-.icon-arrow { width: 1.05em; height: 1.05em; flex: none; vertical-align: -0.14em; }
-.icon-arrow--left { transform: scaleX(-1); }
-.icon-arrow--up { transform: rotate(-90deg); }
-html[dir="rtl"] .icon-arrow { transform: scaleX(-1); }
-html[dir="rtl"] .icon-arrow--left { transform: none; }
-html[dir="rtl"] .icon-arrow--up { transform: rotate(-90deg); }
 .tool-link-go, .tools-card__cta, .latest-item__cta { display: inline-flex; align-items: center; gap: 6px; }
 /* Primary — prototype green gradient, radius 14px (class name kept
    from the old theme; used everywhere). */

@@ -68,9 +68,9 @@
         {
             <div class="calc-result" role="status">
                 <dl class="calc-result__rows">
-                    <div><dt>Units</dt><dd>@units1!.Value <partial name="_ArrowIcon" /> @units2!.Value (@SignedInt(unitsDiff!.Value) units, @(unitsPct!.Value >= 0 ? "+" : "")@unitsPct!.Value.ToString("N1")%)</dd></div>
-                    <div><dt>Amount</dt><dd>Rs @amount1!.Value.ToString("N2") <partial name="_ArrowIcon" /> Rs @amount2!.Value.ToString("N2") (@Signed(amountDiff!.Value, "N2"), @(amountPct is null ? "—" : (amountPct.Value >= 0 ? "+" : "") + amountPct.Value.ToString("N1") + "%"))</dd></div>
-                    <div><dt>Effective rate per unit</dt><dd>Rs @rate1!.Value.ToString("N2") <partial name="_ArrowIcon" /> Rs @rate2!.Value.ToString("N2")</dd></div>
+                    <div><dt>Units</dt><dd>@units1!.Value to @units2!.Value (@SignedInt(unitsDiff!.Value) units, @(unitsPct!.Value >= 0 ? "+" : "")@unitsPct!.Value.ToString("N1")%)</dd></div>
+                    <div><dt>Amount</dt><dd>Rs @amount1!.Value.ToString("N2") to Rs @amount2!.Value.ToString("N2") (@Signed(amountDiff!.Value, "N2"), @(amountPct is null ? "—" : (amountPct.Value >= 0 ? "+" : "") + amountPct.Value.ToString("N1") + "%"))</dd></div>
+                    <div><dt>Effective rate per unit</dt><dd>Rs @rate1!.Value.ToString("N2") to Rs @rate2!.Value.ToString("N2")</dd></div>
                 </dl>
                 <p class="calc-result__total">
                     @if (amountDiff!.Value > 0)

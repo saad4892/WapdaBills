@@ -97,7 +97,7 @@
         else if (estimate is not null && units is not null)
         {
             <div class="calc-result" role="status">
-                <p><strong>@units.Value units</strong> used (@previous <partial name="_ArrowIcon" /> @current).</p>
+                <p><strong>@units.Value units</strong> used (@previous to @current).</p>
                 <dl class="calc-result__rows">
                     <div><dt>Slab</dt><dd>@estimate.SlabLabel at Rs @estimate.Rate.ToString("0.00") per unit</dd></div>
                     <div><dt>Energy charges</dt><dd>Rs @estimate.EnergyCharge.ToString("N0")</dd></div>

@@ -26,7 +26,7 @@
                 <li><a class="tool-link-card" href="@item.Href">@if (card is not null)
                     {
                         <img class="region-card__img" src="@Content.Get(RegionCards.Group, card.Key, card.DefaultImage)" alt="@Content.Get(RegionCards.Group, card.Key + ".alt", card.Alt)" loading="lazy" width="800" height="400" />
-                    }<strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View <partial name="_ArrowIcon" /></span></a></li>
+                    }<strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View</span></a></li>
             }
         </ul>
     </section>
