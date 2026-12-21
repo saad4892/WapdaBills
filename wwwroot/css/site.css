@@ -1015,7 +1015,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .back-to-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; }
 .back-to-top:hover { background: #047857; }
 .back-to-top:focus-visible { outline: 3px solid #a7f3d0; outline-offset: 2px; }
-.back-to-top__label { font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.back-to-top__icon { width: 24px; height: 24px; display: block; }
 
 /* ==========================================================================
    Homepage hero + bill checker
