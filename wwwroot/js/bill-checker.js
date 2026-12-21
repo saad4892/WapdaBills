@@ -235,7 +235,7 @@
             numberInput.placeholder = !code || isPitc
                 ? (numberInput.dataset.placeholderRefno || "")
                 : (form.dataset.placeholderKeNumber || "Enter 13-Digit K-Electric Account Number");
-            numberInput.maxLength = !code || isPitc ? MAX_DIGITS : 13;
+            numberInput.maxLength = !code || isPitc ? MAX_DIGITS + 2 : 13; /* +2 for the grouping spaces, else typing stops at 12 digits */
             /* Re-format what is already typed for the new mode. */
             if (numberInput.value) {
                 numberInput.value = formatNumber(digitsOnly(numberInput.value).slice(0, maxDigits()));

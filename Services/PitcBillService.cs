@@ -9,7 +9,7 @@ namespace WapdaBill.Services;
 public sealed class PitcBillService
 {
     private const string Portal = "https://bill.pitc.com.pk";
-    private const string CaptchaErrorMessage = "The security code on the bill page could not be read. Please try again.";
+    private const string CaptchaErrorMessage = "We could not read the security code on the company website. Please press Check again in a moment.";
     private const string CaptchaMissingMessage = "The CAPTCHA solver (Tesseract) is not installed on the server, so the bill cannot be checked.";
     private static readonly TimeSpan CacheFor = TimeSpan.FromMinutes(15);
 
@@ -125,26 +125,22 @@ public sealed class PitcBillService
                 };
             }
 
-            if (html is not null && IsCaptchaError(html))
-            {
-                return Fail(company, number, searchBy, ru, CaptchaErrorMessage);
-            }
-
-            return Fail(company, number, searchBy, ru, NotFoundMessage(company, searchBy));
+            return Fail(company, number, searchBy, ru,
+                html is null ? ProviderDownMessage(company) : ClassifyError(html, company, searchBy));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return Fail(company, number, searchBy, ru, "The PITC portal did not respond in time. Try again.");
+            return Fail(company, number, searchBy, ru, ProviderDownMessage(company));
         }
         catch (HttpRequestException ex)
         {
             _logger.LogWarning(ex, "PITC request failed for {Company}", company.Code);
-            return Fail(company, number, searchBy, ru, "The request did not reach the PITC portal. Check your connection and try again.");
+            return Fail(company, number, searchBy, ru, ProviderDownMessage(company));
         }
         catch (InvalidOperationException ex)
         {
             _logger.LogWarning(ex, "PITC form could not be read for {Company}", company.Code);
-            return Fail(company, number, searchBy, ru, ex.Message);
+            return Fail(company, number, searchBy, ru, ProviderDownMessage(company));
         }
     }
 
@@ -157,7 +153,7 @@ public sealed class PitcBillService
         CancellationToken cancellationToken)
     {
         var html = await RequestBillAsync(company, number, ru, searchBy, postbackRadio: false, cancellationToken);
-        if (IsBill(html, number) || IsCaptchaError(html))
+        if (IsBill(html, number) || IsCaptchaError(html) || IsTerminalError(html))
         {
             return (html, IsCaptchaError(html), ru);
         }
@@ -165,7 +161,7 @@ public sealed class PitcBillService
         if (searchBy == "appno")
         {
             html = await RequestBillAsync(company, number, ru, searchBy, postbackRadio: true, cancellationToken);
-            if (IsBill(html, number) || IsCaptchaError(html))
+            if (IsBill(html, number) || IsCaptchaError(html) || IsTerminalError(html))
             {
                 return (html, IsCaptchaError(html), ru);
             }
@@ -180,9 +176,11 @@ public sealed class PitcBillService
         return (html, IsCaptchaError(html), ru);
     }
 
+    // PITC's form always carries a hidden "CAPTCHA is required" validator,
+    // so that text must NOT count as a captcha failure — only the visible
+    // "Invalid CAPTCHA code" response does (verified live 2026-12-21).
     internal static bool IsCaptchaError(string html) =>
-        html.Contains("Invalid CAPTCHA", StringComparison.OrdinalIgnoreCase)
-        || html.Contains("CAPTCHA is required", StringComparison.OrdinalIgnoreCase);
+        html.Contains("Invalid CAPTCHA", StringComparison.OrdinalIgnoreCase);
 
     private async Task<string> RequestBillAsync(
         DiscoCompany company,
@@ -303,7 +301,13 @@ public sealed class PitcBillService
     {
         using var content = new FormUrlEncodedContent(fields);
         using var response = await client.PostAsync(pageUrl, content, cancellationToken);
-        return await response.Content.ReadAsStringAsync(cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException($"PITC returned {(int)response.StatusCode}.");
+        }
+
+        return body;
     }
 
     private static Dictionary<string, string> BuildFields(
@@ -719,10 +723,51 @@ public sealed class PitcBillService
         return Regex.Replace(text, @"\s+", " ").Trim();
     }
 
+
+    internal static string ProviderDownMessage(DiscoCompany company) =>
+        $"The {company.ShortName} bill service is not responding right now. Please try again after a few minutes.";
+
+    internal static bool IsWrongProviderError(string html) =>
+        Regex.IsMatch(html, @"does not belongs? to|doesn't belongs? to|not belongs? to|belongs to another|wrong (company|disco|provider)", RegexOptions.IgnoreCase);
+
+    internal static bool IsInvalidNumberError(string html) =>
+        Regex.IsMatch(html, @"(ref|reference|app|customer|account)[^<]{0,40}(is )?invalid|invalid (ref|reference|app|customer|account)", RegexOptions.IgnoreCase);
+
+    private static bool IsTerminalError(string html) => IsWrongProviderError(html) || IsInvalidNumberError(html);
+
+    /// <summary>Maps the company portal response to one clear user message.</summary>
+    internal static string ClassifyError(string html, DiscoCompany company, string searchBy)
+    {
+        var kind = searchBy == "appno" ? "customer ID" : "reference number";
+        if (IsWrongProviderError(html))
+        {
+            return $"This {kind} does not belong to {company.ShortName}. Please select the correct electricity company printed on your bill and try again.";
+        }
+
+        if (IsCaptchaError(html))
+        {
+            return CaptchaErrorMessage;
+        }
+
+        if (IsInvalidNumberError(html))
+        {
+            return searchBy == "appno"
+                ? "This customer ID is invalid. Please check the digits printed on your bill and try again."
+                : "This reference number is invalid. Please check all 14 digits printed at the top of your bill and try again.";
+        }
+
+        if (Regex.IsMatch(html, @"service unavailable|server error|under maintenance|temporarily unavailable|please try (again )?later", RegexOptions.IgnoreCase))
+        {
+            return ProviderDownMessage(company);
+        }
+
+        return NotFoundMessage(company, searchBy);
+    }
+
     private static string NotFoundMessage(DiscoCompany company, string searchBy)
     {
         var kind = searchBy == "appno" ? "customer ID" : "reference number";
-        return $"No {kind} was found for {company.ShortName}. Check the number, the U/R code, or the company.";
+        return $"No bill was found for this {kind} under {company.ShortName}. Please check the number and U/R code, or select the correct electricity company.";
     }
 
     private static BillFetchResult Fail(
@@ -762,7 +807,9 @@ public sealed class PitcBillService
             usedRu = "";
             if (digits.Length is < 8 or > 14)
             {
-                error = "A customer ID is 8 to 14 digits.";
+                error = digits.Length == 0
+                    ? "Please enter your customer ID."
+                    : $"This customer ID has {digits.Length} digits. A customer ID must be 8 to 14 digits — please check it and try again.";
                 return false;
             }
 
@@ -772,7 +819,9 @@ public sealed class PitcBillService
 
         if (digits.Length != 14)
         {
-            error = "A reference number is 14 digits, printed at the top of the bill.";
+            error = digits.Length == 0
+                ? "Please enter your 14-digit reference number."
+                : $"This reference number has {digits.Length} digits. It must be exactly 14 digits, printed at the top of your bill — please check it and try again.";
             return false;
         }
 

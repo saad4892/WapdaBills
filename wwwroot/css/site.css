@@ -5332,3 +5332,33 @@ main li a.tool-link-card, main a.tools-card, main a.disco-card__media,
 main .disco-card__name a, main a.story-card, main a.filter-chip {
     color: inherit; font-weight: inherit; text-decoration: none;
 }
+
+/* Header dropdown compact rows (Saad 2026-12-21): single-line footer
+   links (All guides / Support) were as tall as described rows, with
+   full-width separators and dead space at panel bottom. */
+.dropdown-list { gap: 0; }
+.dropdown-list li + li { border-top: 0; }
+.dropdown-list a { padding: 10px 14px; }
+.dropdown-list a:has(> strong:only-child),
+.mega-link:has(> strong:only-child) {
+    min-height: 0;
+    padding: 9px 14px;
+    justify-content: center;
+}
+
+/* Footer brand column optimize (Saad 2026-12-21): horizontal logo plate
+   and mission text share one width/left edge; copyright centered;
+   disclaimer text white. */
+.footer-brand-block { max-width: 300px; }
+.footer-brand-block .brand--footer { display: block; }
+.footer-logo-plate { display: block; width: 100%; box-sizing: border-box; padding: 12px 16px; }
+.brand-logo-img--footer { width: 100%; height: auto; max-width: none; }
+.footer-mission { width: 100%; max-width: none; margin-top: 14px; text-align: left; }
+.footer-meta { justify-content: center; text-align: center; }
+.footer-meta p { width: 100%; max-width: none; text-align: center; }
+.footer-meta__links { justify-content: center; width: 100%; }
+.footer-disclaimer { color: #fff; }
+@media (max-width: 640px) {
+    .footer-brand-block { max-width: 320px; }
+    .brand-logo-img--footer { height: auto; }
+}

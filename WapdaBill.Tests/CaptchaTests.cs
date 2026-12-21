@@ -71,7 +71,7 @@ public sealed class CaptchaTests
 
     [Theory]
     [InlineData("<div>Invalid CAPTCHA code. Please try again.</div>", true)]
-    [InlineData("CAPTCHA is required", true)]
+    [InlineData("CAPTCHA is required", false)]
     [InlineData("invalid captcha code", true)]
     [InlineData("<div class=\"payable-card-amount\">Rs 1,234</div>", false)]
     [InlineData("Given Ref/App No is invalid", false)]
@@ -79,6 +79,27 @@ public sealed class CaptchaTests
     public void IsCaptchaError_ClassifiesResponses(string html, bool expected)
     {
         Assert.Equal(expected, PitcBillService.IsCaptchaError(html));
+    }
+
+    // ---------- Proper error messages ----------
+
+    [Theory]
+    [InlineData("<div>Given Ref No does not belongs to MEPCO</div>", "does not belong to MEPCO")]
+    [InlineData("<div>Invalid CAPTCHA code</div>", "could not read the security code")]
+    [InlineData("<div>Given Ref/App No is invalid</div>", "reference number is invalid")]
+    [InlineData("<div>No record found</div>", "No bill was found")]
+    [InlineData("<div>Service unavailable, please try later</div>", "not responding right now")]
+    public void ClassifyError_GivesClearMessage(string html, string expectedPart)
+    {
+        var company = WapdaBill.Services.DiscoCatalog.All.First(c => c.ShortName == "MEPCO");
+        Assert.Contains(expectedPart, PitcBillService.ClassifyError(html, company, "refno"));
+    }
+
+    [Fact]
+    public void TryNormalize_ShortReference_ExplainsFormat()
+    {
+        Assert.False(PitcBillService.TryNormalize("12345", "refno", "U", out _, out _, out var error));
+        Assert.Contains("exactly 14 digits", error);
     }
 
     // ---------- TesseractCaptchaSolver ----------
