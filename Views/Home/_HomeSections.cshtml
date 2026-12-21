@@ -54,13 +54,13 @@
                     <span class="tools-card__body">
                         <h3>@toolCards[i].Title</h3>
                         <span>@toolCards[i].Text</span>
-                        <span class="tools-card__cta">@toolCards[i].Cta</span>
+                        <span class="tools-card__cta">@toolCards[i].Cta <partial name="_ArrowIcon" /></span>
                     </span>
                 </a>
             }
         </div>
         <div class="actions">
-            <a class="btn btn-ghost" href="/tools">@Content.Get("sections", "tools.all", "View all 10 tools →")</a>
+            <a class="btn btn-ghost" href="/tools"><span>@Content.Get("sections", "tools.all", "View all 10 tools")</span> <partial name="_ArrowIcon" /></a>
         </div>
     </div>
 </section>

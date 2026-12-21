@@ -88,10 +88,10 @@ public static class AdminHelp
     public static string? GroupMovedNote(string group) => group switch
     {
         "brand" => "Site name, tagline and logo are managed in the <strong>Header / Brand</strong> card at the top of this screen. The fields below are the remaining header, footer and shared labels.",
-        "providers" => "The DISCO <strong>article</strong> and <strong>page name</strong> have been removed from here — they are now edited only in <a href=\"/admin/pages\">Admin → Pages</a> (open the DISCO page). Only the company details (name, coverage, head office) and menu names stay here.",
-        "sections" => "The homepage <strong>FAQs</strong> have been removed from here — they are now edited only in the FAQs section at the bottom of <a href=\"/admin/pages/edit/home/home\">Admin → Pages → Homepage</a>.",
+        "providers" => "The DISCO <strong>article</strong> and <strong>page name</strong> have been removed from here — they are now edited only in <a href=\"/admin/pages\">Admin <i class=\"fa-solid fa-arrow-right\" aria-hidden=\"true\"></i> Pages</a> (open the DISCO page). Only the company details (name, coverage, head office) and menu names stay here.",
+        "sections" => "The homepage <strong>FAQs</strong> have been removed from here — they are now edited only in the FAQs section at the bottom of <a href=\"/admin/pages/edit/home/home\">Admin <i class=\"fa-solid fa-arrow-right\" aria-hidden=\"true\"></i> Pages <i class=\"fa-solid fa-arrow-right\" aria-hidden=\"true\"></i> Homepage</a>.",
         _ when ToolGroups.Contains(group) =>
-            "This tool's <strong>Google title, Google description, page name, article and FAQs</strong> have been removed from here — they are now edited only in <a href=\"/admin/pages\">Admin → Pages</a> (open the tool page). The remaining text and calculator numbers stay here.",
+            "This tool's <strong>Google title, Google description, page name, article and FAQs</strong> have been removed from here — they are now edited only in <a href=\"/admin/pages\">Admin <i class=\"fa-solid fa-arrow-right\" aria-hidden=\"true\"></i> Pages</a> (open the tool page). The remaining text and calculator numbers stay here.",
         _ => null,
     };
 
@@ -159,7 +159,7 @@ public static class AdminHelp
         if (key.StartsWith("nav.", StringComparison.Ordinal)
             && key.EndsWith(".title", StringComparison.Ordinal))
         {
-            return "The name shown in the top menu. The page main heading is changed in Admin → Pages.";
+            return "The name shown in the top menu. The page main heading is changed in Admin, then Pages.";
         }
 
         if (key.Contains("placeholder", StringComparison.OrdinalIgnoreCase))

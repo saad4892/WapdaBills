@@ -23,7 +23,7 @@
         <ul class="tool-link-grid">
             @foreach (var item in SiteNav.ToolLinks)
             {
-                <li><a class="tool-link-card" href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open &rarr;</span></a></li>
+                <li><a class="tool-link-card" href="@item.Href"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open <partial name="_ArrowIcon" /></span></a></li>
             }
         </ul>
     </section>

@@ -164,7 +164,7 @@
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.solar")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.solar")
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
        exist, otherwise the tool’s shipped FAQs. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/solar-savings-calculator", Content.ToolFaqs("tools.solar")))
 </div>

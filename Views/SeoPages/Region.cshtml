@@ -62,7 +62,7 @@
                                 <p class="disco-card__desc">@Content.DiscoCoverage(company)</p>
                             </div>
                             <div class="disco-card__foot">
-                                <a class="disco-card__check" href="@checkHref#bill-form">@Content.Get("brand", "common.checkbill", "Check bill") <span aria-hidden="true">&rarr;</span></a>
+                                <a class="disco-card__check" href="@checkHref#bill-form">@Content.Get("brand", "common.checkbill", "Check bill") <partial name="_ArrowIcon" /></a>
                             </div>
                         </article>
                     }
@@ -137,6 +137,6 @@
         }
     </article>
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this region. Rendered last. *@
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this region. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href))
 </div>

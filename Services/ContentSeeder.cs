@@ -182,7 +182,7 @@ public static class ContentSeeder
         var fixes = new (string Group, string Key, string OldValue, string NewValue)[]
         {
             ("providers", "footer.col2.link7.title", "All Calculators & Tools", "AI Bill Assistant"),
-            ("home", "disco.card.check", "Check bill", "Check {name} Bill →"),
+            ("home", "disco.card.check", "Check bill", "Check {name} Bill"),
             // Careers removed (2026-12-11): FAQ 7 and resource 7 were the
             // careers entries; the guides headings mentioned careers too.
             ("faqs", "faq.7.q", "Are the career pages job ads?", "How do I spot a fake WAPDA job fee?"),

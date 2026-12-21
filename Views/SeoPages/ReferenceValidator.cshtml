@@ -110,7 +110,7 @@
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.reference")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.reference")
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
        exist, otherwise the tool’s shipped FAQs. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/reference-number-validator", Content.ToolFaqs("tools.reference")))
 </div>

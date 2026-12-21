@@ -210,7 +210,7 @@
             '<div class="assistant-bill__head"><span>' + escapeHtml(card.providerName || "Electricity bill") + "</span></div>" +
             rows +
             (card.resultUrl
-                ? '<a class="assistant-bill__link" href="' + escapeHtml(card.resultUrl) + '">' + escapeHtml(labels.viewFull) + " &rarr;</a>"
+                ? '<a class="assistant-bill__link" href="' + escapeHtml(card.resultUrl) + '">' + escapeHtml(labels.viewFull) + ' <svg class="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>'
                 : "");
         messagesEl.appendChild(cardEl);
         scrollDown();

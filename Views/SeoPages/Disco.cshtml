@@ -33,7 +33,7 @@
             {
                 <div class="ke-notice" role="note">
                     <b>K-Electric is different</b>
-                    <span>@Content.Get("providers", "disco.ke.topnote", "K-Electric bills use a 13-digit account number — not the 14-digit reference number the other companies use. Find the 13 digits on your paper bill, then check the bill on the official K-Electric bills page or SMS BILL to 8119.") <a href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener">Open the K-Electric bills page →</a></span>
+                    <span>@Content.Get("providers", "disco.ke.topnote", "K-Electric bills use a 13-digit account number — not the 14-digit reference number the other companies use. Find the 13 digits on your paper bill, then check the bill on the official K-Electric bills page or SMS BILL to 8119.") <a href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener"><span>Open the K-Electric bills page</span> <partial name="_ArrowIcon" /></a></span>
                 </div>
             }
             @if (company is null)
@@ -150,11 +150,11 @@
             <div class="actions">
                 @if (seo is not null)
                 {
-                    <a class="btn btn-gold proto-btn" href="@seo.PitcUrl" target="_blank" rel="noopener">@(company!.Code == "ke" ? "Open the K-Electric bills page →" : "Open on the PITC portal →")</a>
+                    <a class="btn btn-gold proto-btn" href="@seo.PitcUrl" target="_blank" rel="noopener"><span>@(company!.Code == "ke" ? "Open the K-Electric bills page" : "Open on the PITC portal")</span> <partial name="_ArrowIcon" /></a>
                 }
                 @if (!string.IsNullOrWhiteSpace(seo?.OfficialUrl))
                 {
-                    <a class="btn btn-ghost" href="@seo.OfficialUrl" target="_blank" rel="noopener">Official @Content.DiscoShortName(company) site →</a>
+                    <a class="btn btn-ghost" href="@seo.OfficialUrl" target="_blank" rel="noopener"><span>Official @Content.DiscoShortName(company) site</span> <partial name="_ArrowIcon" /></a>
                 }
                 <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
             </div>
@@ -197,7 +197,7 @@
                 <li><strong>Solve the CAPTCHA and view the bill</strong><span>The duplicate bill opens from the PITC record. You have 7 days to pay.</span></li>
             </ol>
             <div class="actions">
-                <a class="btn btn-gold proto-btn" href="https://bill.pitc.com.pk/ajkbill" target="_blank" rel="noopener">Open the PITC AJK bill page →</a>
+                <a class="btn btn-gold proto-btn" href="https://bill.pitc.com.pk/ajkbill" target="_blank" rel="noopener"><span>Open the PITC AJK bill page</span> <partial name="_ArrowIcon" /></a>
             </div>
         </section>
 
@@ -214,7 +214,7 @@
             </div>
             <p class="section-lead">For AJK account or payment questions, use the official AJK electricity channels, or the payment channels printed on the AJKED bill itself — banks, post office, Easypaisa, UBL Omni or HBL Konnect. Mainland DISCO helplines do not apply to AJKED accounts.</p>
             <div class="actions">
-                <a class="btn btn-ghost" href="https://ajked.gok.pk" target="_blank" rel="noopener">Official AJKED site →</a>
+                <a class="btn btn-ghost" href="https://ajked.gok.pk" target="_blank" rel="noopener"><span>Official AJKED site</span> <partial name="_ArrowIcon" /></a>
                 <a class="btn btn-ghost" href="/kashmir-gb-electricity-bills">Kashmir &amp; GB guidance</a>
                 <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
             </div>
@@ -222,7 +222,7 @@
 
     }
 
-    @* DISCO Body/Article field (Admin → Providers): the full article for
+    @* DISCO Body/Article field (Admin / Providers): the full article for
        this DISCO's bill page. Empty by default, so nothing renders until
        the admin writes the article. HTML is allowed; only the
        authenticated admin can write it. *@
@@ -261,7 +261,7 @@
                             <p class="disco-card__desc">@Content.NavDescription(item)</p>
                         </div>
                         <div class="disco-card__foot">
-                            <a class="disco-card__check" href="@item.Href"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check bill")</span> <span aria-hidden="true">&rarr;</span></a>
+                            <a class="disco-card__check" href="@item.Href"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check bill")</span> <partial name="_ArrowIcon" /></a>
                         </div>
                     </article>
                 }
@@ -269,7 +269,7 @@
         </div>
     </section>
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this DISCO when any
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this DISCO when any
        exist, otherwise the DISCO's shipped FAQs. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href, seo?.Faqs))
 </div>

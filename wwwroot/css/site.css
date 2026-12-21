@@ -305,6 +305,14 @@ main { width: 100%; }
     border: 1px solid transparent;
 }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(21, 154, 18, 0.15); }
+/* Proper SVG arrow icon used in buttons/links site-wide (no arrow character). */
+.icon-arrow { width: 1.05em; height: 1.05em; flex: none; vertical-align: -0.14em; }
+.icon-arrow--left { transform: scaleX(-1); }
+.icon-arrow--up { transform: rotate(-90deg); }
+html[dir="rtl"] .icon-arrow { transform: scaleX(-1); }
+html[dir="rtl"] .icon-arrow--left { transform: none; }
+html[dir="rtl"] .icon-arrow--up { transform: rotate(-90deg); }
+.tool-link-go, .tools-card__cta, .latest-item__cta { display: inline-flex; align-items: center; gap: 6px; }
 /* Primary — prototype green gradient, radius 14px (class name kept
    from the old theme; used everywhere). */
 .btn-gold { background: linear-gradient(180deg, #1cab17, #118f10); color: #fff; border-color: transparent; border-radius: 14px; box-shadow: 0 6px 14px rgba(17, 143, 16, 0.22); }
@@ -484,7 +492,7 @@ textarea.number, .contact-message { line-height: 1.55; resize: vertical; }
 .page-intro { padding: 44px 0 8px; }
 .page-intro h1 { font-size: var(--text-h1); }
 .page-intro > p { color: var(--ink-soft); max-width: 68ch; margin-top: 12px; }
-/* Hero section image (Admin → Pages). Only renders when the admin uploads
+/* Hero section image (Admin to Pages). Only renders when the admin uploads
    one, so pages look exactly as before until then. */
 .page-hero-img { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: var(--r-md); margin-bottom: 16px; }
 /* "Last checked" date line on guide, DISCO and calculator pages. */
@@ -2053,7 +2061,7 @@ section.charges-band { margin-top: 0; }
 .admin-stat span { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
 .admin-card { max-width: 860px; margin-top: 28px; }
 .admin-card .number { font-size: 16px; letter-spacing: 0; }
-/* Admin → Tools: one row per tool card — current illustration + upload. */
+/* Admin to Tools: one row per tool card — current illustration + upload. */
 .admin-tool-row {
     display: grid;
     grid-template-columns: 180px 1fr;
@@ -2172,7 +2180,7 @@ section.charges-band { margin-top: 0; }
 .tool-link-card:hover, .tool-link-card:focus-visible { border-color: var(--primary); }
 .tool-link-card:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 4px; }
 /* Tool card image (Saad 2026-12-09): a 16:9 illustration banner at the
-   top of each card, admin-replaceable (Admin → Tools). object-fit crops
+   top of each card, admin-replaceable (Admin to Tools). object-fit crops
    the 1200x627 artwork cleanly at every card width. */
 .tool-link-thumb {
     display: block;
@@ -2185,7 +2193,7 @@ section.charges-band { margin-top: 0; }
 }
 /* Region card image (Saad 2026-12-12): illustration banner at the top of
    each /regions card, inside the card padding, admin-replaceable
-   (Admin → Pages → Regions). */
+   (Admin to Pages to Regions). */
 .region-card__img {
     width: 100%;
     height: auto;
@@ -4246,8 +4254,8 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
        the complete two-field checker card must be visible without
        scrolling (trust strip too if it fits). Tighten the hero
        vertically — same design, only spacing/sizing: hero padding
-       40→28, headline 66→40px, lead margin 18→16, hero art 560→460px,
-       checker-section padding 24→20. */
+       40 to 28, headline 66 to 40px, lead margin 18 to 16, hero art 560 to 460px,
+       checker-section padding 24 to 20. */
     .home-hero { padding-top: 28px; }
     .home-hero h1 { font-size: var(--text-h1); }
     .home-hero__lead { margin-top: 16px; }
@@ -4280,7 +4288,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 }
 
 /* 1024–1279px (theme fix 2026-12-08): the full-width checker is
-   narrower here, so tighten the field padding (26px → 18px) and the
+   narrower here, so tighten the field padding (26px to 18px) and the
    submit padding to keep the company labels and values from wrapping
    into slivers. The action column is capped at 240px. */
 @media (min-width: 1024px) and (max-width: 1279px) {
@@ -5174,52 +5182,56 @@ html[dir="rtl"] .assistant-widget__panel {
 .mark--logo{background:#fff;overflow:hidden;padding:0}
 .mark--logo img{width:100%;height:100%;object-fit:contain;display:block}
 
-/* Bill Reminder popup — Sample 1 exact (Saad 2026-12-17) */
-.brp-overlay{position:fixed;inset:0;z-index:1400;background:rgba(4,32,16,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+/* Bill Reminder popup — Sample 1 (Saad 2026-12-17), compact
+   (Saad 2026-12-21: popup bht bada hai, chota karo). */
+.brp-overlay{position:fixed;inset:0;z-index:1400;background:rgba(4,32,16,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:14px}
 .brp-overlay[hidden]{display:none}
-.brp-card{position:relative;display:flex;width:100%;max-width:880px;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.35);font-family:inherit}
-.brp-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:#eef2ee;color:#334155;font-size:22px;line-height:1;cursor:pointer;z-index:2}
-.brp-left{flex:0 0 42%;background:linear-gradient(160deg,#17a814,#0d7a0a);color:#fff;padding:34px 30px;position:relative;overflow:hidden}
-.brp-left::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.08);right:-140px;bottom:-160px}
-.brp-chip{display:inline-block;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 14px;font-size:11px;font-weight:700;letter-spacing:.12em}
-.brp-bell{position:relative;width:64px;height:64px;margin:26px 0 20px;border-radius:18px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
-.brp-bell svg{width:32px;height:32px}
-.brp-bell i{position:absolute;top:12px;right:14px;width:10px;height:10px;border-radius:50%;background:#fbbf24}
-.brp-left h2{font-size:30px;line-height:1.15;margin:0 0 14px;color:#fff}
-.brp-left p{font-size:15px;line-height:1.55;color:rgba(255,255,255,.92);margin:0 0 22px}
+.brp-card{position:relative;display:flex;width:100%;max-width:680px;max-height:calc(100dvh - 28px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);font-family:inherit}
+.brp-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:#eef2ee;color:#334155;font-size:19px;line-height:1;cursor:pointer;z-index:2}
+.brp-left{flex:0 0 38%;background:linear-gradient(160deg,#17a814,#0d7a0a);color:#fff;padding:24px 22px;position:relative;overflow:hidden}
+.brp-left::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08);right:-110px;bottom:-130px}
+.brp-chip{display:inline-block;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:4px 11px;font-size:10px;font-weight:700;letter-spacing:.12em}
+.brp-bell{position:relative;width:46px;height:46px;margin:16px 0 13px;border-radius:13px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.brp-bell svg{width:23px;height:23px}
+.brp-bell i{position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#fbbf24}
+.brp-left h2{font-size:23px;line-height:1.15;margin:0 0 9px;color:#fff}
+.brp-left p{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.92);margin:0 0 15px}
 .brp-left ul{list-style:none;margin:0;padding:0;position:relative;z-index:1}
-.brp-left li{font-size:14.5px;line-height:1.45;padding-left:26px;position:relative;margin-bottom:13px}
+.brp-left li{font-size:13px;line-height:1.4;padding-left:22px;position:relative;margin-bottom:8px}
 .brp-left li::before{content:"✓";position:absolute;left:0;font-weight:700}
-.brp-right{flex:1;padding:38px 40px 30px}
-.brp-right h2{font-size:28px;line-height:1.2;margin:0 34px 12px 0;color:#0f172a}
-.brp-sub{font-size:15.5px;line-height:1.55;color:#475569;margin:0 0 22px}
-.brp-right label{display:block;font-size:14px;font-weight:600;color:#1e293b;margin:0 0 7px}
+.brp-right{flex:1;padding:26px 28px 20px;min-width:0}
+.brp-right h2{font-size:22px;line-height:1.2;margin:0 30px 8px 0;color:#0f172a}
+.brp-sub{font-size:14px;line-height:1.5;color:#475569;margin:0 0 16px}
+.brp-right label{display:block;font-size:13px;font-weight:600;color:#1e293b;margin:0 0 5px}
 .brp-right label span{font-weight:400;color:#64748b}
-.brp-input{display:flex;align-items:center;gap:10px;border:1.5px solid #d7e0d7;border-radius:12px;padding:0 14px;margin-bottom:16px;background:#fff}
+.brp-input{display:flex;align-items:center;gap:9px;border:1.5px solid #d7e0d7;border-radius:10px;padding:0 12px;margin-bottom:12px;background:#fff}
 .brp-input:focus-within{border-color:#159a12;box-shadow:0 0 0 3px rgba(21,154,18,.15)}
-.brp-input svg{width:19px;height:19px;color:#94a3b8;flex:0 0 auto}
-.brp-input input{flex:1;border:0;outline:0;height:50px;font-size:16px;background:transparent;color:#0f172a;min-width:0}
-.brp-hint{font-size:13px;color:#64748b;margin:-8px 0 16px}
-.brp-error{background:#fef2f2;color:#b91c1c;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
-.brp-btn{width:100%;height:54px;border:0;border-radius:12px;background:#159a12;color:#fff;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 24px rgba(21,154,18,.32)}
-.brp-btn svg{width:20px;height:20px}
+.brp-input svg{width:17px;height:17px;color:#94a3b8;flex:0 0 auto}
+.brp-input input{flex:1;border:0;outline:0;height:42px;font-size:15px;background:transparent;color:#0f172a;min-width:0}
+.brp-hint{font-size:12px;color:#64748b;margin:-6px 0 12px}
+.brp-error{background:#fef2f2;color:#b91c1c;border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 11px}
+.brp-btn{width:100%;height:46px;border:0;border-radius:10px;background:#159a12;color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px rgba(21,154,18,.32)}
+.brp-btn svg{width:18px;height:18px}
 .brp-btn:hover{background:#12850f}
 .brp-btn:disabled{opacity:.65;cursor:wait}
-.brp-no{display:block;margin:16px auto 4px;background:none;border:0;color:#475569;font-size:14.5px;text-decoration:underline;cursor:pointer}
-.brp-privacy{font-size:12.5px;line-height:1.5;color:#94a3b8;text-align:center;margin:12px 0 0}
-.brp-success-icon{width:66px;height:66px;border-radius:50%;background:#e7f6e7;color:#159a12;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
-.brp-success-icon svg{width:32px;height:32px}
+.brp-no{display:block;margin:11px auto 2px;background:none;border:0;color:#475569;font-size:13.5px;text-decoration:underline;cursor:pointer}
+.brp-privacy{font-size:11.5px;line-height:1.45;color:#94a3b8;text-align:center;margin:8px 0 0}
+.brp-success-icon{width:50px;height:50px;border-radius:50%;background:#e7f6e7;color:#159a12;display:flex;align-items:center;justify-content:center;margin-bottom:13px}
+.brp-success-icon svg{width:25px;height:25px}
 @media (max-width:640px){
-  .brp-overlay{padding:10px;align-items:flex-end}
-  .brp-card{flex-direction:column;max-height:calc(100dvh - 20px)}
-  .brp-left{flex:none;padding:22px 22px 18px}
-  .brp-bell{width:48px;height:48px;margin:16px 0 12px;border-radius:14px}
-  .brp-bell svg{width:25px;height:25px}
-  .brp-left h2{font-size:23px;margin-bottom:8px}
-  .brp-left p{font-size:14px;margin-bottom:14px}
-  .brp-left li{font-size:13.5px;margin-bottom:8px}
-  .brp-right{padding:24px 22px 22px}
-  .brp-right h2{font-size:23px}
+  .brp-overlay{padding:10px;align-items:center}
+  .brp-card{flex-direction:column;max-width:420px;max-height:calc(100dvh - 20px);border-radius:14px}
+  .brp-left{flex:none;padding:16px 18px 12px}
+  .brp-chip{font-size:9px;padding:3px 9px}
+  .brp-bell{display:none}
+  .brp-left h2{font-size:19px;margin:9px 0 5px}
+  .brp-left p{font-size:12.5px;line-height:1.45;margin-bottom:9px}
+  .brp-left li{font-size:12.5px;margin-bottom:4px;padding-left:19px}
+  .brp-right{padding:18px 18px 16px}
+  .brp-right h2{font-size:20px;margin-bottom:6px}
+  .brp-sub{font-size:13.5px;margin-bottom:13px}
+  .brp-input input{height:42px;font-size:16px}
+  .brp-btn{height:45px}
 }
 
 /* ==========================================================================

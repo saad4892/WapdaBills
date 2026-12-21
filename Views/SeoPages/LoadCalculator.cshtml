@@ -1,5 +1,5 @@
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
-   Wattages come from Admin → Content ("tools.appliance", watts.&lt;key&gt;) with the
+   Wattages come from Admin / Content ("tools.appliance", watts.&lt;key&gt;) with the
    verified typical-wattage table as fallback; the user can edit every wattage.
    Recommended sanctioned load = total connected load rounded up to the next whole kW. *@
 @using WapdaBill.Services
@@ -81,7 +81,7 @@
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.load")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.load")
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
        exist, otherwise the tool’s shipped FAQs. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/sanctioned-load-calculator", Content.ToolFaqs("tools.load")))
 </div>

@@ -13,7 +13,7 @@
             <p class="request-id"><span class="pill">Request ID: @Model.RequestId</span></p>
         }
         <div class="actions">
-            <a class="btn btn-gold" href="/">@Content.Get("bill", "error.back", "Back to home →")</a>
+            <a class="btn btn-gold" href="/"><span>@Content.Get("bill", "error.back", "Back to home")</span> <partial name="_ArrowIcon" /></a>
             <a class="btn btn-ghost" href="/faqs">@Content.Get("bill", "error.faqs", "Visit FAQs")</a>
         </div>
     </div>

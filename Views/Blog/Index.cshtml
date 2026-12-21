@@ -43,11 +43,11 @@
             <img class="tool-link-thumb" src="~/img/@thumb" alt="" loading="lazy" />
             <strong>@GuideTitle(post)</strong>
             <span>@post.Excerpt</span>
-            <span class="tool-link-go">@post.PublishedAt.ToString("d MMM yyyy") · Read &rarr;</span>
+            <span class="tool-link-go">@post.PublishedAt.ToString("d MMM yyyy") · Read <partial name="_ArrowIcon" /></span>
         </a></li>
     }
 </ul>
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this page. Rendered last. *@
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/guides"))
 </div>

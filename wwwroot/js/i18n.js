@@ -173,7 +173,7 @@
         "latest.readmore": "مزید پڑھیں",
         "latest.guides.heading": "رہنمائی",
         "latest.careers.heading": "کیریئر",
-        "result.back": "← نئی تلاش",
+        "result.back": "نئی تلاش",
         "result.print": "بل پرنٹ کریں",
         "result.pay.within": "مقررہ تاریخ تک قابل ادائیگی",
         "result.pay.after": "مقررہ تاریخ کے بعد قابل ادائیگی",

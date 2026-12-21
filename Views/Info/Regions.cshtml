@@ -1,7 +1,7 @@
 @* Hub page: one card per region, each linking to that region's bill page.
    Uses the same tool-link-card pattern as /tools. Each card shows an
    image at its top (Saad 2026-12-12), replaceable in
-   Admin → Pages → Regions; empty setting = shipped illustration. *@
+   Admin / Pages / Regions; empty setting = shipped illustration. *@
 @model IReadOnlyList<WapdaBill.Services.NavLink>
 
 <div class="wrap">
@@ -26,11 +26,11 @@
                 <li><a class="tool-link-card" href="@item.Href">@if (card is not null)
                     {
                         <img class="region-card__img" src="@Content.Get(RegionCards.Group, card.Key, card.DefaultImage)" alt="@Content.Get(RegionCards.Group, card.Key + ".alt", card.Alt)" loading="lazy" width="800" height="400" />
-                    }<strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View &rarr;</span></a></li>
+                    }<strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View <partial name="_ArrowIcon" /></span></a></li>
             }
         </ul>
     </section>
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this page. Rendered last. *@
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/regions"))
 </div>

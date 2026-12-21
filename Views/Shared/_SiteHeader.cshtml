@@ -77,11 +77,11 @@
                                 }
                                 @if (menu.Id == "tools")
                                 {
-                                    <li><a href="/tools" class="mega-link"><strong>All calculators &amp; tools →</strong></a></li>
+                                    <li><a href="/tools" class="mega-link"><strong>All calculators &amp; tools <partial name="_ArrowIcon" /></strong></a></li>
                                 }
                                 else if (menu.Id == "discos")
                                 {
-                                    <li><a href="/offices" class="mega-link"><strong>All offices →</strong></a></li>
+                                    <li><a href="/offices" class="mega-link"><strong>All offices <partial name="_ArrowIcon" /></strong></a></li>
                                 }
                             </ul>
                         }
@@ -102,12 +102,12 @@
                                 }
                                 @if (menu.Id == "regions")
                                 {
-                                    <li><a href="/regions"><strong>All regions &rarr;</strong></a></li>
+                                    <li><a href="/regions"><strong>All regions <partial name="_ArrowIcon" /></strong></a></li>
                                 }
                                 else if (menu.Id == "guides")
                                 {
-                                    <li><a href="/guides"><strong>All guides &rarr;</strong></a></li>
-                                    <li><a href="/support"><strong>Support &rarr;</strong></a></li>
+                                    <li><a href="/guides"><strong>All guides <partial name="_ArrowIcon" /></strong></a></li>
+                                    <li><a href="/support"><strong>Support <partial name="_ArrowIcon" /></strong></a></li>
                                 }
                             </ul>
                         }
@@ -122,7 +122,7 @@
         </div>
 
         <span class="header-cta">
-            <a class="btn btn-gold" href="@ctaHref"><span data-i18n="nav.cta">@Content.Get("brand", "nav.cta", "Check bill")</span> <span class="arr" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn-gold" href="@ctaHref"><span data-i18n="nav.cta">@Content.Get("brand", "nav.cta", "Check bill")</span> <partial name="_ArrowIcon" /></a>
         </span>
 
         <button type="button"
@@ -154,7 +154,7 @@
         </button>
     </div>
     <nav class="mobile-nav" aria-label="Mobile">
-        <a class="btn btn-gold mobile-nav__cta" href="@ctaHref" data-i18n="nav.mobile.check">@Content.Get("brand", "nav.mobile.check", "Check bill →")</a>
+        <a class="btn btn-gold mobile-nav__cta" href="@ctaHref" ><span data-i18n="nav.mobile.check">@Content.Get("brand", "nav.mobile.check", "Check bill")</span> <partial name="_ArrowIcon" /></a>
         <a class="mobile-nav__link @(IsActive("/") ? "is-on" : null)" href="/" data-i18n="nav.home">@Content.Get("brand", "nav.home", "Home")</a>
 
         @foreach (var menu in SiteNav.PrimaryMenus)
@@ -180,20 +180,20 @@
                     }
                     @if (menu.Id == "tools")
                     {
-                        <a href="/tools">All calculators &amp; tools →</a>
+                        <a href="/tools">All calculators &amp; tools <partial name="_ArrowIcon" /></a>
                     }
                     else if (menu.Id == "discos")
                     {
-                        <a href="/offices">All offices →</a>
+                        <a href="/offices">All offices <partial name="_ArrowIcon" /></a>
                     }
                     else if (menu.Id == "regions")
                     {
-                        <a href="/regions">All regions →</a>
+                        <a href="/regions">All regions <partial name="_ArrowIcon" /></a>
                     }
                     else if (menu.Id == "guides")
                     {
-                        <a href="/guides">All guides →</a>
-                        <a href="/support">Support →</a>
+                        <a href="/guides">All guides <partial name="_ArrowIcon" /></a>
+                        <a href="/support">Support <partial name="_ArrowIcon" /></a>
                     }
                 </div>
             </div>

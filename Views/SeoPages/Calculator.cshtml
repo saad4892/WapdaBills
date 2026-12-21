@@ -131,6 +131,6 @@
 
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.bill")
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool. Rendered last. *@
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/bill-calculator"))
 </div>

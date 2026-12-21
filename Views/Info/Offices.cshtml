@@ -37,12 +37,12 @@
                 <p class="disco-card__desc">Azad Kashmir</p>
             </div>
             <div class="disco-card__foot">
-                <a class="disco-card__check" href="/ajked-bill"><span data-i18n="disco.card.learn">Learn more</span> <span aria-hidden="true">&rarr;</span></a>
+                <a class="disco-card__check" href="/ajked-bill"><span data-i18n="disco.card.learn">Learn more</span> <partial name="_ArrowIcon" /></a>
             </div>
         </article>
     </div>
 </section>
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this page. Rendered last. *@
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/offices"))
 </div>

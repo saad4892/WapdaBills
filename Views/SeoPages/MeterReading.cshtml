@@ -97,7 +97,7 @@
         else if (estimate is not null && units is not null)
         {
             <div class="calc-result" role="status">
-                <p><strong>@units.Value units</strong> used (@previous → @current).</p>
+                <p><strong>@units.Value units</strong> used (@previous <partial name="_ArrowIcon" /> @current).</p>
                 <dl class="calc-result__rows">
                     <div><dt>Slab</dt><dd>@estimate.SlabLabel at Rs @estimate.Rate.ToString("0.00") per unit</dd></div>
                     <div><dt>Energy charges</dt><dd>Rs @estimate.EnergyCharge.ToString("N0")</dd></div>
@@ -124,7 +124,7 @@
     @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.meter")
     @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.meter")
 
-    @* Per-page FAQs (Admin → Pages): admin FAQs for this tool when any
+    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
        exist, otherwise the tool’s shipped FAQs. Rendered last. *@
     @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/meter-reading-calculator", Content.ToolFaqs("tools.meter")))
 </div>

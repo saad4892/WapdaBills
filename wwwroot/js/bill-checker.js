@@ -245,7 +245,7 @@
             ruPills.hidden = !isPitc && !!code;
         }
         if (submitBtn && submitLabel) {
-            const checkLabel = form.dataset.labelCheck || "Check Duplicate Bill →";
+            const checkLabel = form.dataset.labelCheck || "Check Duplicate Bill";
             const keLabel = form.dataset.labelKe || "Open K-Electric";
             submitLabel.textContent = !code || isPitc ? checkLabel : keLabel;
         }
@@ -651,7 +651,7 @@
     /* -- Bill-check loader overlay (Sample 1) --------------------------- */
 
     /* Timed status steps for the 10–20s server wait. They describe the
-       known phases (connect → fetch → format) on a timer — the POST
+       known phases (connect to fetch to format) on a timer — the POST
        navigates away when the server answers, so these are not live
        server progress. Timers are cleared on hide/pageshow. */
     let loaderTimers = [];

@@ -19,13 +19,13 @@
     //
     // Prototype labels (fix 2026-12-08, spec 2026-12-08): the checker
     // card has exactly two fields — "Select DISCO" / "Enter 14-Digit
-    // Reference Number" / "Check Bill →". The same never-customised
+    // Reference Number" / "Check Bill". The same never-customised
     // mapping is applied to each stored v2 default, so the prototype
     // text shows on existing databases; any admin edit still wins.
-    var submitLabel = Content.Get("home", "checker.submit", "Check Bill →");
-    if (submitLabel == "Check Bill" || submitLabel == "Check Duplicate Bill →")
+    var submitLabel = Content.Get("home", "checker.submit", "Check Bill");
+    if (submitLabel == "Check Bill" || submitLabel == "Check Duplicate Bill")
     {
-        submitLabel = "Check Bill →";
+        submitLabel = "Check Bill";
     }
     var companyLabel = Content.Get("home", "checker.label.company", "Select DISCO");
     if (companyLabel == "Distribution company")
@@ -169,6 +169,7 @@
         <button class="btn btn-gold bill-submit bill-submit--full" id="open-bill" type="submit">
             <svg class="bill-submit__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" /></svg>
             <span id="submit-label" data-i18n="checker.submit">@submitLabel</span>
+            <partial name="_ArrowIcon" />
         </button>
     </div>
 </form>
@@ -190,7 +191,7 @@
    loader-samples page (demo #ovDark): dark blurred green
    full-screen overlay, 120×120 spinning-bolt GIF, heading +
    sub-line, now with an animated progress bar and status steps
-   (Connecting to PITC → Fetching record → Formatting bill) for the
+   (Connecting to PITC / Fetching record / Formatting bill) for the
    10–20s wait. The steps are timed client-side — the POST navigates
    away when the server answers — so they describe the known phases,
    not live server progress. Shown by bill-checker.js on a valid

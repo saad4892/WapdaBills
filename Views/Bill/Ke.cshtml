@@ -16,7 +16,7 @@
             <p class="ke-account__hint" data-i18n="ke.account.hint">@Content.Get("bill", "ke.account.hint", "Copy this number and enter it on the official K-Electric site — no need to find it on the bill again.")</p>
         }
         <div class="actions">
-            <a class="btn btn-gold proto-btn" href="@Model.ExternalUrl" target="_blank" rel="noopener" data-i18n="ke.cta.open">@Content.Get("bill", "ke.cta.open", "Open K-Electric bills →")</a>
+            <a class="btn btn-gold proto-btn" href="@Model.ExternalUrl" target="_blank" rel="noopener" ><span data-i18n="ke.cta.open">@Content.Get("bill", "ke.cta.open", "Open K-Electric bills")</span> <partial name="_ArrowIcon" /></a>
             <a class="btn btn-ghost" asp-controller="Home" asp-action="Index" data-i18n="ke.cta.back">@Content.Get("bill", "ke.cta.back", "Back to companies")</a>
         </div>
         <p><a class="text-link" href="https://ke.com.pk/know-your-bill/" target="_blank" rel="noopener" data-i18n="ke.cta.find">@Content.Get("bill", "ke.cta.find", "Find the account number")</a></p>

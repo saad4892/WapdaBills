@@ -35,10 +35,34 @@ public class ContentSettingsService
     {
         if (Values.TryGetValue(group + "\n" + key, out var value) && !string.IsNullOrWhiteSpace(value))
         {
-            return value;
+            return StripArrows(value);
         }
 
-        return fallback;
+        return StripArrows(fallback);
+    }
+
+    /// <summary>No arrow characters anywhere on the site: buttons and links
+    /// render a proper SVG icon instead, so a stored label that still ends
+    /// with an arrow (older CMS text) has it removed here. A spaced arrow
+    /// inside a sentence becomes the word "to".</summary>
+    private static string StripArrows(string text)
+    {
+        if (!text.Contains('\u2192') && !text.Contains('\u2190')
+            && !text.Contains("&rarr;") && !text.Contains("&larr;"))
+        {
+            return text;
+        }
+
+        return text
+            .Replace(" \u2192 ", " to ").Replace(" \u2190 ", " to ")
+            .Replace(" &rarr; ", " to ").Replace(" &larr; ", " to ")
+            .Replace(" \u2192", string.Empty).Replace("\u2192 ", string.Empty)
+            .Replace(" \u2190", string.Empty).Replace("\u2190 ", string.Empty)
+            .Replace(" &rarr;", string.Empty).Replace("&rarr; ", string.Empty)
+            .Replace(" &larr;", string.Empty).Replace("&larr; ", string.Empty)
+            .Replace("\u2192", string.Empty).Replace("\u2190", string.Empty)
+            .Replace("&rarr;", string.Empty).Replace("&larr;", string.Empty)
+            .Trim();
     }
 
     /// <summary>
@@ -259,15 +283,15 @@ public class ContentSettingsService
         new ContentToolCard(
             Get("sections", "tools.1.title", "Bill Estimator / Calculator"),
             Get("sections", "tools.1.text", "Estimate your monthly bill from consumed units, then open the live duplicate for the exact payable amount."),
-            Get("sections", "tools.1.cta", "Estimate my bill →")),
+            Get("sections", "tools.1.cta", "Estimate my bill")),
         new ContentToolCard(
             Get("sections", "tools.2.title", "Peak Hours Timings Chart"),
             Get("sections", "tools.2.text", "Peak vs off-peak timing guidance for time-of-use meters across Pakistan DISCOs."),
-            Get("sections", "tools.2.cta", "See timings →")),
+            Get("sections", "tools.2.cta", "See timings")),
         new ContentToolCard(
             Get("sections", "tools.3.title", "Latest NEPRA Unit Rates (Tariff)"),
             Get("sections", "tools.3.text", "Overview of electricity slab pricing. Always verify payable amounts on your official bill."),
-            Get("sections", "tools.3.cta", "View tariff →")),
+            Get("sections", "tools.3.cta", "View tariff")),
     };
 
     public IReadOnlyList<ContentCharge> Charges() => new[]
