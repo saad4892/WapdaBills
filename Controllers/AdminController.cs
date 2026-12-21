@@ -1670,9 +1670,24 @@ public class AdminController : Controller
 
     [HttpPost("/admin/login")]
     [AllowAnonymous]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(string username, string password, string? returnUrl, bool rememberMe)
     {
+        // Validate antiforgery manually: a stale form (opened before a deploy,
+        // or on the old domain) must land back on the login page with a clear
+        // message and a fresh token, not a bare 400 / branded 404 page.
+        try
+        {
+            var antiforgery = HttpContext.RequestServices
+                .GetRequiredService<Microsoft.AspNetCore.Antiforgery.IAntiforgery>();
+            await antiforgery.ValidateRequestAsync(HttpContext);
+        }
+        catch (Microsoft.AspNetCore.Antiforgery.AntiforgeryValidationException)
+        {
+            ViewData["Title"] = "Admin login";
+            ViewData["Error"] = "Your session expired. Please enter your details again.";
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
         var login = (username ?? "").Trim();
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
         var expectedPassword = _config["Admin:Password"] ?? "";

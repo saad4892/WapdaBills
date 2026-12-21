@@ -65,7 +65,10 @@
                                     <li>
                                         <a href="@item.Href" class="mega-link @(IsActive(item.Href) ? "is-on" : null)">
                                             <strong>@Content.NavTitle(item)</strong>
-                                            @if (!string.IsNullOrWhiteSpace(Content.NavDescription(item)))
+                                            @* DISCO dropdown: sirf naam, description
+                                               text nahi (Saad 2026-12-21) taake
+                                               panel chota rahe. *@
+                                            @if (menu.Id != "discos" && !string.IsNullOrWhiteSpace(Content.NavDescription(item)))
                                             {
                                                 <span>@Content.NavDescription(item)</span>
                                             }

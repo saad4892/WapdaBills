@@ -5363,36 +5363,33 @@ main .disco-card__name a, main a.story-card, main a.filter-chip {
     .brand-logo-img--footer { height: auto; }
 }
 
-/* Header logo centered (Saad 2026-12-21): logo bilkul center mein,
-   desktop par nav left + lang/CTA right, mobile/tablet par hamburger
-   left + lang right. Logo absolute center hai taake dono taraf ke
-   controls ki width se center shift na ho. */
-.site-header__inner { position: relative; }
-.site-header .brand {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 2;
-    line-height: 0;
-}
-@media (min-width: 1280px) {
-    .site-header .primary-nav { margin: 0 auto 0 0; gap: 10px; }
-    .site-header .primary-nav__link, .site-header .nav-trigger { font-size: 13.5px; }
-    .site-header .brand-logo-img { height: 46px; }
-    .site-header .lang-toggle { margin-left: auto; }
-}
-@media (max-width: 1279px) {
-    .site-header .nav-toggle { order: 1; margin-left: 0; }
-    .site-header .lang-toggle { order: 2; margin-left: auto; }
-}
-@media (max-width: 640px) {
-    .site-header .brand-logo-img { height: 38px; max-width: 120px; }
-    .site-header .lang-toggle__btn { padding: 6px 9px; }
-}
-
 /* Bill result: poora bill show ho, horizontal scroll na ho (Saad
    2026-12-21). Iframe shell ke andar bilkul fit, koi extra width nahi. */
 .bill-shell { overflow: hidden; max-width: 100%; }
 .bill-shell iframe { display: block; width: 100%; max-width: 100%; }
 
+
+/* Header logo LEFT side par wapas + DISCO dropdown fix (Saad
+   2026-12-21): logo center nahi, side par jaisa pehle tha. Dropdown
+   poori page par nahi, trigger ke neeche limited width/height. */
+.site-header .brand { position: static; transform: none; }
+@media (min-width: 1280px) {
+    .site-header .primary-nav { margin: 0 auto; gap: 2px; }
+    .site-header .primary-nav__link, .site-header .nav-trigger { font-size: inherit; }
+    .site-header .brand-logo-img { height: 52px; }
+}
+@media (max-width: 1279px) {
+    .site-header .nav-toggle { order: 0; margin-left: auto; }
+    .site-header .lang-toggle { order: 0; margin-left: 0; }
+}
+.nav-panel--mega-wide {
+    /* Description text khatam (Saad 2026-12-21): sirf naam hai,
+       is liye panel aur chota — 600px, koi scroll nahi chahiye. */
+    width: min(600px, calc(100vw - 48px));
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+}
+.nav-panel--mega { max-height: min(70vh, 560px); overflow-y: auto; }
+.mega-grid--3col { gap: 2px; }
+.mega-grid--3col .mega-link { padding: 8px 10px; min-height: 0; }
+.mega-grid--3col .mega-link strong { font-size: 13.5px; line-height: 1.35; }

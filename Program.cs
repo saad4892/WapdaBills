@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using PdfSharpCore.Fonts;
@@ -30,6 +31,13 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.AddService<SeoFilter>();
     options.Filters.AddService<AdminAccessFilter>();
 });
+// Persist DataProtection keys inside App_Data (preserved across deploys) so
+// antiforgery tokens and the admin auth cookie survive restarts/redeploys.
+// Without this, a login form opened before a deploy submits with a token the
+// new process cannot validate -> 400 shown as the branded 404 page.
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "dp-keys")))
+    .SetApplicationName("ApnaBills");
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -52,10 +60,16 @@ var app = builder.Build();
 // Trust the reverse proxy's X-Forwarded-Proto/For headers (aaPanel nginx
 // on the same host) so the app sees the real public scheme/host. This must
 // run first: canonical/OG/sitemap URLs depend on it.
-app.UseForwardedHeaders(new ForwardedHeadersOptions
+var forwardedHeaders = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
-});
+};
+// aaPanel nginx is the only thing that can reach the app port, so trust its
+// X-Forwarded-Proto unconditionally (default loopback-only trust left the
+// app generating http:// login redirect URLs behind the https site).
+forwardedHeaders.KnownNetworks.Clear();
+forwardedHeaders.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeaders);
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -142,7 +156,34 @@ if (!app.Environment.IsDevelopment())
 
 // Branded 404 page for unmatched routes (re-executes to /Home/NotFound;
 // /api/* keeps its bare status code — see HomeController.NotFound).
-app.UseStatusCodePagesWithReExecute("/Home/NotFound");
+// ONLY 404: re-executing every error status turned e.g. an antiforgery 400
+// on POST /admin/login into a misleading "This page does not exist".
+app.UseStatusCodePages(async statusContext =>
+{
+    var http = statusContext.HttpContext;
+    if (http.Response.StatusCode == StatusCodes.Status404NotFound
+        && !http.Request.Path.StartsWithSegments("/api"))
+    {
+        var originalPath = http.Request.Path.Value;
+        http.Features.Set<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>(
+            new Microsoft.AspNetCore.Diagnostics.StatusCodeReExecuteFeature
+            {
+                OriginalPath = originalPath ?? "/",
+                OriginalPathBase = http.Request.PathBase.Value ?? "",
+                OriginalQueryString = http.Request.QueryString.HasValue ? http.Request.QueryString.Value : null,
+            });
+        http.Request.Path = "/Home/NotFound";
+        http.Request.QueryString = QueryString.Empty;
+        // Reset routing state so the re-execution actually matches
+        // /Home/NotFound instead of replaying the original 404 endpoint.
+        http.SetEndpoint(null);
+        var routeValues = http.Features.Get<Microsoft.AspNetCore.Http.Features.IRouteValuesFeature>();
+        if (routeValues is not null) routeValues.RouteValues = new Microsoft.AspNetCore.Routing.RouteValueDictionary();
+        http.Response.Clear();
+        http.Response.StatusCode = StatusCodes.Status404NotFound;
+        await statusContext.Next(http);
+    }
+});
 
 // Live site: public pages are indexable; only /admin gets noindex
 // (meta robots + X-Robots-Tag). See Services/SearchIndexing.cs.
