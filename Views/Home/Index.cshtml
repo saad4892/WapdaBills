@@ -204,14 +204,6 @@
     @await Component.InvokeAsync("LatestContent")
 </div>
 
-@* Prototype bottom waves, homepage only. *@
-<div class="home-waves" aria-hidden="true">
-    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-        <path d="M0,64 C220,110 420,128 680,112 C940,96 1150,58 1440,84 L1440,160 L0,160 Z" fill="#cdeecd" opacity=".75" />
-        <path d="M0,92 C260,138 520,146 800,124 C1060,104 1240,84 1440,108 L1440,160 L0,160 Z" fill="#a5e3a8" opacity=".8" />
-        <path d="M0,118 C240,152 560,158 900,140 C1140,128 1300,120 1440,132 L1440,160 L0,160 Z" fill="#7ed37f" opacity=".85" />
-    </svg>
-</div>
 
 @await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")
 

@@ -4760,16 +4760,17 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
     right: 86px;
     bottom: 34px;
     z-index: 600;
-    /* Smaller bubble with room for the cross (Saad 2026-12-22). */
-    max-width: 190px;
-    padding: 8px 28px 8px 12px;
+    /* Smaller bubble with room for the cross (Saad 2026-12-22,
+       reduced again same day — still looked too big live). */
+    max-width: 150px;
+    padding: 6px 24px 6px 10px;
     background: var(--primary);
     color: #fff;
-    font-size: 13px;
-    line-height: 1.4;
+    font-size: 12px;
+    line-height: 1.35;
     font-weight: 600;
-    border-radius: 14px 14px 4px 14px;
-    box-shadow: 0 8px 22px rgba(4, 61, 34, 0.3);
+    border-radius: 12px 12px 4px 12px;
+    box-shadow: 0 6px 16px rgba(4, 61, 34, 0.3);
     pointer-events: auto;
     opacity: 0;
     transform: translateY(6px) scale(0.96);
@@ -4790,21 +4791,21 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
 .assistant-widget__bubble.is-hidden { display: none; }
 .assistant-widget__bubble-close {
     position: absolute;
-    top: 2px;
-    right: 4px;
-    width: 20px;
-    height: 20px;
+    top: 1px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
     padding: 0;
     border: 0;
     background: none;
     color: rgba(255, 255, 255, .85);
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1;
     cursor: pointer;
 }
 .assistant-widget__bubble-close:hover { color: #fff; }
-html[dir="rtl"] .assistant-widget__bubble { padding: 8px 12px 8px 28px; }
-html[dir="rtl"] .assistant-widget__bubble-close { right: auto; left: 4px; }
+html[dir="rtl"] .assistant-widget__bubble { padding: 6px 10px 6px 24px; }
+html[dir="rtl"] .assistant-widget__bubble-close { right: auto; left: 3px; }
 @keyframes bubbleIn { to { opacity: 1; transform: none; } }
 /* Click greeting: the character bounces and waves while the panel opens,
    with electric shockwave rings + a glow flash around it, Kineto-style. */
@@ -4933,8 +4934,8 @@ html[dir="rtl"] .assistant-widget__panel {
     .assistant-widget__bubble {
         right: 82px;
         bottom: calc(96px + env(safe-area-inset-bottom));
-        max-width: min(170px, calc(100vw - 112px));
-        font-size: 12.5px;
+        max-width: min(140px, calc(100vw - 112px));
+        font-size: 11.5px;
     }
     /* Smaller shockwave on mobile so the rings stay inside the viewport. */
     .assistant-widget__fab.greeting::before,
@@ -5305,18 +5306,18 @@ main .disco-card__name a, main a.story-card, main a.filter-chip {
    horizontal logo plate and mission text share one width/left edge;
    copyright centered; disclaimer text white. The plate no longer
    stretches the logo to the full column width. */
-.footer-brand-block { max-width: 260px; }
+.footer-brand-block { max-width: 230px; }
 .footer-brand-block .brand--footer { display: block; }
-.footer-logo-plate { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 10px 14px; }
-.brand-logo-img--footer { width: 196px; height: auto; max-width: 100%; }
+.footer-logo-plate { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 8px 12px; }
+.brand-logo-img--footer { width: 150px; height: auto; max-width: 100%; }
 .footer-mission { width: 100%; max-width: none; margin-top: 14px; text-align: left; }
 .footer-meta { justify-content: center; text-align: center; }
 .footer-meta p { width: 100%; max-width: none; text-align: center; }
 .footer-meta__links { justify-content: center; width: 100%; }
 .footer-disclaimer { color: #fff; }
 @media (max-width: 640px) {
-    .footer-brand-block { max-width: 260px; }
-    .brand-logo-img--footer { width: 176px; height: auto; }
+    .footer-brand-block { max-width: 230px; }
+    .brand-logo-img--footer { width: 136px; height: auto; }
 }
 
 /* Bill result: poora bill show ho, horizontal scroll na ho (Saad
@@ -5379,7 +5380,8 @@ button, .btn, input[type="submit"], input[type="button"] {
 /* Standard eyebrow size site-wide (Saad 2026-12-22): every eyebrow /
    badge capsule — home hero, inner-page proto eyebrows (e.g. Offices
    on the DISCO hub), section badges — is the same smaller size:
-   14px text, 7/16/7/12 padding, 8px gap, 9px green dot. Backgrounds
+   12px text, 5/12/5/10 padding, 6px gap, 7px green dot
+   (reduced again 2026-12-22 — still looked too big live). Backgrounds
    and colours keep their per-section values; only size is unified.
    This block is last so it also wins over the mobile home-hero
    eyebrow override above. */
@@ -5391,15 +5393,15 @@ button, .btn, input[type="submit"], input[type="button"] {
 .latest-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 14px;
+    gap: 6px;
+    font-size: 12px;
     font-weight: 500;
     line-height: 1.35;
     letter-spacing: normal;
     text-transform: none;
-    padding: 7px 16px 7px 12px;
+    padding: 5px 12px 5px 10px;
     border-radius: 999px;
-    margin: 0 0 16px;
+    margin: 0 0 12px;
 }
 /* Plain eyebrows (home DISCO section, result, error pages) get the
    same mint capsule + dot as the proto eyebrows. */
@@ -5411,8 +5413,8 @@ button, .btn, input[type="submit"], input[type="button"] {
 .proto-badge::before,
 .proto-eyebrow::before {
     content: "";
-    width: 9px;
-    height: 9px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: #159a12;
     flex: none;
@@ -5420,11 +5422,11 @@ button, .btn, input[type="submit"], input[type="button"] {
 /* Assistant eyebrow already carries its own dot span — no second dot,
    and the flex gap replaces its inline margin. */
 .assistant-eyebrow::before { content: none; }
-.assistant-dot { width: 9px; height: 9px; margin-inline-end: 0; }
+.assistant-dot { width: 7px; height: 7px; margin-inline-end: 0; }
 /* Section badge dots/icons match the standard 9px dot. */
 .charges-badge__dot,
-.latest-badge__dot { width: 9px; height: 9px; }
-.tools-badge svg { width: 14px; height: 14px; }
+.latest-badge__dot { width: 7px; height: 7px; }
+.tools-badge svg { width: 12px; height: 12px; }
 
 /* Breadcrumbs sit clear of the header (Saad 2026-12-22): was 14px
    top padding, tucked right under the header pill; now 26px. */
@@ -5432,19 +5434,32 @@ button, .btn, input[type="submit"], input[type="button"] {
 /* Beat the higher-specificity home-hero eyebrow rules (incl. the
    mobile override) so the home capsule + dot are standard too. */
 .home-hero .eyebrow {
-    font-size: 14px;
-    padding: 7px 16px 7px 12px;
+    font-size: 12px;
+    padding: 5px 12px 5px 10px;
 }
-.home-hero .eyebrow::before { width: 9px; height: 9px; }
+.home-hero .eyebrow::before { width: 7px; height: 7px; }
 
 /* DISCO card button text white on green (Saad 2026-12-22): the
    internal-links-green rule above (.content-card a:not(.btn) etc.)
    outranked .disco-card__check, turning the button label green on
-   its green background on hub/region pages. */
-main a.disco-card__check,
-main a.disco-card__check:hover,
-main a.disco-card__check:focus-visible {
+   its green background on hub/region pages. NOTE specificity:
+   .content-card a:not(.btn) is (0,2,1) — :not's argument counts —
+   so plain `main a.disco-card__check` (0,1,2) still lost and the
+   label stayed invisible in Saad's screenshot. The .disco-card
+   ancestor lifts this to (0,2,2) / hover (0,3,2), which wins.
+   Same for the card name/media links (were green + underlined). */
+main .disco-card a.disco-card__check,
+main .disco-card a.disco-card__check:visited,
+main .disco-card a.disco-card__check:hover,
+main .disco-card a.disco-card__check:focus-visible {
     color: #fff;
     text-decoration: none;
 }
-main a.disco-card__check span { color: inherit; }
+main .disco-card a.disco-card__check span { color: inherit; }
+main .disco-card a.disco-card__media,
+main .disco-card .disco-card__name a,
+main .disco-card .disco-card__name a:hover {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+}

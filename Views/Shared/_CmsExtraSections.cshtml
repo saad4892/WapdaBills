@@ -11,17 +11,29 @@
     // Guides must not render. Ignore the home CMS hero and strip any
     // image embedded in the home description/info blocks, while keeping
     // their text. Other pages keep their CMS images unchanged.
-    static string StripHomeImages(string block) =>
-        System.Text.RegularExpressions.Regex.Replace(
-            System.Text.RegularExpressions.Regex.Replace(
-                block,
-                @"<figure\b[^>]*>\s*(?:<img\b[^>]*>\s*)+(?:<figcaption\b[^>]*>.*?</figcaption>\s*)?</figure>",
-                "",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase
-                | System.Text.RegularExpressions.RegexOptions.Singleline),
-            @"<img\b[^>]*>",
+    static string StripHomeImages(string block)
+    {
+        // Also strip <picture>/<source> and inline background images so
+        // the girl-with-mobile illustration above the footer cannot
+        // come back through another markup shape (Saad 2026-12-22).
+        block = System.Text.RegularExpressions.Regex.Replace(
+            block,
+            @"<figure\b[^>]*>.*?</figure>|<picture\b[^>]*>.*?</picture>",
+            "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase
+            | System.Text.RegularExpressions.RegexOptions.Singleline);
+        block = System.Text.RegularExpressions.Regex.Replace(
+            block,
+            @"<(?:img|source|input)\b[^>]*>",
             "",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        block = System.Text.RegularExpressions.Regex.Replace(
+            block,
+            @"background(?:-image)?\s*:\s*url\([^)]*\)\s*;?",
+            "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return block;
+    }
     string HomeBlock(string field)
     {
         var block = Content.CmsField(cmsPath, field);
