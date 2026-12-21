@@ -45,9 +45,15 @@ public class BlogController : Controller
         ViewData["Description"] = string.IsNullOrWhiteSpace(post.MetaDescription) ? post.Excerpt : post.MetaDescription;
         ViewData["Keywords"] = post.MetaKeywords;
         ViewData["OgType"] = "article";
-        ViewData["JsonLd"] = JsonLd.Article(
-            SiteUrl.Canonical(Request), post.Title,
-            (string)ViewData["Description"]!, post.PublishedAt);
+        var origin = SiteUrl.Origin(Request);
+        var url = SiteUrl.Canonical(Request);
+        var image = string.IsNullOrWhiteSpace(post.ImagePath) ? null
+            : post.ImagePath.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? post.ImagePath : origin + post.ImagePath;
+        ViewData["JsonLd"] = JsonLd.Article(url,
+            string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading,
+            (string)ViewData["Description"]!, post.PublishedAt, post.UpdatedAt, image)
+            + JsonLd.WebPage(origin, url, post.Title, (string)ViewData["Description"]!,
+                [("Home", origin + "/"), ("Guides", origin + "/guides"), (post.Title, url)]);
         return View(post);
     }
 }

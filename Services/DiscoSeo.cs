@@ -31,7 +31,7 @@ public static class DiscoSeo
         new($"How do I check my {shortName} bill online?",
             $"Select {shortName} on this site, enter the 14-digit reference number from your paper bill (top left), and tap Check Bill. The live duplicate bill opens from the official PITC portal."),
         new($"Can I check my {shortName} bill without a reference number?",
-            "Yes, if you have the customer ID printed on the bill — switch the search to Customer ID. A CNIC number alone does not open a bill."),
+            "Not on this checker, which needs the 14-digit reference number. A customer ID printed on the bill works on the official PITC portal. A CNIC number alone does not open a bill."),
         new($"Where do I find my {shortName} reference number?",
             "On the paper bill, top left — 14 digits, with a U or R letter beside it. If the letter is unclear, leave U selected; R is tried automatically.")
     ];

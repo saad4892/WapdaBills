@@ -46,12 +46,31 @@ public class BillReminders
     private string DataDir => Path.Combine(_env.ContentRootPath, "App_Data");
     private string StoreFile => Path.Combine(DataDir, "bill-reminders.json");
 
+    // AB-11: settings are read on every public page; cache the parsed
+    // store keyed by file timestamp (same pattern as SeoRedirects) so
+    // the JSON file is only re-read after an admin save/signup.
+    private Store? _cached;
+    private DateTime _cachedStamp;
+
     private Store Load()
     {
         try
         {
             if (!File.Exists(StoreFile)) return new Store();
-            return JsonSerializer.Deserialize<Store>(File.ReadAllText(StoreFile)) ?? new Store();
+            var stamp = File.GetLastWriteTimeUtc(StoreFile);
+            lock (Gate)
+            {
+                if (_cached is not null && stamp == _cachedStamp) return _cached;
+            }
+
+            var store = JsonSerializer.Deserialize<Store>(File.ReadAllText(StoreFile)) ?? new Store();
+            lock (Gate)
+            {
+                _cached = store;
+                _cachedStamp = stamp;
+            }
+
+            return store;
         }
         catch { return new Store(); }
     }

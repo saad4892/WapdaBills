@@ -12,10 +12,22 @@ public static class SearchIndexing
 
     public static bool ShouldNoIndex(HttpContext context, IConfiguration config)
     {
-        // Live site (apnabills.pk, launched 2026-12-21): every public page
-        // is indexable on every host. Only /admin (incl. the login page)
-        // is never indexed. Private bill pages/PDFs set their own
-        // noindex in BillController.
+        // Live site (apnabills.pk, launched 2026-12-21): public pages are
+        // indexable on the canonical host only (AB-02). Alias/unknown
+        // public hosts are noindex as defense in depth behind the
+        // HostRedirectMiddleware 301s; robots.txt/sitemap.xml stay
+        // readable so crawlers can still fetch the directives.
+        // /admin (incl. login) is never indexed on any host.
+        var host = context.Request.Host.Host;
+        var canonicalOrLocal = SiteUrl.IsLocalHost(host)
+            || string.Equals(host, SiteUrl.CanonicalHost, StringComparison.OrdinalIgnoreCase);
+        if (!canonicalOrLocal
+            && !context.Request.Path.StartsWithSegments("/robots.txt", StringComparison.OrdinalIgnoreCase)
+            && !context.Request.Path.StartsWithSegments("/sitemap.xml", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
         return context.Request.Path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase);
     }
 }

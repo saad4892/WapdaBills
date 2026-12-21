@@ -41,4 +41,11 @@
     <Content Include="Fonts\*.ttf" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- AB-30: regenerate .min.css/.min.js from source on publish so a
+       stale min file can never ship again. Best-effort: machines without
+       bash/npx warn and continue (run tools/minify/minify.sh manually). -->
+  <Target Name="MinifyAssets" BeforeTargets="Publish">
+    <Exec Command="bash tools/minify/minify.sh" ContinueOnError="true" />
+  </Target>
+
 </Project>

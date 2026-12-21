@@ -13,7 +13,7 @@
     </div>
     @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
     {
-        <img class="article-cover" src="@Model.ImagePath" alt="@Content.Get("guidealt", Model.Slug, Model.Title)" />
+        <img class="article-cover" src="@Model.ImagePath" alt="@Content.Get("guidealt", Model.Slug, Model.Title + " illustration")" decoding="async" @Html.Raw(WapdaBill.Services.ImageInfo.SizeAttributes(Model.ImagePath)) />
     }
     <div class="article-body">
         @Html.Raw(GuideBody.Render(Model.Body))
@@ -25,5 +25,10 @@
 
 <div class="wrap">
     @* Per-page FAQs (Admin / Pages): admin FAQs for this guide. Rendered last. *@
-    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/guides/" + Model.Slug))
+    @* AB-17: one FAQ block per page. Guides whose body already has a
+       FAQ section do not get a second FAQ block + schema. *@
+    @if (!Model.Body.Contains("Frequently asked questions", StringComparison.OrdinalIgnoreCase))
+    {
+        @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/guides/" + Model.Slug))
+    }
 </div>

@@ -35,7 +35,7 @@ public static class ContentSeeder
 
                     ## Customer ID
 
-                    Newer bills also show a shorter customer ID above the reference number. Switch the search to Customer ID when that is the only number you have.
+                    Newer bills also show a shorter customer ID above the reference number. This checker needs the 14-digit reference number; a customer ID works on the official PITC portal.
 
                     ## What this does not change
 
@@ -113,6 +113,7 @@ public static class ContentSeeder
         }
 
         await SeedContentSettingsAsync(db);
+        await AuditFix20261221Async(db);
         await UnpublishDummyGuideAsync(db);
     }
 
@@ -283,6 +284,160 @@ public static class ContentSeeder
             });
         }
 
+        await db.SaveChangesAsync();
+    }
+
+
+    /// <summary>
+    /// Audit fix round 2026-12-21 (Saad: fix the 30 audit issues one by
+    /// one). One-time, marker-guarded cleanup of stored CMS content that
+    /// code defaults cannot reach: 2027 year-stuffing in title/H1/FAQ
+    /// fields (AB-06), contradictory Customer ID / AJKED copy (AB-04),
+    /// geography slips (AB-29), awkward exact-match phrasing (AB-15) and
+    /// trust wording (AB-07/08). Dated facts in guide bodies (e.g. a
+    /// tariff period ending Feb 2027) are not touched. After the marker
+    /// row exists this never runs again, so later admin edits stand.
+    /// </summary>
+    public static async Task AuditFix20261221Async(AppDbContext db)
+    {
+        const string markerKey = "audit.20261221.done";
+        if (await db.ContentSettings.AnyAsync(s => s.Group == "brand" && s.Key == markerKey))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var phrases = new (string Old, string New)[]
+        {
+            ("Switch the search to Customer ID if that is the number you have.",
+             "This checker needs the 14-digit reference number; a customer ID works on the official PITC portal."),
+            ("Switch the search to Customer ID when that is the only number you have.",
+             "This checker needs the 14-digit reference number; a customer ID works on the official PITC portal."),
+            ("switch the search to Customer ID",
+             "use the customer ID on the official PITC portal"),
+            ("If you only have the shorter customer ID, enter those digits instead.",
+             "If you only have the shorter customer ID, use it on the official PITC portal; this checker needs the 14-digit reference number."),
+            ("Type your reference number or consumer ID into the input field and click Check Bill.",
+             "Type your 14-digit reference number and click Check Bill."),
+            ("then check your duplicate bill with the 14-digit reference number or consumer ID.",
+             "then check your duplicate bill with the 14-digit reference number."),
+            ("Enter the 14-digit reference number or consumer ID after selecting QESCO in the bill checker.",
+             "Enter the 14-digit reference number after selecting QESCO in the bill checker."),
+            ("Enter the 14-digit reference number or consumer ID from your bill.",
+             "Enter the 14-digit reference number from your bill."),
+            ("directly below the reference number", "near the reference number"),
+            ("When you check a bill, you may enter a 14-digit reference number or a consumer/customer ID.",
+             "When you check a bill here, you enter a 14-digit reference number (or a 13-digit K-Electric account number for guidance)."),
+            ("AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.",
+             "AJKED bills are on the official PITC portal with an 18-digit reference number. This site links you to that page because its checker uses the 14-digit mainland format."),
+            ("Azad Jammu & Kashmir electricity accounts are generally handled under AJKED and related local arrangements, which sit outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs.",
+             "Azad Jammu and Kashmir electricity accounts are handled by AJKED. AJK bills are on the official PITC portal with an 18-digit reference number, not the 14-digit mainland format."),
+            ("Gujranwala, Sialkot, Gujarat", "Gujranwala, Sialkot, Gujrat"),
+            ("Peshawar, Swat, Abbottabad", "Peshawar, Mardan, Swat"),
+            ("Regions — Punjab, Sindh, KPK, Balochistan & Islamabad",
+             "Provinces and areas covered, including Islamabad and AJK"),
+            ("Fast, free, live duplicate bills for LESCO, MEPCO, IESCO, K-Electric, FESCO, PESCO, GEPCO, HESCO, SEPCO, and QESCO — plus HAZECO and TESCO.",
+             "Fast, free duplicate bills for LESCO, MEPCO, IESCO, FESCO, PESCO, GEPCO, HESCO, SEPCO, QESCO, HAZECO and TESCO, with guidance for K-Electric and AJKED."),
+            ("For electricity bill check online Punjab users and electricity bill check online KPK users, the steps are the same.",
+             "The steps are the same in every province."),
+            ("electricity bill check online Punjab users", "users in Punjab"),
+            ("electricity bill check online KPK users", "users in Khyber Pakhtunkhwa"),
+            ("Punjab Electricity Bills Online Check & Distribution Companies", "Electricity bills in Punjab"),
+            ("Sindh Electricity Bills Online Check & Distribution Companies", "Electricity bills in Sindh"),
+            ("KPK Electricity Bills Online Check & Distribution Companies", "Electricity bills in Khyber Pakhtunkhwa"),
+            ("Balochistan Electricity Bills Online Check & Distribution Companies", "Electricity bills in Balochistan"),
+            ("Kashmir & GB Electricity Bills Online Check & Guidance", "Electricity bills in Kashmir and GB"),
+            ("Apna Bills is a consumer-facing electricity bill checker portal for Pakistan.",
+             "Apna Bills is an independent consumer electricity bill checker portal for Pakistan. It is not a government or DISCO service."),
+            ("For website feedback, privacy questions, or legal notices about this portal, use the Contact Us page.",
+             "For website feedback, privacy questions, or legal notices about this portal, email info@apnabills.pk or use the Contact Us page."),
+            ("For privacy or legal questions about this website, use the Contact Us page or email the privacy address published there.",
+             "For privacy or legal questions about this website, email info@apnabills.pk or use the Contact Us page."),
+            ("contact us using the privacy email on the Contact page", "contact us at info@apnabills.pk"),
+            ("/img/apna-bills-logo.png", "/img/apna-bills-logo.webp"),
+        };
+
+        static string ApplyPhrases(string value, (string Old, string New)[] phrases)
+        {
+            foreach (var (oldValue, newValue) in phrases)
+            {
+                value = value.Replace(oldValue, newValue, StringComparison.Ordinal);
+            }
+
+            return value;
+        }
+
+        // Strip a stuffed forward year from title-like fields only:
+        // "LESCO Bill Online Check 2027" -> "LESCO Bill Online Check".
+        static string StripStuffedYear(string value) =>
+            System.Text.RegularExpressions.Regex.Replace(
+                value, @"\s+2027(?=\s*(\||-|$))", "", System.Text.RegularExpressions.RegexOptions.None)
+            .Replace(" 2027?", "?", StringComparison.Ordinal)
+            .Replace(" 2027 |", " |", StringComparison.Ordinal);
+
+        static bool IsTitleLike(string group, string key) =>
+            group == ContentSettingsService.PageFaqsGroup
+            || key.Contains("metatitle", StringComparison.OrdinalIgnoreCase)
+            || key.Contains("heading", StringComparison.OrdinalIgnoreCase)
+            || key.EndsWith(".title", StringComparison.OrdinalIgnoreCase)
+            || key.EndsWith(".h1", StringComparison.OrdinalIgnoreCase)
+            || key == "seo.title";
+
+        foreach (var row in await db.ContentSettings.ToListAsync())
+        {
+            var updated = ApplyPhrases(row.Value, phrases);
+            if (IsTitleLike(row.Group, row.Key))
+            {
+                updated = StripStuffedYear(updated);
+            }
+
+            // Exact-value corrections (only rows still holding the old
+            // shipped default; deliberate admin edits stand).
+            updated = (row.Group, row.Key, updated) switch
+            {
+                ("home", "trust.2.value", "5") => "4",
+                ("home", "why.2.title", "100% Secure") => "Private by design",
+                ("home", "why.2.text", "Your data is safe and protected with us.")
+                    => "No account and no payment details are asked for here.",
+                ("home", "disco.ajked.coverage", "Azad Kashmir")
+                    => "Azad Jammu and Kashmir, 18-digit reference",
+                ("providers", "disco.tesco.coverage", "Merged tribal districts")
+                    => "Merged tribal districts, headquarters Peshawar",
+                ("providers", "nav.disco.tesco.description", "Merged tribal districts")
+                    => "Merged tribal districts, headquarters Peshawar",
+                _ => updated,
+            };
+
+            if (updated != row.Value)
+            {
+                row.Value = updated;
+                row.UpdatedAt = now;
+            }
+        }
+
+        foreach (var post in await db.BlogPosts.ToListAsync())
+        {
+            var title = StripStuffedYear(ApplyPhrases(post.Title, phrases));
+            var heading = post.Heading is null ? null : StripStuffedYear(ApplyPhrases(post.Heading, phrases));
+            var body = ApplyPhrases(post.Body, phrases);
+            var excerpt = ApplyPhrases(post.Excerpt, phrases);
+            if (title != post.Title || heading != post.Heading || body != post.Body || excerpt != post.Excerpt)
+            {
+                post.Title = title;
+                post.Heading = heading;
+                post.Body = body;
+                post.Excerpt = excerpt;
+                post.UpdatedAt = now;
+            }
+        }
+
+        db.ContentSettings.Add(new ContentSetting
+        {
+            Group = "brand",
+            Key = markerKey,
+            Value = "1",
+            UpdatedAt = now,
+        });
         await db.SaveChangesAsync();
     }
 

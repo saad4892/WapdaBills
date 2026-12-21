@@ -96,8 +96,8 @@
         "checker.msg.shortid": "کسٹمر آئی ڈی درج کریں (کم از کم 8 ہندسے)۔",
         "checker.msg.shortref": "14 ہندسوں والا حوالہ نمبر درج کریں۔",
         "checker.msg.checking": "لائیو بل لایا جا رہا ہے (10–20 سیکنڈ)۔۔۔",
-        "checker.loader.title": "Bill check ho raha hai…",
-        "checker.loader.sub": "Server se bill ki details mangwayi ja rahi hain, bas chand seconds intezar karein",
+        "checker.loader.title": "بل چیک ہو رہا ہے…",
+        "checker.loader.sub": "سرور سے بل کی تفصیل منگوائی جا رہی ہے، بس چند سیکنڈ انتظار کریں",
         "checker.number.placeholder.refno": "مثلاً 04115111184500",
         "checker.number.placeholder.appno": "مثلاً 1234567890",
         "tab.home": "ہوم",
@@ -217,6 +217,8 @@
 
     function currentLang() {
         try {
+            // Server-rendered Urdu pages (/ur/...) stay Urdu (AB-18).
+            if (document.documentElement.lang === "ur") return "ur";
             var stored = localStorage.getItem(STORAGE_KEY);
             return stored === "ur" ? "ur" : "en";
         } catch (e) {

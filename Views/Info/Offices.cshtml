@@ -12,7 +12,7 @@
     <p>@Content.Get("faqs", "offices.lead", "Each bill names the subdivision office that serves that meter. The list below is the headquarters city and the area the company covers.")</p>
 </section>
 
-@foreach (var region in DiscoCatalog.Regions)
+@foreach (var region in DiscoCatalog.Regions.Where(r => Model.Any(c => c.Regions.Contains(r.Key))))
 {
     <section class="office-region content-card">
         <h2>@Content.RegionLabel(region)</h2>
@@ -30,17 +30,18 @@
     <div class="disco-hub__grid">
         <article class="disco-card" data-code="ajked" data-regions="Kashmir" data-cities="Azad Kashmir" data-name="AJKED Azad Jammu & Kashmir Electricity Department">
             <a class="disco-card__media" href="/ajked-bill" aria-label="Azad Jammu &amp; Kashmir Electricity Department">
-                <span class="disco-logo"><img src="~/img/discos/ajked.webp" alt="AJKED logo" loading="lazy" /></span>
+                <span class="disco-logo"><img src="~/img/discos/ajked.webp" alt="AJKED logo" width="80" height="80" loading="lazy" decoding="async" /></span>
             </a>
             <div class="disco-card__body">
                 <h3 class="disco-card__name"><a href="/ajked-bill">Azad Jammu &amp; Kashmir Electricity Department</a></h3>
-                <p class="disco-card__desc">Azad Kashmir</p>
+                <p class="disco-card__desc">Azad Jammu and Kashmir, 18-digit reference</p>
             </div>
             <div class="disco-card__foot">
                 <a class="disco-card__check" href="/ajked-bill"><span data-i18n="disco.card.learn">Learn more</span></a>
             </div>
         </article>
     </div>
+    <p class="section-lead">AJKED covers Azad Kashmir only. For Gilgit-Baltistan, use the issuing office and payment channels printed on your bill.</p>
 </section>
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@

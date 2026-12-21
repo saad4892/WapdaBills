@@ -4,5 +4,5 @@
 @model HeroImageModel
 @if (!string.IsNullOrWhiteSpace(Model.Src))
 {
-    <img class="page-hero-img" src="@Model.Src" alt="@Model.Alt" />
+    <img class="page-hero-img" src="@Model.Src" alt="@Model.Alt" decoding="async" @Html.Raw(WapdaBill.Services.ImageInfo.SizeAttributes(Model.Src)) />
 }

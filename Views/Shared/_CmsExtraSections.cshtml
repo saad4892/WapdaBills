@@ -23,7 +23,9 @@
 {
     <div class="wrap">
         <section class="inner-section content-card" aria-label="Page content">
-            @if (!string.IsNullOrWhiteSpace(heading) && !string.IsNullOrWhiteSpace(desc1))
+            @* AB-12: do not repeat the page title/H1 as a bottom H2. *@
+            @if (!string.IsNullOrWhiteSpace(heading) && !string.IsNullOrWhiteSpace(desc1)
+                && !string.Equals(heading.Trim(), (ViewData["Title"] as string ?? "").Split('|')[0].Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 <h2>@heading</h2>
             }
@@ -36,7 +38,7 @@
             }
             @if (!string.IsNullOrWhiteSpace(hero))
             {
-                <img class="page-hero-img" src="@hero" alt="@heroAlt" />
+                <img class="page-hero-img" src="@hero" alt="@heroAlt" loading="lazy" decoding="async" @Html.Raw(WapdaBill.Services.ImageInfo.SizeAttributes(hero)) />
             }
             @foreach (var block in new[] { desc1, desc2, desc3, info1, info2 })
             {

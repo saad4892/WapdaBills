@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using WapdaBill.Data;
 using WapdaBill.Models;
 
@@ -22,12 +23,22 @@ public sealed record ContentCharge(string Abbr, string Title, string Text);
 /// </summary>
 public class ContentSettingsService
 {
+    /// <summary>AB-11: the whole ContentSettings table is one immutable
+    /// snapshot in IMemoryCache (30s TTL backstop), invalidated after
+    /// every successful admin POST (AdminAccessFilter). Admin screens
+    /// always read fresh so edit forms never show stale values.</summary>
+    public const string SnapshotCacheKey = "content-settings-snapshot";
+
     private readonly AppDbContext _db;
+    private readonly IMemoryCache? _cache;
+    private readonly IHttpContextAccessor? _http;
     private Dictionary<string, string>? _values;
 
-    public ContentSettingsService(AppDbContext db)
+    public ContentSettingsService(AppDbContext db, IMemoryCache? cache = null, IHttpContextAccessor? http = null)
     {
         _db = db;
+        _cache = cache;
+        _http = http;
     }
 
     /// <summary>One editable string; <paramref name="fallback"/> is today's text.</summary>
@@ -272,7 +283,7 @@ public class ContentSettingsService
             Get("sections", "how.step2.text", "Choose your electricity distribution company from the menu above.")),
         new ContentStep(
             Get("sections", "how.step3.title", "Enter and check"),
-            Get("sections", "how.step3.text", "Type your reference number or consumer ID into the input field and click Check Bill.")),
+            Get("sections", "how.step3.text", "Type your 14-digit reference number and click Check Bill.")),
         new ContentStep(
             Get("sections", "how.step4.title", "View or print"),
             Get("sections", "how.step4.text", "View, print, or save your official duplicate bill from the result page.")),
@@ -311,7 +322,7 @@ public class ContentSettingsService
     {
         new ContentStep("Reference number", "Count 14 digits. Ignore spaces. Do not include the U or R in the number field."),
         new ContentStep("U or R", "Choose the letter printed after the digits. If it is unreadable, leave U selected. R is tried automatically."),
-        new ContentStep("Customer ID", "Some bills show a shorter customer ID above the reference number. Switch the search to Customer ID if that is the number you have."),
+        new ContentStep("Customer ID", "Some bills show a shorter customer ID above the reference number. This checker needs the 14-digit reference number; a customer ID works on the official PITC portal."),
         new ContentStep("Company name", "Use the company printed on the same bill. A Multan number will not open under Lahore, and Karachi’s K-Electric number is not in this lookup."),
     }.Select((step, index) => new ContentStep(
         Get("faqs", $"find.step{index + 1}.title", step.Title),
@@ -412,15 +423,17 @@ public class ContentSettingsService
     {
         var slug = ToolSlug(link);
         var key = slug is null ? null : $"nav.tool.{slug}.image";
-        var fallback = slug is null ? "/img/tools/bill-checker.png" : $"/img/tools/{slug}.png";
+        var fallback = slug is null ? "/img/tools/bill-checker.webp" : $"/img/tools/{slug}.webp";
         return key is null ? fallback : Get("providers", key, fallback);
     }
 
     /// <summary>Alt text for a tool card image (Admin → Tool images).</summary>
     public string NavImageAlt(NavLink link)
     {
+        // AB-20: descriptive default alt; admin-filled alt still wins.
         var slug = ToolSlug(link);
-        return slug is null ? "" : Get("providers", $"nav.tool.{slug}.image.alt", "");
+        return slug is null ? $"{link.Title} illustration"
+            : Get("providers", $"nav.tool.{slug}.image.alt", $"{NavTitle(link)} illustration");
     }
 
     private static string? ToolSlug(NavLink link)
@@ -539,12 +552,32 @@ public class ContentSettingsService
         catch (JsonException) { return null; }
     }
 
-    private Dictionary<string, string> Values => _values ??= _db.ContentSettings
+    private Dictionary<string, string> LoadValues() => _db.ContentSettings
         .AsNoTracking()
         .ToDictionary(
             setting => setting.Group + "\n" + setting.Key,
             setting => setting.Value,
             StringComparer.Ordinal);
+
+    private Dictionary<string, string> Values
+    {
+        get
+        {
+            if (_values is not null) return _values;
+            var isAdmin = _http?.HttpContext?.Request.Path
+                .StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase) == true;
+            if (_cache is null || isAdmin)
+            {
+                return _values = LoadValues();
+            }
+
+            return _values = _cache.GetOrCreate(SnapshotCacheKey, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
+                return LoadValues();
+            })!;
+        }
+    }
 
     private static IReadOnlyList<T> List<T>(int count, Func<int, T> build)
     {

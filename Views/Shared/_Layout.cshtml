@@ -9,7 +9,7 @@
         && !Context.Request.Path.StartsWithSegments("/admin");
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@(ViewData["Lang"] ?? "en")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,7 +28,7 @@
     <meta property="og:title" content="@(ViewData["Title"] ?? Content.Get("brand", "layout.title", "Apna Bills"))" />
     <meta property="og:description" content="@(ViewData["Description"] ?? Content.Get("brand", "layout.description", "Check electricity bills for every WAPDA distribution company in Pakistan."))" />
     <meta property="og:type" content="@(ViewData["OgType"] ?? "website")" />
-    <meta property="og:locale" content="en_PK" />
+    <meta property="og:locale" content="@(ViewData["Lang"] as string == "ur" ? "ur_PK" : "en_PK")" />
     <meta property="og:site_name" content="@Content.Get("brand", "name", "Apna Bills")" />
     <meta property="og:image" content="@($"{SiteUrl.Origin(Context.Request)}/img/og-image.png")" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -43,9 +43,13 @@
     {
         @Html.Raw(jsonLd)
     }
-    @if (ViewData["Keywords"] is string metaKeywords && !string.IsNullOrWhiteSpace(metaKeywords))
+    @* AB-30: meta keywords tag removed for real (obsolete; admin field
+       and stored data remain, nothing is emitted). *@
+    @if (ViewData["HreflangEn"] is string hreflangEn && ViewData["HreflangUr"] is string hreflangUr)
     {
-        <meta name="keywords" content="@metaKeywords" />
+        <link rel="alternate" hreflang="en-PK" href="@hreflangEn" />
+        <link rel="alternate" hreflang="ur-PK" href="@hreflangUr" />
+        <link rel="alternate" hreflang="x-default" href="@hreflangEn" />
     }
     @if (ViewData["CmsSchema"] is string cmsSchema)
     {
@@ -67,7 +71,9 @@
         // swap lives in ~/js/i18n.min.js; this only sets lang/dir.
         (function () {
             try {
-                var lang = localStorage.getItem("iwapda-lang") || "en";
+                // Server-rendered Urdu pages (/ur/...) stay Urdu (AB-18).
+                var lang = document.documentElement.lang === "ur" ? "ur"
+                    : (localStorage.getItem("iwapda-lang") || "en");
                 if (lang !== "en" && lang !== "ur") lang = "en";
                 document.documentElement.lang = lang;
                 document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
@@ -131,19 +137,19 @@
 
     @* Perf (2026-12-17 round 2): minified JS (terser). Source .js files
        stay in wwwroot/js — after editing one, regenerate its .min.js. *@
-    <script src="~/js/i18n.min.js" asp-append-version="true"></script>
-    <script src="~/js/nav.min.js" asp-append-version="true"></script>
-    <script src="~/js/site.min.js" asp-append-version="true"></script>
-    <script src="~/js/bill-checker.min.js" asp-append-version="true"></script>
-    <script src="~/js/bill-reminder.min.js" asp-append-version="true"></script>
+    <script defer src="~/js/i18n.min.js" asp-append-version="true"></script>
+    <script defer src="~/js/nav.min.js" asp-append-version="true"></script>
+    <script defer src="~/js/site.min.js" asp-append-version="true"></script>
+    <script defer src="~/js/bill-checker.min.js" asp-append-version="true"></script>
+    <script defer src="~/js/bill-reminder.min.js" asp-append-version="true"></script>
     @if (showAssistantWidget)
     {
-        <script src="~/js/assistant.min.js" asp-append-version="true"></script>
-        <script src="~/js/assistant-widget.min.js" asp-append-version="true"></script>
+        <script defer src="~/js/assistant.min.js" asp-append-version="true"></script>
+        <script defer src="~/js/assistant-widget.min.js" asp-append-version="true"></script>
     }
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <script src="~/js/admin.js" asp-append-version="true"></script>
+        <script defer src="~/js/admin.js" asp-append-version="true"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
 </body>

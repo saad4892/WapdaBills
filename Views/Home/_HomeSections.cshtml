@@ -49,7 +49,7 @@
             {
                 var toolImg = i == 0 ? "tool-bill.webp" : i == 1 ? "tool-clock.webp" : "tool-chart.webp";
                 <a class="tools-card" href="@toolHrefs[i]">
-                    <span class="tools-card__img"><img src="~/img/@toolImg" alt="" width="285" height="320" loading="lazy" decoding="async" /></span>
+                    <span class="tools-card__img"><img src="~/img/@toolImg" alt="@toolCards[i].Title illustration" width="285" height="320" loading="lazy" decoding="async" /></span>
                     <span class="tools-card__divider" aria-hidden="true"></span>
                     <span class="tools-card__body">
                         <h3>@toolCards[i].Title</h3>
@@ -88,7 +88,6 @@
                         <h3>@charge.Title</h3>
                         <p>@charge.Text</p>
                     </div>
-                    <span class="charge-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15M13 6l6 6-6 6" /></svg></span>
                 </a>
             }
         </div>

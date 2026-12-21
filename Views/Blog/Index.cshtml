@@ -40,7 +40,7 @@
     {
         var thumb = guideThumb.TryGetValue(post.Slug, out var t) ? t : "guide-bill.webp";
         <li><a class="tool-link-card" href="/guides/@post.Slug">
-            <img class="tool-link-thumb" src="~/img/@thumb" alt="" loading="lazy" />
+            <img class="tool-link-thumb" src="~/img/@thumb" alt="@GuideTitle(post) guide illustration" width="800" height="450" loading="lazy" decoding="async" />
             <strong>@GuideTitle(post)</strong>
             <span>@post.Excerpt</span>
             <span class="tool-link-go">@post.PublishedAt.ToString("d MMM yyyy") · Read</span>

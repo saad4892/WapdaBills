@@ -11,7 +11,7 @@
     }
     @if (!string.IsNullOrWhiteSpace(Model.PageImage))
     {
-        <img class="article-cover" src="@Model.PageImage" alt="@Model.PageImageAlt" />
+        <img class="article-cover" src="@Model.PageImage" alt="@(string.IsNullOrWhiteSpace(Model.PageImageAlt) ? Model.PageName + " illustration" : Model.PageImageAlt)" decoding="async" @Html.Raw(WapdaBill.Services.ImageInfo.SizeAttributes(Model.PageImage)) />
     }
     <div class="article-body">
         @foreach (var block in new[] { Model.Description1, Model.Description2, Model.Description3, Model.InfoOne, Model.InfoTwo })

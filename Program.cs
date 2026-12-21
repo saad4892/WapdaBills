@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using PdfSharpCore.Fonts;
 using WapdaBill.Data;
@@ -48,6 +49,22 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 builder.Services.AddMemoryCache();
+builder.Services.AddHttpContextAccessor();
+// AB-23: Brotli+gzip for text responses in the app itself, so HTML/CSS/JS
+// transfer size does not depend on nginx being configured for it.
+// (nginx will not re-compress an already-encoded response.)
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+    options.Level = System.IO.Compression.CompressionLevel.Optimal);
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+    options.Level = System.IO.Compression.CompressionLevel.Optimal);
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
+        new[] { "image/svg+xml", "application/xml", "text/xml" });
+});
 builder.Services.AddSingleton<ICaptchaSolver, TesseractCaptchaSolver>();
 builder.Services.AddSingleton<PitcBillService>();
 builder.Services.AddSingleton<BillPdfService>();
@@ -56,6 +73,7 @@ builder.Services.AddScoped<AssistantKnowledgeService>();
 builder.Services.AddScoped<AssistantConversationService>();
 
 var app = builder.Build();
+ImageInfo.WebRootPath = app.Environment.WebRootPath;
 
 // Trust the reverse proxy's X-Forwarded-Proto/For headers (aaPanel nginx
 // on the same host) so the app sees the real public scheme/host. This must
@@ -70,6 +88,28 @@ var forwardedHeaders = new ForwardedHeadersOptions
 forwardedHeaders.KnownNetworks.Clear();
 forwardedHeaders.KnownProxies.Clear();
 app.UseForwardedHeaders(forwardedHeaders);
+
+// AB-01: alias hosts (www, old duckdns test domain) 301 to apnabills.pk.
+app.UseMiddleware<HostRedirectMiddleware>();
+
+// AB-23: HSTS on the canonical HTTPS host only, one year, no
+// includeSubDomains/preload (hard to reverse; subdomains are separate).
+app.Use(async (context, next) =>
+{
+    if (string.Equals(context.Request.Host.Host, SiteUrl.CanonicalHost, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(context.Request.Scheme, "https", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000";
+            return Task.CompletedTask;
+        });
+    }
+
+    await next();
+});
+
+app.UseResponseCompression();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -207,11 +247,10 @@ app.Use(async (context, next) =>
         && !path.Contains('.'))
     {
         using var scope = app.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var key = ContentSettingsService.CmsKey(path, "active");
-        var row = await db.ContentSettings.AsNoTracking()
-            .FirstOrDefaultAsync(setting => setting.Group == ContentSettingsService.CmsPageGroup && setting.Key == key);
-        if (row is not null && string.Equals(row.Value, "false", StringComparison.OrdinalIgnoreCase))
+        // AB-11: read the cached ContentSettings snapshot, not a fresh
+        // DB query on every GET.
+        var content = scope.ServiceProvider.GetRequiredService<ContentSettingsService>();
+        if (!content.CmsIsActive(path))
         {
             context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;

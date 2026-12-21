@@ -26,6 +26,14 @@
     <div class="disco-card__body">
         <h3 class="disco-card__name"><a href="@href">@fullName</a></h3>
         <p class="disco-card__desc">@Content.DiscoCoverage(Model)</p>
+        @if (ViewData["ShowHeadquarters"] is true)
+        {
+            var hq = Content.Get("providers", $"disco.{Model.Code}.headquarters", "");
+            if (!string.IsNullOrWhiteSpace(hq))
+            {
+                <p class="disco-card__hq">Headquarters: @hq</p>
+            }
+        }
         @* Outside-PITC note (spec 2026-12-08): only K-Electric carries a
            Note — its 13-digit account is not on the PITC portal — so the
            card says so and links out to the official KE bills page
@@ -36,7 +44,7 @@
             <p class="disco-card__note">@Content.Get("providers", $"disco.{Model.Code}.note", Model.Note)</p>
             @if (!string.IsNullOrWhiteSpace(Model.ExternalUrl))
             {
-                <a class="disco-card__external" href="@Model.ExternalUrl" target="_blank" rel="noopener">@(new Uri(Model.ExternalUrl).Host) <span aria-hidden="true">&nearr;</span></a>
+                <a class="disco-card__external" href="@Model.ExternalUrl" target="_blank" rel="noopener">@(new Uri(Model.ExternalUrl).Host)</a>
             }
         }
     </div>
@@ -47,6 +55,13 @@
            as before — the server-rendered English anchor is what
            search engines see. The stretched-link CSS makes the whole
            card clickable to this same target. *@
-        <a class="disco-card__check" href="@checkHref"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check {name} Bill").Replace("{name}", shortName)</span></a>
+        @if (Model.Code == "ke")
+        {
+            <a class="disco-card__check" href="@href"><span>K-Electric bill guidance</span></a>
+        }
+        else
+        {
+            <a class="disco-card__check" href="@checkHref"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check {name} Bill").Replace("{name}", shortName)</span></a>
+        }
     </div>
 </article>

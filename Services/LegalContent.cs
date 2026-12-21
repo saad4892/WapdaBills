@@ -4,7 +4,7 @@ public sealed record LegalSection(string Heading, IReadOnlyList<string> Paragrap
 
 public static class LegalContent
 {
-    public static readonly DateOnly LastUpdated = new(2026, 10, 20);
+    public static readonly DateOnly LastUpdated = new(2026, 12, 21);
 
     public static readonly IReadOnlyList<LegalSection> Disclaimer =
     [
@@ -35,7 +35,7 @@ public static class LegalContent
         ]),
         new("Reference numbers and consumer IDs",
         [
-            "When you check a bill, you may enter a 14-digit reference number or a consumer/customer ID. Those identifiers are used only to request the duplicate bill from the upstream portal for that lookup session.",
+            "When you check a bill here, you enter a 14-digit reference number (or a 13-digit K-Electric account number for guidance). Those identifiers are used only to request the duplicate bill from the upstream portal for that lookup session.",
             "We do not store reference numbers or consumer IDs on our site servers as a retained customer database. They are not sold, rented, or traded."
         ]),
         new("Information we may process",
@@ -66,11 +66,11 @@ public static class LegalContent
         ]),
         new("Children’s privacy",
         [
-            "This site is intended for general consumer use related to electricity bills. We do not knowingly collect personal information from children under 13. If you believe a child submitted personal data, contact us using the privacy email on the Contact page."
+            "This site is intended for general consumer use related to electricity bills. We do not knowingly collect personal information from children under 13. If you believe a child submitted personal data, contact us at info@apnabills.pk."
         ]),
         new("Your choices and contact",
         [
-            "For privacy or legal questions about this website, use the Contact Us page or email the privacy address published there. Bill disputes must be raised with your DISCO, not through this privacy channel alone."
+            "For privacy or legal questions about this website, email info@apnabills.pk or use the Contact Us page. Bill disputes must be raised with your DISCO, not through this privacy channel alone."
         ]),
         new("Changes",
         [
@@ -114,7 +114,7 @@ public static class LegalContent
     [
         new("Who we are",
         [
-            "Apna Bills is a consumer-facing electricity bill checker portal for Pakistan. Our goal is to make it faster to select the correct Distribution Company (DISCO) and open a duplicate bill from the upstream record where available."
+            "Apna Bills is an independent consumer electricity bill checker portal for Pakistan. It is not a government or DISCO service. Our goal is to make it faster to select the correct Distribution Company (DISCO) and open a duplicate bill from the upstream record where available."
         ]),
         new("What we do",
         [
@@ -126,7 +126,7 @@ public static class LegalContent
         ]),
         new("Contact",
         [
-            "For website feedback, privacy questions, or legal notices about this portal, use the Contact Us page. For account or outage issues, contact your DISCO directly."
+            "For website feedback, privacy questions, or legal notices about this portal, email info@apnabills.pk or use the Contact Us page. For account or outage issues, contact your DISCO directly."
         ])
     ];
 }

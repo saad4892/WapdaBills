@@ -33,7 +33,17 @@ public static class JsonLd
             ["@id"] = origin + "/#organization",
             ["name"] = "Apna Bills",
             ["url"] = origin + "/",
-            ["description"] = "Free helper to check Pakistan electricity duplicate bills online for every distribution company."
+            ["logo"] = origin + "/img/apna-bills-logo.png",
+            ["image"] = origin + "/img/og-image.png",
+            ["email"] = "info@apnabills.pk",
+            ["contactPoint"] = new Dictionary<string, object?>
+            {
+                ["@type"] = "ContactPoint",
+                ["email"] = "info@apnabills.pk",
+                ["contactType"] = "customer support",
+                ["availableLanguage"] = new[] { "en", "ur" }
+            },
+            ["description"] = "Independent free helper to check Pakistan electricity duplicate bills online for every distribution company. Not affiliated with PITC, WAPDA or any DISCO."
         },
         new Dictionary<string, object?>
         {
@@ -41,6 +51,7 @@ public static class JsonLd
             ["@id"] = origin + "/#website",
             ["url"] = origin + "/",
             ["name"] = "Apna Bills",
+            ["inLanguage"] = new[] { "en-PK", "ur-PK" },
             ["publisher"] = new Dictionary<string, object?> { ["@id"] = origin + "/#organization" }
         }));
 
@@ -54,6 +65,7 @@ public static class JsonLd
             ["url"] = url,
             ["name"] = name,
             ["description"] = description,
+            ["inLanguage"] = url.Contains("/ur/", StringComparison.Ordinal) || url.EndsWith("/ur", StringComparison.Ordinal) ? "ur-PK" : "en-PK",
             ["isPartOf"] = new Dictionary<string, object?> { ["@id"] = origin + "/#website" }
         },
         new Dictionary<string, object?>
@@ -87,12 +99,18 @@ public static class JsonLd
 
     /// <summary>WebApplication for the bill checker and calculators
     /// (homepage, DISCO landings, tools hub and calculator pages).</summary>
-    public static string WebApplication(string origin) => Script(new Dictionary<string, object?>
+    public static string WebApplication(string origin) =>
+        WebApplication(origin, "Apna Bills", origin + "/",
+            "Check Pakistan electricity duplicate bills online for every distribution company, free, by 14-digit reference number, plus bill, tariff, solar and meter-reading calculators.");
+
+    /// <summary>AB-28: per-page WebApplication (real tool/page name + URL,
+    /// not the same generic homepage node on every page).</summary>
+    public static string WebApplication(string origin, string name, string url, string description) => Script(new Dictionary<string, object?>
     {
         ["@context"] = "https://schema.org",
         ["@type"] = "WebApplication",
-        ["name"] = "Apna Bills",
-        ["url"] = origin + "/",
+        ["name"] = name,
+        ["url"] = url,
         ["applicationCategory"] = "UtilitiesApplication",
         ["operatingSystem"] = "Any",
         ["offers"] = new Dictionary<string, object?>
@@ -101,28 +119,48 @@ public static class JsonLd
             ["price"] = "0",
             ["priceCurrency"] = "PKR"
         },
-        ["description"] = "Check Pakistan electricity duplicate bills online for every distribution company, free, by 14-digit reference number — plus bill, tariff, solar and meter-reading calculators."
+        ["description"] = description,
+        ["inLanguage"] = "en-PK",
+        ["provider"] = new Dictionary<string, object?> { ["@id"] = origin + "/#organization" }
     });
 
     /// <summary>Article for a guide / blog detail page.</summary>
     public static string Article(string url, string headline, string description, DateTime publishedAt) =>
-        Script(new Dictionary<string, object?>
+        Article(url, headline, description, publishedAt, null, null);
+
+    /// <summary>AB-28: Article with image, dateModified, mainEntityOfPage
+    /// and the shared Organization @id as author/publisher.</summary>
+    public static string Article(string url, string headline, string description, DateTime publishedAt,
+        DateTime? modifiedAt, string? imageUrl)
+    {
+        var data = new Dictionary<string, object?>
         {
             ["@context"] = "https://schema.org",
             ["@type"] = "Article",
             ["headline"] = headline,
             ["description"] = description,
             ["url"] = url,
+            ["mainEntityOfPage"] = url,
+            ["inLanguage"] = "en-PK",
             ["datePublished"] = publishedAt.ToString("yyyy-MM-dd"),
+            ["dateModified"] = (modifiedAt ?? publishedAt).ToString("yyyy-MM-dd"),
             ["author"] = new Dictionary<string, object?>
             {
                 ["@type"] = "Organization",
-                ["name"] = "Apna Bills"
+                ["@id"] = "https://apnabills.pk/#organization",
+                ["name"] = "Apna Bills",
+                ["url"] = "https://apnabills.pk/"
             },
             ["publisher"] = new Dictionary<string, object?>
             {
                 ["@type"] = "Organization",
-                ["name"] = "Apna Bills"
+                ["@id"] = "https://apnabills.pk/#organization",
+                ["name"] = "Apna Bills",
+                ["url"] = "https://apnabills.pk/",
+                ["logo"] = "https://apnabills.pk/img/apna-bills-logo.png"
             }
-        });
+        };
+        if (!string.IsNullOrWhiteSpace(imageUrl)) data["image"] = imageUrl;
+        return Script(data);
+    }
 }

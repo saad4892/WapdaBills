@@ -37,7 +37,12 @@ public class InfoController : Controller
         // FAQPage JSON-LD from the same 8 Q&As shown on the page (the
         // admin-editable list), so the schema updates when the content changes.
         var faqs = _content.Faqs();
-        ViewData["JsonLd"] = JsonLd.FaqPage(faqs);
+        var origin = SiteUrl.Origin(Request);
+        var url = SiteUrl.Canonical(Request);
+        ViewData["JsonLd"] = JsonLd.WebPage(origin, url, "Electricity Bill FAQs Pakistan",
+            (string)ViewData["Description"]!,
+            [("Home", origin + "/"), ("Electricity Bill FAQs Pakistan", url)])
+            + JsonLd.FaqPage(faqs);
         return View(faqs);
     }
 
@@ -48,6 +53,7 @@ public class InfoController : Controller
         ViewData["Description"] = "Headquarters city and service area for LESCO, GEPCO, FESCO, IESCO, MEPCO, PESCO, HAZECO, HESCO, SEPCO, QESCO, TESCO, and K-Electric.";
         ViewData["Keywords"] = "LESCO office, MEPCO office, IESCO office, FESCO office, electricity company headquarters";
         SetPageJsonLd("Electricity Distribution Company Offices", (string)ViewData["Description"]!);
+        ViewData["ShowHeadquarters"] = true;
         return View(DiscoCatalog.All);
     }
 

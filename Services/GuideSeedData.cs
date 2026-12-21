@@ -229,7 +229,7 @@ public static class GuideSeedData
 
             ## Where to find your customer ID
 
-            Take any old bill for the same connection — any month will do. Look at the consumer details box at the top of the bill, near your name and address. The customer ID is printed there, directly below the reference number.
+            Take any old bill for the same connection — any month will do. Look at the consumer details box at the top of the bill, near your name and address. The customer ID is printed there, near the reference number.
 
             It is also printed again in the payment block at the foot of the bill, beside the barcode. So if the top of an old bill is torn or faded, check the bottom.
 

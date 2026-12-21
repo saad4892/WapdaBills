@@ -1,0 +1,55 @@
+@model UrduPage
+<div class="wrap" lang="ur" dir="rtl">
+    <section class="page-intro seo-landing page-hero">
+        <p class="eyebrow proto-eyebrow">اپنا بلز</p>
+        <h1>@Model.H1</h1>
+        <p>@Model.Lead</p>
+        <div class="actions">
+            <a class="btn btn-gold proto-btn" href="@Model.CtaHref">@Model.CtaText</a>
+            <a class="btn btn-ghost" href="@Model.EnglishPath" hreflang="en-PK">English</a>
+        </div>
+        <p class="independent-note">اپنا بلز ایک آزاد مددگار سروس ہے، یہ PITC، واپڈا یا کسی بجلی کمپنی سے منسلک نہیں۔</p>
+    </section>
+
+    <section class="inner-section content-card" aria-labelledby="ur-steps-title">
+        <div class="story-head">
+            <h2 id="ur-steps-title">طریقہ کار</h2>
+        </div>
+        <ol class="steps steps--numbered">
+            @foreach (var step in Model.Steps)
+            {
+                <li>
+                    <strong>@step.Title</strong>
+                    <span>@step.Text</span>
+                </li>
+            }
+        </ol>
+    </section>
+
+    <section class="inner-section content-card" aria-labelledby="ur-faq-title">
+        <div class="story-head">
+            <h2 id="ur-faq-title">عام سوالات</h2>
+        </div>
+        <div class="faq-list">
+            @foreach (var faq in Model.Faqs)
+            {
+                <details class="faq">
+                    <summary>@faq.Question</summary>
+                    <p>@faq.Answer</p>
+                </details>
+            }
+        </div>
+    </section>
+
+    <section class="inner-section content-card" aria-labelledby="ur-more-title">
+        <div class="story-head">
+            <h2 id="ur-more-title">مزید صفحات</h2>
+        </div>
+        <ul class="link-rows">
+            <li><a href="/ur"><strong>بجلی کا بل آن لائن چیک کریں</strong><span>تمام کمپنیوں کے بل ایک جگہ</span></a></li>
+            <li><a href="/ur/how-to-check-bill"><strong>بل چیک کرنے کا طریقہ</strong><span>ریفرنس نمبر تلاش کرنے کی رہنمائی</span></a></li>
+            <li><a href="/ur/kelectric-bill"><strong>کے الیکٹرک بل</strong><span>13 ہندسوں کے اکاؤنٹ نمبر کی رہنمائی</span></a></li>
+            <li><a href="/ur/ajked-bill"><strong>AJKED بل</strong><span>آزاد کشمیر کے 18 ہندسوں والے نمبر کی رہنمائی</span></a></li>
+        </ul>
+    </section>
+</div>

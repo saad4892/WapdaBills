@@ -26,6 +26,12 @@ public class AssistantController : Controller
     {
         ViewData["Title"] = "AI Electricity Bill Assistant | Apna Bills";
         ViewData["Description"] = "Meet Meter Dost, your smart electricity bill assistant. Check your bill, find the due date, or understand your bill — in English, Urdu, or Roman Urdu.";
+        var origin = SiteUrl.Origin(Request);
+        var url = SiteUrl.Canonical(Request);
+        ViewData["JsonLd"] = JsonLd.WebPage(origin, url, "AI Electricity Bill Assistant",
+            (string)ViewData["Description"]!,
+            [("Home", origin + "/"), ("AI Electricity Bill Assistant", url)])
+            + JsonLd.WebApplication(origin, "Meter Dost AI Bill Assistant", url, (string)ViewData["Description"]!);
         return View();
     }
 

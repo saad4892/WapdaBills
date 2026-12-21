@@ -910,7 +910,7 @@ public class AdminController : Controller
         "admin", "api", "guides", "tools", "regions", "offices", "resources", "support",
         "faqs", "assistant", "contact-us", "about-us", "privacy-policy", "terms-and-conditions",
         "disclaimer", "find-number", "how-to-check-bill", "online-bill-payment", "complaint-helpline",
-        "sitemap.xml", "robots.txt", "uploads", "media", "css", "js", "img", "lib",
+        "sitemap.xml", "robots.txt", "uploads", "media", "css", "js", "img", "lib", "calculators", "ur",
     };
 
     private PageEditForm BuildPageForm(PageDef page)
@@ -2252,6 +2252,49 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Seo));
     }
 
+    /// <summary>Best-effort WebP conversion via ffmpeg (AB-24). Returns
+    /// the new file name, or null when ffmpeg is missing/fails, in which
+    /// case the validated original is stored instead.</summary>
+    private static async Task<string?> TryConvertToWebPAsync(
+        byte[] bytes, string extension, string folder, string stem, int width)
+    {
+        var input = System.IO.Path.Combine(folder, stem + ".tmp" + extension);
+        var outputName = stem + ".webp";
+        var output = System.IO.Path.Combine(folder, outputName);
+        try
+        {
+            await System.IO.File.WriteAllBytesAsync(input, bytes);
+            var scale = width > 1600 ? "-vf scale=1600:-2 " : "";
+            var psi = new System.Diagnostics.ProcessStartInfo("ffmpeg",
+                $"-y -v error -i \"{input}\" {scale}-c:v libwebp -quality 80 \"{output}\"")
+            {
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            using var process = System.Diagnostics.Process.Start(psi);
+            if (process is null) return null;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            await process.WaitForExitAsync(timeout.Token);
+            if (process.ExitCode != 0 || !System.IO.File.Exists(output)
+                || new FileInfo(output).Length == 0)
+            {
+                if (System.IO.File.Exists(output)) System.IO.File.Delete(output);
+                return null;
+            }
+
+            return outputName;
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            try { if (System.IO.File.Exists(input)) System.IO.File.Delete(input); } catch { }
+        }
+    }
+
     private async Task<(string? Path, string? Error)> SaveImageAsync(IFormFile? cover)
     {
         if (cover is null || cover.Length == 0)
@@ -2270,13 +2313,37 @@ public class AdminController : Controller
             return (null, "Images must be under 2 MB.");
         }
 
-        // Images are files on the server (wwwroot/uploads, like Dogzora);
-        // only the returned URL is stored in the database / article HTML.
+        // AB-24: validate by magic bytes (a renamed non-image is
+        // rejected), cap pixel count (decompression bombs), strip JPEG
+        // EXIF, and convert to WebP capped at 1600px when ffmpeg is
+        // available on the server; otherwise keep the validated original.
+        using var buffer = new MemoryStream();
+        await cover.CopyToAsync(buffer);
+        var bytes = buffer.ToArray();
+        var size = ImageInfo.Parse(bytes);
+        if (size is null || size.Value.Width <= 0 || size.Value.Height <= 0)
+        {
+            return (null, "That file is not a valid JPG, PNG, or WebP image.");
+        }
+
+        if ((long)size.Value.Width * size.Value.Height > 40_000_000)
+        {
+            return (null, "Image dimensions are too large.");
+        }
+
+        bytes = ImageInfo.StripJpegMetadata(bytes);
+
         var folder = System.IO.Path.Combine(_env.WebRootPath, "uploads");
         Directory.CreateDirectory(folder);
-        var name = $"{Guid.NewGuid():N}{extension}";
-        await using var stream = System.IO.File.Create(System.IO.Path.Combine(folder, name));
-        await cover.CopyToAsync(stream);
+        var stem = Guid.NewGuid().ToString("N");
+        var webp = await TryConvertToWebPAsync(bytes, extension, folder, stem, size.Value.Width);
+        if (webp is not null)
+        {
+            return ("/uploads/" + webp, null);
+        }
+
+        var name = stem + extension;
+        await System.IO.File.WriteAllBytesAsync(System.IO.Path.Combine(folder, name), bytes);
         return ("/uploads/" + name, null);
     }
 }

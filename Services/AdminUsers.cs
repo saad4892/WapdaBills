@@ -416,7 +416,12 @@ public class AdminUsers
 public class AdminAccessFilter : IAsyncActionFilter
 {
     private readonly AdminUsers _users;
-    public AdminAccessFilter(AdminUsers users) => _users = users;
+    private readonly Microsoft.Extensions.Caching.Memory.IMemoryCache? _cache;
+    public AdminAccessFilter(AdminUsers users, Microsoft.Extensions.Caching.Memory.IMemoryCache? cache = null)
+    {
+        _users = users;
+        _cache = cache;
+    }
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
@@ -455,6 +460,14 @@ public class AdminAccessFilter : IAsyncActionFilter
         }
 
         var executed = await next();
+
+        // AB-11: any successful admin POST may have changed CMS content;
+        // drop the cached ContentSettings snapshot so the front end shows
+        // the edit immediately (30s TTL is only a backstop).
+        if (HttpMethods.IsPost(http.Request.Method) && executed.Exception == null)
+        {
+            _cache?.Remove(ContentSettingsService.SnapshotCacheKey);
+        }
 
         // Activity tracking: successful admin POSTs (login/logout/profile
         // handled with their own messages; notification reads are noise).

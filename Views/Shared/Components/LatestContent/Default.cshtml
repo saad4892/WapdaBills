@@ -67,7 +67,7 @@
                         var text = guideText.TryGetValue(post.Slug, out var d) ? d : post.Excerpt;
                         <a class="latest-item" href="/guides/@post.Slug">
                             <span class="latest-item__img">
-                                <img src="~/img/@thumb" width="150" height="88" alt="" loading="lazy" decoding="async" />
+                                <img src="~/img/@thumb" width="150" height="88" alt="@GuideTitle(post) guide illustration" loading="lazy" decoding="async" />
                                 <span class="latest-item__date">@post.PublishedAt.ToString("d MMM yyyy")</span>
                             </span>
                             <span class="latest-item__body">

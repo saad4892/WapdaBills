@@ -74,6 +74,8 @@ public class SeoPagesController : Controller
         ViewData["Seo"] = seo;
         ViewData["CheckerUrl"] = SiteNav.CheckerUrl(link.CompanyCode, link.RegionKey ?? company?.Regions.FirstOrDefault());
         SetPageJsonLd(seoTitle, (string)ViewData["Description"]!, true);
+        ViewData["HreflangEn"] = SiteUrl.CanonicalOrigin + link.Href;
+        ViewData["HreflangUr"] = SiteUrl.CanonicalOrigin + "/ur" + link.Href;
         return View("Disco");
     }
 
@@ -172,6 +174,8 @@ public class SeoPagesController : Controller
             "Check your electricity bill online step by step: find your 14-digit reference number, open the PITC portal and download your duplicate bill.",
             "find reference number, how to check bill, 14 digit reference");
         SetPageJsonLd("How to Check Electricity Bill Online", (string)ViewData["Description"]!);
+        ViewData["HreflangEn"] = SiteUrl.CanonicalOrigin + "/how-to-check-bill";
+        ViewData["HreflangUr"] = SiteUrl.CanonicalOrigin + "/ur/how-to-check-bill";
         return View("~/Views/Info/FindNumber.cshtml");
     }
 
@@ -210,6 +214,10 @@ public class SeoPagesController : Controller
     // -- Tools hub + calculators (server-side GET forms, like the bill calculator) --
 
     /// <summary>Tools hub: all 10 tools (bill checker + 9 calculators) in one place.</summary>
+    // AB-13: /calculators was a 404; the hub is /tools.
+    [HttpGet("/calculators")]
+    public IActionResult CalculatorsRedirect() => RedirectPermanent("/tools");
+
     [HttpGet("/tools")]
     public IActionResult ToolsHub()
     {
@@ -769,7 +777,7 @@ public class SeoPagesController : Controller
         var origin = SiteUrl.Origin(Request);
         ViewData["JsonLd"] = JsonLd.WebPage(origin, url, name, description,
             [("Home", origin + "/"), (name, url)])
-            + (includeWebApp ? JsonLd.WebApplication(origin) : "");
+            + (includeWebApp ? JsonLd.WebApplication(origin, name, url, description) : "");
     }
 
     private static string? Truncate(string? value, int max) =>

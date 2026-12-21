@@ -5188,13 +5188,13 @@ html[dir="rtl"] .assistant-widget__panel {
 .brp-bell{position:relative;width:46px;height:46px;margin:16px 0 13px;border-radius:13px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 .brp-bell svg{width:23px;height:23px}
 .brp-bell i{position:absolute;top:8px;right:10px;width:8px;height:8px;border-radius:50%;background:#fbbf24}
-.brp-left h2{font-size:23px;line-height:1.15;margin:0 0 9px;color:#fff}
+.brp-left h2,.brp-left-title{font-weight:800;font-size:23px;line-height:1.15;margin:0 0 9px;color:#fff}
 .brp-left p{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.92);margin:0 0 15px}
 .brp-left ul{list-style:none;margin:0;padding:0;position:relative;z-index:1}
 .brp-left li{font-size:13px;line-height:1.4;padding-left:22px;position:relative;margin-bottom:8px}
 .brp-left li::before{content:"✓";position:absolute;left:0;font-weight:700}
 .brp-right{flex:1;padding:26px 28px 20px;min-width:0}
-.brp-right h2{font-size:22px;line-height:1.2;margin:0 30px 8px 0;color:#0f172a}
+.brp-right h2,.brp-heading{font-weight:800;font-size:22px;line-height:1.2;margin:0 30px 8px 0;color:#0f172a}
 .brp-sub{font-size:14px;line-height:1.5;color:#475569;margin:0 0 16px}
 .brp-right label{display:block;font-size:13px;font-weight:600;color:#1e293b;margin:0 0 5px}
 .brp-right label span{font-weight:400;color:#64748b}
@@ -5218,11 +5218,11 @@ html[dir="rtl"] .assistant-widget__panel {
   .brp-left{flex:none;padding:16px 18px 12px}
   .brp-chip{font-size:9px;padding:3px 9px}
   .brp-bell{display:none}
-  .brp-left h2{font-size:19px;margin:9px 0 5px}
+  .brp-left h2,.brp-left-title{font-weight:800;font-size:19px;margin:9px 0 5px}
   .brp-left p{font-size:12.5px;line-height:1.45;margin-bottom:9px}
   .brp-left li{font-size:12.5px;margin-bottom:4px;padding-left:19px}
   .brp-right{padding:18px 18px 16px}
-  .brp-right h2{font-size:20px;margin-bottom:6px}
+  .brp-right h2,.brp-heading{font-weight:800;font-size:20px;margin-bottom:6px}
   .brp-sub{font-size:13.5px;margin-bottom:13px}
   .brp-input input{height:42px;font-size:16px}
   .brp-btn{height:45px}
@@ -5402,3 +5402,11 @@ main .disco-card__name a, main a.story-card, main a.filter-chip {
 .mega-grid--3col { gap: 2px; }
 .mega-grid--3col .mega-link { padding: 8px 10px; min-height: 0; }
 .mega-grid--3col .mega-link strong { font-size: 13.5px; line-height: 1.35; }
+
+
+/* Audit fix 2026-12-21: non-affiliation note, footer operator line,
+   headquarters line on office cards. */
+.independent-note{font-size:13px;line-height:1.5;color:#475569;text-align:center;margin:10px auto 0;max-width:760px}
+.footer-operator{font-size:14px;margin:0 0 8px;color:#e2e8f0}
+.footer-operator a{color:#fff;font-weight:600}
+.disco-card__hq{font-size:13px;color:#475569;margin:2px 0 0}

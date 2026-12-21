@@ -39,6 +39,7 @@ public class BillController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Open(LookupForm form, CancellationToken cancellationToken)
     {
+        PrivateBillResponse();
         var company = DiscoCatalog.Find(form.Company);
         if (company is null)
         {
@@ -109,6 +110,18 @@ public class BillController : Controller
     /// homepage title/description — otherwise the SeoFilter fallback title
     /// (the generic site title) is used instead.
     /// </summary>
+    /// <summary>AB-27: every bill response is private data. noindex +
+    /// no canonical + no-store + X-Robots-Tag from the first line, so
+    /// error re-renders (POST /Bill/Open showing the homepage) can never
+    /// be indexed as a /Bill/Open duplicate or cached.</summary>
+    private void PrivateBillResponse()
+    {
+        ViewData["Robots"] = "noindex, nofollow";
+        ViewData["NoCanonical"] = true;
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+    }
+
     private void SetHomeMeta()
     {
         ViewData["Title"] = "Check Electricity Bill Online in Pakistan | Apna Bills";
@@ -127,8 +140,7 @@ public class BillController : Controller
         // Personal bill pages are never indexed and never canonicalized:
         // the URL carries a private reference number, and the H1 used to
         // expose the consumer's name (now the company name instead).
-        ViewData["Robots"] = "noindex, nofollow";
-        ViewData["NoCanonical"] = true;
+        PrivateBillResponse();
 
         var disco = DiscoCatalog.Find(company);
         if (disco is null || !disco.UsesPitc)
@@ -166,6 +178,7 @@ public class BillController : Controller
     [RequestSizeLimit(8 * 1024 * 1024)]
     public IActionResult BillImage([FromBody] JsonElement body)
     {
+        PrivateBillResponse();
         var company = body.TryGetProperty("company", out var c) ? c.GetString() : null;
         var number = body.TryGetProperty("number", out var n) ? n.GetString() : null;
         var by = body.TryGetProperty("by", out var b) ? b.GetString() : null;
@@ -229,8 +242,7 @@ public class BillController : Controller
         string? ru,
         CancellationToken cancellationToken)
     {
-        ViewData["Robots"] = "noindex, nofollow";
-        ViewData["NoCanonical"] = true;
+        PrivateBillResponse();
 
         var disco = DiscoCatalog.Find(company);
         if (disco is null || !disco.UsesPitc)
@@ -272,6 +284,7 @@ public class BillController : Controller
         ViewData["Title"] = "Bill not found | Apna Bills";
         ViewData["Description"] = "This bill could not be opened. Check the reference number or company and try again.";
         ViewData["Message"] = message;
+        PrivateBillResponse();
         Response.StatusCode = StatusCodes.Status404NotFound;
         return View("Missing");
     }
@@ -284,24 +297,28 @@ public class BillController : Controller
         string? ru,
         CancellationToken cancellationToken)
     {
+        // Headers before every return (AB-27): early errors were soft-200
+        // with no noindex/no-store. Real 404 for bad input / not found;
+        // the result-page iframe renders the same HTML body either way.
+        PrivateBillResponse();
         var disco = DiscoCatalog.Find(company);
         if (disco is null || !disco.UsesPitc)
         {
+            Response.StatusCode = StatusCodes.Status404NotFound;
             return Content("<p>Bill not found.</p>", "text/html");
         }
 
         var searchBy = by == "appno" ? "appno" : "refno";
         if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
         {
+            Response.StatusCode = StatusCodes.Status404NotFound;
             return Content("<p>Bill not found.</p>", "text/html");
         }
 
         var result = await _bills.GetAsync(disco, normalized, searchBy, usedRu, cancellationToken);
-        Response.Headers.CacheControl = "no-store";
-        // The bill document is private data served in an iframe: never indexed.
-        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
         if (!result.Success)
         {
+            Response.StatusCode = StatusCodes.Status404NotFound;
             return Content($"<p>{System.Net.WebUtility.HtmlEncode(result.Error)}</p>", "text/html");
         }
 
@@ -312,6 +329,7 @@ public class BillController : Controller
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> Snaps(CancellationToken cancellationToken)
     {
+        PrivateBillResponse();
         string raw;
         using (var reader = new StreamReader(Request.Body, Encoding.UTF8))
         {

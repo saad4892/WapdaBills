@@ -38,7 +38,7 @@
             }
             @if (company is null)
             {
-                <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are issued outside the standard WAPDA/PITC duplicate-bill flow used by mainland DISCOs. Use official AJK electricity channels for account and payment questions, then return here for other Pakistan DISCOs.")</p>
+                <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are on the official PITC portal with an 18-digit reference number. This site links you to that page because its checker uses the 14-digit mainland format.")</p>
                 <div class="actions">
                     <a class="btn btn-gold proto-btn" href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
                 </div>
@@ -53,11 +53,22 @@
                returns to the homepage with an inline error; it never
                produces a 500. *@
             <section class="disco-check" aria-labelledby="disco-check-title">
-                <div class="checker-notice" role="note">
-                    <b data-i18n="notice.label">NOTICE</b>
-                    <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view the latest bill for any electricity company in Pakistan.</span>
-                </div>
+                @if (company.Code == "ke")
+                {
+                    <div class="checker-notice" role="note">
+                        <b>NOTE</b>
+                        <span>K-Electric uses a 13-digit account number. Enter it below and we will hand you to the official K-Electric bills page.</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="checker-notice" role="note">
+                        <b data-i18n="notice.label">NOTICE</b>
+                        <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view your latest @company.ShortName bill.</span>
+                    </div>
+                }
                 @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
+            <p class="independent-note">Independent helper, not affiliated with PITC, WAPDA or @company.ShortName.</p>
             </section>
         }
 </div>
@@ -67,7 +78,7 @@
     {
         <section class="inner-section content-card" aria-labelledby="disco-coverage-title">
             <div class="story-head">
-                <h2 id="disco-coverage-title" data-i18n="disco.landing.coverage">@Content.Get("providers", "disco.coverage", "Coverage:")</h2>
+                <h2 id="disco-coverage-title">Areas covered by @Content.DiscoShortName(company)</h2>
             </div>
             <ul class="coverage-grid">
                 @foreach (var city in vm.CoveredCities)
@@ -80,11 +91,13 @@
             </ul>
         </section>
 
+        @if (company.Code != "ke")
+        {
         <section class="inner-section content-card" aria-labelledby="disco-how-title">
             <div class="story-head">
                 <div>
                     <p class="eyebrow proto-eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
-                    <h2 id="disco-how-title">@Content.Get("sections", "how.heading", "How to view & download your online electricity bill")</h2>
+                    <h2 id="disco-how-title">How to check your @Content.DiscoShortName(company) bill</h2>
                 </div>
             </div>
             <ol class="steps steps--numbered">
@@ -97,6 +110,7 @@
                 }
             </ol>
         </section>
+        }
 
         @* Provider-specific sections (Phase 5): what the bill includes,
            payment, helpline + official portal, and FAQs. The wording is
@@ -120,28 +134,13 @@
 
         <section class="inner-section content-card" aria-labelledby="disco-charges-title">
             <div class="story-head">
-                <h2 id="disco-charges-title">What your @Content.DiscoShortName(company) bill includes</h2>
+                <h2 id="disco-charges-title">Charges, payment and help for @Content.DiscoShortName(company)</h2>
             </div>
+            <h3>What your bill includes</h3>
             <p class="section-lead">@DiscoSeo.ChargesNote</p>
-            <div class="actions">
-                <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
-            </div>
-        </section>
-
-        <section class="inner-section content-card" aria-labelledby="disco-pay-title">
-            <div class="story-head">
-                <h2 id="disco-pay-title">Pay your @Content.DiscoShortName(company) bill online</h2>
-            </div>
+            <h3>Paying online</h3>
             <p class="section-lead">@DiscoSeo.PaymentNote</p>
-            <div class="actions">
-                <a class="btn btn-ghost" href="/online-bill-payment">Payment guide</a>
-            </div>
-        </section>
-
-        <section class="inner-section content-card" aria-labelledby="disco-help-title">
-            <div class="story-head">
-                <h2 id="disco-help-title">@Content.DiscoShortName(company) helpline and official portal</h2>
-            </div>
+            <h3>Helpline and official portal</h3>
             <p class="section-lead">@DiscoSeo.HelplineNote</p>
             @if (!string.IsNullOrWhiteSpace(seo?.HelplineExtra))
             {
@@ -157,6 +156,8 @@
                     <a class="btn btn-ghost" href="@seo.OfficialUrl" target="_blank" rel="noopener"><span>Official @Content.DiscoShortName(company) site</span></a>
                 }
                 <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
+                <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
+                <a class="btn btn-ghost" href="/online-bill-payment">Payment guide</a>
             </div>
         </section>
 
@@ -254,14 +255,14 @@
                 {
                     <article class="disco-card" data-regions="Kashmir">
                         <a class="disco-card__media" href="@item.Href" aria-label="@Content.NavTitle(item)">
-                            <span class="disco-logo"><img src="~/img/discos/ajked.webp" alt="AJKED logo" loading="lazy" /></span>
+                            <span class="disco-logo"><img src="~/img/discos/ajked.webp" alt="AJKED logo" width="80" height="80" loading="lazy" decoding="async" /></span>
                         </a>
                         <div class="disco-card__body">
                             <h3 class="disco-card__name"><a href="@item.Href">@Content.NavTitle(item)</a></h3>
                             <p class="disco-card__desc">@Content.NavDescription(item)</p>
                         </div>
                         <div class="disco-card__foot">
-                            <a class="disco-card__check" href="@item.Href"><span data-i18n="disco.card.check">@Content.Get("home", "disco.card.check", "Check bill")</span></a>
+                            <a class="disco-card__check" href="@item.Href"><span data-i18n="disco.card.learn">@Content.Get("home", "disco.card.learn", "Learn more")</span></a>
                         </div>
                     </article>
                 }

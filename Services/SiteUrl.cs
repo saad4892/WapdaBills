@@ -10,14 +10,24 @@ namespace WapdaBill.Services;
 /// </summary>
 public static class SiteUrl
 {
+    /// <summary>The one public origin (AB-01/AB-02 audit fix, 2026-12-21).
+    /// Canonical, OG, JSON-LD, sitemap and robots URLs always use this,
+    /// never the request host, so an alias host can never declare itself
+    /// canonical. Local dev hosts keep the request origin.</summary>
+    public const string CanonicalOrigin = "https://apnabills.pk";
+    public const string CanonicalHost = "apnabills.pk";
+
+    public static bool IsLocalHost(string host) =>
+        string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(host, "127.0.0.1", StringComparison.Ordinal)
+        || string.Equals(host, "[::1]", StringComparison.Ordinal)
+        || string.Equals(host, "::1", StringComparison.Ordinal);
+
     public static string Origin(HttpRequest request)
     {
-        var host = request.Host.Host;
-        var isLocal = string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(host, "127.0.0.1", StringComparison.Ordinal)
-            || string.Equals(host, "[::1]", StringComparison.Ordinal);
-        var scheme = isLocal ? request.Scheme : "https";
-        return $"{scheme}://{request.Host}";
+        return IsLocalHost(request.Host.Host)
+            ? $"{request.Scheme}://{request.Host}"
+            : CanonicalOrigin;
     }
 
     public static string Canonical(HttpRequest request)
@@ -26,6 +36,13 @@ public static class SiteUrl
         if (path.Length > 1)
         {
             path = path.TrimEnd('/');
+        }
+
+        // Extensionless paths canonicalize lowercase (static files keep case).
+        var lastSegment = path[(path.LastIndexOf('/') + 1)..];
+        if (!lastSegment.Contains('.'))
+        {
+            path = path.ToLowerInvariant();
         }
 
         return Origin(request) + path;
@@ -98,5 +115,40 @@ public sealed class CanonicalRedirectMiddleware
     {
         var lastSegment = path[(path.LastIndexOf('/') + 1)..];
         return lastSegment.Contains('.');
+    }
+}
+
+
+/// <summary>
+/// AB-01: the old test host (wapda-bills.duckdns.org) and www serve the
+/// same app; every GET/HEAD on an alias host 301s path-and-query
+/// preserving to apnabills.pk so Google indexes one host only.
+/// POSTs pass through (a 301 would turn them into GETs and break the
+/// bill check / admin login submit); their responses already carry
+/// fixed-origin canonicals and private bill responses are noindex.
+/// Unknown hosts/IPs are not redirected (aaPanel preview, health checks).
+/// </summary>
+public sealed class HostRedirectMiddleware
+{
+    private static readonly HashSet<string> AliasHosts =
+        new(StringComparer.OrdinalIgnoreCase) { "www.apnabills.pk", "wapda-bills.duckdns.org" };
+
+    private readonly RequestDelegate _next;
+
+    public HostRedirectMiddleware(RequestDelegate next) => _next = next;
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        var request = context.Request;
+        if ((HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+            && AliasHosts.Contains(request.Host.Host))
+        {
+            context.Response.Redirect(
+                SiteUrl.CanonicalOrigin + request.Path.Value + request.QueryString.Value,
+                permanent: true);
+            return;
+        }
+
+        await _next(context);
     }
 }
