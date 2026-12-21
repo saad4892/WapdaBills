@@ -493,7 +493,7 @@ public sealed class PitcBillService
            floors at 0.5 and centres) runs after our fit. */
         const string hook = """
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <style>.gbn-app-shell{max-width:100%!important}.bill-canvas-viewport{background:transparent!important;padding:4px 0!important;transition:none!important}</style>
+            <style>html,body{overflow-x:hidden!important;margin:0!important;padding:0!important}.gbn-app-shell{max-width:100%!important;margin-left:0!important;margin-right:auto!important}.bill-canvas-viewport{background:transparent!important;padding:4px 0!important;transition:none!important;margin-left:0!important;margin-right:0!important;left:0!important;right:auto!important;flex:0 0 auto!important;box-sizing:border-box!important}</style>
             <script>
             (function () {
               /* html2canvas (for the PDF bill photo) loads from this site, so
@@ -556,9 +556,9 @@ public sealed class PitcBillService
                 fitting = true;
                 try {
                   var w = document.documentElement.clientWidth || window.innerWidth;
-                  var scale = Math.min(1.5, w / BILL_W);
+                  var scale = w / BILL_W;
                   var shell = document.querySelector(".gbn-app-shell");
-                  if (shell) { shell.style.maxWidth = w + "px"; }
+                  if (shell) { shell.style.maxWidth = w + "px"; shell.style.marginLeft = "0"; shell.style.marginRight = "auto"; }
                   document.querySelectorAll(".bill-canvas-viewport").forEach(function (vp) {
                     var lh = vp.offsetHeight;
                     if (!lh) { return; }
@@ -569,7 +569,32 @@ public sealed class PitcBillService
                     var curMargin = parseFloat(vp.style.marginBottom) || 0;
                     if (curScale === null || Math.abs(curScale - scale) > 0.001 ||
                         vp.style.transformOrigin !== "top left" ||
+                        vp.style.marginLeft !== "0px" ||
                         Math.abs(curMargin - wantMargin) > 1) {
+                      /* PITC centres the 794px sheet in the wider shell
+                         (auto margins / flex centring). Scaling from that
+                         centred offset pushes the bill right: empty space
+                         on the left, right edge cut off, horizontal
+                         scroll. Pin the sheet to the left edge first,
+                         then scale by exactly iframeWidth/794 so the
+                         whole bill fills the width with nothing cut. */
+                      var node = vp;
+                      while (node && node !== shell && node.parentElement) {
+                        node = node.parentElement;
+                        node.style.justifyContent = "flex-start";
+                        node.style.alignItems = "flex-start";
+                        node.style.marginLeft = "0";
+                        node.style.marginRight = "auto";
+                        node.style.paddingLeft = "0";
+                        node.style.paddingRight = "0";
+                        if (node === shell) { break; }
+                      }
+                      vp.style.marginLeft = "0";
+                      vp.style.marginRight = "0";
+                      vp.style.left = "0";
+                      vp.style.right = "auto";
+                      vp.style.flex = "0 0 auto";
+                      vp.style.boxSizing = "border-box";
                       vp.style.width = BILL_W + "px";
                       vp.style.transform = "scale(" + scale + ")";
                       vp.style.transformOrigin = "top left";
