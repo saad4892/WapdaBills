@@ -6009,3 +6009,20 @@ html[dir="rtl"] .disco-card__body{text-align:start}
    which outranked the plain .is-hidden display:none, so filtered
    cards stayed visible (Saad screenshot 2026-12-22). */
 #disco-grid .disco-card.is-hidden{display:none!important}
+
+/* Checker card alignment + slightly smaller (Saad 2026-12-22) */
+.tpl-hero__grid{grid-template-columns:minmax(0,1fr) minmax(460px,520px)!important}
+.tpl-hero__panel{max-width:520px!important;padding:26px 28px 20px!important}
+.tpl-hero .bill-tool,.tpl-hero .bill-field,.tpl-hero .number-row{width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
+.tpl-hero .field-label{margin-left:0!important;padding-left:0!important;text-align:left!important}
+.tpl-hero .company-select,.tpl-hero .company-select__button,.tpl-hero .number-wrap,.tpl-hero .number{box-sizing:border-box!important}
+.tpl-hero .company-select__button{width:100%!important}
+.tpl-hero .number-row{display:flex!important;align-items:center!important;gap:8px!important}
+.tpl-hero .number-wrap{flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important}
+.tpl-hero .number{width:100%!important;margin:0!important}
+.tpl-hero .ru-pills{flex:0 0 auto!important;margin:0!important}
+@media(max-width:1100px){.tpl-hero__grid{grid-template-columns:minmax(0,1fr) minmax(420px,500px)!important}.tpl-hero__panel{max-width:500px!important}}
+@media(max-width:900px){.tpl-hero__grid{grid-template-columns:minmax(0,1fr)!important}.tpl-hero__panel{max-width:none!important}}
+html[dir="rtl"] .tpl-hero .field-label{text-align:right!important}
+.tpl-hero #pitc-fields{padding:0!important;border-left:0!important;border-right:0!important;margin:0!important;width:100%!important;box-sizing:border-box!important}
+html[dir="rtl"] .tpl-hero #pitc-fields{border-left:0!important;border-right:0!important;padding:0!important}
