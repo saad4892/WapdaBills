@@ -182,12 +182,13 @@
     }
 
     /* Spoken greeting (Saad 2026-12-22/23): clicking Meter Dost plays a
-       pre-recorded REAL Urdu audio file (Piper ur_PK-fasih neural voice),
-       NOT browser speechSynthesis -- Saad's Chrome has no Urdu voice and
-       fell back to Hindi, which he rejected. Lines spoken:
+       pre-recorded REAL Urdu FEMALE audio file, slowed down, NOT browser
+       speechSynthesis -- Saad's Chrome has no Urdu voice and fell back to
+       Hindi, which he rejected; male Piper voice also replaced on his
+       order (ladki ki awaaz, slow). Lines spoken:
        "Assalam-o-Alaikum! Main Meter Dost hoon, aapka bijli ke bill ka
        maddadgar. Apni company aur chaudah hindsay ka reference number
-       batayein, main aapka bill nikaal deta hoon."
+       batayein, main aapka bill nikaal deti hoon."
        Closing the chat stops the audio at once. */
     var greetingAudio = null;
     var meterEl = document.getElementById("meterDost");
@@ -232,7 +233,7 @@
     function speakGreeting() {
         stopSpeaking();
         if (!greetingAudio) {
-            greetingAudio = new Audio("/audio/meter-dost-greeting-ur.mp3");
+            greetingAudio = new Audio("/audio/meter-dost-greeting-ur.mp3?v=3");
             greetingAudio.preload = "auto";
             greetingAudio.addEventListener("playing", function () { setSpeakingMouth(true); });
             greetingAudio.addEventListener("ended", function () { setSpeakingMouth(false); });

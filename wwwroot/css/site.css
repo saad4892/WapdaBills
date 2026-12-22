@@ -4585,8 +4585,8 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 @keyframes lean { 0%, 100% { transform: translateY(-4px) rotate(-2.6deg) scale(1.015); } 50% { transform: translateY(-11px) rotate(-0.9deg) scale(1.03); } }
 .meter-dost[data-state="thinking"] .float-wrap { animation: ponder 3s ease-in-out infinite; }
 @keyframes ponder { 0%, 100% { transform: translateY(-2px) rotate(2.3deg); } 50% { transform: translateY(-10px) rotate(3.7deg); } }
-.meter-dost[data-state="responding"] .float-wrap { animation: talkBob 1.15s ease-in-out infinite; }
-@keyframes talkBob { 0%, 100% { transform: translateY(-4px) rotate(-0.9deg); } 50% { transform: translateY(-12px) rotate(1deg); } }
+.meter-dost[data-state="responding"] .float-wrap { animation: talkBob 2s ease-in-out infinite; }
+@keyframes talkBob { 0%, 100% { transform: translateY(-4px) rotate(-0.6deg); } 50% { transform: translateY(-9px) rotate(0.7deg); } }
 .meter-dost .breathe { transform-box: fill-box; transform-origin: 50% 88%; animation: breathe 4.2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.018, 1.028); } }
 .meter-dost .eyes-wrap { transform-box: fill-box; transform-origin: center; transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.5, 1); }
@@ -4611,9 +4611,10 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .meter-dost[data-state="success"] .mouth-grin { display: block; }
 .meter-dost[data-state="error"] .mouth-sad { display: block; }
 .meter-dost[data-state="responding"] .mouth-talk { display: block; }
-.meter-dost .mouth-talk-ellipse { transform-box: fill-box; transform-origin: center; animation: talk 0.42s ease-in-out infinite; }
-/* Lip-sync: irregular open/close like real speech, not a metronome. */
-@keyframes talk { 0%, 100% { transform: scale(1, 0.3); } 18% { transform: scale(0.92, 1.15); } 36% { transform: scale(1.05, 0.55); } 52% { transform: scale(0.9, 1.25); } 68% { transform: scale(1, 0.4); } 84% { transform: scale(0.95, 0.95); } }
+.meter-dost .mouth-talk-ellipse { transform-box: fill-box; transform-origin: center; animation: talk 0.85s ease-in-out infinite; }
+/* Lip-sync (slowed 2026-12-23 to match slower female Urdu greeting):
+   irregular open/close like real speech, not a metronome. */
+@keyframes talk { 0%, 100% { transform: scale(1, 0.35); } 18% { transform: scale(0.94, 1.05); } 36% { transform: scale(1.03, 0.6); } 52% { transform: scale(0.92, 1.15); } 68% { transform: scale(1, 0.45); } 84% { transform: scale(0.96, 0.9); } }
 .meter-dost .arm-l, .meter-dost .arm-r { transform-box: view-box; transform-origin: var(--ox) var(--oy); }
 .meter-dost .arm-l { animation: armSwayL 3.6s ease-in-out infinite; }
 .meter-dost .arm-r { animation: armSwayR 3.6s ease-in-out infinite; }
@@ -4623,10 +4624,10 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 @keyframes earListen { 0%, 100% { transform: rotate(112deg); } 50% { transform: rotate(124deg); } }
 .meter-dost[data-state="thinking"] .arm-r { animation: chinThink 2.8s ease-in-out infinite; }
 @keyframes chinThink { 0%, 100% { transform: rotate(-62deg); } 50% { transform: rotate(-70deg); } }
-.meter-dost[data-state="responding"] .arm-l { animation: gestureL 0.72s ease-in-out infinite alternate; }
-.meter-dost[data-state="responding"] .arm-r { animation: gestureR 0.72s ease-in-out infinite alternate; }
-@keyframes gestureL { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
-@keyframes gestureR { from { transform: rotate(18deg); } to { transform: rotate(-24deg); } }
+.meter-dost[data-state="responding"] .arm-l { animation: gestureL 1.4s ease-in-out infinite alternate; }
+.meter-dost[data-state="responding"] .arm-r { animation: gestureR 1.4s ease-in-out infinite alternate; }
+@keyframes gestureL { from { transform: rotate(-14deg); } to { transform: rotate(17deg); } }
+@keyframes gestureR { from { transform: rotate(14deg); } to { transform: rotate(-18deg); } }
 .meter-dost[data-state="success"] .arm-l { animation: armsUpL 0.55s ease-in-out infinite alternate; }
 .meter-dost[data-state="success"] .arm-r { animation: armsUpR 0.55s ease-in-out infinite alternate; }
 @keyframes armsUpL { from { transform: rotate(104deg); } to { transform: rotate(128deg); } }
