@@ -4557,14 +4557,14 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .assistant-sources a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- Meter Dost mascot (scoped; ported from preview) ---------- */
-.meter-dost { --green: #009444; --green-deep: #066b35; --green-dark: #043d22; --lime: #9be15d; --amber: #ffb800; --stage-glow: rgba(155, 225, 93, 0.5); text-align: center; }
-.meter-stage { position: relative; overflow: hidden; padding: 26px 14px 8px; display: flex; flex-direction: column; align-items: center; border-radius: 20px; background: radial-gradient(300px 260px at 50% 44%, var(--stage-glow), transparent 68%), radial-gradient(circle at 1px 1px, rgba(0, 148, 68, 0.15) 1.6px, transparent 0) 0 0/26px 26px; }
-.meter-dost .halo { position: absolute; top: 52px; width: min(300px, 82%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(155, 225, 93, 0.45), rgba(155, 225, 93, 0.1) 55%, transparent 70%); animation: haloPulse 3.6s ease-in-out infinite; pointer-events: none; }
+.meter-dost { --green: #1d5c99; --green-deep: #17456e; --green-dark: #0e2f4c; --lime: #7fc4f2; --amber: #ffb800; --stage-glow: rgba(43, 116, 184, 0.35); text-align: center; }
+.meter-stage { position: relative; overflow: hidden; padding: 26px 14px 8px; display: flex; flex-direction: column; align-items: center; border-radius: 20px; background: radial-gradient(300px 260px at 50% 44%, var(--stage-glow), transparent 68%), radial-gradient(circle at 1px 1px, rgba(29, 92, 153, 0.16) 1.6px, transparent 0) 0 0/26px 26px; }
+.meter-dost .halo { position: absolute; top: 52px; width: min(300px, 82%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(127, 196, 242, 0.42), rgba(245, 166, 35, 0.12) 55%, transparent 70%); animation: haloPulse 3.6s ease-in-out infinite; pointer-events: none; }
 @keyframes haloPulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.09); opacity: 1; } }
 .meter-dost[data-state="error"] .halo { opacity: 0.3; }
 .meter-dost[data-state="success"] .halo { animation-duration: 1.6s; }
 .meter-dost .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.meter-dost .particle { position: absolute; bottom: 10%; border-radius: 50%; background: var(--lime); opacity: 0; animation: rise linear infinite; box-shadow: 0 0 10px rgba(155, 225, 93, 0.9); }
+.meter-dost .particle { position: absolute; bottom: 10%; border-radius: 50%; background: var(--lime); opacity: 0; animation: rise linear infinite; box-shadow: 0 0 10px rgba(127, 196, 242, 0.9); }
 .meter-dost .particle.bolt { border-radius: 0; background: var(--amber); box-shadow: 0 0 12px rgba(255, 184, 0, 0.85); clip-path: polygon(58% 0, 12% 56%, 42% 56%, 30% 100%, 88% 40%, 56% 40%); }
 .meter-dost .particle.green { background: var(--green); }
 @keyframes rise { 0% { transform: translateY(0) translateX(0) scale(0.7) rotate(0deg); opacity: 0; } 14% { opacity: 0.95; } 55% { transform: translateY(-170px) translateX(12px) scale(1) rotate(14deg); opacity: 0.8; } 100% { transform: translateY(-320px) translateX(-9px) scale(0.55) rotate(-10deg); opacity: 0; } }
@@ -4573,7 +4573,7 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .meter-dost[data-state="error"] .particle { opacity: 0 !important; animation-play-state: paused; }
 .meter-dost .char-btn { position: relative; z-index: 4; background: none; border: 0; padding: 0; width: min(300px, 80vw); -webkit-tap-highlight-color: transparent; border-radius: 28px; cursor: pointer; }
 .meter-dost .char-svg { width: 100%; height: auto; display: block; overflow: visible; }
-.meter-dost .ground-shadow { width: 170px; height: 24px; border-radius: 50%; margin: -4px auto 4px; position: relative; z-index: 1; background: radial-gradient(ellipse, rgba(4, 61, 34, 0.3), transparent 68%); animation: shadowPulse 3.8s ease-in-out infinite; }
+.meter-dost .ground-shadow { width: 170px; height: 24px; border-radius: 50%; margin: -4px auto 4px; position: relative; z-index: 1; background: radial-gradient(ellipse, rgba(14, 47, 76, 0.32), transparent 68%); animation: shadowPulse 3.8s ease-in-out infinite; }
 @keyframes shadowPulse { 0%, 100% { transform: scaleX(1); opacity: 0.9; } 50% { transform: scaleX(0.8); opacity: 0.55; } }
 .meter-dost .float-wrap { animation: floaty 4.6s ease-in-out infinite; animation-delay: -2s; will-change: transform; }
 @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-0.7deg); } 50% { transform: translateY(-15px) rotate(0.7deg); } }
@@ -4748,7 +4748,7 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
     box-shadow: none;
 }
 .assistant-widget__fab .meter-dost .char-svg {
-    filter: drop-shadow(0 8px 14px rgba(4, 61, 34, 0.28));
+    filter: drop-shadow(0 8px 14px rgba(14, 47, 76, 0.35));
 }
 /* Greeting speech bubble beside the character, Kineto-style: green
    bubble, white text, tail pointing at the character. Pops in shortly
@@ -4770,7 +4770,7 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after {
     line-height: 1.35;
     font-weight: 600;
     border-radius: 12px 12px 4px 12px;
-    box-shadow: 0 6px 16px rgba(4, 61, 34, 0.3);
+    box-shadow: 0 6px 16px rgba(14, 47, 76, 0.32);
     pointer-events: auto;
     opacity: 0;
     transform: translateY(6px) scale(0.96);
@@ -4836,8 +4836,8 @@ html[dir="rtl"] .assistant-widget__bubble-close { right: auto; left: 3px; }
     100% { transform: scale(1.45); opacity: 0; }
 }
 @keyframes greetGlow {
-    0%, 100% { filter: drop-shadow(0 8px 14px rgba(4, 61, 34, 0.28)); }
-    35% { filter: drop-shadow(0 0 22px rgba(155, 225, 93, 0.95)) drop-shadow(0 0 6px rgba(255, 184, 0, 0.8)); }
+    0%, 100% { filter: drop-shadow(0 8px 14px rgba(14, 47, 76, 0.35)); }
+    35% { filter: drop-shadow(0 0 22px rgba(127, 196, 242, 0.95)) drop-shadow(0 0 6px rgba(255, 184, 0, 0.8)); }
 }
 @keyframes fabGreet {
     0% { transform: translateY(0) rotate(0); }
@@ -4997,7 +4997,7 @@ html[dir="rtl"] .assistant-widget__panel {
     width: min(420px, 80vw); height: 8px; border-radius: 999px;
     background: rgba(255, 255, 255, 0.22); overflow: hidden;
 }
-.bill-loader__bar { display: block; height: 100%; width: 4%; background: #9be15d; border-radius: 999px; }
+.bill-loader__bar { display: block; height: 100%; width: 4%; background: #ffb800; border-radius: 999px; }
 .bill-loader__steps {
     list-style: none; margin: 0; padding: 0;
     display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px;
@@ -5005,7 +5005,7 @@ html[dir="rtl"] .assistant-widget__panel {
 }
 .bill-loader__steps li { opacity: 0.75; }
 .bill-loader__steps li.is-on { opacity: 1; color: #fff; font-weight: 800; }
-.bill-loader__steps li.is-done { opacity: 1; color: #9be15d; }
+.bill-loader__steps li.is-done { opacity: 1; color: #ffb800; }
 
 /* DISCO hub city search. */
 .disco-search { position: relative; margin: 0 0 16px; }
@@ -5922,3 +5922,7 @@ html[dir="rtl"] .why-icon{margin-inline:0 auto!important}
 .site-footer__inner{padding-left:48px;padding-right:48px}
 .footer-top{gap:34px}
 @media(max-width:700px){.site-footer__inner{padding-left:20px;padding-right:20px}}
+
+/* Meter Dost avatar navy/blue/amber cache-bust 2026-12-22 */
+.meter-dost--navy .char-svg{filter:drop-shadow(0 10px 16px rgba(14,47,76,.38))}
+.assistant-widget__fab .meter-dost--navy .char-svg{filter:drop-shadow(0 10px 16px rgba(14,47,76,.38))}
