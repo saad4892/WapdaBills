@@ -24,7 +24,7 @@
             <h2 id="how-check-title" data-i18n="sections.how.heading">@Content.Get("sections", "how.heading", "How to view and download your duplicate bill")</h2>
             <p class="section-lead" data-i18n="sections.how.lead">@Content.Get("sections", "how.lead", "From paper bill to live duplicate in under a minute — no visit to the office, no long queue.")</p>
         </div>
-        <div class="tpl-split"><div><p>From paper bill to live duplicate in under a minute.</p><div class="tpl-tip"><strong>Tip:</strong> Keep an old bill handy, the reference number stays the same every month.</div></div><img class="tpl-split__img" src="~/img/tools/meter-reading-calculator.webp" alt="Electricity meter" loading="lazy" /></div>
+        <div class="tpl-split"><div><p>From paper bill to live duplicate in under a minute.</p><div class="tpl-tip"><strong>Tip:</strong> Keep an old bill handy, the reference number stays the same every month.</div></div><img class="tpl-split__img" src="~/img/meter.webp" alt="Residential electricity meter mounted on a house wall" loading="lazy" /></div>
         <ol class="steps how-steps">
             @for (var i = 0; i < howSteps.Count; i++)
             {
@@ -45,7 +45,7 @@
             <h2 id="tools-title"><span data-i18n="sections.tools.heading.before">@Content.Get("sections", "tools.heading.before", "Understand the")</span> <span class="grad" data-i18n="sections.tools.heading.highlight">@Content.Get("sections", "tools.heading.highlight", "bill")</span> <span data-i18n="sections.tools.heading.after">@Content.Get("sections", "tools.heading.after", "before you pay it")</span></h2>
             <p class="section-lead" data-i18n="sections.tools.lead">@Content.Get("sections", "tools.lead", "Estimate the amount, know when peak rates apply, and see the tariff slabs that decide your payable.")</p>
         </div>
-        <div class="tpl-split tpl-split--rev"><img class="tpl-split__img" src="~/img/tools/bill-calculator.webp" alt="Bill calculator" loading="lazy" /><div><p>Slab rates, peak hours, fuel price adjustment and taxes decide your payable amount.</p><p>Ten tools cover appliances, solar savings, meter reading and reference validation.</p></div></div>
+        <div class="tpl-split tpl-split--rev"><img class="tpl-split__img" src="~/img/calculator.jpg" alt="Printed electricity bill with a calculator, pen and glasses on a desk" loading="lazy" /><div><p>Slab rates, peak hours, fuel price adjustment and taxes decide your payable amount.</p><p>Ten tools cover appliances, solar savings, meter reading and reference validation.</p></div></div>
         <div class="tools-grid">
             @for (var i = 0; i < toolCards.Count; i++)
             {
@@ -106,9 +106,20 @@
                     <a class="btn btn-ghost" href="/faqs" data-i18n="sections.homefaq.all">@Content.Get("sections", "homefaq.all", "All questions")</a>
                 </div>
             </div>
-            <img class="tpl-split__img tpl-faq__img" src="~/img/guide-house.webp" alt="Paying a bill from home" loading="lazy" />
-            <div class="faq-list" data-faq-accordion>
-                @foreach (var item in Content.HomePageFaqs())
+            <div class="tpl-split tpl-faq-split">
+                <div class="faq-list" data-faq-accordion>
+                    @foreach (var item in Content.HomePageFaqs().Take(4))
+                    {
+                        <details class="faq">
+                            <summary>@item.Question</summary>
+                            <p>@item.Answer</p>
+                        </details>
+                    }
+                </div>
+                <img class="tpl-split__img tpl-faq__img" src="~/img/payment.jpg" alt="Hand holding a phone showing a bill payment screen, paper bills behind" loading="lazy" />
+            </div>
+            <div class="faq-list faq-list--rest" data-faq-accordion>
+                @foreach (var item in Content.HomePageFaqs().Skip(4))
                 {
                     <details class="faq">
                         <summary>@item.Question</summary>

@@ -115,7 +115,7 @@ public static class DiscoCatalog
             FullName = "Peshawar Electric Supply Company",
             Regions = ["Khyber Pakhtunkhwa"],
             Coverage = "Peshawar, Mardan, Charsadda, Nowshera, Swabi, Kohat, Bannu, D.I. Khan",
-            Logo = "pesco.svg",
+            Logo = "pesco.png",
             Slug = "pescobill",
             Color = "#0f766e"
         },

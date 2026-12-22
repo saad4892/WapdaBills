@@ -5599,3 +5599,43 @@ html,body{overflow-x:hidden}
 .tpl-hero__copy h1,.tpl-hero__copy .home-hero__lead{max-width:100%!important}
 @media(max-width:560px){.tpl-hero__copy h1{font-size:30px!important;line-height:1.15}}
 .tpl-hero__copy{margin:0!important;border-radius:0!important}
+
+/* Exactness fix 2026-12-22: template logo/hero/disco/split values verbatim */
+.site-header__inner{max-width:1280px;margin:auto;padding:12px 18px;gap:14px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.logo-badge{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:#fff;display:grid;place-items:center;border:3px solid #f5a623}
+.logo-badge svg{width:26px;height:26px}
+.brand-text{line-height:1.15}
+.brand-text strong{display:block;font-size:22px;font-weight:700;color:#fff}
+.brand-text span{display:block;font-size:12.5px;color:#cfe2f2}
+@media(max-width:560px){.brand-text span{display:none}}
+.tpl-hero::before{background:url('/img/poles.jpg') center 38%/cover no-repeat;opacity:.55}
+.tpl-hero::after{background:linear-gradient(100deg,rgba(9,38,64,.96) 0%,rgba(14,58,92,.88) 52%,rgba(10,90,70,.72) 100%)}
+.tpl-hero__copy .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:#2fd08c;margin-right:8px}
+.tpl-hero .trust-strip__cell strong{font-size:27px;line-height:1.1;color:#07734e}
+.tpl-hero .trust-strip__cell>span:last-child{font-size:13.5px;color:#5b6b7a;line-height:1.45;display:block;margin-top:3px}
+.disco-hub__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.disco-card{border:1px solid #dbe4ec;border-radius:16px;padding:18px;background:linear-gradient(180deg,#fff,#f8fbfd);display:flex;flex-direction:column;text-align:left}
+.disco-card__media{display:block;margin:0}
+.disco-logo{height:58px;width:auto;margin:0 0 12px;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;align-items:center;justify-content:flex-start;overflow:visible}
+.disco-logo img{max-height:58px;max-width:150px;width:auto;height:auto;object-fit:contain;display:block}
+.disco-card__name{font-size:17.5px;color:#123a5c;text-align:left}
+.disco-card__desc{font-size:14.5px;color:#5b6b7a;text-align:left}
+.disco-card__foot{margin-top:auto;padding-top:14px}
+@media(max-width:1020px){.disco-hub__grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.disco-hub__grid{grid-template-columns:1fr}}
+.tpl-split{grid-template-columns:1.15fr .85fr;gap:22px;margin:6px 0 4px}
+.tpl-split--rev{grid-template-columns:1.15fr .85fr}
+.tpl-split__img{min-height:240px}
+@media(max-width:900px){.tpl-split,.tpl-split--rev{grid-template-columns:1fr}.tpl-split__img{min-height:200px;max-height:260px}}
+.faq-layout{display:block}
+.tpl-faq-split{align-items:start}
+.faq-list--rest{margin-top:14px}
+.site-header{margin:0!important;width:100%!important;border-radius:0!important}
+.site-header__inner{width:100%;height:auto;min-height:76px}
+.brand{flex:none;margin-right:auto}
+.brand-text{white-space:nowrap}
+.tpl-hero .trust-strip__cell{text-align:left}
+.disco-card__desc{padding-left:1px}
+.disco-logo img{object-position:left center}
+.tpl-hero .trust-strip__cell,.tpl-hero .trust-strip__cell strong,.tpl-hero .trust-strip__cell span{text-align:left!important}
