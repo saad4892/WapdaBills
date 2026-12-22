@@ -6026,3 +6026,9 @@ html[dir="rtl"] .disco-card__body{text-align:start}
 html[dir="rtl"] .tpl-hero .field-label{text-align:right!important}
 .tpl-hero #pitc-fields{padding:0!important;border-left:0!important;border-right:0!important;margin:0!important;width:100%!important;box-sizing:border-box!important}
 html[dir="rtl"] .tpl-hero #pitc-fields{border-left:0!important;border-right:0!important;padding:0!important}
+
+/* How to check steps: number + heading one row (Saad 2026-12-22) */
+.how-layout .how-steps li{display:grid!important;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center;align-content:start}
+.how-steps .step-num{grid-column:1;grid-row:1;margin-bottom:0!important;flex:none}
+.how-steps strong{grid-column:2;grid-row:1;margin:0!important;line-height:1.3}
+.how-steps .step-text{grid-column:1/-1;grid-row:2;margin-top:10px}
