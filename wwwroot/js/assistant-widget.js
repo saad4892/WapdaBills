@@ -141,8 +141,8 @@
         /* Mobile keeps the full-width bottom sheet from CSS. */
         if (!isDesktop() || !placed) { clearPanelPos(); return; }
         var vw = window.innerWidth, vh = window.innerHeight;
-        var panelW = Math.min(380, vw - 32);
-        var panelH = Math.min(600, vh - 140);
+        var panelW = Math.min(340, vw - 32);
+        var panelH = Math.min(520, vh - 140);
         var r = fab.getBoundingClientRect();
         var below = (r.top - PANEL_GAP - panelH) < EDGE;
         if (below) {
@@ -181,7 +181,37 @@
         if (window.matchMedia("(min-width: 1024px)").matches && input) input.focus();
     }
 
+    /* Spoken greeting (Saad 2026-12-22): clicking Meter Dost speaks the
+       greeting bubble text aloud with the browser's free speechSynthesis.
+       Urdu voice when the page/text is Urdu, English otherwise; closing
+       the chat stops the voice at once. */
+    function stopSpeaking() {
+        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) { /* no TTS */ }
+    }
+    function speakGreeting() {
+        if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+        var el = bubble ? bubble.querySelector("span") : null;
+        var text = el ? el.textContent.trim() : "";
+        if (!text) return;
+        var urdu = /[\u0600-\u06FF]/.test(text) || (document.documentElement.lang || "").toLowerCase().indexOf("ur") === 0;
+        var utter = new SpeechSynthesisUtterance(text);
+        utter.lang = urdu ? "ur-PK" : "en-US";
+        utter.rate = 0.98;
+        try {
+            var voices = window.speechSynthesis.getVoices() || [];
+            var want = urdu ? "ur" : "en";
+            var voice = null;
+            for (var i = 0; i < voices.length; i++) {
+                if ((voices[i].lang || "").toLowerCase().replace("_", "-").indexOf(want) === 0) { voice = voices[i]; break; }
+            }
+            if (voice) utter.voice = voice;
+        } catch (e) { /* default voice */ }
+        stopSpeaking();
+        try { window.speechSynthesis.speak(utter); } catch (e) { /* blocked — chat still opens */ }
+    }
+
     function close() {
+        stopSpeaking();
         panel.classList.remove("is-open");
         widget.classList.remove("panel-open");
         panel.setAttribute("aria-hidden", "true");
@@ -268,7 +298,7 @@
             fabEl.classList.add("greeting");
             setTimeout(function () { fabEl.classList.remove("greeting"); }, 1000);
         }
-        if (isOpen()) close(); else open();
+        if (isOpen()) close(); else { open(); speakGreeting(); }
     });
     if (closeBtn) closeBtn.addEventListener("click", close);
     document.addEventListener("keydown", function (e) {
