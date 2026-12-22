@@ -27,22 +27,28 @@
     <link rel="preload" as="image" href="~/img/hero-illustration-480.webp" media="(max-width: 767px)" fetchpriority="high" />
     <link rel="preload" as="image" href="~/img/hero-illustration.webp" media="(min-width: 768px)" fetchpriority="high" />
 }
-<div class="hero-band">
-    <div class="wrap">
-        <section class="home-hero" aria-labelledby="home-h1">
+<div class="hero-band tpl-hero">
+    <div class="wrap tpl-hero__grid">
+        <section class="home-hero tpl-hero__copy" aria-labelledby="home-h1">
             <p class="eyebrow" data-i18n="hero.eyebrow">@Content.Get("home", "hero.eyebrow", "Free duplicate bill checker")</p>
             <h1 id="home-h1"><span data-i18n="hero.h1.before">@Content.Get("home", "hero.h1.before", "Check your")</span> <span class="grad" data-i18n="hero.h1.highlight">@Content.Get("home", "hero.h1.highlight", "electricity bill")</span> <span data-i18n="hero.h1.after">@Content.Get("home", "hero.h1.after", "online in seconds")</span></h1>
-            <p class="home-hero__lead" data-i18n="hero.lead">
-                @Content.Get("home", "hero.lead", "Fast, free duplicate bills for LESCO, MEPCO, IESCO, FESCO, PESCO, GEPCO, HESCO, SEPCO, QESCO, HAZECO and TESCO, with guidance for K-Electric and AJKED.")
-            </p>
-            <div class="hero-art" aria-hidden="true">
-                <img src="~/img/hero-illustration.webp" srcset="/img/hero-illustration-480.webp 480w, /img/hero-illustration.webp 676w" sizes="(max-width: 767px) 92vw, 460px" width="676" height="423" fetchpriority="high" decoding="async" alt="" />
+            <p class="home-hero__lead" data-i18n="hero.lead">@Content.Get("home", "hero.lead", "Fast, free duplicate bills for LESCO, MEPCO, IESCO, FESCO, PESCO, GEPCO, HESCO, SEPCO, QESCO, HAZECO and TESCO, with guidance for K-Electric and AJKED.")</p>
+        </section>
+        <div class="tpl-hero__panel">
+            <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13.2 2.2 4.6 13.4h5.2l-1.4 8.4 8.8-11.2h-5.3l1.3-8.4z"/></svg></span><h2>Check Your Electricity Bill</h2><p>Select your company and enter the reference number from your bill.</p></div>
+            <div>
+                @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
+            </div>
+        </div>
+        <p class="tpl-disclaimer">Independent helper, not affiliated with PITC, WAPDA or any DISCO. Your duplicate bill opens from the official PITC record.</p>
+        <section class="trust-strip" aria-label="At a glance">
+            <div class="trust-strip__grid">
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" /><path d="M12 22v-5" /></svg></span><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5 C12 21.5 5.5 15.8 5.5 10.7 a6.5 6.5 0 0 1 13 0 C18.5 15.8 12 21.5 12 21.5 Z" /><circle cx="12" cy="10.5" r="2.4" /></svg></span><strong class="num">@Content.Get("home", "trust.2.value", "4")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Provinces and areas covered, including Islamabad and AJK")</span></div>
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 2.2 H13.8 M12 2.2 V7" /><circle cx="12" cy="13.6" r="6.6" /><path d="M12 13.6 V9.8 M12 13.6 L15 15.4" /></svg></span><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
+                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="12.5" rx="2.5" /><path d="M3 10.5 H21" /><circle cx="16.5" cy="14.8" r="1.2" fill="currentColor" stroke="none" /></svg></span><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
             </div>
         </section>
-        @* NOTICE removed from the homepage hero (Saad, 2026-12-08):
-           the notice text stays in ContentSettings (notice.label /
-           notice.text) and still renders on DISCO landing pages — only
-           this homepage rendering is gone, so it is reversible. *@
     </div>
 </div>
 
@@ -53,56 +59,6 @@
    checker except the hero (heading + NOTICE). *@
 <section class="home-split-section band--white" aria-label="Bill checker and companies">
     <div class="wrap">
-        @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
-        <p class="independent-note">Independent helper, not affiliated with PITC, WAPDA or any DISCO. Your duplicate bill opens from the official PITC record.</p>
-        @* Trust stat cards sit directly below the checker, above the
-           DISCO hub. The old 3-item trust pill was removed entirely
-           (Saad 2026-12-22) and the cards moved up with no top margin.
-           Faint transmission towers + city skyline behind, green wave
-           at the bottom. Full-bleed mint band; content stays .wrap
-           wide. The tower shape is defined once and reused twice. *@
-        <section class="trust-band" aria-label="Service highlights">
-            <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-                <defs>
-                    <g id="tower-shape" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M30 258 L60 34" />
-                        <path d="M110 258 L80 34" />
-                        <path d="M60 34 L70 10 L80 34" />
-                        <path d="M52 26 H88" />
-                        <path d="M8 56 H132" />
-                        <path d="M8 56 l-3 12 M132 56 l3 12" />
-                        <path d="M20 92 H120" />
-                        <path d="M32 126 H108" />
-                        <path d="M40 158 H100" />
-                        <path d="M36 190 H104" />
-                        <path d="M33 222 H107" />
-                        <path d="M42 158 L58 190 M98 158 L82 190" />
-                        <path d="M58 190 L42 222 M82 190 L98 222" />
-                        <path d="M24 258 H36 M104 258 H116" />
-                    </g>
-                </defs>
-            </svg>
-            <svg class="trust-band__tower trust-band__tower--left" viewBox="0 0 140 260" aria-hidden="true" focusable="false"><use href="#tower-shape" /></svg>
-            <svg class="trust-band__tower trust-band__tower--right" viewBox="0 0 140 260" aria-hidden="true" focusable="false"><use href="#tower-shape" /></svg>
-            <div class="trust-band__inner">
-        <section class="trust-strip" aria-label="At a glance">
-            <div class="trust-strip__grid">
-                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" /><path d="M12 22v-5" /></svg></span><strong class="num">@Content.Get("home", "trust.1.value", "13")</strong><span data-i18n="trust.1.label">@Content.Get("home", "trust.1.label", "Distribution companies covered across Pakistan")</span></div>
-                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5 C12 21.5 5.5 15.8 5.5 10.7 a6.5 6.5 0 0 1 13 0 C18.5 15.8 12 21.5 12 21.5 Z" /><circle cx="12" cy="10.5" r="2.4" /></svg></span><strong class="num">@Content.Get("home", "trust.2.value", "4")</strong><span data-i18n="trust.2.label">@Content.Get("home", "trust.2.label", "Provinces and areas covered, including Islamabad and AJK")</span></div>
-                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 2.2 H13.8 M12 2.2 V7" /><circle cx="12" cy="13.6" r="6.6" /><path d="M12 13.6 V9.8 M12 13.6 L15 15.4" /></svg></span><strong class="num" data-i18n="trust.3.value">@Content.Get("home", "trust.3.value", "10–20 sec")</strong><span data-i18n="trust.3.label">@Content.Get("home", "trust.3.label", "Typical time for the live bill to appear")</span></div>
-                <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="12.5" rx="2.5" /><path d="M3 10.5 H21" /><circle cx="16.5" cy="14.8" r="1.2" fill="currentColor" stroke="none" /></svg></span><strong class="num" data-i18n="trust.4.value">@Content.Get("home", "trust.4.value", "Rs 0")</strong><span data-i18n="trust.4.label">@Content.Get("home", "trust.4.label", "Always free — no account, no fee, no waiting in line")</span></div>
-            </div>
-        </section>
-            </div>
-            <div class="trust-band__skyline" aria-hidden="true"></div>
-            <div class="trust-band__wave" aria-hidden="true">
-                <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-                    <path d="M0,52 C240,90 480,104 720,88 C960,72 1200,44 1440,66 L1440,120 L0,120 Z" fill="#8ed18f" opacity=".9" />
-                    <path d="M0,78 C260,112 520,120 800,100 C1060,82 1240,66 1440,88 L1440,120 L0,120 Z" fill="#1fae2e" />
-                </svg>
-            </div>
-        </section>
-
         <section class="disco-hub" aria-labelledby="disco-hub-title">
         <div class="section-head">
             <p class="eyebrow" data-i18n="disco.eyebrow">@Content.Get("home", "disco.eyebrow", "Your provider")</p>
@@ -200,11 +156,37 @@
 
 @await Html.PartialAsync("~/Views/Home/_HomeSections.cshtml")
 
+<section class="tpl-ref" aria-labelledby="tpl-ref-title">
+    <div class="wrap tpl-panel">
+        <p class="eyebrow">Reference Number Help</p>
+        <div class="tpl-banner"><h2 id="tpl-ref-title">Find Your Reference Number</h2><a class="tpl-banner-link" href="/how-to-check-bill">Read Full Guide</a></div>
+        <p class="section-lead">The numbers you need are printed on the paper bill itself.</p>
+        <div class="tpl-ref__grid">
+            <div class="tpl-mock" role="img" aria-label="Sample bill showing reference number, code and customer ID">
+                <div class="tpl-mock__head"><strong>Multan Electric Power Company</strong><span>Duplicate Bill</span></div>
+                <div class="tpl-mock__row is-hot"><span>Reference No.</span><strong>14151123456789</strong></div>
+                <div class="tpl-mock__row"><span>Code</span><strong>U</strong></div>
+                <div class="tpl-mock__row is-note"><span>Customer ID</span><strong>1234567890</strong></div>
+                <div class="tpl-mock__row"><span>Consumer Name</span><span>As printed on the bill</span></div>
+                <div class="tpl-mock__row"><span>Billing Month</span><span>Dec 2026</span></div>
+                <div class="tpl-mock__row"><span>Amount Payable</span><span>Shown on the duplicate bill</span></div>
+            </div>
+            <div class="tpl-ref__points">
+                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--green"></span><p><strong>14 Digits</strong> — Top left of the paper bill. Do not type the U or R letter into the number box.</p></div>
+                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--amber"></span><p><strong>U or R</strong> — Urban or Rural code printed beside the reference number.</p></div>
+                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--blue"></span><p><strong>Consumer ID</strong> — The shorter customer number printed on the same bill.</p></div>
+                <div class="tpl-warn"><strong>Warning:</strong> Do not share your full reference number or bill screenshots publicly.</div>
+                <button type="button" class="btn btn-gold" id="ref-help-open">Show me where</button>
+            </div>
+        </div>
+    </div>
+</section>
 <div class="wrap">
     @await Component.InvokeAsync("LatestContent")
 </div>
 
 
 @await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")
+
 
 
