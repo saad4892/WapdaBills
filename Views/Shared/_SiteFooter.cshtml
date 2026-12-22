@@ -9,13 +9,11 @@
     <div class="site-footer__inner">
         <div class="footer-top">
             <div class="footer-brand-block">
-                <a class="brand brand--footer" href="/" title="@Content.Get("brand", "name", "Apna Bills") — home">
-                    <span class="logo-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><span class="brand-text"><strong>Apna Bills</strong><span>ApnaBills.pk — Pakistan Electricity Bill Check</span></span>
-                </a>
-                <p class="footer-operator">Independent service. Contact: <a href="mailto:info@apnabills.pk">info@apnabills.pk</a></p>
+                <p class="footer-brand-title"><a href="/" title="@Content.Get("brand", "name", "Apna Bills") — home">Apna Bills</a></p>
                 <p class="footer-mission">
                     @Content.Get("brand", "footer.mission", "A free public utility helper that helps consumers check publicly available duplicate electricity bills online across Pakistan’s distribution companies — no account, no fee, no waiting in line.")
                 </p>
+                <p class="footer-operator">Independent service. Contact:<br /><a href="mailto:info@apnabills.pk">info@apnabills.pk</a></p>
             </div>
 
             <div class="footer-grid" data-footer-accordions>
@@ -59,7 +57,7 @@
         </div>
 
         <div class="footer-meta">
-            <p>@Content.Get("brand", "footer.copyright", "© {year} Apna Bills. All rights reserved.").Replace("{year}", Math.Max(DateTime.UtcNow.Year, 2027).ToString())</p>
+            <p>@Content.Get("brand", "footer.copyright", "© {year} ApnaBills.pk. All rights reserved.").Replace("{year}", Math.Max(DateTime.UtcNow.Year, 2027).ToString())</p>
             <nav class="footer-meta__links" aria-label="Quick links">
                 <a href="/faqs" class="@(FooterIsActive("/faqs") ? "is-on" : null)" data-i18n="footer.faqs">@Content.Get("brand", "footer.meta.faqs", "FAQs")</a>
                 <a href="/resources" class="@(FooterIsActive("/resources") ? "is-on" : null)" data-i18n="footer.resources">@Content.Get("brand", "footer.meta.resources", "Resources")</a>
