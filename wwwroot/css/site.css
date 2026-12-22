@@ -5463,3 +5463,75 @@ main .disco-card .disco-card__name a:hover {
     font-weight: inherit;
     text-decoration: none;
 }
+
+/* ==========================================================================
+   Redesign 2026-12-22 (branch redesign/lesco-style-template)
+   Approved template: navy/blue header + hero, amber accent, green checker
+   action, white card panels on soft blue background. CSS-only layer:
+   no markup, route, content or functionality change.
+   ========================================================================== */
+:root{
+  --pk-green:#1d5c99;--pk-green-dark:#17456e;--app-green:#1d5c99;--app-green-deep:#123a5c;
+  --app-tint:#eef4fa;--app-chip-line:#dbe4ec;--app-muted:#5b6b7a;--app-faint:#5b6b7a;
+  --a-muted:#5b6b7a;--a-table-head:#eef4fa;--a-table-line:#dbe4ec;--a-box-line:#dbe4ec;--a-input-line:#dbe4ec;--a-notice:#eef6ff;
+  --primary:#1d5c99;--primary-hover:#17456e;--primary-light:#eef4fa;--accent:#f5a623;
+  --bg-body:#eef3f8;--border-subtle:#dbe4ec;--text-main:#223140;--text-muted:#5b6b7a;
+  --ink:#123a5c;--ink-soft:#3a4a59;--ink-faint:#5b6b7a;--blue:#1d5c99;--blue-dark:#17456e;
+  --blue-50:#eef4fa;--blue-100:#d7e6f2;--sky-100:#eef4fa;--sky-200:#d7e6f2;
+  --green:#0a8a5f;--green-50:#e7f4ee;--paper:#eef3f8;--line:#dbe4ec;--line-soft:#e3ebf3;
+  --r-sm:12px;--r-md:14px;--r-lg:18px;
+  --shadow-sm:0 4px 16px rgba(18,58,92,.07);--shadow-md:0 12px 34px rgba(18,58,92,.10);--shadow-xl:0 12px 34px rgba(18,58,92,.10);
+  --wrap:min(1180px,calc(100% - 36px));
+}
+body{background:linear-gradient(180deg,#eaf2f9 0,#f6f9fc 420px,#eef3f8 100%);color:#223140}
+h1{font-size:36px;font-weight:700}h2{font-size:28px;font-weight:600}h3{font-size:22px;font-weight:600}h4{font-size:18px;font-weight:600}
+p{font-size:16px;font-weight:400}.btn,button{font-size:16px;font-weight:600}
+a{color:#1d5c99}
+/* Header: navy gradient bar, pill nav, amber active, green CTA */
+.site-header{background:linear-gradient(180deg,#25649f 0%,#17456e 55%,#123a5c 100%)!important;box-shadow:0 6px 24px rgba(10,35,58,.28);border:0!important;border-radius:0!important}
+.site-header__inner{background:transparent!important;box-shadow:none!important;border:0!important}
+.primary-nav__link,.nav-trigger{color:#fff!important;border-radius:999px}
+.primary-nav__link:hover,.nav-trigger:hover{background:rgba(255,255,255,.13)!important;color:#ffe1a8!important}
+.primary-nav__link.is-on,.nav-trigger.is-on{background:#f5a623!important;color:#173a5c!important}
+.header-cta .btn,.btn-gold{background:#0a8a5f!important;color:#fff!important;border-radius:999px}
+.header-cta .btn:hover,.btn-gold:hover{background:#07734e!important}
+.brand-logo-img{background:#fff;border-radius:12px;padding:4px 8px}
+.lang-toggle__btn{color:#fff}.lang-toggle__btn.is-on{background:#f5a623;color:#173a5c}
+.nav-toggle{color:#fff}
+/* Hero: dark navy band like template */
+.hero-band{background:linear-gradient(135deg,#0e2f4c,#123a5c 60%,#17456e)!important;color:#fff}
+.home-hero h1,.hero-band h1{color:#fff!important}.home-hero h1 .grad{color:#f5a623!important}
+.home-hero__lead,.hero-band .page-intro>p{color:#d7e6f2!important}
+.eyebrow{color:#1d5c99}.hero-band .eyebrow{color:#ffe1a8!important}
+.hero-art img{border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+/* Checker card */
+.bill-tool{background:#fff;border:1px solid #dbe4ec;border-radius:18px;box-shadow:0 12px 34px rgba(18,58,92,.10);padding:24px}
+.bill-submit{background:#0a8a5f!important;color:#fff!important;border-radius:14px}
+.bill-submit:hover{background:#07734e!important}
+.company-select__button,.number{border:1px solid #cfdce8!important;border-radius:12px;background:#fbfdff}
+.ru-pills label span{border-radius:999px;border:1px solid #cfdce8}
+.ru-pills input:checked+span{background:#1d5c99;color:#fff;border-color:#1d5c99}
+/* Card panels everywhere */
+.disco-card,.why-card,.trust-strip__cell,.card,[class*="-card"]{border-radius:18px}
+.disco-card{background:#fff;border:1px solid #dbe4ec;box-shadow:0 4px 16px rgba(18,58,92,.07)}
+.disco-card:hover{border-color:#2b74b8;box-shadow:0 12px 34px rgba(18,58,92,.10)}
+.disco-card__check{background:#0a8a5f!important;color:#fff!important;border-radius:999px}
+.why-card{background:#fff;border:1px solid #dbe4ec;box-shadow:0 4px 16px rgba(18,58,92,.07)}
+.why-icon{color:#1d5c99}
+.trust-band{background:transparent}
+.trust-strip__cell{background:#fff;border:1px solid #dbe4ec;box-shadow:0 4px 16px rgba(18,58,92,.07)}
+.filter-chip{border-radius:999px;border:1px solid #cfdce8;background:#fff;color:#123a5c}
+.filter-chip.is-on{background:#1d5c99;color:#fff;border-color:#1d5c99}
+.band--white{background:transparent}
+section .wrap>article,main .content-card{background:#fff;border:1px solid #dbe4ec;border-radius:18px;box-shadow:0 4px 16px rgba(18,58,92,.07)}
+table th{background:#eef4fa;color:#123a5c}
+details{border:1px solid #dbe4ec;border-radius:14px;background:#fff}
+input,select,textarea{border-color:#cfdce8;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #d7e6f2;border-color:#2b74b8}
+/* Footer navy */
+.site-footer{background:linear-gradient(180deg,#123a5c,#0e2f4c)!important;color:#d7e6f2}
+.site-footer a{color:#d7e6f2}.site-footer a:hover{color:#ffe1a8}
+.footer-col__title{color:#fff}
+.back-to-top{background:#1d5c99;color:#fff;border-radius:50%}
+.mobile-tab-bar{background:#123a5c;color:#fff}
+@media(max-width:767px){.bill-tool{padding:18px}.wrap{padding-left:0;padding-right:0}}
