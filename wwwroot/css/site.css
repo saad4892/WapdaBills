@@ -5926,3 +5926,80 @@ html[dir="rtl"] .why-icon{margin-inline:0 auto!important}
 /* Meter Dost avatar navy/blue/amber cache-bust 2026-12-22 */
 .meter-dost--navy .char-svg{filter:drop-shadow(0 10px 16px rgba(14,47,76,.38))}
 .assistant-widget__fab .meter-dost--navy .char-svg{filter:drop-shadow(0 10px 16px rgba(14,47,76,.38))}
+
+/* === Hero position + Guides premium cards 2026-12-22 (Saad) === */
+/* Hero: copy moved left (wider container aligned with header), top gap removed,
+   checker moved right and wider. */
+.tpl-hero__grid{max-width:1280px!important;padding:16px 18px 28px!important;grid-template-columns:minmax(0,1fr) minmax(480px,560px)!important;gap:34px!important;align-items:center}
+.tpl-hero__copy{justify-self:start;text-align:left}
+.tpl-hero__copy .eyebrow{margin-top:0!important}
+.tpl-hero__copy h1{margin-top:12px!important;max-width:640px}
+.tpl-hero__panel{max-width:560px!important;width:100%!important;justify-self:end!important;padding:28px 30px 22px}
+@media(max-width:1100px){.tpl-hero__grid{grid-template-columns:minmax(0,1fr) minmax(420px,500px)!important;gap:26px!important}.tpl-hero__panel{max-width:500px!important}}
+@media(max-width:900px){.tpl-hero__grid{grid-template-columns:minmax(0,1fr)!important;padding:14px 16px 24px!important;gap:22px!important}.tpl-hero__panel{max-width:none!important;justify-self:stretch!important}}
+@media(max-width:560px){.tpl-hero__grid{padding:10px 14px 20px!important}.tpl-hero__panel{padding:20px 16px!important}}
+html[dir="rtl"] .tpl-hero__copy{justify-self:start;text-align:start}
+html[dir="rtl"] .tpl-hero__panel{justify-self:end!important}
+@media(max-width:900px){html[dir="rtl"] .tpl-hero__panel{justify-self:stretch!important}}
+
+/* Electricity Bill Guides: premium vertical cards, navy/blue/amber */
+.latest-items.latest-items--grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:18px!important;margin-top:20px}
+.latest-item{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow:hidden;border:1px solid #dbe4ec!important;border-radius:20px!important;background:#fff!important;box-shadow:0 6px 22px rgba(18,58,92,.08);text-decoration:none!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;height:100%}
+.latest-item:hover{transform:translateY(-4px);border-color:#2b74b8!important;box-shadow:0 18px 38px rgba(18,58,92,.16)}
+.latest-item__img{position:relative;display:block;border-radius:0;overflow:hidden;background:#123a5c}
+.latest-item__img img{width:100%!important;height:168px!important;object-fit:cover;display:block}
+.latest-item__img::after{content:"";position:absolute;inset:auto 0 0 0;height:52px;background:linear-gradient(180deg,transparent,rgba(9,38,64,.45))}
+.latest-item__date{position:absolute;left:14px;bottom:12px;z-index:1;background:#f5a623!important;color:#123a5c!important;border-radius:999px!important;padding:5px 12px!important;font-size:12.5px!important;font-weight:800!important;box-shadow:0 6px 16px rgba(9,38,64,.30)}
+.latest-item__body{display:flex!important;flex-direction:column;gap:8px;padding:18px 19px 19px!important;flex:1}
+.latest-item__body strong{font-size:18.5px!important;line-height:1.35;color:#123a5c!important}
+.latest-item__body>span:not(.latest-item__cta){color:#5b6b7a!important;font-size:14.5px!important;line-height:1.6}
+.latest-item__cta{margin-top:auto!important;align-self:flex-start;background:#eef4fa!important;color:#1d5c99!important;border:1px solid #d7e6f2;border-radius:999px!important;padding:8px 16px!important;font-weight:800!important;font-size:14px!important}
+.latest-item:hover .latest-item__cta{background:#123a5c!important;color:#fff!important;border-color:#123a5c}
+@media(max-width:1020px){.latest-items.latest-items--grid{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:640px){.latest-items.latest-items--grid{grid-template-columns:1fr!important;gap:14px!important}.latest-item__img img{height:150px!important}.latest-item__body{padding:16px!important}}
+html[dir="rtl"] .latest-item__date{left:auto;right:14px}
+html[dir="rtl"] .latest-item__body{text-align:start}
+
+/* Pick your electricity company: smaller logo, logo+text same row */
+.disco-card{display:grid!important;grid-template-columns:78px minmax(0,1fr);column-gap:14px;align-items:center;padding:16px 18px!important}
+.disco-card__media{grid-column:1;grid-row:1;margin:0!important;display:flex;align-items:center;justify-content:center}
+.disco-logo{height:52px!important;width:78px;margin:0!important;display:flex!important;align-items:center;justify-content:center!important}
+.disco-logo img{max-height:46px!important;max-width:76px!important;object-position:center!important}
+.disco-card__body{grid-column:2;grid-row:1;min-width:0}
+.disco-card__name{margin:0 0 4px!important;font-size:16.5px!important;line-height:1.35}
+.disco-card__desc{margin:0!important;font-size:14px!important;line-height:1.5}
+.disco-card__foot{grid-column:1/-1;grid-row:2;margin-top:14px!important;padding-top:12px!important}
+@media(max-width:560px){.disco-card{grid-template-columns:64px minmax(0,1fr);column-gap:12px;padding:14px!important}.disco-logo{width:64px;height:46px!important}.disco-logo img{max-width:62px!important;max-height:42px!important}}
+html[dir="rtl"] .disco-card__body{text-align:start}
+.disco-card{align-items:start!important}
+.disco-card__media{padding-top:2px}
+
+/* Why Choose: icon + heading same row */
+.why-item{display:grid!important;grid-template-columns:52px minmax(0,1fr);column-gap:14px;align-items:center}
+.why-icon{grid-column:1;grid-row:1;margin:0!important}
+.why-item h3{grid-column:2;grid-row:1;margin:0!important}
+.why-item p{grid-column:1/-1;grid-row:2;margin-top:12px!important}
+@media(max-width:560px){.tpl-hero .number-row{display:flex!important;align-items:center}.tpl-hero .number-wrap{flex:1 1 auto!important;min-width:0}.tpl-hero .ru-pills{display:flex!important;gap:6px;flex:none}.tpl-hero .ru-pills label span{min-width:46px!important;min-height:46px!important;width:46px;height:46px;padding:0!important}}
+.disco-card__desc{padding-left:2px!important;overflow:visible}
+@media(max-width:560px){.tpl-hero .ru-pills label{width:46px!important;height:46px!important;min-width:46px!important;padding:0!important;display:grid!important;place-items:center;border-radius:50%!important}.tpl-hero .ru-pills label span{border:0!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;background:transparent!important}}
+
+/* How to check: steps left, image right full height */
+.how-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:22px;align-items:stretch;margin-top:6px}
+.how-layout__left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.how-layout .how-steps{grid-template-columns:repeat(2,1fr)!important;margin:0!important;flex:1}
+.how-layout .how-steps li{display:flex;flex-direction:column}
+.how-layout__img{width:100%;height:100%;min-height:100%;object-fit:cover;border-radius:18px;box-shadow:0 4px 16px rgba(18,58,92,.07);display:block}
+@media(max-width:900px){.how-layout{grid-template-columns:1fr}.how-layout__img{height:240px;min-height:0}}
+@media(max-width:560px){.how-layout .how-steps{grid-template-columns:1fr!important}.how-layout__img{height:210px}}
+/* Guides date pill + image fix */
+.latest-item__img{width:100%}
+.latest-item__img img{width:100%!important;max-width:none!important}
+.latest-item__date{width:auto!important;height:auto!important;min-height:0!important;display:inline-block!important;line-height:1.3!important}
+
+/* U/R toggle theme navy/blue/amber */
+.ru-pills label{background:#fff!important;border:1.5px solid #cfdce8!important;color:#123a5c!important}
+.ru-pills label:has(input:checked){background:linear-gradient(160deg,#1d5c99,#123a5c)!important;border-color:#f5a623!important;color:#fff!important;box-shadow:0 6px 16px rgba(18,58,92,.25)}
+.ru-pills label:hover{border-color:#2b74b8!important}
+.latest-item__date{top:auto!important;bottom:12px!important}
+.how-layout__img{object-fit:contain!important;background:#eef4fa}
+.tpl-hero .bill-submit{min-height:48px!important;padding:11px 20px!important}
