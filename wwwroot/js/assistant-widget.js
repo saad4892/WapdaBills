@@ -181,44 +181,134 @@
         if (window.matchMedia("(min-width: 1024px)").matches && input) input.focus();
     }
 
-    /* Spoken greeting (Saad 2026-12-22): clicking Meter Dost speaks the
-       greeting bubble text aloud with the browser's free speechSynthesis.
-       Urdu voice when the page/text is Urdu, English otherwise; closing
-       the chat stops the voice at once. */
+    /* Spoken greeting (Saad 2026-12-22): clicking Meter Dost speaks a
+       2-line Urdu greeting with the browser's free speechSynthesis;
+       closing the chat stops the voice at once. Robustness notes
+       (Saad reported silence 2026-12-23):
+       - Voices load async: getVoices() is often [] on first click, so
+         preload at init and wait briefly for voiceschanged.
+       - Chrome silently drops an utterance whose lang has NO matching
+         installed voice (most Windows Chromes have no Urdu voice), so
+         fall back: Urdu voice -> Urdu script; Hindi voice (usually
+         present) -> same lines in Devanagari, spoken almost identically;
+         otherwise Roman Urdu on an English voice so it still speaks.
+       - cancel() in the same tick as speak() eats the utterance in
+         Chrome: only cancel when actually speaking, then delay speak.
+       - Keep a live reference (Chrome GCs unreferenced utterances) and
+         resume() periodically (Chrome pauses long remote-voice speech). */
+    var GREETING_UR = "السلام علیکم! میں میٹر دوست ہوں، آپ کا بجلی کے بل کا مددگار۔ اپنی کمپنی اور چودہ ہندسوں کا ریفرنس نمبر بتائیں، میں آپ کا بل نکال دیتا ہوں۔";
+    var GREETING_HI = "अस्सलामु अलैकुम! मैं मीटर दोस्त हूँ, आपका बिजली के बिल का मददगार। अपनी कंपनी और चौदह अंकों का रेफरेंस नंबर बताइए, मैं आपका बिल निकाल देता हूँ।";
+    var GREETING_ROMAN = "Assalam-o-Alaikum! Main Meter Dost hoon, aapka bijli bill assistant. Apni company aur 14-digit reference number batayein, main aapka bill check kar dunga.";
+    var cachedVoices = [];
+    var speakGen = 0;        /* bumped on stop/new greeting: kills pending speaks */
+    var liveUtter = null;    /* anti-GC reference while speaking */
+    var resumeTimer = null;
+
+    function loadVoices() {
+        try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch (e) { cachedVoices = []; }
+        return cachedVoices;
+    }
+    if ("speechSynthesis" in window) {
+        loadVoices();
+        try { window.speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) { /* older browser */ }
+    }
+
     function stopSpeaking() {
+        speakGen++;
+        liveUtter = null;
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
         try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) { /* no TTS */ }
     }
-    function speakGreeting() {
-        if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
-        /* Always Urdu, 2 lines, ur-PK voice (Saad 2026-12-22). Bubble
-           text stays as the page language; the spoken greeting is Urdu. */
-        var text = "السلام علیکم! میں میٹر دوست ہوں، آپ کا بجلی کے بل کا مددگار۔ اپنی کمپنی اور چودہ ہندسوں کا ریفرنس نمبر بتائیں، میں آپ کا بل نکال دیتا ہوں۔";
-        var utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "ur-PK";
-        utter.rate = 0.92;
-        utter.pitch = 1.0;
-        try {
-            var voices = window.speechSynthesis.getVoices() || [];
-            /* Best human Urdu voice: exact ur-PK first, natural/neural
-               online voices preferred, Hindi only as last fallback. */
+
+    /* Pick voice+text tier. tier 0 = Urdu, 1 = Hindi script, 2 = Roman. */
+    function pickGreeting(voices, minTier) {
+        var tiers = [
+            { text: GREETING_UR, lang: "ur-PK", match: function (l) { return l === "ur-pk" ? 100 : (l.indexOf("ur") === 0 ? 80 : -1); } },
+            { text: GREETING_HI, lang: "hi-IN", match: function (l) { return l === "hi-in" ? 100 : (l.indexOf("hi") === 0 ? 80 : -1); } },
+            { text: GREETING_ROMAN, lang: "en-IN", match: function (l) { return l === "en-in" ? 100 : (l.indexOf("en") === 0 ? 80 : -1); } }
+        ];
+        for (var t = minTier; t < tiers.length; t++) {
             var best = null, bestScore = -1;
             for (var i = 0; i < voices.length; i++) {
                 var lang = (voices[i].lang || "").toLowerCase().replace("_", "-");
+                var score = tiers[t].match(lang);
+                if (score < 0) continue;
                 var name = (voices[i].name || "").toLowerCase();
-                var score = -1;
-                if (lang === "ur-pk") score = 100;
-                else if (lang.indexOf("ur") === 0) score = 80;
-                else if (lang.indexOf("hi") === 0) score = 10;
-                if (score >= 0) {
-                    if (/natural|neural|online|premium|enhanced/.test(name)) score += 20;
-                    if (voices[i].localService === false) score += 5;
-                    if (score > bestScore) { bestScore = score; best = voices[i]; }
-                }
+                if (/natural|neural|online|premium|enhanced/.test(name)) score += 20;
+                if (voices[i].localService === false) score += 5;
+                if (score > bestScore) { bestScore = score; best = voices[i]; }
             }
-            if (best) utter.voice = best;
-        } catch (e) { /* default voice with ur-PK lang */ }
-        stopSpeaking();
-        try { window.speechSynthesis.speak(utter); } catch (e) { /* blocked — chat still opens */ }
+            if (best) return { tier: t, text: tiers[t].text, lang: best.lang || tiers[t].lang, voice: best };
+        }
+        /* No known voice at all: Roman text on the browser default. */
+        return { tier: 2, text: GREETING_ROMAN, lang: "en-US", voice: null };
+    }
+
+    function speakGreeting() {
+        if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+        var gen = ++speakGen;
+        var voices = loadVoices();
+        if (!voices.length) {
+            /* Voices not loaded yet: wait for voiceschanged (max 800ms,
+               still inside the click's user-activation window). */
+            var waited = false;
+            var proceed = function () {
+                if (waited || gen !== speakGen) return;
+                waited = true;
+                speakNow(gen, loadVoices(), 0);
+            };
+            try { window.speechSynthesis.addEventListener("voiceschanged", proceed, { once: true }); } catch (e) { /* fall through to timer */ }
+            setTimeout(proceed, 800);
+            return;
+        }
+        speakNow(gen, voices, 0);
+    }
+
+    function speakNow(gen, voices, minTier) {
+        if (gen !== speakGen) return;
+        var pick = pickGreeting(voices, minTier);
+        var utter = new SpeechSynthesisUtterance(pick.text);
+        utter.lang = pick.lang;
+        if (pick.voice) utter.voice = pick.voice;
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+        utter.volume = 1;
+        liveUtter = utter;
+        var done = function () {
+            if (liveUtter === utter) liveUtter = null;
+            if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+        };
+        utter.onend = done;
+        utter.onerror = function (ev) {
+            done();
+            /* Voice/language unavailable: retry once on the next tier.
+               interrupted/canceled means we stopped it on purpose. */
+            var err = ev && ev.error;
+            if (gen === speakGen && err !== "interrupted" && err !== "canceled" && pick.tier < 2) {
+                speakNow(gen, voices, pick.tier + 1);
+            }
+        };
+        var synth = window.speechSynthesis;
+        var launch = function () {
+            if (gen !== speakGen) return;
+            try { synth.resume(); } catch (e) { /* not paused */ }
+            try { synth.speak(utter); } catch (e) { done(); return; }
+            /* Chrome pauses remote voices after ~15s: nudge resume. */
+            if (resumeTimer) clearInterval(resumeTimer);
+            resumeTimer = setInterval(function () {
+                try {
+                    if (synth.speaking && !synth.paused) synth.resume();
+                    else if (!synth.speaking && !synth.pending) done();
+                } catch (e) { done(); }
+            }, 5000);
+        };
+        if (synth.speaking || synth.pending) {
+            /* Cancel-then-speak same tick drops the utterance: delay. */
+            try { synth.cancel(); } catch (e) { /* ignore */ }
+            setTimeout(launch, 120);
+        } else {
+            launch();
+        }
     }
 
     function close() {
