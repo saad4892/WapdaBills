@@ -4611,8 +4611,9 @@ html[dir="rtl"] .charge-arrow svg { transform: scaleX(-1); }
 .meter-dost[data-state="success"] .mouth-grin { display: block; }
 .meter-dost[data-state="error"] .mouth-sad { display: block; }
 .meter-dost[data-state="responding"] .mouth-talk { display: block; }
-.meter-dost .mouth-talk-ellipse { transform-box: fill-box; transform-origin: center; animation: talk 0.34s ease-in-out infinite alternate; }
-@keyframes talk { from { transform: scaleY(0.35); } to { transform: scaleY(1.15); } }
+.meter-dost .mouth-talk-ellipse { transform-box: fill-box; transform-origin: center; animation: talk 0.42s ease-in-out infinite; }
+/* Lip-sync: irregular open/close like real speech, not a metronome. */
+@keyframes talk { 0%, 100% { transform: scale(1, 0.3); } 18% { transform: scale(0.92, 1.15); } 36% { transform: scale(1.05, 0.55); } 52% { transform: scale(0.9, 1.25); } 68% { transform: scale(1, 0.4); } 84% { transform: scale(0.95, 0.95); } }
 .meter-dost .arm-l, .meter-dost .arm-r { transform-box: view-box; transform-origin: var(--ox) var(--oy); }
 .meter-dost .arm-l { animation: armSwayL 3.6s ease-in-out infinite; }
 .meter-dost .arm-r { animation: armSwayR 3.6s ease-in-out infinite; }
