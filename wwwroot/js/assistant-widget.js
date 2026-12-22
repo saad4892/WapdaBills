@@ -190,22 +190,33 @@
     }
     function speakGreeting() {
         if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
-        var el = bubble ? bubble.querySelector("span") : null;
-        var text = el ? el.textContent.trim() : "";
-        if (!text) return;
-        var urdu = /[\u0600-\u06FF]/.test(text) || (document.documentElement.lang || "").toLowerCase().indexOf("ur") === 0;
+        /* Always Urdu, 2 lines, ur-PK voice (Saad 2026-12-22). Bubble
+           text stays as the page language; the spoken greeting is Urdu. */
+        var text = "السلام علیکم! میں میٹر دوست ہوں، آپ کا بجلی کے بل کا مددگار۔ اپنی کمپنی اور چودہ ہندسوں کا ریفرنس نمبر بتائیں، میں آپ کا بل نکال دیتا ہوں۔";
         var utter = new SpeechSynthesisUtterance(text);
-        utter.lang = urdu ? "ur-PK" : "en-US";
-        utter.rate = 0.98;
+        utter.lang = "ur-PK";
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
         try {
             var voices = window.speechSynthesis.getVoices() || [];
-            var want = urdu ? "ur" : "en";
-            var voice = null;
+            /* Best human Urdu voice: exact ur-PK first, natural/neural
+               online voices preferred, Hindi only as last fallback. */
+            var best = null, bestScore = -1;
             for (var i = 0; i < voices.length; i++) {
-                if ((voices[i].lang || "").toLowerCase().replace("_", "-").indexOf(want) === 0) { voice = voices[i]; break; }
+                var lang = (voices[i].lang || "").toLowerCase().replace("_", "-");
+                var name = (voices[i].name || "").toLowerCase();
+                var score = -1;
+                if (lang === "ur-pk") score = 100;
+                else if (lang.indexOf("ur") === 0) score = 80;
+                else if (lang.indexOf("hi") === 0) score = 10;
+                if (score >= 0) {
+                    if (/natural|neural|online|premium|enhanced/.test(name)) score += 20;
+                    if (voices[i].localService === false) score += 5;
+                    if (score > bestScore) { bestScore = score; best = voices[i]; }
+                }
             }
-            if (voice) utter.voice = voice;
-        } catch (e) { /* default voice */ }
+            if (best) utter.voice = best;
+        } catch (e) { /* default voice with ur-PK lang */ }
         stopSpeaking();
         try { window.speechSynthesis.speak(utter); } catch (e) { /* blocked — chat still opens */ }
     }

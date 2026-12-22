@@ -6074,3 +6074,17 @@ html[dir="rtl"] .tpl-hero #pitc-fields{border-left:0!important;border-right:0!im
  .bill-loading{margin-left:6px!important;margin-right:6px!important}
  .bill-shell iframe{border:1px solid var(--line-soft)!important;border-radius:12px!important}
 }
+
+/* Sitewide scrollbar in navy/amber theme (Saad 2026-12-22): page,
+   Meter Dost chat, dropdown lists and every other scroll area. */
+html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
+*{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#e8eff5}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1d5c99,#0e2f4c);border-radius:999px;border:2px solid #e8eff5}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#f5a623,#d98a0b)}
+::-webkit-scrollbar-corner{background:#e8eff5}
+.assistant-messages::-webkit-scrollbar,.company-select__list::-webkit-scrollbar,.district-select__list::-webkit-scrollbar,.themed-select__panel::-webkit-scrollbar{width:8px}
+.assistant-messages,.company-select__list,.district-select__list,.themed-select__panel{scrollbar-color:#17456e #e8eff5}
+.disco-chips{scrollbar-width:none}
+.disco-chips::-webkit-scrollbar{display:none}
