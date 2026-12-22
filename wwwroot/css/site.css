@@ -6003,3 +6003,9 @@ html[dir="rtl"] .disco-card__body{text-align:start}
 .latest-item__date{top:auto!important;bottom:12px!important}
 .how-layout__img{object-fit:contain!important;background:#eef4fa}
 .tpl-hero .bill-submit{min-height:48px!important;padding:11px 20px!important}
+
+/* City search / region filter: hidden cards must actually hide.
+   The provider-card grid rule above uses display:grid!important,
+   which outranked the plain .is-hidden display:none, so filtered
+   cards stayed visible (Saad screenshot 2026-12-22). */
+#disco-grid .disco-card.is-hidden{display:none!important}

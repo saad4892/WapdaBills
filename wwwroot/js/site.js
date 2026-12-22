@@ -50,8 +50,13 @@
                 const haystack = ((card.getAttribute("data-cities") || "") + " " +
                     (card.getAttribute("data-name") || "") + " " +
                     (card.getAttribute("data-regions") || "").replaceAll("|", " ")).toLowerCase();
-                const cityOk = cityQuery === "" || haystack.indexOf(cityQuery) > -1 ||
-                    matchedCodes.has(card.getAttribute("data-code") || "");
+                // Dataset match wins over the card-text fallback, so
+                // "Peshawar" shows PESCO only (not TESCO, whose card
+                // text mentions its Peshawar headquarters).
+                const cityOk = cityQuery === "" ||
+                    (matchedCodes.size > 0
+                        ? matchedCodes.has(card.getAttribute("data-code") || "")
+                        : haystack.indexOf(cityQuery) > -1);
                 const show = regionOk && cityOk;
                 card.classList.toggle("is-hidden", !show);
                 if (show) {
@@ -61,6 +66,10 @@
             if (cityEmpty) {
                 cityEmpty.hidden = visible !== 0;
             }
+        };
+        const resetRegion = () => {
+            activeRegion = "all";
+            filterChips.forEach((c) => c.classList.toggle("is-on", (c.getAttribute("data-filter") || "all") === "all"));
         };
         filterChips.forEach((chip) => {
             chip.addEventListener("click", () => {
@@ -109,6 +118,7 @@
                     disco.textContent = e.disco;
                     b.append(name, disco);
                     b.addEventListener("click", () => {
+                        resetRegion();
                         citySearch.value = e.city;
                         cityQuery = e.city.toLowerCase();
                         hideSuggest();
@@ -120,9 +130,18 @@
                 citySuggest.hidden = false;
             };
             citySearch.addEventListener("input", () => {
+                // City search takes precedence over a previously picked
+                // region chip, otherwise e.g. Dera Ismail Khan (PESCO)
+                // shows nothing while "Kashmir and GB" is active.
+                if ((citySearch.value || "").trim() !== "") { resetRegion(); }
                 cityQuery = (citySearch.value || "").trim().toLowerCase();
                 applyDiscoFilters();
                 renderSuggest();
+            });
+            citySearch.addEventListener("search", () => {
+                if ((citySearch.value || "").trim() === "") {
+                    cityQuery = ""; resetRegion(); hideSuggest(); applyDiscoFilters();
+                }
             });
             citySearch.addEventListener("focus", renderSuggest);
             citySearch.addEventListener("keydown", (e) => { if (e.key === "Escape") hideSuggest(); });
