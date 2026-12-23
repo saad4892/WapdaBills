@@ -6148,14 +6148,15 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
    Breadcrumb is rendered by layout before body; on DISCO pages it is
    overlaid at hero top. Other hero pages: tighter breadcrumb/hero gap. */
 main:has(>.disco-hero){position:relative}
-main:has(>.disco-hero)>.wrap:first-of-type{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1180px,100%);padding:0 18px;box-sizing:border-box;z-index:3}
-main:has(>.disco-hero) .breadcrumbs{padding:16px 0 0!important}
+main:has(>.disco-hero)>.wrap:first-of-type{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1280px,100%);padding:0 18px;box-sizing:border-box;z-index:3}
+main:has(>.disco-hero) .breadcrumbs{padding:12px 0 0!important}
 main:has(>.disco-hero) .breadcrumbs li{color:#d9e9f5!important}
 main:has(>.disco-hero) .breadcrumbs li+li::before{color:rgba(217,233,245,.6)}
 main:has(>.disco-hero) .breadcrumbs a{color:#ffe1a8!important}
 main:has(>.disco-hero) .breadcrumbs li[aria-current="page"]{color:#fff!important}
-.disco-hero .tpl-hero__grid{align-items:start!important;padding-top:56px!important}
-.disco-hero .tpl-hero__copy{padding-top:8px}
-@media(max-width:900px){.disco-hero .tpl-hero__grid{padding-top:54px!important}}
+.disco-hero .tpl-hero__grid{align-items:start!important;padding:44px 18px 28px!important}
+.disco-hero .tpl-hero__copy{padding:0!important;margin:0!important}
+@media(max-width:900px){main:has(>.disco-hero)>.wrap:first-of-type{padding:0 16px}.disco-hero .tpl-hero__grid{padding:42px 16px 24px!important}}
+@media(max-width:560px){main:has(>.disco-hero)>.wrap:first-of-type{padding:0 14px}.disco-hero .tpl-hero__grid{padding:40px 14px 20px!important}}
 main>.wrap:has(>.breadcrumbs)+.wrap .page-hero{padding-top:16px}
 main>.wrap:has(>.breadcrumbs){padding-bottom:0}
