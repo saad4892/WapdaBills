@@ -6110,7 +6110,7 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
 /* compact subscribe / bill reminder popup */
 .brp-card{max-width:400px!important;flex-direction:column!important;border-radius:18px!important}
 .brp-left{flex:none!important;padding:16px 20px 13px!important;background:linear-gradient(160deg,#1d5c99,#0e2f4c)!important}
-.brp-left p,.brp-left ul{display:none!important}
+.brp-left p:not(.brp-left-title),.brp-left ul{display:none!important}
 .brp-bell{display:none!important}
 .brp-chip{border-color:rgba(245,166,35,.7)!important;color:#ffe1a8!important}
 .brp-left-title{font-size:19px!important;margin:9px 0 0!important}
