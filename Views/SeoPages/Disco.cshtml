@@ -16,19 +16,22 @@
     }
 }
 
-<div class="wrap">
-    <section class="page-intro seo-landing page-hero">
+@* DISCO hero: same structure as the home hero (Saad, 2026-12-23) —
+   left heading/content for this company, right bill-checker card with
+   this DISCO auto-selected (vm.Company = company.Code). Breadcrumb is
+   rendered by the layout above; content below and FAQ-last unchanged. *@
+<div class="hero-band tpl-hero disco-hero">
+    <div class="wrap tpl-hero__grid">
+        <section class="home-hero tpl-hero__copy" aria-labelledby="disco-h1">
+            <p class="eyebrow" data-i18n="disco.landing.eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
             @{
-                var discoHeroKey = company is null ? "disco.ajked.hero" : $"disco.{company.Code}.hero";
+                var discoTitle = Content.NavTitle(link);
+                var discoShort = company is null ? "" : Content.DiscoShortName(company);
             }
-            @await Html.PartialAsync("~/Views/Shared/_HeroImage.cshtml", new HeroImageModel(Content.Get("providers", discoHeroKey, ""), Content.Get("providers", discoHeroKey + ".alt", "")))
-            <p class="eyebrow proto-eyebrow" data-i18n="disco.landing.eyebrow">@Content.Get("providers", "disco.eyebrow", "DISCO bill checker")</p>
-            <h1>@Content.NavTitle(link)</h1>
-            <p>@Content.NavDescription(link)</p>
-            <p class="last-checked">Last checked: @Content.Get("providers", company is null ? "disco.ajked.lastchecked" : $"disco.{company.Code}.lastchecked", "7 Dec 2026")</p>
-            @* K-Electric: the 13-digit account number method, at the VERY
-               START of the page — KE does not use the 14-digit PITC
-               reference the checker below asks for. *@
+            <h1 id="disco-h1">@if (!string.IsNullOrWhiteSpace(discoShort) && discoTitle.StartsWith(discoShort, StringComparison.OrdinalIgnoreCase)) {<span class="grad">@discoTitle[..discoShort.Length]</span>@discoTitle[discoShort.Length..]} else {@discoTitle}</h1>
+            @{ var discoDesc = Content.NavDescription(link); }
+            <p class="home-hero__lead">@discoDesc@(company is null ? "" : (discoDesc.EndsWith(".") ? " " : ". ") + (company.Code == "ke" ? $"Check your {discoShort} bill online by 13-digit account number." : $"Check your {discoShort} bill online by 14-digit reference number."))</p>
+            <p class="last-checked disco-hero__checked">Last checked: @Content.Get("providers", company is null ? "disco.ajked.lastchecked" : $"disco.{company.Code}.lastchecked", "7 Dec 2026")</p>
             @if (company?.Code == "ke")
             {
                 <div class="ke-notice" role="note">
@@ -38,26 +41,19 @@
             }
             @if (company is null)
             {
-                <p>@Content.Get("providers", "disco.ajk.body", "AJKED bills are on the official PITC portal with an 18-digit reference number. This site links you to that page because its checker uses the 14-digit mainland format.")</p>
-                <div class="actions">
-                    <a class="btn btn-gold proto-btn" href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
-                </div>
+                <p class="home-hero__lead">@Content.Get("providers", "disco.ajk.body", "AJKED bills are on the official PITC portal with an 18-digit reference number. This site links you to that page because its checker uses the 14-digit mainland format.")</p>
             }
         </section>
-
-        @if (company is not null && vm is not null)
-        {
-            @* The bill checker, embedded on the landing page. Same partial as
-               the homepage — same action, field names and client validation
-               (wwwroot/js/bill-checker.js drives it by id). A bad number
-               returns to the homepage with an inline error; it never
-               produces a 500. *@
-            <section class="disco-check" aria-labelledby="disco-check-title">
+        <div class="tpl-hero__panel">
+            @if (company is not null && vm is not null)
+            {
+                <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><h2>Check Your @discoShort Bill</h2><p>@discoShort is selected — enter the reference number from your bill.</p></div>
+                @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
                 @if (company.Code == "ke")
                 {
                     <div class="checker-notice" role="note">
                         <b>NOTE</b>
-                        <span>K-Electric uses a 13-digit account number. Enter it below and we will hand you to the official K-Electric bills page.</span>
+                        <span>K-Electric uses a 13-digit account number. Enter it above and we will hand you to the official K-Electric bills page.</span>
                     </div>
                 }
                 else
@@ -67,10 +63,21 @@
                         <span data-i18n="notice.text">Enter the 14-digit reference number printed on your previous bill to view your latest @company.ShortName bill.</span>
                     </div>
                 }
-                @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
-            <p class="independent-note">Independent helper, not affiliated with PITC, WAPDA or @company.ShortName.</p>
-            </section>
+            }
+            else
+            {
+                <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><h2>Check Your AJKED Bill</h2><p>AJKED bills open on the official PITC portal with an 18-digit reference number.</p></div>
+                <div class="actions disco-hero__ajk-actions">
+                    <a class="btn btn-gold proto-btn" href="https://bill.pitc.com.pk/ajkbill" target="_blank" rel="noopener"><span>Open the PITC AJK bill page</span></a>
+                    <a class="btn btn-ghost" href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
+                </div>
+            }
+        </div>
+        @if (company is not null)
+        {
+            <p class="tpl-disclaimer">Independent helper, not affiliated with PITC, WAPDA or @company.ShortName. Your duplicate bill opens from the official PITC record.</p>
         }
+    </div>
 </div>
 
 <div class="wrap">
