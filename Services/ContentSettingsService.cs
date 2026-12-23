@@ -591,7 +591,15 @@ public class ContentSettingsService
             return $"/img/tools/{path.Trim('/')}.webp";
         }
         if (path.StartsWith("/guides")) return "/img/calculator.jpg";
-        if (path.Contains("region") || path.EndsWith("-electricity-bills")) return "/img/skyline.webp";
+        // Region pages: real region photos (skyline.webp is a faint
+        // 1.5 KB strip graphic — it looked pale/faded as a hero image
+        // next to the tools/guides photos, Saad preview check 2026-12-23).
+        if (path is "/regions" or "/punjab-electricity-bills") return "/img/regions/punjab.jpg";
+        if (path is "/sindh-electricity-bills") return "/img/regions/sindh.jpg";
+        if (path is "/kpk-electricity-bills") return "/img/regions/kpk.jpg";
+        if (path is "/balochistan-electricity-bills") return "/img/regions/balochistan.jpg";
+        if (path is "/kashmir-gb-electricity-bills") return "/img/regions/kashmir-gb.jpg";
+        if (path.Contains("region") || path.EndsWith("-electricity-bills")) return "/img/regions/punjab.jpg";
         if (path is "/tools") return "/img/calculator.jpg";
         if (path is "/offices" or "/resources" or "/support") return "/img/payment.jpg";
         return "/img/how-steps-bill.jpg";

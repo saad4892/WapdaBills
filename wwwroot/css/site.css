@@ -6341,3 +6341,11 @@ html[dir="rtl"] .disco-card__body,html[dir="rtl"] .disco-card__name,html[dir="rt
 html[dir="rtl"] .office-region h2,html[dir="rtl"] .content-card h2{text-align:start}
 html[dir="rtl"] .disco-card__body{align-items:flex-start!important}
 html[dir="rtl"] .disco-card__name a{display:block;text-align:start}
+
+/* Preview verify fixes (2026-12-23): standard-hero copy must never run
+   under the image card (offices H1 "...by Region" overlapped the image
+   edge). Narrower copy column + narrower image card = clear gap. */
+.page-hero>*{max-width:56%}
+.page-hero .std-hero__card{width:min(34%,440px)}
+.page-hero h1{overflow-wrap:break-word}
+@media(max-width:900px){.page-hero>*{max-width:100%}.page-hero .std-hero__card{width:100%}}

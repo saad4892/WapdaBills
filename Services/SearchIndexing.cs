@@ -18,7 +18,19 @@ public static class SearchIndexing
         // HostRedirectMiddleware 301s; robots.txt/sitemap.xml stay
         // readable so crawlers can still fetch the directives.
         // /admin (incl. login) is never indexed on any host.
-        var host = context.Request.Host.Host;
+        // Preview fix (2026-12-23): behind the preview nginx vhost the app
+        // sees Host=127.0.0.1 (local => indexable) while the public host
+        // is wapda-bills.duckdns.org, so the meta robots said
+        // "index, follow" even though nginx sent X-Robots-Tag noindex.
+        // Read X-Forwarded-Host for THIS decision only. Do NOT add
+        // XForwardedHost to ForwardedHeaders globally: Host would become
+        // the duckdns alias and HostRedirectMiddleware would 301 the
+        // preview to production. Production sends
+        // X-Forwarded-Host: apnabills.pk, so it stays indexable.
+        var forwardedHost = context.Request.Headers["X-Forwarded-Host"].FirstOrDefault();
+        var host = !string.IsNullOrWhiteSpace(forwardedHost)
+            ? forwardedHost.Split(',')[0].Trim().Split(':')[0]
+            : context.Request.Host.Host;
         var canonicalOrLocal = SiteUrl.IsLocalHost(host)
             || string.Equals(host, SiteUrl.CanonicalHost, StringComparison.OrdinalIgnoreCase);
         if (!canonicalOrLocal
