@@ -6090,3 +6090,8 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
 .assistant-messages,.company-select__list,.district-select__list,.themed-select__panel{scrollbar-color:#17456e #e8eff5}
 .disco-chips{scrollbar-width:none}
 .disco-chips::-webkit-scrollbar{display:none}
+
+/* U/R checker circles: no inner border/outline pill around the letter,
+   only the outer circle stays (Saad 2026-12-23). */
+.ru-pills label span{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
+.ru-pills input:checked+span{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
