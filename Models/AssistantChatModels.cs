@@ -23,6 +23,9 @@ public sealed class AssistantChatRequest
     public string? SiteOrigin { get; set; }
 }
 
+/// <summary>One tappable action under a reply (View full bill / Download PDF).</summary>
+public sealed record AssistantActionDto(string Label, string Url, string Kind);
+
 /// <summary>One cited source page for a RAG answer.</summary>
 public sealed record AssistantSourceDto(string Title, string Url);
 
@@ -97,6 +100,9 @@ public sealed class AssistantChatResponse
 
     public string[] QuickReplies { get; set; } = [];
 
+    /// <summary>Tappable View/Download buttons for this reply.</summary>
+    public AssistantActionDto[] Actions { get; set; } = [];
+
     /// <summary>Client download trigger (GET /Bill/Download). The client
     /// starts the download from this URL directly — it is NEVER rendered
     /// as a visible link or quoted in the reply text.</summary>
@@ -154,6 +160,12 @@ public sealed class AssistantConversation
     /// also returns its DownloadUrl. Cleared on success and on a failed
     /// lookup, so it never fires on a later unrelated lookup.</summary>
     public bool DownloadAfterLookup { get; set; }
+
+    /// <summary>What the user actually asked for (download, due, amount,
+    /// units, view, pay, ...) remembered while company/reference are
+    /// collected, so the lookup answers THAT question concisely instead
+    /// of dumping every bill field.</summary>
+    public string? PendingIntent { get; set; }
 }
 
 /// <summary>Thrown when a chat or lookup rate limit is hit; the controller

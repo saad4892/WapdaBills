@@ -141,6 +141,7 @@ public sealed class AssistantConversationService
             reply.QuickReplies = QuickChips(lang);
             reply.MascotState = "idle";
             conversation.Pending = "none";
+            conversation.PendingIntent = null;
             return reply;
         }
 
@@ -168,8 +169,43 @@ public sealed class AssistantConversationService
             return reply;
         }
 
+        // --- 1c. Bill intent (download/view/due/amount/units/pay/...):
+        // matched deterministically, typos and Roman Urdu included, so a
+        // bill question never falls through to the model dump. ---
+        var intent = DetectBillIntent(lower);
+        if (intent is not null)
+        {
+            var hasNewSlots = MatchDisco(lower) is not null || ExtractNumber(message, lower) is not null;
+            if (conversation.LastSummary is not null && !hasNewSlots)
+            {
+                return AnswerBillIntent(conversation, lang, intent);
+            }
+            if (!hasNewSlots)
+            {
+                if (intent == "pay")
+                {
+                    // General payment guidance needs no bill.
+                    reply.Reply = T(lang,
+                        "You can pay using your 14-digit reference number through your bank or mobile wallet app (such as JazzCash or EasyPaisa) bill-payment option, or at a bank branch or company office. If you share your company and reference number, I can also tell you the exact amount and due date.",
+                        "آپ اپنے 14 ہندسوں والے حوالہ نمبر سے بینک یا موبائل والیٹ ایپ (جیسے JazzCash یا EasyPaisa) کے بل پیمنٹ آپشن سے، یا بینک برانچ یا کمپنی آفس میں ادا کر سکتے ہیں۔ اگر آپ کمپنی اور حوالہ نمبر بتا دیں تو میں درست رقم اور due date بھی بتا سکتا ہوں۔",
+                        "Aap apne 14 hindsoun wale reference number se bank ya mobile wallet app (jaise JazzCash ya EasyPaisa) ke bill-payment option se, ya bank branch ya company office mein ada kar sakte hain. Agar aap company aur reference number bata dein to main durust raqam aur due date bhi bata sakta hoon.");
+                    reply.QuickReplies = QuickChips(lang);
+                    reply.MascotState = "idle";
+                    return reply;
+                }
+                conversation.PendingIntent = intent;
+                conversation.Pending = "disco";
+                reply.Reply = AskForBillText(lang, intent);
+                reply.MascotState = "idle";
+                return reply;
+            }
+            // Company/number in the same message: remember the intent and
+            // let the slot handling below run the lookup, which fulfils it.
+            conversation.PendingIntent = intent;
+        }
+
         // --- 2. "Where is my reference number?" guidance ---
-        if (ContainsAny(lower, "reference number kahan", "reference kahan", "reference number where",
+        if (conversation.LastSummary is null && ContainsAny(lower, "reference number kahan", "reference kahan", "reference number where",
                 "where is my reference", "where is the reference", "reference number kahan hai",
                 "hawala number", "reference number nahi", "reference number nahi hai",
                 "reference number nahi mil", "find reference", "reference number kidhar"))
@@ -435,7 +471,7 @@ public sealed class AssistantConversationService
         var geminiReply = await TryGeminiAsync(conversation, message, lang, retrieved, cancellationToken);
         if (geminiReply is not null)
         {
-            reply.Reply = geminiReply.Text;
+            reply.Reply = CleanModelReply(geminiReply.Text);
             reply.ModelUsed = geminiReply.Model;
             reply.MascotState = "idle";
             return reply;
@@ -548,6 +584,7 @@ public sealed class AssistantConversationService
             // A failed lookup must not leave a stale download intent that
             // fires on a later unrelated lookup.
             conversation.DownloadAfterLookup = false;
+            conversation.PendingIntent = null;
             reply.Reply = T(lang,
                 result.Error ?? "We could not open that bill. Check the number and try again.",
                 result.Error ?? "ہم وہ بل نہیں کھول سکے۔ نمبر چیک کر کے دوبارہ کوشش کریں۔",
@@ -563,14 +600,24 @@ public sealed class AssistantConversationService
         conversation.LastResultUrl = card.ResultUrl;
         conversation.Pending = "none";
 
-        reply.BillCard = card;
-        reply.MascotState = "success";
-        reply.Reply = BuildBillFoundText(company, result.Summary, lang);
+        // Answer what the user actually asked for (download, due date,
+        // amount, ...) concisely; only a plain check shows the full card.
+        var pendingIntent = conversation.PendingIntent;
+        conversation.PendingIntent = null;
         if (conversation.DownloadAfterLookup)
         {
             conversation.DownloadAfterLookup = false;
-            reply.DownloadUrl = ToDownloadUrl(card.ResultUrl);
+            pendingIntent = "download";
         }
+        if (pendingIntent is not null && pendingIntent != "check")
+        {
+            return AnswerBillIntent(conversation, lang, pendingIntent);
+        }
+
+        reply.BillCard = card;
+        reply.Actions = BillActions(conversation, lang);
+        reply.MascotState = "success";
+        reply.Reply = BuildBillFoundText(company, result.Summary, lang);
         reply.QuickReplies = T(lang,
             "Find due date|Understand my bill|Download my bill",
             "Due date معلوم کریں|بل سمجھیں|بل ڈاؤن لوڈ کریں",
@@ -585,23 +632,8 @@ public sealed class AssistantConversationService
         var reply = new AssistantChatResponse();
         var summary = conversation.LastSummary!;
         var company = DiscoCatalog.Find(conversation.LastProviderCode!)!;
-        var card = new AssistantBillCardDto
-        {
-            ProviderCode = company.Code,
-            ProviderName = company.FullName,
-            Name = summary.Name,
-            Reference = summary.Reference,
-            ConsumerId = summary.ConsumerId,
-            BillMonth = summary.BillMonth,
-            DueDate = summary.DueDate,
-            PayableWithin = summary.PayableWithin,
-            PayableAfter = summary.PayableAfter,
-            Units = summary.Units,
-            RuUsed = conversation.Ru,
-            ResultUrl = conversation.LastResultUrl ?? ""
-        };
-        reply.BillCard = card;
         reply.MascotState = "idle";
+        reply.Actions = BillActions(conversation, lang);
 
         if (mode == "due")
         {
@@ -688,7 +720,12 @@ public sealed class AssistantConversationService
             You are Meter Dost, the electricity bill assistant for Apna Bills, a Pakistani
             website that checks duplicate electricity bills for LESCO, MEPCO, IESCO, FESCO,
             GEPCO, PESCO, HAZECO, TESCO, HESCO, SEPCO, QESCO and K-Electric.
-            Answer in the user's language: {langName}. Keep answers short and simple.
+            Answer in the user's language: {langName}. Be professional, warm and modern,
+            like a helpful customer-care assistant. Answer ONLY what the user asked, in
+            1-3 short sentences. NEVER list or dump all bill fields, never start with
+            "Here are your bill details", and never use markdown, bold, bullets or headings
+            — plain text only. If bill facts are provided, use only the one fact the user
+            asked about.
             The retrieved site content below is your ONLY source for general questions:
             answer from it and from the bill facts only. Never invent a bill amount, due
             date, reference number, payment status, surcharge amount, or bill history, and
@@ -749,6 +786,386 @@ public sealed class AssistantConversationService
         }
 
         return sb.ToString();
+    }
+
+    // ------------------------------------------------------------------
+    // Intent handling (Saad 2026-12-23): users ask in many ways — typos
+    // ("downlaod my bill"), Roman Urdu, Urdu script, short fragments.
+    // Every bill question is matched deterministically FIRST and answered
+    // with only what was asked, professionally, with View/Download
+    // buttons. It must never fall through to the model, which used to
+    // dump every field as raw markdown ("Here are your MEPCO bill
+    // details: * **Provider:** ...").
+    // ------------------------------------------------------------------
+
+    private static string? DetectBillIntent(string lower)
+    {
+        // General "why/how" questions and KE/AJKED go to their own paths
+        // (RAG guides / honest guidance), not the bill-intent flow.
+        if (ContainsAny(lower, "kyun", "why", "kaise check", "kese check", "how to check",
+                "k-electric", "k electric", "ajked", "azad kashmir", "protected", "tariff", "slab"))
+        {
+            return null;
+        }
+
+        // Download / PDF / print / copy — including common misspellings.
+        if (Regex.IsMatch(lower, @"\b(download|downlaod|dowload|dwnload|donload|downlod|downloaad)\b")
+            || ContainsAny(lower, "bill pdf", "pdf chahiye", "pdf bhej", "bill print", "print bill",
+                "print kar", "bill ki copy", "copy chahiye", "bill bhej", "send my bill", "send bill",
+                "save my bill", "save bill", "duplicate bill", "duplicate chahiye",
+                "ڈاؤن لوڈ", "ڈاون لوڈ", "پرنٹ", "بل بھیج"))
+        {
+            return "download";
+        }
+
+        if (ContainsAny(lower, "view full", "full bill", "pura bill", "poora bill", "mukammal bill",
+                "bill dikhao", "bill dikha", "show my bill", "show bill", "open my bill", "open bill",
+                "bill kholo", "bill dekhna", "bill dekho", "مکمل بل", "پورا بل", "بل دکھا"))
+        {
+            return "view";
+        }
+
+        if (ContainsAny(lower, "how to pay", "how can i pay", "pay kaise", "pay kese", "payment kaise",
+                "payment kese", "bill pay", "pay my bill", "pay karna", "pay karoon", "pay karun",
+                "ada kaise", "ada kese", "jazzcash", "easypaisa", "easy paisa",
+                "ادا کیسے", "ادائیگی کیسے", "بل کیسے ادا"))
+        {
+            return "pay";
+        }
+
+        if (ContainsAny(lower, "paid hai", "paid or not", "is it paid", "payment ho gayi", "payment ho gai",
+                "bill paid", "paid status", "payment status", "ada ho gaya", "jama ho gaya",
+                "ادا ہو گیا", "ادائیگی ہو گئی"))
+        {
+            return "paid";
+        }
+
+        if (ContainsAny(lower, "after due", "late fee", "late payment", "surcharge", "due date ke baad",
+                "due date guzar", "last date guzar", "late ho", "دیر سے", "due date کے بعد"))
+        {
+            return "afterdue";
+        }
+
+        if (ContainsAny(lower, "due date", "last date", "akhri tareekh", "aakhri tareekh", "akhri date",
+                "due kab", "kab tak pay", "kab tak ada", "deadline", "find due",
+                "آخری تاریخ", "due date معلوم", "کب تک"))
+        {
+            return "due";
+        }
+
+        if (ContainsAny(lower, "units", "unit kitne", "unit kitnay", "kitne unit", "kitnay unit",
+                "consumption", "istemal kitna", "یونٹ"))
+        {
+            return "units";
+        }
+
+        if (ContainsAny(lower, "consumer id", "customer id", "consumer number", "customer number", "appno",
+                "کنزیومر آئی ڈی"))
+        {
+            return "consumerid";
+        }
+
+        if (ContainsAny(lower, "my reference", "reference number kya", "reference kya hai", "mera reference",
+                "reference batao", "reference number batao", "حوالہ نمبر کیا", "میرا حوالہ"))
+        {
+            return "reference";
+        }
+
+        if (ContainsAny(lower, "consumer name", "kis ke naam", "kis kay naam", "naam kya", "name on the bill",
+                "name on bill", "whose name", "صارف کا نام", "کس کے نام"))
+        {
+            return "name";
+        }
+
+        if (ContainsAny(lower, "which company", "kis company", "company kaun", "company konsi", "provider kaun",
+                "کس کمپنی", "کون سی کمپنی"))
+        {
+            return "company";
+        }
+
+        if (ContainsAny(lower, "bill month", "kis mahine", "kis mahinay", "mahina kaun", "which month",
+                "بل کا مہینہ", "کس مہینے"))
+        {
+            return "month";
+        }
+
+        if (ContainsAny(lower, "understand my bill", "explain my bill", "bill samjhao", "bill samjha",
+                "samjhao", "bill samajh", "بل سمجھ", "بل سمجھائیں"))
+        {
+            return "explain";
+        }
+
+        if (ContainsAny(lower, "kitna aya", "kitna aaya", "kitna hai", "kitnay paisay", "kitne paisay",
+                "amount", "payable", "total bill", "bill kitna", "raqam", "paisay kitne", "charges kitne",
+                "کتنا آیا", "کتنی رقم", "رقم کتنی"))
+        {
+            return "amount";
+        }
+
+        if (ContainsAny(lower, "check my bill", "mera bill check", "bill check", "mera bill",
+                "میرا بل چیک", "بل چیک"))
+        {
+            return "check";
+        }
+
+        return null;
+    }
+
+    private AssistantActionDto[] BillActions(AssistantConversation conversation, AssistantLang lang)
+    {
+        if (string.IsNullOrWhiteSpace(conversation.LastResultUrl))
+        {
+            return [];
+        }
+
+        return
+        [
+            new AssistantActionDto(
+                T(lang, "View full bill", "مکمل بل دیکھیں", "Pura bill dekhein"),
+                conversation.LastResultUrl, "view"),
+            new AssistantActionDto(
+                T(lang, "Download PDF", "PDF ڈاؤن لوڈ کریں", "PDF download karein"),
+                ToDownloadUrl(conversation.LastResultUrl), "download")
+        ];
+    }
+
+    private string[] FollowUpChips(AssistantLang lang) => T(lang,
+        "Download my bill|View full bill|How to pay",
+        "بل ڈاؤن لوڈ کریں|مکمل بل دیکھیں|ادائیگی کیسے کریں",
+        "Bill download karein|Pura bill dekhein|Pay kaise karoon").Split('|');
+
+    /// <summary>Answers exactly what was asked from the fetched bill —
+    /// one concise, professional reply plus View/Download buttons.
+    /// Never re-dumps the whole card for a single-field question.</summary>
+    private AssistantChatResponse AnswerBillIntent(AssistantConversation conversation, AssistantLang lang, string intent)
+    {
+        var reply = new AssistantChatResponse { MascotState = "success" };
+        var summary = conversation.LastSummary!;
+        var company = DiscoCatalog.Find(conversation.LastProviderCode!)!;
+        var month = string.IsNullOrWhiteSpace(summary.BillMonth) ? "" : summary.BillMonth;
+        reply.Actions = BillActions(conversation, lang);
+        reply.QuickReplies = FollowUpChips(lang);
+
+        string Missing(string fieldEn, string fieldUr, string fieldRu) => T(lang,
+            $"The {fieldEn} is not shown in the official record I received. Please tap View full bill to see the complete bill.",
+            $"سرکاری ریکارڈ میں {fieldUr} موجود نہیں ہے۔ مکمل بل دیکھنے کے لیے View full bill دبائیں۔",
+            $"Official record mein {fieldRu} maujood nahi hai. Pura bill dekhne ke liye View full bill dabayein.");
+
+        switch (intent)
+        {
+            case "download":
+                reply.DownloadUrl = string.IsNullOrWhiteSpace(conversation.LastResultUrl)
+                    ? null
+                    : ToDownloadUrl(conversation.LastResultUrl);
+                reply.Reply = T(lang,
+                    $"Your {company.ShortName} bill{(month.Length > 0 ? $" for {month}" : "")} is downloading as a PDF. If it does not start, tap Download PDF below.",
+                    $"آپ کا {company.ShortName} بل{(month.Length > 0 ? $" برائے {month}" : "")} PDF میں ڈاؤن لوڈ ہو رہا ہے۔ اگر شروع نہ ہو تو نیچے Download PDF دبائیں۔",
+                    $"Aap ka {company.ShortName} bill{(month.Length > 0 ? $" baraye {month}" : "")} PDF mein download ho raha hai. Agar shuru na ho to neeche Download PDF dabayein.");
+                break;
+
+            case "view":
+                reply.Reply = T(lang,
+                    $"Here is your {company.ShortName} bill{(month.Length > 0 ? $" for {month}" : "")}. Tap View full bill to open the complete bill, or Download PDF to save it.",
+                    $"یہ رہا آپ کا {company.ShortName} بل{(month.Length > 0 ? $" برائے {month}" : "")}۔ مکمل بل کھولنے کے لیے View full bill، یا محفوظ کرنے کے لیے Download PDF دبائیں۔",
+                    $"Ye raha aap ka {company.ShortName} bill{(month.Length > 0 ? $" baraye {month}" : "")}. Pura bill kholne ke liye View full bill, ya save karne ke liye Download PDF dabayein.");
+                break;
+
+            case "due":
+                reply.Reply = string.IsNullOrWhiteSpace(summary.DueDate)
+                    ? Missing("due date", "due date", "due date")
+                    : T(lang,
+                        $"Your {company.ShortName} bill is due on {summary.DueDate}. Please pay by that date to avoid the higher after-due-date amount.",
+                        $"آپ کا {company.ShortName} بل {summary.DueDate} تک واجب الادا ہے۔ زیادہ رقم سے بچنے کے لیے اس تاریخ تک ادا کر دیں۔",
+                        $"Aap ka {company.ShortName} bill {summary.DueDate} tak wajib-ul-ada hai. Zyada raqam se bachne ke liye is tareekh tak ada kar dein.");
+                break;
+
+            case "amount":
+                reply.Reply = string.IsNullOrWhiteSpace(summary.PayableWithin)
+                    ? Missing("payable amount", "قابل ادائیگی رقم", "qabil-e-adaigi raqam")
+                    : T(lang,
+                        $"Your {company.ShortName} bill{(month.Length > 0 ? $" for {month}" : "")} is Rs {summary.PayableWithin}" +
+                        (string.IsNullOrWhiteSpace(summary.DueDate) ? "." : $", payable by {summary.DueDate}.") +
+                        (string.IsNullOrWhiteSpace(summary.PayableAfter) ? "" : $" After the due date it will be Rs {summary.PayableAfter}."),
+                        $"آپ کا {company.ShortName} بل{(month.Length > 0 ? $" برائے {month}" : "")} {summary.PayableWithin} روپے ہے" +
+                        (string.IsNullOrWhiteSpace(summary.DueDate) ? "۔" : $"، {summary.DueDate} تک واجب الادا۔") +
+                        (string.IsNullOrWhiteSpace(summary.PayableAfter) ? "" : $" Due date کے بعد {summary.PayableAfter} روپے ہو جائے گا۔"),
+                        $"Aap ka {company.ShortName} bill{(month.Length > 0 ? $" baraye {month}" : "")} Rs {summary.PayableWithin} hai" +
+                        (string.IsNullOrWhiteSpace(summary.DueDate) ? "." : $", {summary.DueDate} tak wajib-ul-ada.") +
+                        (string.IsNullOrWhiteSpace(summary.PayableAfter) ? "" : $" Due date ke baad Rs {summary.PayableAfter} ho jayega."));
+                break;
+
+            case "afterdue":
+                reply.Reply = string.IsNullOrWhiteSpace(summary.PayableAfter)
+                    ? Missing("after-due-date amount", "due date کے بعد کی رقم", "due date ke baad ki raqam")
+                    : T(lang,
+                        $"If you pay after the due date{(string.IsNullOrWhiteSpace(summary.DueDate) ? "" : $" ({summary.DueDate})")}, the total payable will be Rs {summary.PayableAfter}.",
+                        $"اگر آپ due date{(string.IsNullOrWhiteSpace(summary.DueDate) ? "" : $" ({summary.DueDate})")} کے بعد ادا کریں تو کل قابل ادائیگی {summary.PayableAfter} روپے ہوگی۔",
+                        $"Agar aap due date{(string.IsNullOrWhiteSpace(summary.DueDate) ? "" : $" ({summary.DueDate})")} ke baad ada karein to kul qabil-e-adaigi Rs {summary.PayableAfter} hogi.");
+                break;
+
+            case "units":
+                reply.Reply = string.IsNullOrWhiteSpace(summary.Units)
+                    ? Missing("units used", "استعمال شدہ یونٹ", "units used")
+                    : T(lang,
+                        $"You used {summary.Units} units{(month.Length > 0 ? $" in {month}" : "")}.",
+                        $"آپ نے{(month.Length > 0 ? $" {month} میں" : "")} {summary.Units} یونٹ استعمال کیے۔",
+                        $"Aap ne{(month.Length > 0 ? $" {month} mein" : "")} {summary.Units} units istemal kiye.");
+                break;
+
+            case "name":
+                reply.Reply = string.IsNullOrWhiteSpace(summary.Name)
+                    ? Missing("consumer name", "صارف کا نام", "consumer name")
+                    : T(lang,
+                        $"This bill is in the name of {summary.Name}.",
+                        $"یہ بل {summary.Name} کے نام پر ہے۔",
+                        $"Ye bill {summary.Name} ke naam par hai.");
+                break;
+
+            case "reference":
+                reply.Reply = string.IsNullOrWhiteSpace(summary.Reference)
+                    ? Missing("reference number", "حوالہ نمبر", "reference number")
+                    : T(lang,
+                        $"Your reference number is {summary.Reference}.",
+                        $"آپ کا حوالہ نمبر {summary.Reference} ہے۔",
+                        $"Aap ka reference number {summary.Reference} hai.");
+                break;
+
+            case "consumerid":
+                reply.Reply = string.IsNullOrWhiteSpace(summary.ConsumerId)
+                    ? Missing("consumer ID", "کنزیومر آئی ڈی", "consumer ID")
+                    : T(lang,
+                        $"Your consumer ID is {summary.ConsumerId}.",
+                        $"آپ کی کنزیومر آئی ڈی {summary.ConsumerId} ہے۔",
+                        $"Aap ki consumer ID {summary.ConsumerId} hai.");
+                break;
+
+            case "company":
+                reply.Reply = T(lang,
+                    $"This bill is from {company.FullName} ({company.ShortName}).",
+                    $"یہ بل {company.FullName} ({company.ShortName}) کا ہے۔",
+                    $"Ye bill {company.FullName} ({company.ShortName}) ka hai.");
+                break;
+
+            case "month":
+                reply.Reply = month.Length == 0
+                    ? Missing("bill month", "بل کا مہینہ", "bill month")
+                    : T(lang,
+                        $"This is your {month} bill.",
+                        $"یہ آپ کا {month} کا بل ہے۔",
+                        $"Ye aap ka {month} ka bill hai.");
+                break;
+
+            case "pay":
+                reply.Reply = T(lang,
+                    "You can pay using your reference number through your bank or mobile wallet app (such as JazzCash or EasyPaisa) bill-payment option, or at a bank branch or company office. " +
+                    (string.IsNullOrWhiteSpace(summary.PayableWithin)
+                        ? "Please keep your payment receipt."
+                        : $"Your payable amount is Rs {summary.PayableWithin}" +
+                          (string.IsNullOrWhiteSpace(summary.DueDate) ? ". " : $" by {summary.DueDate}. ") +
+                          "Please keep your payment receipt."),
+                    "آپ اپنے حوالہ نمبر سے بینک یا موبائل والیٹ ایپ (جیسے JazzCash یا EasyPaisa) کے بل پیمنٹ آپشن سے، یا بینک برانچ یا کمپنی آفس میں ادا کر سکتے ہیں۔ " +
+                    (string.IsNullOrWhiteSpace(summary.PayableWithin)
+                        ? "ادائیگی کی رسید سنبھال کر رکھیں۔"
+                        : $"آپ کی قابل ادائیگی رقم {summary.PayableWithin} روپے ہے" +
+                          (string.IsNullOrWhiteSpace(summary.DueDate) ? "۔ " : $"، {summary.DueDate} تک۔ ") +
+                          "ادائیگی کی رسید سنبھال کر رکھیں۔"),
+                    "Aap apne reference number se bank ya mobile wallet app (jaise JazzCash ya EasyPaisa) ke bill-payment option se, ya bank branch ya company office mein ada kar sakte hain. " +
+                    (string.IsNullOrWhiteSpace(summary.PayableWithin)
+                        ? "Payment ki receipt sambhal kar rakhein."
+                        : $"Aap ki qabil-e-adaigi raqam Rs {summary.PayableWithin} hai" +
+                          (string.IsNullOrWhiteSpace(summary.DueDate) ? ". " : $", {summary.DueDate} tak. ") +
+                          "Payment ki receipt sambhal kar rakhein."));
+                break;
+
+            case "paid":
+                reply.Reply = T(lang,
+                    "The official bill record I receive does not show payment status, so I cannot confirm whether this bill is paid. Please check your bank or wallet receipt, or open the full bill below.",
+                    "مجھے ملنے والے سرکاری بل ریکارڈ میں ادائیگی کی صورتحال نہیں ہوتی، اس لیے میں تصدیق نہیں کر سکتا کہ یہ بل ادا ہوا ہے یا نہیں۔ براہ کرم اپنی بینک یا والیٹ رسید دیکھیں، یا نیچے مکمل بل کھولیں۔",
+                    "Mujhe milne wale official bill record mein payment status nahi hota, is liye main confirm nahi kar sakta ke ye bill paid hai ya nahi. Barah-e-karam apni bank ya wallet receipt dekhein, ya neeche pura bill kholein.");
+                break;
+
+            case "explain":
+                var explained = ExplainLastBill(conversation, lang, "explain");
+                reply.Reply = explained.Reply;
+                break;
+
+            default: // check
+                reply.BillCard = BuildCard(conversation);
+                reply.Reply = BuildBillFoundText(company, summary, lang);
+                break;
+        }
+
+        return reply;
+    }
+
+    private AssistantBillCardDto BuildCard(AssistantConversation conversation)
+    {
+        var summary = conversation.LastSummary!;
+        var company = DiscoCatalog.Find(conversation.LastProviderCode!)!;
+        return new AssistantBillCardDto
+        {
+            ProviderCode = company.Code,
+            ProviderName = company.FullName,
+            Name = summary.Name,
+            Reference = summary.Reference,
+            ConsumerId = summary.ConsumerId,
+            BillMonth = summary.BillMonth,
+            DueDate = summary.DueDate,
+            PayableWithin = summary.PayableWithin,
+            PayableAfter = summary.PayableAfter,
+            Units = summary.Units,
+            RuUsed = conversation.Ru,
+            ResultUrl = conversation.LastResultUrl ?? ""
+        };
+    }
+
+    /// <summary>Professional ask when the intent is known but the bill is
+    /// not fetched yet — names what the user asked for, then collects
+    /// company + reference. The intent is remembered and fulfilled by
+    /// the lookup.</summary>
+    private string AskForBillText(AssistantLang lang, string intent)
+    {
+        var (en, ur, ru) = intent switch
+        {
+            "download" => ("Of course — I can download your bill as a PDF.",
+                "ضرور — میں آپ کا بل PDF میں ڈاؤن لوڈ کر سکتا ہوں۔",
+                "Zaroor — main aap ka bill PDF mein download kar sakta hoon."),
+            "view" => ("Of course — I can open your full bill for you.",
+                "ضرور — میں آپ کا مکمل بل کھول سکتا ہوں۔",
+                "Zaroor — main aap ka mukammal bill khol sakta hoon."),
+            "due" => ("I can tell you the exact due date from your bill.",
+                "میں آپ کے بل سے درست due date بتا سکتا ہوں۔",
+                "Main aap ke bill se durust due date bata sakta hoon."),
+            "amount" => ("I can tell you the exact payable amount from your bill.",
+                "میں آپ کے بل سے درست قابل ادائیگی رقم بتا سکتا ہوں۔",
+                "Main aap ke bill se durust qabil-e-adaigi raqam bata sakta hoon."),
+            "units" => ("I can tell you the units used on your bill.",
+                "میں آپ کے بل پر استعمال شدہ یونٹ بتا سکتا ہوں۔",
+                "Main aap ke bill par istemal shuda units bata sakta hoon."),
+            "pay" => ("I can guide you on paying this bill.",
+                "میں اس بل کی ادائیگی میں رہنمائی کر سکتا ہوں۔",
+                "Main is bill ki payment mein rehnumai kar sakta hoon."),
+            _ => ("Sure — I can help with your bill.",
+                "ضرور — میں آپ کے بل میں مدد کر سکتا ہوں۔",
+                "Zaroor — main aap ke bill mein madad kar sakta hoon.")
+        };
+        return T(lang,
+            $"{en} Which electricity company is your bill from? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)",
+            $"{ur} آپ کا بل کس بجلی کمپنی کا ہے؟ (LESCO، MEPCO، IESCO، FESCO، GEPCO، PESCO، HESCO، SEPCO، QESCO، HAZECO، TESCO)",
+            $"{ru} Aap ka bill kis bijli company ka hai? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)");
+    }
+
+    /// <summary>Strips markdown the model sometimes emits (**bold**,
+    /// bullets, headings) so chat bubbles always read as clean,
+    /// professional plain text.</summary>
+    private static string CleanModelReply(string text)
+    {
+        var clean = Regex.Replace(text, @"\*\*(.+?)\*\*", "$1");
+        clean = Regex.Replace(clean, @"(?m)^\s*[-*•]\s+", "");
+        clean = Regex.Replace(clean, @"(?m)^\s*#{1,6}\s+", "");
+        clean = clean.Replace("*", "").Replace("`", "");
+        clean = Regex.Replace(clean, @"\n{3,}", "\n\n");
+        return clean.Trim();
     }
 
     private static AssistantLang DetectLanguage(string message)

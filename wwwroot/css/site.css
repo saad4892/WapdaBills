@@ -6125,3 +6125,12 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
 .brp-close{background:#eef4fa!important;color:#123a5c!important}
 .brp-success-icon{background:#fff3df!important;color:#e8940a!important}
 @media(max-width:480px){.brp-card{max-width:calc(100vw - 24px)!important}.brp-right{padding:16px!important}.brp-left{padding:14px 16px 11px!important}}
+
+/* Meter Dost reply actions: View full bill / Download PDF (2026-12-23) */
+.assistant-actions{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start;max-width:92%;margin:2px 0 4px}
+.assistant-bill .assistant-actions{max-width:none;margin:0;padding:10px;border-top:1px solid #dbe4ec}
+.assistant-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border-radius:999px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;border:1.5px solid #1d5c99;font-family:inherit}
+.assistant-action--view{background:#fff;color:#123a5c}
+.assistant-action--view:hover{background:#eef4fa}
+.assistant-action--download{background:linear-gradient(160deg,#f5a623,#e8940f);border-color:#e8940f;color:#123a5c}
+.assistant-action--download:hover{background:linear-gradient(160deg,#ffb93e,#f5a623)}

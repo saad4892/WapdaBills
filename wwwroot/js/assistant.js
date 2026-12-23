@@ -176,13 +176,13 @@
             Name: "Consumer name", Reference: "Reference number", ConsumerId: "Consumer ID",
             BillMonth: "Bill month", DueDate: "Due date",
             PayableWithin: "Payable within due date", PayableAfter: "Payable after due date",
-            Units: "Units used", viewFull: "View full bill"
+            Units: "Units used", viewFull: "View full bill", downloadPdf: "Download PDF"
         },
         ur: {
             Name: "صارف کا نام", Reference: "حوالہ نمبر", ConsumerId: "کنزیومر آئی ڈی",
             BillMonth: "بل کا مہینہ", DueDate: "Due date",
             PayableWithin: "Due date کے اندر قابل ادائیگی", PayableAfter: "Due date کے بعد قابل ادائیگی",
-            Units: "استعمال شدہ یونٹ", viewFull: "مکمل بل دیکھیں"
+            Units: "استعمال شدہ یونٹ", viewFull: "مکمل بل دیکھیں", downloadPdf: "PDF ڈاؤن لوڈ کریں"
         }
     };
 
@@ -210,7 +210,10 @@
             '<div class="assistant-bill__head"><span>' + escapeHtml(card.providerName || "Electricity bill") + "</span></div>" +
             rows +
             (card.resultUrl
-                ? '<a class="assistant-bill__link" href="' + escapeHtml(card.resultUrl) + '">' + escapeHtml(labels.viewFull) + '</a>'
+                ? '<div class="assistant-actions">' +
+                  '<a class="assistant-action assistant-action--view" href="' + escapeHtml(card.resultUrl) + '">' + escapeHtml(labels.viewFull) + '</a>' +
+                  '<button type="button" class="assistant-action assistant-action--download" data-download-url="' +
+                  escapeHtml(card.resultUrl.replace("/Bill/Result", "/Bill/Download")) + '">' + escapeHtml(labels.downloadPdf) + '</button></div>'
                 : "");
         messagesEl.appendChild(cardEl);
         scrollDown();
@@ -218,6 +221,36 @@
            capture the bill photo at once. */
         prepareBillPhoto(card);
     }
+
+    /* View / Download buttons under a reply (server Actions). Download
+       uses the same photo-capture download as the auto-download turn. */
+    function addActions(actions) {
+        if (!actions || !actions.length) return;
+        var div = document.createElement("div");
+        div.className = "assistant-actions";
+        actions.forEach(function (a) {
+            if (!a || !a.url) return;
+            if (a.kind === "download") {
+                var b = document.createElement("button");
+                b.type = "button";
+                b.className = "assistant-action assistant-action--download";
+                b.textContent = a.label || "Download PDF";
+                b.setAttribute("data-download-url", a.url);
+                div.appendChild(b);
+            } else {
+                var link = document.createElement("a");
+                link.className = "assistant-action assistant-action--view";
+                link.href = a.url;
+                link.textContent = a.label || "View full bill";
+                div.appendChild(link);
+            }
+        });
+        if (div.childNodes.length) { messagesEl.appendChild(div); scrollDown(); }
+    }
+    messagesEl.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-download-url]");
+        if (btn) downloadWithPhoto(btn.getAttribute("data-download-url"));
+    });
 
     function typeReply(text, lang, done) {
         var bubble = addBubble("", "assistant", lang);
@@ -362,6 +395,7 @@
                    empty assistant bubble: run the completion directly. */
                 var finish = function () {
                     if (data.billCard) addBillCard(data.billCard);
+                    if (data.actions && data.actions.length) addActions(data.actions);
                     if (data.sources && data.sources.length) addSources(data.sources);
                     if (data.mascotState === "success") {
                         setState("success", { settleAfter: 4500 });

@@ -335,9 +335,9 @@ public sealed class AssistantTests
     [Fact]
     public async Task DownloadMyBill_WithFetchedBill_ReturnsDownloadUrlAndNoLinkMessage()
     {
-        // The 2026-12-09 report: the old reply quoted the /Bill/Result
-        // link as text. The new turn returns a DownloadUrl the client
-        // downloads from directly, with an empty reply (no bubble).
+        // Download returns a DownloadUrl the client downloads from
+        // directly, plus a short professional confirmation and
+        // View/Download buttons — never a raw field dump (2026-12-23).
         var cache = new MemoryCache(new MemoryCacheOptions());
         var service = CreateService(cache);
         var conversation = new AssistantConversation
@@ -361,7 +361,11 @@ public sealed class AssistantTests
 
         var response = await SendAsync(service, "Download My Bill", "test-download-1");
 
-        Assert.Equal("", response.Reply);
+        Assert.Contains("downloading as a PDF", response.Reply);
+        Assert.DoesNotContain("Provider", response.Reply);
+        Assert.Null(response.BillCard);
+        Assert.Contains(response.Actions, a => a.Kind == "download");
+        Assert.Contains(response.Actions, a => a.Kind == "view");
         Assert.NotNull(response.DownloadUrl);
         Assert.StartsWith("/Bill/Download", response.DownloadUrl);
         Assert.Contains("company=lesco", response.DownloadUrl);
@@ -377,5 +381,74 @@ public sealed class AssistantTests
         var response = await SendAsync(service, "Download My Bill");
         Assert.Null(response.DownloadUrl);
         Assert.Contains("company", response.Reply, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static (AssistantConversationService Service, string Id) SeedBillConversation()
+    {
+        var cache = new MemoryCache(new MemoryCacheOptions());
+        var service = CreateService(cache);
+        var id = "test-bill-" + Guid.NewGuid().ToString("N");
+        cache.Set("assistant:conv:" + id, new AssistantConversation
+        {
+            Id = id,
+            LastSummary = new BillSummary
+            {
+                Name = "Test Consumer",
+                Reference = "20152623212601",
+                ConsumerId = "3150169430",
+                BillMonth = "01-Nov-26",
+                DueDate = "14 DEC 26",
+                PayableWithin = "2,381",
+                PayableAfter = "2,458",
+                Units = "98"
+            },
+            LastProviderCode = "mepco",
+            LastResultUrl = "/Bill/Result?company=mepco&number=20152623212601&by=refno&ru=U"
+        }, TimeSpan.FromMinutes(30));
+        return (service, id);
+    }
+
+    [Theory]
+    [InlineData("downlaod my bill", "downloading as a PDF")]
+    [InlineData("bill download karo", "downloading as a PDF")]
+    [InlineData("view full bill", "View full bill")]
+    [InlineData("due date kya hai", "14 DEC 26")]
+    [InlineData("mera bill kitna aya hai", "2,381")]
+    [InlineData("units kitne use hue", "98 units")]
+    [InlineData("consumer name kya hai", "Test Consumer")]
+    [InlineData("mera reference number kya hai", "20152623212601")]
+    [InlineData("consumer id batao", "3150169430")]
+    [InlineData("ye kis company ka bill hai", "Multan")]
+    [InlineData("bill month kaun sa hai", "01-Nov-26")]
+    [InlineData("after due date kitna hoga", "2,458")]
+    [InlineData("how to pay my bill", "JazzCash")]
+    [InlineData("bill paid hai ya nahi", "cannot confirm")]
+    public async Task BillIntent_AnswersOnlyWhatWasAsked_NoDump(string message, string expected)
+    {
+        var (service, id) = SeedBillConversation();
+        var response = await SendAsync(service, message, id);
+        Assert.Contains(expected, response.Reply);
+        Assert.DoesNotContain("**", response.Reply);
+        Assert.DoesNotContain("Here are your", response.Reply);
+        Assert.Null(response.BillCard);
+        Assert.NotEmpty(response.Actions);
+    }
+
+    [Fact]
+    public async Task DownloadTypo_WithNoBill_AsksCompanyProfessionally()
+    {
+        var service = CreateService();
+        var response = await SendAsync(service, "downlaod my bill");
+        Assert.Null(response.DownloadUrl);
+        Assert.Contains("download your bill as a PDF", response.Reply);
+        Assert.Contains("company", response.Reply, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AmountQuestion_WithNoBill_AsksCompany()
+    {
+        var service = CreateService();
+        var response = await SendAsync(service, "mera bill kitna aya hai");
+        Assert.Contains("payable amount", response.Reply);
     }
 }
