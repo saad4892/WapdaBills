@@ -141,5 +141,5 @@
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
        exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/appliance-electricity-calculator", Content.ToolFaqs("tools.appliance")))
+    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/appliance-electricity-calculator", Content.ToolFaqs("tools.appliance")); }
 </div>

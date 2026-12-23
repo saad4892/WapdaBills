@@ -272,7 +272,7 @@
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this DISCO when any
        exist, otherwise the DISCO's shipped FAQs. Rendered last. *@
-    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href, seo?.Faqs))
+    @{ ViewData["DeferredFaqs"] = Content.PageFaqs(link.Href, seo?.Faqs); }
 </div>
 
 @await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")

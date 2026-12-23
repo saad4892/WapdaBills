@@ -83,5 +83,5 @@
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
        exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/sanctioned-load-calculator", Content.ToolFaqs("tools.load")))
+    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/sanctioned-load-calculator", Content.ToolFaqs("tools.load")); }
 </div>

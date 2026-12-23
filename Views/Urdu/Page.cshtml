@@ -38,48 +38,5 @@
         </ul>
     </section>
 
-    <section class="std-faqs" aria-labelledby="ur-faq-title">
-        <div class="std-faqs__head">
-            <div>
-                <p class="eyebrow proto-eyebrow">جوابات</p>
-                <h2 id="ur-faq-title">عام سوالات</h2>
-            </div>
-            <a class="btn btn-ghost std-faqs__all" href="/faqs">تمام سوالات</a>
-        </div>
-        <div class="tpl-split tpl-faq-split">
-            <div class="faq-list" data-faq-accordion>
-                @foreach (var faq in Model.Faqs.Take(4))
-                {
-                    <details class="faq">
-                        <summary>@faq.Question</summary>
-                        <p>@faq.Answer</p>
-                    </details>
-                }
-            </div>
-            <img class="tpl-split__img tpl-faq__img" src="~/img/payment.jpg" alt="موبائل پر بجلی کے بل کی ادائیگی" loading="lazy" />
-        </div>
-        @if (Model.Faqs.Count > 4)
-        {
-            <div class="faq-list faq-list--rest" data-faq-accordion>
-                @foreach (var faq in Model.Faqs.Skip(4))
-                {
-                    <details class="faq">
-                        <summary>@faq.Question</summary>
-                        <p>@faq.Answer</p>
-                    </details>
-                }
-            </div>
-        }
-    </section>
-</div>
-        <div class="faq-list">
-            @foreach (var faq in Model.Faqs)
-            {
-                <details class="faq">
-                    <summary>@faq.Question</summary>
-                    <p>@faq.Answer</p>
-                </details>
-            }
-        </div>
-    </section>
+    @{ ViewData["DeferredUrduFaqs"] = Model; }
 </div>

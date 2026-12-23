@@ -32,5 +32,5 @@
     </section>
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@
-    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/regions"))
+    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/regions"); }
 </div>

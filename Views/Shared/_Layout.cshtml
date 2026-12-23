@@ -153,7 +153,30 @@
             </div>
         }
         @RenderBody()
+        @* Content structure (Saad 2026-12-23): hero, checker/tools, main
+           content, CMS content sections, guides/related — FAQs LAST,
+           immediately before the footer, on every page. Views register
+           their FAQs in ViewData instead of rendering them inline, so
+           CMS extra sections can never land below the FAQs. *@
         @await Html.PartialAsync("_CmsExtraSections")
+        @if (ViewData["DeferredFaqs"] is IReadOnlyList<FaqItem> deferredFaqs)
+        {
+            <div class="wrap">
+                @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", deferredFaqs)
+            </div>
+        }
+        @if (ViewData["DeferredHomeFaqs"] is true)
+        {
+            @await Html.PartialAsync("~/Views/Home/_HomeFaqs.cshtml")
+        }
+        @if (ViewData["DeferredUrduFaqs"] is UrduPage urduFaqPage)
+        {
+            @await Html.PartialAsync("~/Views/Urdu/_UrduFaqs.cshtml", urduFaqPage)
+        }
+        @if (ViewData["DeferredFaqPage"] is IReadOnlyList<FaqItem> faqPageItems)
+        {
+            @await Html.PartialAsync("~/Views/Info/_FaqPageSection.cshtml", faqPageItems)
+        }
     </main>
 
     @await Html.PartialAsync("_SiteFooter")

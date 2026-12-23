@@ -36,6 +36,6 @@
        FAQ section do not get a second FAQ block + schema. *@
     @if (!Model.Body.Contains("Frequently asked questions", StringComparison.OrdinalIgnoreCase))
     {
-        @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/guides/" + Model.Slug))
+        ViewData["DeferredFaqs"] = Content.PageFaqs("/guides/" + Model.Slug);
     }
 </div>

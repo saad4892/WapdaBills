@@ -138,5 +138,5 @@
     </article>
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this region. Rendered last. *@
-    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href))
+    @{ ViewData["DeferredFaqs"] = Content.PageFaqs(link.Href); }
 </div>

@@ -132,5 +132,5 @@
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
        exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/bill-comparison", Content.ToolFaqs("tools.compare")))
+    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/bill-comparison", Content.ToolFaqs("tools.compare")); }
 </div>
