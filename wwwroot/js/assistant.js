@@ -298,6 +298,9 @@
     }
     function prepareBillPhoto(card) {
         var docUrl = billDocumentUrl(card && card.resultUrl);
+        prepareBillDocument(docUrl);
+    }
+    function prepareBillDocument(docUrl) {
         if (!docUrl) return;
         if (!billFrame) {
             billFrame = document.createElement("iframe");
@@ -313,6 +316,11 @@
     }
     function downloadWithPhoto(url) {
         if (!url) return;
+        /* The download-intent reply carries no bill card, so the hidden
+           bill frame may never have been prepared (that is how the real
+           bill picture went missing from Meter Dost PDFs). Derive the
+           bill document from the download URL itself and load it now. */
+        prepareBillDocument(url.replace("/Bill/Download", "/Bill/Document"));
         if (!billFrame || !billFrame.contentWindow) { triggerDownload(url); return; }
         var q = new URLSearchParams((url.split("?")[1] || ""));
         var done = false;
@@ -329,7 +337,7 @@
             try { hasBill = !!(billFrame.contentDocument && billFrame.contentDocument.querySelector(".bill-canvas-viewport")); } catch (e) { hasBill = false; }
             if (hasBill) { requestPhoto(); return; }
             waited += 500;
-            if (waited >= 10000) { finish(); return; }
+            if (waited >= 20000) { finish(); return; }
             setTimeout(waitForBill, 500);
         };
         var requestPhoto = function () {
@@ -344,11 +352,13 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ company: q.get("company"), number: q.get("number"), by: q.get("by"), ru: q.get("ru"), image: ev.data.image })
+                }).then(function (res) {
+                    if (!res.ok && window.console) console.warn("Bill photo upload rejected:", res.status);
                 }).catch(function () { /* photo optional: download anyway */ }).finally(finish);
             };
             window.addEventListener("message", onCapture);
             billFrame.contentWindow.postMessage({ source: "wapda-bill-capture" }, location.origin);
-            setTimeout(finish, 12000);
+            setTimeout(finish, 20000);
         };
         waitForBill();
     }
@@ -390,6 +400,9 @@
                    photo capture has a bill to capture (the card is added
                    below, after the reply types out). */
                 if (data.billCard) prepareBillPhoto(data.billCard);
+                if (data.actions) data.actions.forEach(function (a) {
+                    if (a && a.kind === "download" && a.url) prepareBillDocument(a.url.replace("/Bill/Download", "/Bill/Document"));
+                });
                 if (data.downloadUrl) downloadWithPhoto(data.downloadUrl);
                 /* An empty reply (download-only turn) must not create an
                    empty assistant bubble: run the completion directly. */

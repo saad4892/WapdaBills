@@ -116,12 +116,20 @@
             downloadBtn.addEventListener("click", function (event) {
                 var url = downloadBtn.getAttribute("href");
                 if (!url || !frame.contentWindow) return; /* plain download */
-                /* Only capture when the bill is actually rendered in the
-                   iframe; otherwise download at once (no 12s wait). */
-                var hasBill = false;
-                try { hasBill = !!(frame.contentDocument && frame.contentDocument.querySelector(".bill-canvas-viewport")); } catch (e) { hasBill = false; }
-                if (!hasBill) return; /* plain download */
                 event.preventDefault();
+                /* Wait for the bill to render in the iframe before capturing:
+                   downloading at once shipped a PDF without the real bill
+                   picture below the details. */
+                var waited = 0;
+                var waitForBill = function () {
+                    var hasBill = false;
+                    try { hasBill = !!(frame.contentDocument && frame.contentDocument.querySelector(".bill-canvas-viewport")); } catch (e) { hasBill = false; }
+                    if (hasBill) { capture(); return; }
+                    waited += 500;
+                    if (waited >= 20000) { window.location.href = url; return; }
+                    setTimeout(waitForBill, 500);
+                };
+                var capture = function () {
                 var done = false;
                 var finish = function () {
                     if (done) return;
@@ -144,12 +152,16 @@
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ company: q.get("company"), number: q.get("number"), by: q.get("by"), ru: q.get("ru"), image: ev.data.image })
+                    }).then(function (res) {
+                        if (!res.ok && window.console) console.warn("Bill photo upload rejected:", res.status);
                     }).catch(function () { /* photo optional: download anyway */ }).finally(finish);
                 };
                 window.addEventListener("message", onCapture);
                 frame.style.visibility = "hidden";
                 frame.contentWindow.postMessage({ source: "wapda-bill-capture" }, location.origin);
-                setTimeout(finish, 12000);
+                setTimeout(finish, 20000);
+                };
+                waitForBill();
             });
         }
     </script>

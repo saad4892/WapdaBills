@@ -197,15 +197,21 @@ public class BillController : Controller
             return BadRequest(new { error = "Bad reference number." });
         }
 
-        if (string.IsNullOrWhiteSpace(image) || !image.StartsWith("data:image/png;base64,", StringComparison.Ordinal))
+        // JPEG (current capture) or PNG (older cached pages).
+        var prefix = image is not null && image.StartsWith("data:image/jpeg;base64,", StringComparison.Ordinal)
+            ? "data:image/jpeg;base64,"
+            : image is not null && image.StartsWith("data:image/png;base64,", StringComparison.Ordinal)
+                ? "data:image/png;base64,"
+                : null;
+        if (prefix is null)
         {
-            return BadRequest(new { error = "Expected a PNG photo." });
+            return BadRequest(new { error = "Expected a bill photo." });
         }
 
         byte[] bytes;
         try
         {
-            bytes = Convert.FromBase64String(image["data:image/png;base64,".Length..]);
+            bytes = Convert.FromBase64String(image![prefix.Length..]);
         }
         catch (FormatException)
         {
@@ -217,10 +223,12 @@ public class BillController : Controller
             return BadRequest(new { error = "Photo too large." });
         }
 
-        // PNG signature check: never store an arbitrary blob as a photo.
-        if (bytes.Length < 8 || bytes[0] != 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47)
+        // Image signature check: never store an arbitrary blob as a photo.
+        var isPng = bytes.Length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
+        var isJpeg = bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
+        if (!isPng && !isJpeg)
         {
-            return BadRequest(new { error = "Not a PNG photo." });
+            return BadRequest(new { error = "Not a bill photo." });
         }
 
         _cache.Set(BillPhotoKey(disco.Code, normalized, searchBy, usedRu), bytes, BillPhotoFor);

@@ -674,7 +674,10 @@ public sealed class PitcBillService
                     attempts++;
                     html2canvas(vp, { backgroundColor: "#ffffff", scale: 1, useCORS: true }).then(function (canvas) {
                       var data;
-                      try { data = canvas.toDataURL("image/png"); }
+                      /* JPEG, not PNG: a full-height bill PNG can exceed
+                         the upload size limit and be rejected, shipping
+                         the PDF without the bill picture. */
+                      try { data = canvas.toDataURL("image/jpeg", 0.9); }
                       catch (e) { finish(null, "toDataURL failed: " + (e && e.name ? e.name : e)); return; }
                       finish(data);
                     }).catch(function (err) {
