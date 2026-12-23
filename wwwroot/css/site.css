@@ -6142,3 +6142,20 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
 .disco-hero .tpl-hero__panel .checker-notice{margin-top:14px}
 .disco-hero__ajk-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .disco-hero__ajk-actions .btn{justify-content:center;text-align:center}
+
+/* DISCO hero layout fix (Saad 2026-12-23): breadcrumb inside hero top,
+   no white strip, heading aligned top with checker, no blank gap.
+   Breadcrumb is rendered by layout before body; on DISCO pages it is
+   overlaid at hero top. Other hero pages: tighter breadcrumb/hero gap. */
+main:has(>.disco-hero){position:relative}
+main:has(>.disco-hero)>.wrap:first-of-type{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1180px,100%);padding:0 18px;box-sizing:border-box;z-index:3}
+main:has(>.disco-hero) .breadcrumbs{padding:16px 0 0!important}
+main:has(>.disco-hero) .breadcrumbs li{color:#d9e9f5!important}
+main:has(>.disco-hero) .breadcrumbs li+li::before{color:rgba(217,233,245,.6)}
+main:has(>.disco-hero) .breadcrumbs a{color:#ffe1a8!important}
+main:has(>.disco-hero) .breadcrumbs li[aria-current="page"]{color:#fff!important}
+.disco-hero .tpl-hero__grid{align-items:start!important;padding-top:56px!important}
+.disco-hero .tpl-hero__copy{padding-top:8px}
+@media(max-width:900px){.disco-hero .tpl-hero__grid{padding-top:54px!important}}
+main>.wrap:has(>.breadcrumbs)+.wrap .page-hero{padding-top:16px}
+main>.wrap:has(>.breadcrumbs){padding-bottom:0}
