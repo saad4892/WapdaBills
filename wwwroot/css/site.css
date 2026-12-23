@@ -6095,3 +6095,33 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
    only the outer circle stays (Saad 2026-12-23). */
 .ru-pills label span{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
 .ru-pills input:checked+span{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
+
+/* === Standard FAQ design sitewide + compact subscribe popup (Saad 2026-12-23) === */
+.std-faqs{width:min(1180px,calc(100% - 36px));margin:22px auto;box-sizing:border-box;background:#fff;border:1px solid #e2ebf3;border-radius:22px;box-shadow:0 4px 16px rgba(18,58,92,.07);padding:28px 30px}
+.std-faqs__head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.std-faqs__head h2,.std-faqs__head h1{margin:8px 0 0;color:#123a5c}
+.std-faqs__head .section-lead{margin:8px 0 0;color:#5b6b7a}
+.std-faqs__all{flex:none;margin-top:4px;white-space:nowrap}
+.std-faqs .tpl-faq-split{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start;margin:0}
+.std-faqs .tpl-faq__img{width:100%;height:100%;min-height:240px;object-fit:cover;border-radius:18px;display:block}
+.std-faqs .faq-list--rest{margin-top:14px}
+@media(max-width:900px){.std-faqs{width:calc(100% - 24px);padding:22px 18px;margin:16px auto;border-radius:18px}.std-faqs .tpl-faq-split{grid-template-columns:1fr}.std-faqs .tpl-faq__img{height:220px;min-height:0}}
+@media(max-width:560px){.std-faqs__head{flex-wrap:wrap}.std-faqs{width:calc(100% - 20px);padding:20px 15px}}
+/* compact subscribe / bill reminder popup */
+.brp-card{max-width:400px!important;flex-direction:column!important;border-radius:18px!important}
+.brp-left{flex:none!important;padding:16px 20px 13px!important;background:linear-gradient(160deg,#1d5c99,#0e2f4c)!important}
+.brp-left p,.brp-left ul{display:none!important}
+.brp-bell{display:none!important}
+.brp-chip{border-color:rgba(245,166,35,.7)!important;color:#ffe1a8!important}
+.brp-left-title{font-size:19px!important;margin:9px 0 0!important}
+.brp-right{padding:18px 20px 16px!important}
+.brp-heading{font-size:19px!important;margin-bottom:5px!important;color:#123a5c!important}
+.brp-sub{font-size:13.5px!important;margin-bottom:12px!important}
+.brp-input{margin-bottom:10px!important;border-color:#cfdce8!important}
+.brp-input:focus-within{border-color:#1d5c99!important;box-shadow:0 0 0 3px rgba(29,92,153,.15)!important}
+.brp-input input{height:40px!important}
+.brp-btn{height:43px!important;background:linear-gradient(180deg,#f5a623,#e8940a)!important;color:#123a5c!important;box-shadow:0 8px 20px rgba(245,166,35,.35)!important}
+.brp-btn:hover{background:linear-gradient(180deg,#ffb63e,#f5a623)!important}
+.brp-close{background:#eef4fa!important;color:#123a5c!important}
+.brp-success-icon{background:#fff3df!important;color:#e8940a!important}
+@media(max-width:480px){.brp-card{max-width:calc(100vw - 24px)!important}.brp-right{padding:16px!important}.brp-left{padding:14px 16px 11px!important}}

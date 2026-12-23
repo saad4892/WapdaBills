@@ -1,12 +1,12 @@
 <section class="service-band home-faqs band--white" id="faqs" aria-labelledby="home-faq-title">
     <div class="wrap">
         <div class="faq-layout">
-            <div class="faq-intro">
-                <p class="eyebrow proto-eyebrow" data-i18n="sections.homefaq.eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
-                <h2 id="home-faq-title" data-i18n="sections.homefaq.heading">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
-                <div class="actions">
-                    <a class="btn btn-ghost" href="/faqs" data-i18n="sections.homefaq.all">@Content.Get("sections", "homefaq.all", "All questions")</a>
+            <div class="std-faqs__head">
+                <div>
+                    <p class="eyebrow proto-eyebrow" data-i18n="sections.homefaq.eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
+                    <h2 id="home-faq-title" data-i18n="sections.homefaq.heading">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
                 </div>
+                <a class="btn btn-ghost std-faqs__all" href="/faqs" data-i18n="sections.homefaq.all">@Content.Get("sections", "homefaq.all", "All questions")</a>
             </div>
             <div class="tpl-split tpl-faq-split">
                 <div class="faq-list" data-faq-accordion>
@@ -20,6 +20,8 @@
                 </div>
                 <img class="tpl-split__img tpl-faq__img" src="~/img/payment.jpg" alt="Hand holding a phone showing a bill payment screen, paper bills behind" loading="lazy" />
             </div>
+            @if (Content.HomePageFaqs().Count > 4)
+            {
             <div class="faq-list faq-list--rest" data-faq-accordion>
                 @foreach (var item in Content.HomePageFaqs().Skip(4))
                 {
@@ -29,6 +31,7 @@
                     </details>
                 }
             </div>
+            }
         </div>
     </div>
 </section>

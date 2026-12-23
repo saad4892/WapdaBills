@@ -2,24 +2,38 @@
 @model IReadOnlyList<FaqItem>
 
 <div class="wrap">
-    <div class="faq-layout faq-page">
-        <div class="faq-intro">
-            <p class="eyebrow proto-eyebrow">@Content.Get("faqs", "faq.eyebrow", "FAQs")</p>
-            <h1>@Content.Get("faqs", "faq.heading", "Frequently asked questions")</h1>
-            <p class="section-lead">@Content.Get("faqs", "faq.lead", "Short answers before you search a reference number.")</p>
-            <div class="actions">
-                <a class="btn btn-ghost" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
+    <section class="std-faqs faq-page" aria-labelledby="faq-page-title">
+        <div class="std-faqs__head">
+            <div>
+                <p class="eyebrow proto-eyebrow">@Content.Get("faqs", "faq.eyebrow", "FAQs")</p>
+                <h1 id="faq-page-title">@Content.Get("faqs", "faq.heading", "Frequently asked questions")</h1>
+                <p class="section-lead">@Content.Get("faqs", "faq.lead", "Short answers before you search a reference number.")</p>
             </div>
+            <a class="btn btn-ghost std-faqs__all" href="/how-to-check-bill">@Content.Get("brand", "common.findref", "Find reference number")</a>
         </div>
-
-        <div class="faq-list">
-            @foreach (var item in Content.Faqs())
-            {
-                <details class="faq">
-                    <summary>@item.Question</summary>
-                    <p>@item.Answer</p>
-                </details>
-            }
+        <div class="tpl-split tpl-faq-split">
+            <div class="faq-list" data-faq-accordion>
+                @foreach (var item in Content.Faqs().Take(4))
+                {
+                    <details class="faq">
+                        <summary>@item.Question</summary>
+                        <p>@item.Answer</p>
+                    </details>
+                }
+            </div>
+            <img class="tpl-split__img tpl-faq__img" src="~/img/payment.jpg" alt="Hand holding a phone showing a bill payment screen, paper bills behind" loading="lazy" />
         </div>
-    </div>
+        @if (Content.Faqs().Count > 4)
+        {
+            <div class="faq-list faq-list--rest" data-faq-accordion>
+                @foreach (var item in Content.Faqs().Skip(4))
+                {
+                    <details class="faq">
+                        <summary>@item.Question</summary>
+                        <p>@item.Answer</p>
+                    </details>
+                }
+            </div>
+        }
+    </section>
 </div>

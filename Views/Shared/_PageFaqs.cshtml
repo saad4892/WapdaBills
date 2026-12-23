@@ -7,19 +7,38 @@
 
 @if (Model.Count > 0)
 {
-    <section class="inner-section content-card" aria-labelledby="page-faq-title">
-        <div class="story-head">
-            <h2 id="page-faq-title">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
+    <section class="std-faqs" aria-labelledby="page-faq-title">
+        <div class="std-faqs__head">
+            <div>
+                <p class="eyebrow proto-eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
+                <h2 id="page-faq-title">@Content.Get("sections", "homefaq.heading", "Frequently asked questions")</h2>
+            </div>
+            <a class="btn btn-ghost std-faqs__all" href="/faqs">@Content.Get("sections", "homefaq.all", "All questions")</a>
         </div>
-        <div class="faq-list">
-            @foreach (var faq in Model)
-            {
-                <details class="faq">
-                    <summary>@faq.Question</summary>
-                    <p>@faq.Answer</p>
-                </details>
-            }
+        <div class="tpl-split tpl-faq-split">
+            <div class="faq-list" data-faq-accordion>
+                @foreach (var faq in Model.Take(4))
+                {
+                    <details class="faq">
+                        <summary>@faq.Question</summary>
+                        <p>@faq.Answer</p>
+                    </details>
+                }
+            </div>
+            <img class="tpl-split__img tpl-faq__img" src="~/img/payment.jpg" alt="Hand holding a phone showing a bill payment screen, paper bills behind" loading="lazy" />
         </div>
+        @if (Model.Count > 4)
+        {
+            <div class="faq-list faq-list--rest" data-faq-accordion>
+                @foreach (var faq in Model.Skip(4))
+                {
+                    <details class="faq">
+                        <summary>@faq.Question</summary>
+                        <p>@faq.Answer</p>
+                    </details>
+                }
+            </div>
+        }
     </section>
     @Html.Raw(JsonLd.FaqPage(Model))
 }

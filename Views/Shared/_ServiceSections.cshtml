@@ -43,19 +43,24 @@
     </div>
 </section>
 
-<section class="service-band" id="faqs">
-    <div class="story-head">
-        <h2>Frequently asked questions</h2>
-        <a href="/faqs">All questions</a>
+<section class="std-faqs" id="faqs" aria-labelledby="service-faq-title">
+    <div class="std-faqs__head">
+        <div>
+            <p class="eyebrow proto-eyebrow">Answers</p>
+            <h2 id="service-faq-title">Frequently asked questions</h2>
+        </div>
+        <a class="btn btn-ghost std-faqs__all" href="/faqs">All questions</a>
     </div>
-    <div class="faq-list">
-        @foreach (var item in SiteContent.Faqs.Take(4))
-        {
-            <details class="faq">
-                <summary>@item.Question</summary>
-                <p>@item.Answer</p>
-            </details>
-        }
+    <div class="tpl-split tpl-faq-split">
+        <div class="faq-list" data-faq-accordion>
+            @foreach (var item in SiteContent.Faqs.Take(4))
+            {
+                <details class="faq">
+                    <summary>@item.Question</summary>
+                    <p>@item.Answer</p>
+                </details>
+            }
+        </div>
+        <img class="tpl-split__img tpl-faq__img" src="~/img/payment.jpg" alt="Hand holding a phone showing a bill payment screen, paper bills behind" loading="lazy" />
     </div>
 </section>
-
