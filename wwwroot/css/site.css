@@ -6349,3 +6349,27 @@ html[dir="rtl"] .disco-card__name a{display:block;text-align:start}
 .page-hero .std-hero__card{width:min(34%,440px)}
 .page-hero h1{overflow-wrap:break-word}
 @media(max-width:900px){.page-hero>*{max-width:100%}.page-hero .std-hero__card{width:100%}}
+
+/* Preview verify round 2 (Saad 2026-12-23):
+   1) Standard hero full width like home/DISCO — no side gaps; inner
+      copy/image aligned to the same 1180px column as the home hero
+      grid; height increased a bit (300 -> 364px).
+   2) Guides/tool cards compact — fixed short thumb height instead of
+      the tall natural image, tighter padding, 2-line description. */
+.page-hero{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border-radius:0 0 26px 26px;min-height:364px;padding:84px max(18px,calc((100vw - 1180px)/2 + 18px)) 52px!important}
+main:has(.page-hero)>.wrap:first-of-type{width:min(1180px,100%);padding:0 18px}
+.page-hero .std-hero__card{right:max(18px,calc((100vw - 1180px)/2 + 18px));top:72px;height:calc(100% - 124px)}
+html[dir="rtl"] .page-hero .std-hero__card{right:auto;left:max(18px,calc((100vw - 1180px)/2 + 18px))}
+@media(max-width:900px){
+ .page-hero{padding:72px 20px 30px!important;min-height:0}
+ .page-hero .std-hero__card{right:auto;top:auto;height:240px}
+ html[dir="rtl"] .page-hero .std-hero__card{left:auto}
+ main:has(.page-hero)>.wrap:first-of-type{width:100%;padding:0 20px}
+}
+.tool-link-card{padding:16px!important;gap:5px!important;min-height:0!important}
+.tool-link-thumb{height:148px!important;aspect-ratio:auto!important;margin-bottom:6px!important}
+.region-card__img{height:148px!important;aspect-ratio:auto!important}
+.tool-link-card strong{font-size:16px!important;line-height:1.35!important}
+.tool-link-card>span:not(.tool-link-go){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tool-link-card .tool-link-go{padding-top:6px!important}
+@media(max-width:560px){.tool-link-thumb,.region-card__img{height:128px!important}}
