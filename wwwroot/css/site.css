@@ -6203,3 +6203,23 @@ html[dir="rtl"] .assistant-widget__bubble-line{white-space:normal}
  html[dir="rtl"] .assistant-widget__bubble{padding:5px 9px 5px 19px!important}
 }
 @media(max-width:380px){.assistant-widget__bubble{max-width:130px!important;font-size:10.5px!important}}
+
+/* DISCO card text overlap fix (Saad 2026-12-23): the coverage desc
+   carried a 2-line -webkit-line-clamp from the old design while a
+   later rule set overflow:visible, so long coverage text (MEPCO)
+   spilled past its clamped box and overlapped the Headquarters
+   line below. No clamp now: desc flows at full height, HQ/note sit
+   below it with clear spacing, cards equal height per row with the
+   CTA pinned to the bottom. */
+.disco-hub__grid{align-items:stretch}
+.disco-card{height:100%;box-sizing:border-box;grid-template-rows:1fr auto}
+.disco-card__body{display:flex;flex-direction:column;min-width:0}
+.disco-card__name{line-height:1.35}
+.disco-card__desc{display:block!important;-webkit-line-clamp:unset!important;-webkit-box-orient:unset;overflow:visible!important;line-height:1.55!important;overflow-wrap:break-word}
+.disco-card__hq{margin:8px 0 0!important;line-height:1.5}
+.disco-card__note{line-height:1.5}
+.disco-card__foot{align-self:end;width:100%}
+@media(max-width:560px){
+ .disco-card__desc{font-size:13.5px!important;line-height:1.55!important}
+ .disco-card__hq{font-size:12.5px}
+}
