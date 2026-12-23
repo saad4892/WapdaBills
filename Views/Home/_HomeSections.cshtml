@@ -26,7 +26,7 @@
         </div>
         <div class="how-layout">
             <div class="how-layout__left">
-                <div class="tpl-tip"><strong>Tip:</strong> Keep an old bill handy, the reference number stays the same every month.</div>
+                <div class="tpl-tip"><strong>Tip:</strong> @Content.Get("sections", "how.tip", "Keep an old bill handy, the reference number stays the same every month.")</div>
                 <ol class="steps how-steps">
                     @for (var i = 0; i < howSteps.Count; i++)
                     {
@@ -38,7 +38,7 @@
                     }
                 </ol>
             </div>
-            <img class="how-layout__img" src="~/img/how-steps-bill.jpg" alt="Four steps: find your reference, pick your electricity company, type number and check, view and print your bill" loading="lazy" />
+            <img class="how-layout__img" src="@Content.Get("sections", "how.image", "/img/how-steps-bill.jpg")" alt="@Content.Get("sections", "how.image.alt", "Four steps: find your reference, pick your electricity company, type number and check, view and print your bill")" loading="lazy" />
         </div>
     </div>
 </section>
@@ -50,13 +50,14 @@
             <h2 id="tools-title"><span data-i18n="sections.tools.heading.before">@Content.Get("sections", "tools.heading.before", "Understand the")</span> <span class="grad" data-i18n="sections.tools.heading.highlight">@Content.Get("sections", "tools.heading.highlight", "bill")</span> <span data-i18n="sections.tools.heading.after">@Content.Get("sections", "tools.heading.after", "before you pay it")</span></h2>
             <p class="section-lead" data-i18n="sections.tools.lead">@Content.Get("sections", "tools.lead", "Estimate the amount, know when peak rates apply, and see the tariff slabs that decide your payable.")</p>
         </div>
-        <div class="tpl-split tpl-split--rev"><img class="tpl-split__img" src="~/img/calculator.jpg" alt="Printed electricity bill with a calculator, pen and glasses on a desk" loading="lazy" /><div><p>Slab rates, peak hours, fuel price adjustment and taxes decide your payable amount.</p><p>Ten tools cover appliances, solar savings, meter reading and reference validation.</p></div></div>
+        <div class="tpl-split tpl-split--rev"><img class="tpl-split__img" src="@Content.Get("sections", "tools.image", "/img/calculator.jpg")" alt="@Content.Get("sections", "tools.image.alt", "Printed electricity bill with a calculator, pen and glasses on a desk")" loading="lazy" /><div><p>@Content.Get("sections", "tools.intro1", "Slab rates, peak hours, fuel price adjustment and taxes decide your payable amount.")</p><p>@Content.Get("sections", "tools.intro2", "Ten tools cover appliances, solar savings, meter reading and reference validation.")</p></div></div>
         <div class="tools-grid">
             @for (var i = 0; i < toolCards.Count; i++)
             {
-                var toolImg = i == 0 ? "tool-bill.webp" : i == 1 ? "tool-clock.webp" : "tool-chart.webp";
+                var toolImg = Content.Get("sections", $"tools.{i + 1}.image", i == 0 ? "/img/tool-bill.webp" : i == 1 ? "/img/tool-clock.webp" : "/img/tool-chart.webp");
+                var toolAlt = Content.Get("sections", $"tools.{i + 1}.image.alt", toolCards[i].Title + " illustration");
                 <a class="tools-card" href="@toolHrefs[i]">
-                    <span class="tools-card__img"><img src="~/img/@toolImg" alt="@toolCards[i].Title illustration" width="285" height="320" loading="lazy" decoding="async" /></span>
+                    <span class="tools-card__img"><img src="@toolImg" alt="@toolAlt" width="285" height="320" loading="lazy" decoding="async" /></span>
                     <span class="tools-card__divider" aria-hidden="true"></span>
                     <span class="tools-card__body">
                         <h3>@toolCards[i].Title</h3>
@@ -84,6 +85,10 @@
                 <a class="btn btn-ghost" href="/unit-rates-tariff" data-i18n="sections.charges.cta">@Content.Get("sections", "charges.cta", "Tariff overview")</a>
             </div>
         </div>
+        @if (!string.IsNullOrWhiteSpace(Content.Stored("sections", "charges.image")))
+        {
+            <img class="tpl-split__img charges-img" src="@Content.Get("sections", "charges.image", "")" alt="@Content.Get("sections", "charges.image.alt", "Electricity bill taxes and extra charges")" loading="lazy" />
+        }
         <div class="charges-list">
             @for (var i = 0; i < charges.Count; i++)
             {

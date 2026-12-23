@@ -33,6 +33,7 @@
 
 <div class="wrap">
 <section class="page-intro page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
     <p class="eyebrow proto-eyebrow">@Content.Get("guides", "guides.index.eyebrow", "Guides")</p>
     <h1>@Content.Get("guides", "guides.index.heading", "Electricity Bill Guides for Pakistan")</h1>
     <p>@Content.Get("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and the charges on it.")</p>

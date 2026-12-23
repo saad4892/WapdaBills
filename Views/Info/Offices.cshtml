@@ -7,6 +7,7 @@
 
 <div class="wrap">
 <section class="page-intro page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
     <p class="eyebrow proto-eyebrow">@Content.Get("faqs", "offices.eyebrow", "Offices")</p>
     <h1>@Content.Get("faqs", "offices.heading", "Company offices by region")</h1>
     <p>@Content.Get("faqs", "offices.lead", "Each bill names the subdivision office that serves that meter. The list below is the headquarters city and the area the company covers.")</p>

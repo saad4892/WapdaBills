@@ -14,6 +14,30 @@
         @if (TempData["FaqError"] is string faqError) { <div class="alert" role="alert">@faqError</div> }
         @await Html.PartialAsync("_UndoButton", (AdminUndo.FaqScope(Model.Url), Model.FaqUndo, Model.ReturnUrl))
 
+        <div class="section-title"><i class="fas fa-image me-2"></i>FAQ Section Image</div>
+        <p class="text-muted small">This image shows beside the FAQs on this page only, in the standard FAQ design. Upload a new image to replace it, or remove it to bring back the built-in image.</p>
+        @if (TempData["FaqImageError"] is string faqImageError) { <div class="alert" role="alert">@faqImageError</div> }
+        <form method="post" enctype="multipart/form-data" action="/admin/pages/faq/image/@Model.Kind/@Model.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <div class="mb-3"><img class="admin-thumb" src="@Content.FaqImage(Model.Url)" alt="@Content.FaqImageAlt(Model.Url)" style="max-width:260px;max-height:200px;object-fit:cover;border-radius:10px" /></div>
+            <div class="form-group mb-3">
+                <label class="form-label" for="faq-image">Upload FAQ image</label>
+                <input type="file" class="form-control" id="faq-image" name="faqImage" accept=".jpg,.jpeg,.png,.webp" />
+                <small class="text-muted">Allowed: JPG, JPEG, PNG, WEBP (Max 2MB).</small>
+            </div>
+            <div class="form-group mb-3">
+                <label class="form-label" for="faq-image-alt">FAQ Image Alt Text</label>
+                <input type="text" class="form-control" id="faq-image-alt" name="faqImageAlt" maxlength="500" value="@Content.CmsField(Model.Url, "faqimage.alt")" placeholder="Describe this image for search engines and screen readers" />
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Content.CmsField(Model.Url, "faqimage")))
+            {
+                <label class="check-line"><input type="checkbox" name="removeFaqImage" value="true" /> Remove — bring back the built-in FAQ image</label>
+            }
+            <div class="mt-3"><button type="submit" class="btn btn-outline-primary px-4"><i class="fas fa-image me-1"></i> Save FAQ Image</button></div>
+        </form>
+        <div class="section-divider"></div>
+
         @for (var i = 0; i < Model.Faqs.Count; i++)
         {
             var faq = Model.Faqs[i];

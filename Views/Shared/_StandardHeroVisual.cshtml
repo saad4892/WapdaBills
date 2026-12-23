@@ -1,0 +1,6 @@
+@* Standard hero right-side card (all pages except home/DISCO, where the
+   bill checker card sits there). Per-page upload: Admin -> Pages -> Hero
+   Section Image. *@
+<div class="std-hero__card">
+    <img class="std-hero__img" src="@Content.HeroImageFor(Context.Request.Path.Value ?? "/")" alt="@Content.HeroImageAltFor(Context.Request.Path.Value ?? "/")" loading="eager" decoding="async" />
+</div>

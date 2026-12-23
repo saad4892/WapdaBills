@@ -35,12 +35,12 @@
             <p class="home-hero__lead" data-i18n="hero.lead">@Content.Get("home", "hero.lead", "Fast, free duplicate bills for LESCO, MEPCO, IESCO, FESCO, PESCO, GEPCO, HESCO, SEPCO, QESCO, HAZECO and TESCO, with guidance for K-Electric and AJKED.")</p>
         </section>
         <div class="tpl-hero__panel">
-            <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><h2>Check Your Electricity Bill</h2><p>Select your company and enter the reference number from your bill.</p></div>
+            <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><h2>@Content.Get("home", "checker.card.heading", "Check Your Electricity Bill")</h2><p>@Content.Get("home", "checker.card.intro", "Select your company and enter the reference number from your bill.")</p></div>
             <div>
                 @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
             </div>
         </div>
-        <p class="tpl-disclaimer">Independent helper, not affiliated with PITC, WAPDA or any DISCO. Your duplicate bill opens from the official PITC record.</p>
+        <p class="tpl-disclaimer">@Content.Get("home", "hero.disclaimer", "Independent helper, not affiliated with PITC, WAPDA or any DISCO. Your duplicate bill opens from the official PITC record.")</p>
         <section class="trust-strip" aria-label="At a glance">
             <div class="trust-strip__grid">
                 <div class="trust-strip__cell"><span class="trust-strip__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" /><path d="M12 22v-5" /></svg></span><strong class="num">13</strong><span>Electricity companies covered across Pakistan</span></div>
@@ -158,25 +158,32 @@
 
 <section class="tpl-ref" aria-labelledby="tpl-ref-title">
     <div class="wrap tpl-panel">
-        <p class="eyebrow">Reference Number Help</p>
-        <div class="tpl-banner"><h2 id="tpl-ref-title">Find Your Reference Number</h2><a class="tpl-banner-link" href="/how-to-check-bill">Read Full Guide</a></div>
-        <p class="section-lead">The numbers you need are printed on the paper bill itself.</p>
+        <p class="eyebrow">@Content.Get("home", "ref.eyebrow", "Reference Number Help")</p>
+        <div class="tpl-banner"><h2 id="tpl-ref-title">@Content.Get("home", "ref.heading", "Find Your Reference Number")</h2><a class="tpl-banner-link" href="/how-to-check-bill">@Content.Get("home", "ref.cta", "Read Full Guide")</a></div>
+        <p class="section-lead">@Content.Get("home", "ref.lead", "The numbers you need are printed on the paper bill itself.")</p>
         <div class="tpl-ref__grid">
-            <div class="tpl-mock" role="img" aria-label="Sample bill showing reference number, code and customer ID">
-                <div class="tpl-mock__head"><strong>Multan Electric Power Company</strong><span>Duplicate Bill</span></div>
-                <div class="tpl-mock__row is-hot"><span>Reference No.</span><strong>14151123456789</strong></div>
-                <div class="tpl-mock__row"><span>Code</span><strong>U</strong></div>
-                <div class="tpl-mock__row is-note"><span>Customer ID</span><strong>1234567890</strong></div>
-                <div class="tpl-mock__row"><span>Consumer Name</span><span>As printed on the bill</span></div>
-                <div class="tpl-mock__row"><span>Billing Month</span><span>Dec 2026</span></div>
-                <div class="tpl-mock__row"><span>Amount Payable</span><span>Shown on the duplicate bill</span></div>
+            @if (!string.IsNullOrWhiteSpace(Content.Stored("sections", "ref.image")))
+            {
+                <img class="tpl-ref__img" src="@Content.Get("sections", "ref.image", "")" alt="@Content.Get("sections", "ref.image.alt", "Sample bill showing reference number, code and customer ID")" loading="lazy" />
+            }
+            else
+            {
+            <div class="tpl-mock" role="img" aria-label="@Content.Get("sections", "ref.image.alt", "Sample bill showing reference number, code and customer ID")">
+                <div class="tpl-mock__head"><strong>@Content.Get("home", "ref.mock.company", "Multan Electric Power Company")</strong><span>@Content.Get("home", "ref.mock.title", "Duplicate Bill")</span></div>
+                <div class="tpl-mock__row is-hot"><span>@Content.Get("home", "ref.mock.ref.label", "Reference No.")</span><strong>@Content.Get("home", "ref.mock.ref.value", "14151123456789")</strong></div>
+                <div class="tpl-mock__row"><span>@Content.Get("home", "ref.mock.code.label", "Code")</span><strong>@Content.Get("home", "ref.mock.code.value", "U")</strong></div>
+                <div class="tpl-mock__row is-note"><span>@Content.Get("home", "ref.mock.id.label", "Customer ID")</span><strong>@Content.Get("home", "ref.mock.id.value", "1234567890")</strong></div>
+                <div class="tpl-mock__row"><span>@Content.Get("home", "ref.mock.name.label", "Consumer Name")</span><span>@Content.Get("home", "ref.mock.name.value", "As printed on the bill")</span></div>
+                <div class="tpl-mock__row"><span>@Content.Get("home", "ref.mock.month.label", "Billing Month")</span><span>@Content.Get("home", "ref.mock.month.value", "Dec 2026")</span></div>
+                <div class="tpl-mock__row"><span>@Content.Get("home", "ref.mock.amount.label", "Amount Payable")</span><span>@Content.Get("home", "ref.mock.amount.value", "Shown on the duplicate bill")</span></div>
             </div>
+            }
             <div class="tpl-ref__points">
-                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--green"></span><p><strong>14 Digits</strong> — Top left of the paper bill. Do not type the U or R letter into the number box.</p></div>
-                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--amber"></span><p><strong>U or R</strong> — Urban or Rural code printed beside the reference number.</p></div>
-                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--blue"></span><p><strong>Consumer ID</strong> — The shorter customer number printed on the same bill.</p></div>
-                <div class="tpl-warn"><strong>Warning:</strong> Do not share your full reference number or bill screenshots publicly.</div>
-                <button type="button" class="btn btn-gold" id="ref-help-open">Show me where</button>
+                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--green"></span><p><strong>@Content.Get("home", "ref.point1.title", "14 Digits")</strong> — @Content.Get("home", "ref.point1.text", "Top left of the paper bill. Do not type the U or R letter into the number box.")</p></div>
+                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--amber"></span><p><strong>@Content.Get("home", "ref.point2.title", "U or R")</strong> — @Content.Get("home", "ref.point2.text", "Urban or Rural code printed beside the reference number.")</p></div>
+                <div class="tpl-ref__point"><span class="tpl-dot tpl-dot--blue"></span><p><strong>@Content.Get("home", "ref.point3.title", "Consumer ID")</strong> — @Content.Get("home", "ref.point3.text", "The shorter customer number printed on the same bill.")</p></div>
+                <div class="tpl-warn"><strong>Warning:</strong> @Content.Get("home", "ref.warning", "Do not share your full reference number or bill screenshots publicly.")</div>
+                <button type="button" class="btn btn-gold" id="ref-help-open">@Content.Get("home", "ref.button", "Show me where")</button>
             </div>
         </div>
     </div>

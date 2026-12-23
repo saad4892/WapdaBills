@@ -13,6 +13,7 @@
 
 <div class="wrap">
     <section class="page-intro page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
         <p class="eyebrow proto-eyebrow">@Content.Get("legal", "legal.eyebrow", "Legal & policy")</p>
         <h1>@Content.Get("contact", "contact.heading", "Contact Us")</h1>
         <p class="section-lead">

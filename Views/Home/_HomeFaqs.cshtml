@@ -18,7 +18,7 @@
                         </details>
                     }
                 </div>
-                <img class="tpl-split__img tpl-faq__img" src="~/img/payment.jpg" alt="Hand holding a phone showing a bill payment screen, paper bills behind" loading="lazy" />
+                <img class="tpl-split__img tpl-faq__img" src="@(Content.FaqImage(Context.Request.Path.Value ?? "/"))" alt="@(Content.FaqImageAlt(Context.Request.Path.Value ?? "/"))" loading="lazy" />
             </div>
             @if (Content.HomePageFaqs().Count > 4)
             {

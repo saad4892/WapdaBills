@@ -555,6 +555,52 @@ public class ContentSettingsService
     public const string CmsPageGroup = "cmspage";
     public static string CmsKey(string url, string field) => NormalizePageUrl(url) + "." + field;
     public string CmsField(string url, string field) => Stored(CmsPageGroup, CmsKey(url, field)) ?? "";
+    /// <summary>Standard FAQ section image for one page (Admin -> Pages ->
+    /// Page FAQs -> FAQ section image). Empty = shipped payment image.</summary>
+    public string FaqImage(string url)
+    {
+        var img = CmsField(url, "faqimage");
+        return string.IsNullOrWhiteSpace(img) ? "/img/payment.jpg" : img;
+    }
+    public string FaqImageAlt(string url, string fallback = "Hand holding a phone showing a bill payment screen, paper bills behind")
+    {
+        var alt = CmsField(url, "faqimage.alt");
+        return string.IsNullOrWhiteSpace(alt) ? fallback : alt;
+    }
+    /// <summary>Standard hero right-side image for non-home/non-DISCO pages.
+    /// Admin uploads it per page in Admin -> Pages -> Page Image; empty =
+    /// themed built-in image for that page type.</summary>
+    public string HeroImageFor(string url)
+    {
+        var img = CmsField(url, "hero");
+        if (!string.IsNullOrWhiteSpace(img)) return img;
+        var path = NormalizePageUrl(url);
+        var toolGroups = new Dictionary<string,string>
+        {
+            ["/bill-calculator"]="tools.bill",["/peak-hours-guide"]="tools.peak",
+            ["/unit-rates-tariff"]="tools.tariff",["/appliance-electricity-calculator"]="tools.appliance",
+            ["/solar-savings-calculator"]="tools.solar",["/late-payment-surcharge-calculator"]="tools.surcharge",
+            ["/meter-reading-calculator"]="tools.meter",["/find-your-disco"]="tools.finder",
+            ["/sanctioned-load-calculator"]="tools.load",["/reference-number-validator"]="tools.reference",
+            ["/bill-comparison"]="tools.compare",
+        };
+        if (toolGroups.TryGetValue(path, out var g))
+        {
+            var stored = Stored(g, "hero");
+            if (!string.IsNullOrWhiteSpace(stored)) return stored;
+            return $"/img/tools/{path.Trim('/')}.webp";
+        }
+        if (path.StartsWith("/guides")) return "/img/calculator.jpg";
+        if (path.Contains("region") || path.EndsWith("-electricity-bills")) return "/img/skyline.webp";
+        if (path is "/tools") return "/img/calculator.jpg";
+        if (path is "/offices" or "/resources" or "/support") return "/img/payment.jpg";
+        return "/img/how-steps-bill.jpg";
+    }
+    public string HeroImageAltFor(string url)
+    {
+        var alt = CmsField(url, "hero.alt");
+        return string.IsNullOrWhiteSpace(alt) ? "Electricity bill help illustration" : alt;
+    }
     public bool CmsIsActive(string url) =>
         !string.Equals(CmsField(url, "active"), "false", StringComparison.OrdinalIgnoreCase);
 

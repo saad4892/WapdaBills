@@ -89,9 +89,9 @@
                     </div>
 
                     <div class="form-group mb-4">
-                        <label for="hero" class="form-label">Page Image</label>
+                        <label for="hero" class="form-label">Hero Section Image (right side of hero)</label>
                         <input type="file" id="hero" name="hero" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/*" />
-                        <label asp-for="HeroAlt" class="form-label mt-2">Page Image Alt Text</label>
+                        <label asp-for="HeroAlt" class="form-label mt-2">Hero Image Alt Text</label>
                         <input asp-for="HeroAlt" class="form-control" maxlength="500" placeholder="Describe this image for search engines and screen readers" />
                         <small class="text-muted d-block">Images upload to the server (<code>/uploads</code>) and only the URL is saved in the database. Allowed: JPG, JPEG, PNG, WEBP (Max 2MB).</small>
                         @if (!string.IsNullOrWhiteSpace(Model.HeroImage))
@@ -256,6 +256,33 @@
                 }
             </div>
         </div>
+
+        @if (Model.HomeSectionImages.Count > 0)
+        {
+            <div class="card mt-4"><div class="card-body">
+                <div class="section-title"><i class="fas fa-images me-2"></i>Home Section Images</div>
+                <p class="text-muted small">Upload images for the home sections. Remove brings back the built-in image. Headings and text for these sections are in Homepage Sections above.</p>
+                @if (TempData["HomeImageError"] is string homeImageError) { <div class="alert" role="alert">@homeImageError</div> }
+                <form method="post" enctype="multipart/form-data" action="/admin/pages/home-images/@Model.Kind/@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                    @foreach (var item in Model.HomeSectionImages)
+                    {
+                        <div class="col-md-6 mb-4">
+                            <img class="admin-thumb" src="@item.Image" alt="@item.AltText" style="max-width:260px;max-height:180px;object-fit:cover;border-radius:10px" />
+                            <div><strong>@item.Name</strong></div>
+                            <label class="form-label mt-2" for="home-image-@item.Slug">New image</label>
+                            <input id="home-image-@item.Slug" name="image_@item.Slug" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                            <label class="form-label mt-2" for="home-alt-@item.Slug">Image Alt Text</label>
+                            <input id="home-alt-@item.Slug" name="alt_@item.Slug" class="form-control" maxlength="500" value="@item.AltText" />
+                            @if (item.HasCustom) { <label class="check-line"><input type="checkbox" name="remove_@item.Slug" value="true" /> Remove — bring back the built-in image</label> }
+                        </div>
+                    }
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4">Save Home Section Images</button>
+                </form>
+            </div></div>
+        }
 
         @if (!isNew)
         {

@@ -2,6 +2,7 @@
    The hub lists all 10 tools: the bill checker plus the 9 calculators. *@
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
         <p class="eyebrow proto-eyebrow">@Content.Get("tools.hub", "eyebrow", "Calculators & utilities")</p>
         <h1>@Content.Get("tools.hub", "title", "Electricity bill tools")</h1>
         <p>@Content.Get("tools.hub", "lead", "Free tools for your Pakistan electricity bill: check the live bill, estimate the amount, work out what your appliances cost, size a solar system, and more. Every calculation uses the current NEPRA tariff slabs where money is involved.")</p>

@@ -104,6 +104,9 @@ public class PageEditForm
     /// (Admin → Pages → Regions); empty on every other page, so the
     /// "Region card images" section renders only there.</summary>
     public List<RegionCardImageItem> RegionCardImages { get; set; } = new();
+    /// <summary>Home section images (How to Check, Understand/Taxes,
+    /// Reference Number Help) — only on the Homepage edit screen.</summary>
+    public List<RegionCardImageItem> HomeSectionImages { get; set; } = new();
 
     /// <summary>This page's own section fields (hero text, cards, labels…)
     /// edited in the same screen — there is no separate Site Content.</summary>

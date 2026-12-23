@@ -1,5 +1,6 @@
 <div class="wrap">
 <section class="page-intro page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
     <p class="eyebrow proto-eyebrow">@Content.Get("faqs", "find.eyebrow", "Find number")</p>
     <h1>@Content.Get("faqs", "find.heading", "Find the reference number on your bill")</h1>
     <p>@Content.Get("faqs", "find.lead", "The lookup needs the 14 digits at the top left of the bill, plus the letter printed beside them.")</p>

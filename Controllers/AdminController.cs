@@ -962,6 +962,7 @@ public class AdminController : Controller
             SectionsTitle = page.Kind == "home" ? "Homepage Sections" : $"{page.DisplayName} Sections",
             Faqs = _content.PageFaqs(page.Url).ToList(),
             RegionCardImages = RegionCardImageItems(page),
+            HomeSectionImages = HomeSectionImageItems(page),
             Undo = LoadUndo(AdminUndo.PageScope(page.Kind, page.Id)),
             FaqUndo = LoadUndo(AdminUndo.FaqScope(page.Url)),
         };
@@ -986,6 +987,60 @@ public class AdminController : Controller
             return new RegionCardImageItem(card.Slug, card.Name, hasCustom ? stored : card.DefaultImage, hasCustom,
                 string.IsNullOrWhiteSpace(alt) ? card.Alt : alt);
         }).ToList();
+    }
+
+    private static readonly (string Slug, string Name, string Key, string Default, string Alt)[] HomeImages =
+    [
+        ("how", "How to Check Electricity Bill Online image", "how.image", "/img/how-steps-bill.jpg", "Four steps: find your reference, pick your electricity company, type number and check, view and print your bill"),
+        ("tools", "Understand Your Electricity Bill Before You Pay image", "tools.image", "/img/calculator.jpg", "Printed electricity bill with a calculator, pen and glasses on a desk"),
+        ("tool1", "Tool card 1 image", "tools.1.image", "/img/tool-bill.webp", "Bill calculator illustration"),
+        ("tool2", "Tool card 2 image", "tools.2.image", "/img/tool-clock.webp", "Peak hours illustration"),
+        ("tool3", "Tool card 3 image", "tools.3.image", "/img/tool-chart.webp", "Tariff chart illustration"),
+        ("charges", "Taxes and Extra Charges image (optional)", "charges.image", "", "Electricity bill taxes and extra charges"),
+        ("reference", "Reference Number Help image (optional, replaces sample bill)", "ref.image", "", "Sample bill showing reference number, code and customer ID"),
+    ];
+
+    private List<RegionCardImageItem> HomeSectionImageItems(PageDef page)
+    {
+        if (page.Kind != "home") return new List<RegionCardImageItem>();
+        return HomeImages.Select(x =>
+        {
+            var stored = _content.Stored("sections", x.Key) ?? "";
+            var alt = _content.Stored("sections", x.Key + ".alt") ?? "";
+            return new RegionCardImageItem(x.Slug, x.Name,
+                string.IsNullOrWhiteSpace(stored) ? (x.Default.Length > 0 ? x.Default : "/img/payment.jpg") : stored,
+                !string.IsNullOrWhiteSpace(stored),
+                string.IsNullOrWhiteSpace(alt) ? x.Alt : alt);
+        }).ToList();
+    }
+
+    [HttpPost("/admin/pages/home-images/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> HomeSectionImagesPost(string kind, string id)
+    {
+        var page = FindPage(kind, id);
+        if (page is null || page.Kind != "home") return NotFound();
+        var now = DateTime.UtcNow; var changed = 0; var errors = new List<string>();
+        foreach (var x in HomeImages)
+        {
+            var file = Request.Form.Files.GetFile($"image_{x.Slug}");
+            if (file is not null && file.Length > 0)
+            {
+                var (path, error) = await SaveImageAsync(file);
+                if (error is not null) { errors.Add($"{x.Name}: {error}"); continue; }
+                if (path is not null) { await UpsertContentAsync("sections", x.Key, path, now); changed++; }
+            }
+            else if (Request.Form.TryGetValue($"remove_{x.Slug}", out var remove) && remove == "true")
+            {
+                await UpsertContentAsync("sections", x.Key, "", now); changed++;
+            }
+            if (Request.Form.TryGetValue($"alt_{x.Slug}", out var alt))
+                await UpsertContentAsync("sections", x.Key + ".alt", alt.ToString().Trim(), now);
+        }
+        await _db.SaveChangesAsync();
+        if (errors.Count > 0) TempData["HomeImageError"] = string.Join(" ", errors);
+        else TempData["Saved"] = changed == 0 ? "No home section images changed." : $"{changed} home section image(s) saved.";
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
     }
 
     [HttpPost("/admin/pages/edit/{kind}/{id}")]
@@ -1072,8 +1127,9 @@ public class AdminController : Controller
             await UpsertContentAsync(page.Group, page.PageNameKey, (input.PageHeading ?? "").Trim(), now);
             await UpsertContentAsync(page.Group, page.BodyKey, (input.Body ?? "").Trim(), now);
             await UpsertContentAsync(page.Group, page.HeroKey + ".alt", (input.HeroAlt ?? "").Trim(), now);
-            if (removeHero) await DeleteContentAsync(page.Group, page.HeroKey);
-            else if (newHero is not null) await UpsertContentAsync(page.Group, page.HeroKey, newHero, now);
+            if (removeHero) { await DeleteContentAsync(page.Group, page.HeroKey); await UpsertContentAsync(cmspage, Key("hero"), "", now); }
+            else if (newHero is not null) { await UpsertContentAsync(page.Group, page.HeroKey, newHero, now); await UpsertContentAsync(cmspage, Key("hero"), newHero, now); }
+            await UpsertContentAsync(cmspage, Key("hero.alt"), (input.HeroAlt ?? "").Trim(), now);
             // Mirror meta into cmspage so SeoFilter applies it uniformly.
             await UpsertContentAsync(cmspage, Key("metatitle"), (input.Title ?? "").Trim(), now);
             await UpsertContentAsync(cmspage, Key("metadescription"), (input.MetaDescription ?? "").Trim(), now);
@@ -1376,6 +1432,38 @@ public class AdminController : Controller
         await NotifyAsync("Deleted", "FAQ deleted", "/admin/pages");
             TempData["Saved"] = "FAQ deleted.";
         return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+    }
+
+    [HttpPost("/admin/pages/faq/image/{kind}/{id}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PageFaqImage(string kind, string id, IFormFile? faqImage,
+        string? faqImageAlt, bool removeFaqImage, string? returnUrl)
+    {
+        var page = FindPageOrCustom(kind, id);
+        if (page is null) return NotFound();
+        var back = !string.IsNullOrWhiteSpace(returnUrl) && returnUrl.StartsWith("/admin/", StringComparison.Ordinal)
+            ? returnUrl : $"/admin/pages/edit/{page.Kind}/{page.Id}";
+        string? newImage = null;
+        if (faqImage is not null && faqImage.Length > 0)
+        {
+            var (path, error) = await SaveImageAsync(faqImage);
+            if (error is not null) { TempData["FaqImageError"] = error; return Redirect(back); }
+            newImage = path;
+        }
+        var cmspage = ContentSettingsService.CmsPageGroup;
+        await SnapshotAsync(AdminUndo.FaqScope(page.Url), $"{page.DisplayName} FAQ image",
+            new[] { (cmspage, ContentSettingsService.CmsKey(page.Url, "faqimage")),
+                    (cmspage, ContentSettingsService.CmsKey(page.Url, "faqimage.alt")) });
+        var now = DateTime.UtcNow;
+        if (removeFaqImage)
+            await UpsertContentAsync(cmspage, ContentSettingsService.CmsKey(page.Url, "faqimage"), "", now);
+        else if (newImage is not null)
+            await UpsertContentAsync(cmspage, ContentSettingsService.CmsKey(page.Url, "faqimage"), newImage, now);
+        await UpsertContentAsync(cmspage, ContentSettingsService.CmsKey(page.Url, "faqimage.alt"),
+            (faqImageAlt ?? "").Trim(), now);
+        await _db.SaveChangesAsync();
+        TempData["Saved"] = "FAQ section image saved.";
+        return Redirect(back);
     }
 
     /// <summary>Writes a page's FAQ list. An empty list deletes the row, so the page falls back to its shipped FAQs (or none).</summary>

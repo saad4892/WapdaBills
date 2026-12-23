@@ -10,6 +10,7 @@
 
 <div class="wrap">
     <section class="page-intro page-hero" aria-labelledby="region-h1">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
             <p class="eyebrow proto-eyebrow">@Content.Get("regions", "region.eyebrow", "Regional electricity bills")</p>
             <h1 id="region-h1">@Content.HubH1(hub)</h1>
             @foreach (var paragraph in Content.HubIntros(hub))

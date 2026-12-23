@@ -52,8 +52,9 @@
     var info1 = HomeBlock("info1");
     var info2 = HomeBlock("info2");
     var heading = Content.CmsField(cmsPath, "heading");
-    var hero = isHome ? "" : Content.CmsField(cmsPath, "hero");
-    var heroAlt = isHome ? "" : Content.CmsField(cmsPath, "hero.alt");
+    // Hero image now renders in the standard hero (right side), not here.
+    var hero = "";
+    var heroAlt = "";
     var publishDate = Content.CmsField(cmsPath, "publishdate");
     var readMinutes = Content.CmsField(cmsPath, "readminutes");
     var hasAny = new[] { desc1, desc2, desc3, info1, info2, hero, publishDate, readMinutes }

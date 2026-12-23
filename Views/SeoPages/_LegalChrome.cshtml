@@ -3,6 +3,7 @@
     var path = Context.Request.Path.Value ?? "";
 }
 <section class="page-intro legal-page page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
     <p class="eyebrow proto-eyebrow">@Model.Eyebrow</p>
     <h1>@Model.Heading</h1>
     <p class="legal-meta">Last updated: @LegalContent.LastUpdated.ToString("MMMM d, yyyy")</p>

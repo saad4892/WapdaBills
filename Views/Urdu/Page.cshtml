@@ -1,6 +1,7 @@
 @model UrduPage
 <div class="wrap" lang="ur" dir="rtl">
     <section class="page-intro seo-landing page-hero">
+        @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
         <p class="eyebrow proto-eyebrow">اپنا بلز</p>
         <h1>@Model.H1</h1>
         <p>@Model.Lead</p>

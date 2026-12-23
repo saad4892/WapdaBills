@@ -6154,9 +6154,52 @@ main:has(>.disco-hero) .breadcrumbs li{color:#d9e9f5!important}
 main:has(>.disco-hero) .breadcrumbs li+li::before{color:rgba(217,233,245,.6)}
 main:has(>.disco-hero) .breadcrumbs a{color:#ffe1a8!important}
 main:has(>.disco-hero) .breadcrumbs li[aria-current="page"]{color:#fff!important}
-.disco-hero .tpl-hero__grid{align-items:start!important;padding:44px 18px 28px!important}
+.disco-hero .tpl-hero__grid{align-items:start!important;padding:70px 18px 28px!important}
 .disco-hero .tpl-hero__copy{padding:0!important;margin:0!important}
-@media(max-width:900px){main:has(>.disco-hero)>.wrap:first-of-type{padding:0 16px}.disco-hero .tpl-hero__grid{padding:42px 16px 24px!important}}
-@media(max-width:560px){main:has(>.disco-hero)>.wrap:first-of-type{padding:0 14px}.disco-hero .tpl-hero__grid{padding:40px 14px 20px!important}}
-main>.wrap:has(>.breadcrumbs)+.wrap .page-hero{padding-top:16px}
+@media(max-width:900px){main:has(>.disco-hero)>.wrap:first-of-type{padding:0 16px}.disco-hero .tpl-hero__grid{padding:64px 16px 24px!important}}
+@media(max-width:560px){main:has(>.disco-hero)>.wrap:first-of-type{padding:0 14px}.disco-hero .tpl-hero__grid{padding:60px 14px 20px!important}}
+main>.wrap:has(>.breadcrumbs)+.wrap .page-hero{padding-top:30px}
 main>.wrap:has(>.breadcrumbs){padding-bottom:0}
+
+/* Standard hero, all pages except home/DISCO (Saad 2026-12-23):
+   same navy theme + poles background as home/DISCO hero, breadcrumb
+   inside hero top, capsule, heading, content left, uploaded image
+   right where the bill checker sits on home/DISCO. No checker here. */
+main:has(.page-hero){position:relative}
+main:has(.page-hero)>.wrap:first-of-type{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1244px,calc(100% - 36px));padding:0 42px;box-sizing:border-box;z-index:3}
+main:has(.page-hero) .breadcrumbs{padding:14px 0 0!important}
+main:has(.page-hero) .breadcrumbs li{color:#d9e9f5!important}
+main:has(.page-hero) .breadcrumbs li+li::before{color:rgba(217,233,245,.6)}
+main:has(.page-hero) .breadcrumbs a{color:#ffe1a8!important}
+main:has(.page-hero) .breadcrumbs li[aria-current="page"]{color:#fff!important}
+.page-hero{display:flex;flex-direction:column;align-items:flex-start;position:relative;overflow:hidden;margin:0 auto 26px;padding:76px 42px 40px!important;border-radius:0 0 26px 26px;background:linear-gradient(100deg,rgba(7,32,54,.97) 0%,rgba(9,48,80,.94) 52%,rgba(13,74,116,.82) 100%),url('/img/poles.jpg') center/cover no-repeat;color:#eaf3fb;min-height:300px;box-sizing:border-box}
+.page-hero>*{position:relative;z-index:2;max-width:60%}
+.page-hero .std-hero__card{position:absolute;z-index:1;right:42px;top:64px;width:min(36%,460px);height:calc(100% - 104px);min-height:210px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 22px 48px rgba(0,0,0,.35);box-sizing:border-box}
+.page-hero .std-hero__img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.page-hero h1{color:#fff!important;margin:16px 0 12px!important}
+.page-hero p{color:#d9e9f5!important}
+.page-hero .eyebrow,.page-hero .proto-eyebrow{display:inline-flex;width:auto;background:rgba(255,255,255,.12)!important;color:#ffe1a8!important;border:1px solid rgba(255,225,168,.45);border-radius:999px;padding:7px 14px}
+.page-hero .actions{margin-top:20px}
+.page-hero .btn-ghost{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(255,255,255,.45)!important}
+.article-body-card{padding:28px}
+.tpl-ref__img{width:100%;height:100%;min-height:280px;object-fit:cover;border-radius:18px}
+.charges-img{width:100%;max-height:340px;object-fit:cover;border-radius:18px;margin:0 0 20px}
+@media(max-width:900px){
+ main:has(.page-hero)>.wrap:first-of-type{width:calc(100% - 24px);padding:0 20px}
+ .page-hero .std-hero__card{order:5}
+ .page-hero{padding:70px 20px 26px!important;min-height:0}
+ .page-hero>*{max-width:100%}
+ .page-hero .std-hero__card{position:relative;right:auto;top:auto;width:100%;height:240px;min-height:0;margin:0 0 20px}
+}
+@media(max-width:560px){main:has(.page-hero)>.wrap:first-of-type{width:calc(100% - 20px);padding:0 16px}.page-hero{padding:66px 16px 22px!important;border-radius:0 0 20px 20px}}
+/* Meter Dost greeting popup: exactly two lines, no dash, smaller
+   (Saad 2026-12-23). Each line is its own block and never wraps. */
+.assistant-widget__bubble{max-width:146px!important;padding:6px 20px 6px 10px!important;font-size:11.5px!important;line-height:1.35!important}
+.assistant-widget__bubble-line{display:block;white-space:nowrap}
+html[dir="rtl"] .assistant-widget__bubble{padding:6px 10px 6px 20px!important}
+html[dir="rtl"] .assistant-widget__bubble-line{white-space:normal}
+@media(max-width:1023px){
+ .assistant-widget__bubble{max-width:min(138px,calc(100vw - 104px))!important;font-size:11px!important;padding:5px 19px 5px 9px!important}
+ html[dir="rtl"] .assistant-widget__bubble{padding:5px 9px 5px 19px!important}
+}
+@media(max-width:380px){.assistant-widget__bubble{max-width:130px!important;font-size:10.5px!important}}
