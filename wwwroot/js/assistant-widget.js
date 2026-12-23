@@ -233,7 +233,7 @@
     function speakGreeting() {
         stopSpeaking();
         if (!greetingAudio) {
-            greetingAudio = new Audio("/audio/meter-dost-greeting-ur.mp3?v=3");
+            greetingAudio = new Audio("/audio/meter-dost-greeting-ur.mp3?v=4");
             greetingAudio.preload = "auto";
             greetingAudio.addEventListener("playing", function () { setSpeakingMouth(true); });
             greetingAudio.addEventListener("ended", function () { setSpeakingMouth(false); });
