@@ -6223,3 +6223,13 @@ html[dir="rtl"] .assistant-widget__bubble-line{white-space:normal}
  .disco-card__desc{font-size:13.5px!important;line-height:1.55!important}
  .disco-card__hq{font-size:12.5px}
 }
+
+/* Numbered step cards: number + heading same row, like home How steps
+   (Saad 2026-12-23). Applies sitewide to .steps--numbered (DISCO child
+   pages, K-Electric/AJKED steps, find-number, guides, tariff, peak
+   hours, service sections, Urdu). Text flows full width below. */
+.steps.steps--numbered li{display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;align-content:start}
+.steps.steps--numbered li::before{grid-column:1;grid-row:1;margin-bottom:0!important;flex:none}
+.steps.steps--numbered li>strong{grid-column:2;grid-row:1;margin:0!important;line-height:1.3}
+.steps.steps--numbered li>span{grid-column:1/-1;grid-row:2;margin-top:10px}
+.steps.steps--numbered li:not(:has(>strong))>span{grid-column:2;grid-row:1;margin-top:0}
