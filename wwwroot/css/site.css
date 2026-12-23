@@ -6454,3 +6454,74 @@ html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{padding-top:.12em;overf
 html[dir="rtl"] .tpl-hero__copy .eyebrow,html[dir="rtl"] .page-hero .eyebrow,html[dir="rtl"] .page-hero .proto-eyebrow{align-self:flex-start}
 html[dir="rtl"] .std-faqs__head h2{line-height:1.8!important}
 @media(max-width:700px){html[dir="rtl"] .assistant-widget__bubble{bottom:118px!important}}
+
+/* Meter Dost bubble cross + pointer alignment (Saad 2026-12-23):
+   the Urdu screenshot showed the cross glyph tiny/off-centre in its
+   corner and the tail sitting low, not pointing at the character.
+   Fixes: SVG cross grid-centred in a round 20px hit area at the
+   inline-end corner (right in EN, left in Urdu), tail is a rotated
+   square with the bubble's amber edge, centred on the bubble's side,
+   and the bubble itself is vertically centred on the avatar (default
+   CSS below; dragged positions centred in assistant-widget.js). */
+.assistant-widget__bubble{bottom:37px}
+html[dir="rtl"] .assistant-widget__bubble{bottom:29px;line-height:1.75!important;padding:4px 14px 7px 28px!important}
+.assistant-widget__bubble-close{top:4px;right:4px;left:auto;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16);color:#ffe1a8;line-height:1}
+.assistant-widget__bubble-close svg{display:block}
+.assistant-widget__bubble-close:hover{background:rgba(255,255,255,.3);color:#fff}
+html[dir="rtl"] .assistant-widget__bubble-close{right:auto;left:4px}
+/* Tail: rotated square, amber edge matches bubble border, centred
+   vertically so it points at the avatar's middle. Default (EN):
+   bubble left of avatar, tail on the right pointing right. */
+.assistant-widget__bubble::after{content:"";position:absolute;width:12px;height:12px;right:-6px;left:auto;bottom:50%;margin-bottom:-6px;background:#17456e;border:0!important;border-top:1px solid rgba(245,166,35,.55)!important;border-right:1px solid rgba(245,166,35,.55)!important;border-radius:2px;transform:rotate(45deg)}
+/* Flipped (EN, avatar near left edge): bubble right of avatar. */
+.assistant-widget__bubble.bubble-flip::after{right:auto;left:-6px;border:0!important;border-left:1px solid rgba(245,166,35,.55)!important;border-bottom:1px solid rgba(245,166,35,.55)!important}
+/* Urdu default: avatar bottom-left, bubble right of it, tail left. */
+html[dir="rtl"] .assistant-widget__bubble::after{right:auto;left:-6px;border:0!important;border-left:1px solid rgba(245,166,35,.55)!important;border-bottom:1px solid rgba(245,166,35,.55)!important}
+/* Urdu flipped (avatar dragged to the right, Saad screenshot):
+   bubble left of avatar, tail on the right pointing at it. */
+html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after{left:auto;right:-6px;border:0!important;border-top:1px solid rgba(245,166,35,.55)!important;border-right:1px solid rgba(245,166,35,.55)!important}
+@media(max-width:1023px){
+ .assistant-widget__bubble{bottom:calc(99px + env(safe-area-inset-bottom));padding:5px 27px 5px 9px!important}
+ html[dir="rtl"] .assistant-widget__bubble{bottom:calc(92px + env(safe-area-inset-bottom))!important;padding:4px 11px 6px 27px!important}
+}
+
+/* Mobile audit EN+UR (Saad 2026-12-23): buttons stretched / icons
+   off-centre on mobile Urdu. Root causes: hero CTA buttons forced
+   width:100% under 480px, proto-btn 17px top padding + Nastaliq
+   line-height inflating every Urdu button/chip to 56px, and icon
+   containers without grid centring. Buttons now hug their text at a
+   proper 48px height; full-width stays only where it is the design
+   (checker submit, DISCO card CTA, subscribe). */
+@media(max-width:700px){
+ .hero-ctas .btn{width:auto!important;flex:0 1 auto}
+ .hero-ctas{gap:10px}
+ .btn,.btn-gold,.btn-ghost{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+ .proto-btn{padding:13px 22px!important}
+ .filter-chip{display:inline-flex;align-items:center;justify-content:center;min-height:42px}
+ /* Icon containers: glyph dead-centre */
+ .why-icon,.tpl-bolt,.charge-code,.how-steps li::before,.steps.steps--numbered li::before{display:grid!important;place-items:center}
+ .why-icon svg,.tpl-bolt svg{display:block;margin:auto}
+ .mobile-tabbar a{align-items:center;justify-content:center;gap:2px}
+ .mobile-tabbar svg{display:block;margin:0 auto}
+ .faq summary::after{place-items:center}
+ .drawer-close,.acc-icon{display:grid;place-items:center}
+ .lang-toggle__btn{display:inline-flex;align-items:center;justify-content:center}
+}
+@media(max-width:700px){
+ html[dir="rtl"] .btn,html[dir="rtl"] .btn-gold,html[dir="rtl"] .btn-ghost{line-height:1.35!important;padding:7px 20px 10px!important;min-height:48px}
+ html[dir="rtl"] .proto-btn{padding:8px 22px 11px!important}
+ html[dir="rtl"] .filter-chip{line-height:1.3!important;padding:3px 16px 6px!important;min-height:42px}
+ html[dir="rtl"] .disco-card__check{min-height:46px;padding:4px 16px 8px!important}
+ html[dir="rtl"] .mobile-tabbar a{line-height:1.45;padding-bottom:4px}
+ html[dir="rtl"] .hero-ctas .btn{width:auto!important}
+}
+
+/* Mobile drawer + icon expand (Saad 2026-12-23): the + was a 12x12px
+   span, so taps missed it and the label link opened the hub page
+   instead of expanding. Hit area is now 44x44 with the + glyph
+   centred inside it; label tap still navigates to the hub. */
+.mobile-accordion__trigger{padding-inline-end:4px}
+.acc-icon{width:44px;height:44px;flex:none}
+.acc-icon::before{width:14px;height:2px;top:21px;left:15px}
+.acc-icon::after{width:2px;height:14px;top:15px;left:21px}
+.drawer-close{width:40px;height:40px;flex:none;display:grid;place-items:center;font-family:"Poppins",system-ui,sans-serif;line-height:1;padding:0;border-radius:12px}

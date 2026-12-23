@@ -93,7 +93,13 @@
         }
         var r = fab.getBoundingClientRect();
         var vw = window.innerWidth, vh = window.innerHeight;
-        bubble.style.bottom = Math.round(vh - r.bottom + 18) + "px";
+        /* Vertically centre the bubble on the character so the tail
+           points at the avatar's middle wherever it was dragged
+           (Saad 2026-12-23: tail/cross looked misaligned in Urdu). */
+        var bh = bubble.offsetHeight || 48;
+        var bubbleBottom = vh - (r.top + r.height / 2) - bh / 2;
+        bubbleBottom = Math.max(EDGE, Math.min(bubbleBottom, vh - bh - EDGE));
+        bubble.style.bottom = Math.round(bubbleBottom) + "px";
         bubble.style.top = "";
         var flip;
         if (isRtl()) {
