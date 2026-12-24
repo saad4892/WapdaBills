@@ -1,5 +1,6 @@
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    The hub lists all 10 tools: the bill checker plus the 9 calculators. *@
+@{ ViewData["SkipCmsExtraSections"] = true; var toolsDesc1 = Content.CmsField("/tools", "desc1"); var toolsContent = new[] { Content.CmsField("/tools", "desc2"), Content.CmsField("/tools", "desc3"), Content.CmsField("/tools", "info1"), Content.CmsField("/tools", "info2") }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList(); }
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
         @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
@@ -11,6 +12,11 @@
             <a class="btn btn-ghost" href="/bill-calculator">@Content.Get("tools.hub", "calculator", "Bill calculator")</a>
         </div>
     </section>
+
+    @if (!string.IsNullOrWhiteSpace(toolsDesc1))
+    {
+        <section class="inner-section content-card" aria-label="Page content"><div class="cms-editor-block">@Html.Raw(toolsDesc1)</div></section>
+    }
 
     <section class="inner-section content-card tools-hub-section" aria-labelledby="hub-calculators-title">
         <div class="story-head">
@@ -25,6 +31,15 @@
         </ul>
     </section>
 
+    @if (toolsContent.Count > 0)
+    {
+        <section class="inner-section content-card" aria-label="Page content">
+            @foreach (var block in toolsContent) { <div class="cms-editor-block">@Html.Raw(block)</div> }
+        </section>
+    }
+
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/tools"))
+
     <section class="inner-section content-card tools-hub-section hub-guides" aria-labelledby="hub-guides-title">
         <div class="story-head">
             <h2 id="hub-guides-title">@Content.Get("tools.hub", "guides.heading", "Guides that go with the tools")</h2>
@@ -36,7 +51,4 @@
             }
         </ul>
     </section>
-
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/tools"); }
 </div>

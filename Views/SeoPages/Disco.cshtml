@@ -3,6 +3,7 @@
     var link = (NavLink)ViewData["NavLink"]!;
     var company = ViewData["Company"] as DiscoCompany;
     var seo = ViewData["Seo"] as DiscoSeoEntry;
+    var isLesco = link.Href == "/lesco-bill"; if (isLesco) { ViewData["SkipCmsExtraSections"] = true; }
     BillCheckerViewModel? vm = null;
     if (company is not null)
     {
@@ -73,12 +74,12 @@
     </div>
 </div>
 
-<div class="wrap">
+<div class="wrap @(isLesco ? "disco-lesco-order" : null)">
     @if (company is not null && vm is not null)
     {
-        <section class="inner-section content-card" aria-labelledby="disco-coverage-title">
+        <section class="inner-section content-card disco-order-coverage" aria-labelledby="disco-coverage-title">
             <div class="story-head">
-                <h2 id="disco-coverage-title">Areas covered by @Content.DiscoShortName(company)</h2>
+                <h2 id="disco-coverage-title">@(isLesco ? "Areas We Cover" : $"Areas covered by {Content.DiscoShortName(company)}")</h2>
             </div>
             <ul class="coverage-grid">
                 @foreach (var city in vm.CoveredCities)
@@ -93,11 +94,11 @@
 
         @if (company.Code != "ke")
         {
-        <section class="inner-section content-card" aria-labelledby="disco-how-title">
+        <section class="inner-section content-card disco-order-how" aria-labelledby="disco-how-title">
             <div class="story-head">
                 <div>
                     <p class="eyebrow proto-eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
-                    <h2 id="disco-how-title">How to check your @Content.DiscoShortName(company) bill</h2>
+                    <h2 id="disco-how-title">@(isLesco ? "How to Check Your LESCO Bill Online" : $"How to check your {Content.DiscoShortName(company)} bill")</h2>
                 </div>
             </div>
             <ol class="steps steps--numbered">
@@ -132,6 +133,8 @@
             </section>
         }
 
+        @if (!isLesco)
+        {
         <section class="inner-section content-card" aria-labelledby="disco-charges-title">
             <div class="story-head">
                 <h2 id="disco-charges-title">Charges, payment and help for @Content.DiscoShortName(company)</h2>
@@ -160,12 +163,13 @@
                 <a class="btn btn-ghost" href="/online-bill-payment">Payment guide</a>
             </div>
         </section>
+        }
 
         @if (seo is not null)
         {
-            <section class="inner-section content-card" aria-labelledby="disco-more-title">
+            <section class="inner-section content-card disco-order-more @(isLesco ? "more-help-redesign" : null)" aria-labelledby="disco-more-title">
                 <div class="story-head">
-                    <h2 id="disco-more-title">More help</h2>
+                    <h2 id="disco-more-title">@(isLesco ? "Areas We Cover" : "More help")</h2>
                 </div>
                 <ul class="link-rows">
                     @{
@@ -230,15 +234,24 @@
     @{
         var discoBodyKey = company is null ? "disco.ajked.body" : $"disco.{company.Code}.body";
         var discoBody = Content.Get("providers", discoBodyKey, "");
+        var discoCmsBlocks = isLesco ? new[] { Content.CmsField(link.Href, "desc1"), Content.CmsField(link.Href, "desc2"), Content.CmsField(link.Href, "desc3"), Content.CmsField(link.Href, "info1"), Content.CmsField(link.Href, "info2") }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList() : new List<string>();
     }
-    @if (!string.IsNullOrWhiteSpace(discoBody))
+    @if (!string.IsNullOrWhiteSpace(discoBody) || discoCmsBlocks.Count > 0)
     {
-        <section class="inner-section content-card" aria-label="About this bill">
-            @Html.Raw(discoBody)
+        <section class="inner-section content-card disco-order-body" aria-label="About this bill">
+            @if (!string.IsNullOrWhiteSpace(discoBody)) { @Html.Raw(discoBody) }
+            @foreach (var block in discoCmsBlocks) { <div class="cms-editor-block">@Html.Raw(block)</div> }
         </section>
     }
 
-    <section class="inner-section content-card" aria-labelledby="disco-related-title">
+    @if (isLesco)
+    {
+        <div class="disco-order-faqs">
+            @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href, seo?.Faqs))
+        </div>
+    }
+
+    <section class="inner-section content-card disco-order-related" aria-labelledby="disco-related-title">
         <div class="story-head">
             <h2 id="disco-related-title" data-i18n="disco.landing.related">@Content.Get("providers", "disco.related", "Related DISCOs")</h2>
             <a href="/" data-i18n="disco.landing.open">@Content.Get("providers", "disco.open", "Open bill checker")</a>
@@ -272,7 +285,7 @@
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this DISCO when any
        exist, otherwise the DISCO's shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs(link.Href, seo?.Faqs); }
+    @if (!isLesco) { ViewData["DeferredFaqs"] = Content.PageFaqs(link.Href, seo?.Faqs); }
 </div>
 
 @await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")

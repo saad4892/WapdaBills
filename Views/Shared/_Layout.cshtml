@@ -139,7 +139,7 @@
            immediately before the footer, on every page. Views register
            their FAQs in ViewData instead of rendering them inline, so
            CMS extra sections can never land below the FAQs. *@
-        @await Html.PartialAsync("_CmsExtraSections")
+        @if (ViewData["SkipCmsExtraSections"] is not true) { @await Html.PartialAsync("_CmsExtraSections") }
         @if (ViewData["DeferredFaqs"] is IReadOnlyList<FaqItem> deferredFaqs)
         {
             <div class="wrap">

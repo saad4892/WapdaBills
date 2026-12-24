@@ -6600,3 +6600,20 @@ html[dir="rtl"] .recent-chip{padding:0 11px 0 6px!important;line-height:1!import
 .hub-guides{background:linear-gradient(180deg,#f2f9f2,#fff)}
 @media(max-width:980px){.tools-hub-section .tool-link-grid,.hub-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.tools-hub-section .tool-link-grid,.hub-guide-grid{grid-template-columns:1fr;gap:16px}.tools-hub-section .tool-link-thumb,.hub-guide-card img{height:168px!important}.tool-link-body,.hub-guide-body{padding:16px 18px 18px}}
+
+/* LESCO page order + More Help redesign 2026-12-24 (LESCO only; other DISCOs unchanged) */
+.disco-lesco-order{display:flex;flex-direction:column}
+.disco-lesco-order>.disco-order-coverage{order:1}
+.disco-lesco-order>.disco-order-how{order:2}
+.disco-lesco-order>.disco-order-body{order:3}
+.disco-lesco-order>.disco-order-faqs{order:4}
+.disco-lesco-order>.disco-order-related{order:5}
+.disco-lesco-order>.disco-order-more{order:6}
+.more-help-redesign{padding-bottom:24px}
+.more-help-redesign .link-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border:0}
+.more-help-redesign .link-rows li{border:0;display:flex}
+.more-help-redesign .link-rows a{flex:1;gap:8px;padding:20px;background:#fff;border:1px solid var(--line-soft);border-radius:18px;box-shadow:0 8px 28px rgba(9,38,64,.08);text-decoration:none!important;transition:transform .18s ease,box-shadow .18s ease}
+.more-help-redesign .link-rows a:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(9,38,64,.14);text-decoration:none!important}
+.more-help-redesign .link-rows strong{color:#092640;font-size:17px;text-decoration:none!important}
+.more-help-redesign .link-rows span{font-size:14px;line-height:1.55;text-decoration:none!important}
+@media(max-width:980px){.more-help-redesign .link-rows{grid-template-columns:1fr}}
