@@ -748,6 +748,7 @@
         "Inverter AC (1.5 ton)": "انورٹر AC (1.5 ٹن)",
         "Is the surcharge charged every day I am late?": "کیا تاخیر کے ہر دن سرچارج لگتا ہے؟",
         "Islamabad": "اسلام آباد",
+        "Islamabad, Balochistan, Gilgit & Kashmir": "اسلام آباد، بلوچستان، گلگت اور کشمیر",
         "Islamabad Electric Supply Company": "اسلام آباد الیکٹرک سپلائی کمپنی",
         "Islamabad, Rawalpindi, Attock, Jhelum, Chakwal": "اسلام آباد، راولپنڈی، اٹک، جہلم، چکوال",
         "It is printed on your AJK bill — 18 digits, not the 14-digit number used by the mainland DISCOs. Pick the U or R letter beside it.": "یہ آپ کے AJK بل پر چھپا ہوتا ہے — 18 ہندسے، مین لینڈ DISCOs کے استعمال کردہ 14 ہندسوں کا نمبر نہیں۔ اس کے ساتھ U یا R حرف منتخب کریں۔",
