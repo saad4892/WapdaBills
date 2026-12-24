@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* Peak-hours page. Windows: NEPRA schedule of tariff (ex-WAPDA DISCOs) and
    K-Electric's own tariff page (Services/TariffRates). Last checked 7 Dec 2026. *@
 
@@ -12,12 +13,14 @@
             <a class="btn btn-ghost" href="/bill-calculator">Estimate your bill</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/peak-hours-guide")
 
-    <section class="inner-section content-card" aria-labelledby="peak-table-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="peak-table-title">
         <div class="story-head">
             <h2 id="peak-table-title">Peak hours by season</h2>
         </div>
-        <p class="section-lead">Ex-WAPDA DISCOs: LESCO, MEPCO, FESCO, IESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO and TESCO. Source: NEPRA schedule of tariff. Last checked @Content.Get("tools.peak", "lastchecked", TariffRates.LastChecked).</p>
+        <p class="section-lead">Ex-WAPDA DISCOs: LESCO, MEPCO, FESCO, IESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO and TESCO. Source: NEPRA schedule of tariff.</p>
         <table class="tariff-table">
             <thead>
                 <tr><th scope="col">Season</th><th scope="col">Peak hours — ex-WAPDA DISCOs</th><th scope="col">Peak hours — K-Electric (Karachi)</th></tr>
@@ -36,7 +39,7 @@
         <p class="section-lead">The window applies seven days a week — there is no Sunday or holiday exemption. Pakistan does not observe daylight saving time, so the clock times stand as printed.</p>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="peak-rates-title">
+    <section class="inner-section content-card tool-standard" aria-labelledby="peak-rates-title">
         <div class="story-head">
             <h2 id="peak-rates-title">Peak vs off-peak rates (time-of-use)</h2>
         </div>
@@ -53,22 +56,8 @@
         <p class="section-lead">Time-of-use connections (sanctioned load 5 kW and above) also carry a fixed charge of Rs @TariffRates.TouFixedPerKw.ToString("N0") per kW per month.</p>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="peak-who-title">
-        <div class="story-head">
-            <h2 id="peak-who-title">Who pays peak rates?</h2>
-        </div>
-        <ol class="steps steps--numbered">
-            <li><strong>Only time-of-use meters</strong><span>Peak pricing touches you only if your meter records time of use — typically three-phase connections with a sanctioned load of 5 kW or more. Ordinary single-phase home meters are billed on the slab rates, not by the hour.</span></li>
-            <li><strong>Shift heavy loads</strong><span>Run the washing machine, water pump, iron and geyser outside the 4-hour peak window and those units are billed at the off-peak rate — about Rs 12 less per unit outside Karachi.</span></li>
-            <li><strong>Check your bill</strong><span>A time-of-use bill shows separate peak and off-peak unit counts. Compare them with the windows above to see where your units went.</span></li>
-        </ol>
-        <div class="actions">
-            <a class="btn btn-ghost" href="/unit-rates-tariff">Per-unit tariff slabs</a>
-        </div>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.peak")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/peak-hours-guide"); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/peak-hours-guide", "tools.peak", Content.PageFaqs("/peak-hours-guide")))
 </div>

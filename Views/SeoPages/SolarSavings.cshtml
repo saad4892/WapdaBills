@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    Assumptions are Admin-editable ("tools.solar") and printed on the page:
    generation per kW per day, export rate (NAEPP), system cost per kW.
@@ -50,8 +51,10 @@
             <a class="btn btn-ghost" href="/sanctioned-load-calculator">@Content.Get("tools.solar", "load", "Sanctioned load calculator")</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/solar-savings-calculator")
 
-    <section class="inner-section content-card" aria-labelledby="solar-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="solar-form-title">
         <div class="story-head">
             <h2 id="solar-form-title">@Content.Get("tools.solar", "form.heading", "Your usage")</h2>
         </div>
@@ -144,27 +147,8 @@
         }
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="solar-assumptions-title">
-        <div class="story-head">
-            <h2 id="solar-assumptions-title">@Content.Get("tools.solar", "assumptions.heading", "Assumptions used")</h2>
-        </div>
-        <ul>
-            <li><strong>Generation:</strong> @genPerKwDay.ToString("N2") kWh per kW per day (Pakistan average; Lahore 3.85, Karachi 4.38, Islamabad 3.82 — SolarGuide/NASA POWER climatology, corroborated by PVGIS). Monthly generation = size × @genPerKwDay.ToString("N2") × 365 ÷ 12.</li>
-            <li><strong>Export rate:</strong> @exportRateLabel</li>
-            <li><strong>System cost:</strong> Rs @defaultCostPerKw.ToString("N0") per kW installed (typical range Rs 105,000–160,000 per kW, on-grid residential, excluding batteries). Enter your own quote for a payback based on your price.</li>
-            <li><strong>Net billing:</strong> since 9 February 2026, new solar connections are on net billing (NEPRA (Prosumer) Regulations 2026) — imports at your normal tariff, exports credited at NAEPP. The old one-for-one net metering rate (~Rs 25/unit) applies only to existing agreements until they expire.</li>
-        </ul>
-        <ul class="link-rows">
-            <li><a href="/guides/solar-net-metering-pakistan"><strong>Solar net metering in Pakistan</strong><span>How net billing works and how to apply.</span></a></li>
-            <li><a href="/sanctioned-load-calculator"><strong>Sanctioned load calculator</strong><span>Your system cannot exceed your sanctioned load.</span></a></li>
-            <li><a href="/bill-calculator"><strong>Bill calculator</strong><span>Estimate your bill from units.</span></a></li>
-        </ul>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.solar")
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.solar")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
-       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/solar-savings-calculator", Content.ToolFaqs("tools.solar")); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/solar-savings-calculator", "tools.solar", Content.PageFaqs("/solar-savings-calculator", Content.ToolFaqs("tools.solar"))))
 </div>

@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    Units and amounts are computed server-side from TariffRates (S.R.O. 279(I)/2026),
    the same rates as the bill calculator. *@
@@ -29,8 +30,10 @@
             <a class="btn btn-ghost" href="/bill-calculator">@Content.Get("tools.meter", "calculator", "Bill calculator")</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/meter-reading-calculator")
 
-    <section class="inner-section content-card" aria-labelledby="meter-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="meter-form-title">
         <div class="story-head">
             <h2 id="meter-form-title">@Content.Get("tools.meter", "form.heading", "Your meter readings")</h2>
         </div>
@@ -109,22 +112,8 @@
         }
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="meter-help-title">
-        <div class="story-head">
-            <h2 id="meter-help-title">@Content.Get("tools.meter", "help.heading", "Actual reading or estimated reading?")</h2>
-        </div>
-        <p>@Content.Get("tools.meter", "help.text", "If the meter reader could not reach your meter, your bill may show an estimated reading instead of the real one. Compare the reading printed on your bill with the number on your meter: if the bill reading is higher than the meter, you have been billed for units you did not use — raise a correction with your DISCO or through the PITC complaint portal.")</p>
-        <ul class="link-rows">
-            <li><a href="/guides/overbilling-and-bill-correction"><strong>Overbilling? Correct your electricity bill</strong><span>Meter reading errors, estimated bills and slab errors — and how to raise a correction.</span></a></li>
-            <li><a href="/guides/how-to-read-your-electricity-bill"><strong>How to read your electricity bill</strong><span>Where the meter reading sits on the bill, line by line.</span></a></li>
-            <li><a href="/unit-rates-tariff"><strong>Unit rates / tariff</strong><span>The slab rates used for this estimate.</span></a></li>
-        </ul>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.meter")
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.meter")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
-       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/meter-reading-calculator", Content.ToolFaqs("tools.meter")); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/meter-reading-calculator", "tools.meter", Content.PageFaqs("/meter-reading-calculator", Content.ToolFaqs("tools.meter"))))
 </div>

@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    Differences and percentages are computed server-side from the two bills the
    user enters. The "likely reasons" are checks to make, not a diagnosis. *@
@@ -29,8 +30,10 @@
             <a class="btn btn-ghost" href="/guides/overbilling-and-bill-correction">@Content.Get("tools.compare", "overbilling", "Overbilling guide")</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/bill-comparison")
 
-    <section class="inner-section content-card" aria-labelledby="compare-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="compare-form-title">
         <div class="story-head">
             <h2 id="compare-form-title">@Content.Get("tools.compare", "form.heading", "Your two bills")</h2>
         </div>
@@ -127,10 +130,7 @@
         </section>
     }
 
-    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.compare")
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.compare")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
-       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/bill-comparison", Content.ToolFaqs("tools.compare")); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/bill-comparison", "tools.compare", Content.PageFaqs("/bill-comparison", Content.ToolFaqs("tools.compare"))))
 </div>

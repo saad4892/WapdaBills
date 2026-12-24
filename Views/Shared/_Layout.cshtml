@@ -106,7 +106,12 @@
             var crumbPath = Context.Request.Path.Value ?? "/";
             var showCrumbs = crumbPath != "/"
                 && !crumbPath.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)
-                && !crumbPath.StartsWith("/bill", StringComparison.OrdinalIgnoreCase)
+                // Bill RESULT pages only (/Bill/...): a plain "/bill"
+                // prefix also excluded /bill-calculator and
+                // /bill-comparison, whose content wrap then became the
+                // absolutely-positioned first wrap and the footer
+                // rendered up over the hero (Saad 2026-12-24).
+                && !crumbPath.StartsWith("/bill/", StringComparison.OrdinalIgnoreCase)
                 && !crumbPath.StartsWith("/assistant", StringComparison.OrdinalIgnoreCase)
                 && !crumbPath.StartsWith("/ur", StringComparison.OrdinalIgnoreCase);
             string? crumbParentLabel = null;

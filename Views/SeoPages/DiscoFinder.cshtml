@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    City data comes from DiscoCatalog coverage — the same table behind the
    which-DISCO guide and region pages. A city can be covered by more than one
@@ -21,8 +22,10 @@
             <a class="btn btn-ghost" href="/guides/which-disco-covers-your-city">@Content.Get("tools.finder", "guide", "Which DISCO covers my city?")</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/find-your-disco")
 
-    <section class="inner-section content-card" aria-labelledby="finder-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="finder-form-title">
         <div class="story-head">
             <h2 id="finder-form-title">@Content.Get("tools.finder", "form.heading", "Your city")</h2>
         </div>
@@ -108,22 +111,8 @@
         }
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="finder-help-title">
-        <div class="story-head">
-            <h2 id="finder-help-title">@Content.Get("tools.finder", "help.heading", "Why the company matters")</h2>
-        </div>
-        <p>@Content.Get("tools.finder", "help.text", "Your bill lives with one company only. A reference number from LESCO will not open under MEPCO, and the same number can exist in two companies. That is why the checker asks for the company first — pick the wrong one and the bill simply will not be found.")</p>
-        <ul class="link-rows">
-            <li><a href="/guides/which-disco-covers-your-city"><strong>Which DISCO covers my city?</strong><span>The full city-by-city table for all 13 companies.</span></a></li>
-            <li><a href="/reference-number-validator"><strong>Reference number validator</strong><span>Check your 14-digit reference format before you search.</span></a></li>
-            <li><a href="/guides/check-bill-without-reference-number"><strong>Check bill without a reference number</strong><span>Use your customer ID on the PITC portal.</span></a></li>
-        </ul>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.finder")
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.finder")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
-       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/find-your-disco", Content.ToolFaqs("tools.finder")); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/find-your-disco", "tools.finder", Content.PageFaqs("/find-your-disco", Content.ToolFaqs("tools.finder"))))
 </div>

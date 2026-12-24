@@ -1,0 +1,62 @@
+@* Calculator/tool inner-page standard tail (Saad 2026-12-24), rendered
+   after the tool itself: Description 2, Description 3 (Info One/Two
+   and the tool Body/Article field follow so no admin content is
+   lost), FAQs, Related DISCOs (3 cards, one row), Related Tools
+   (3 cards, one row, same real admin-uploaded images as the tools
+   hub). The old "More help" link-rows are merged into these related
+   sections. Model = (page path, content group, FAQs). *@
+@model (string Path, string Group, IReadOnlyList<FaqItem> Faqs)
+@{
+    var toolContent = new[]
+    {
+        Content.CmsField(Model.Path, "desc2"),
+        Content.CmsField(Model.Path, "desc3"),
+        Content.CmsField(Model.Path, "info1"),
+        Content.CmsField(Model.Path, "info2"),
+        Content.Get(Model.Group, "body", "")
+    }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+    var relatedDiscos = SiteNav.DiscoLandings.Take(3).ToList();
+    var toolIndex = SiteNav.ToolLinks.ToList().FindIndex(x => x.Href == Model.Path);
+    var relatedTools = Enumerable.Range(1, 3)
+        .Select(i => SiteNav.ToolLinks[(Math.Max(toolIndex, 0) + i) % SiteNav.ToolLinks.Count])
+        .ToList();
+}
+
+@if (toolContent.Count > 0)
+{
+    <section class="inner-section content-card" aria-label="Page content">
+        @foreach (var block in toolContent) { <div class="cms-editor-block">@Html.Raw(block)</div> }
+    </section>
+}
+
+@await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Model.Faqs)
+
+<section class="inner-section content-card tool-related-discos" aria-labelledby="tool-related-discos-title">
+    <div class="story-head">
+        <h2 id="tool-related-discos-title" data-i18n="disco.landing.related">@Content.Get("providers", "disco.related", "Related DISCOs")</h2>
+        <a href="/offices">@Content.Get("tools", "related.alldiscos", "All DISCOs")</a>
+    </div>
+    <div class="disco-hub__grid">
+        @foreach (var item in relatedDiscos)
+        {
+            var relatedCompany = string.IsNullOrWhiteSpace(item.CompanyCode) ? null : DiscoCatalog.Find(item.CompanyCode);
+            if (relatedCompany is not null)
+            {
+                @await Html.PartialAsync("~/Views/Shared/_DiscoCard.cshtml", relatedCompany)
+            }
+        }
+    </div>
+</section>
+
+<section class="inner-section content-card tools-hub-section tool-related-tools" aria-labelledby="tool-related-tools-title">
+    <div class="story-head">
+        <h2 id="tool-related-tools-title">@Content.Get("tools", "related.tools.heading", "Related tools")</h2>
+        <a href="/tools">@Content.Get("tools", "related.alltools", "All calculators & utilities")</a>
+    </div>
+    <ul class="tool-link-grid">
+        @foreach (var item in relatedTools)
+        {
+            <li><a class="tool-link-card" href="@item.Href"><img class="tool-link-thumb" src="@Content.NavImage(item)" alt="@Content.NavImageAlt(item)" width="800" height="450" loading="lazy" decoding="async" /><span class="tool-link-body"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open tool</span></span></a></li>
+        }
+    </ul>
+</section>

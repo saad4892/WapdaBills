@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    This tool checks the FORMAT of a reference number only — it does not confirm
    the number exists or which DISCO it belongs to. *@
@@ -26,8 +27,10 @@
             <a class="btn btn-ghost" href="/guides/check-bill-without-reference-number">@Content.Get("tools.reference", "noref", "No reference number?")</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/reference-number-validator")
 
-    <section class="inner-section content-card" aria-labelledby="ref-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="ref-form-title">
         <div class="story-head">
             <h2 id="ref-form-title">@Content.Get("tools.reference", "form.heading", "Your reference number")</h2>
         </div>
@@ -95,22 +98,8 @@
         }
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="ref-help-title">
-        <div class="story-head">
-            <h2 id="ref-help-title">@Content.Get("tools.reference", "help.heading", "What the number is — and is not")</h2>
-        </div>
-        <p>@Content.Get("tools.reference", "help.text", "The 14-digit reference number is printed at the top of every electricity bill, with a U or R next to it. The letter says urban or rural — it is not part of the 14 digits. The number itself does not tell you the company: use the company name printed on the bill, or the DISCO finder if you are not sure.")</p>
-        <ul class="link-rows">
-            <li><a href="/guides/how-to-find-electricity-reference-number"><strong>How to find your reference number</strong><span>Where the number sits on the bill, and what to do if you lost the bill.</span></a></li>
-            <li><a href="/guides/check-bill-without-reference-number"><strong>Check bill without a reference number</strong><span>Use your customer ID on the PITC portal — CNIC alone does not work.</span></a></li>
-            <li><a href="/find-your-disco"><strong>Find your DISCO</strong><span>Which company covers your city.</span></a></li>
-        </ul>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.reference")
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.reference")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
-       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/reference-number-validator", Content.ToolFaqs("tools.reference")); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/reference-number-validator", "tools.reference", Content.PageFaqs("/reference-number-validator", Content.ToolFaqs("tools.reference"))))
 </div>

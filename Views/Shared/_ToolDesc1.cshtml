@@ -1,0 +1,15 @@
+@* Calculator/tool inner-page standard (Saad 2026-12-24): Hero,
+   Description 1, Tool, Description 2, Description 3, FAQs, Related
+   DISCOs, Related Tools. This partial renders Description 1 right
+   after the hero and skips the layout CMS extra sections (which used
+   to dump every description at the page bottom); _ToolTail renders
+   the rest in order. Model = the page path, e.g. "/bill-calculator". *@
+@model string
+@{
+    ViewData["SkipCmsExtraSections"] = true;
+    var toolDesc1 = Content.CmsField(Model, "desc1");
+}
+@if (!string.IsNullOrWhiteSpace(toolDesc1))
+{
+    <section class="inner-section content-card" aria-label="Page content"><div class="cms-editor-block">@Html.Raw(toolDesc1)</div></section>
+}

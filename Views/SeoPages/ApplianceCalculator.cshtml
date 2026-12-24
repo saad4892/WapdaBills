@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    Wattages come from Admin / Content ("tools.appliance", watts.&lt;key&gt;) with the
    verified typical-wattage table as fallback; the user can edit every wattage.
@@ -30,8 +31,10 @@
             <a class="btn btn-ghost" href="/sanctioned-load-calculator">@Content.Get("tools.appliance", "load", "Sanctioned load calculator")</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/appliance-electricity-calculator")
 
-    <section class="inner-section content-card" aria-labelledby="appliance-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="appliance-form-title">
         <div class="story-head">
             <h2 id="appliance-form-title">@Content.Get("tools.appliance", "form.heading", "Your appliances")</h2>
             <p>@Content.Get("tools.appliance", "form.note", "Wattages are typical values — check the rating plate on your own appliance and change the number if it differs. Set quantity to 0 for appliances you do not have.")</p>
@@ -124,22 +127,8 @@
         }
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="appliance-help-title">
-        <div class="story-head">
-            <h2 id="appliance-help-title">@Content.Get("tools.appliance", "help.heading", "How the numbers work")</h2>
-        </div>
-        <p>@Content.Get("tools.appliance", "help.text", "Monthly units for one appliance are watts × hours a day × 30 days ÷ 1,000. A ceiling fan at 80 watts for 12 hours a day uses about 29 units a month; a 1.5-ton inverter AC at 1,200 watts for 8 hours uses about 288 units. The cost then follows the same slab rates as the bill calculator — so the more units you add, the higher the rate on every unit for unprotected consumers.")</p>
-        <ul class="link-rows">
-            <li><a href="/bill-calculator"><strong>Bill calculator</strong><span>Estimate your bill from units.</span></a></li>
-            <li><a href="/sanctioned-load-calculator"><strong>Sanctioned load calculator</strong><span>Same appliances, total connected load in kW.</span></a></li>
-            <li><a href="/unit-rates-tariff"><strong>Unit rates / tariff</strong><span>The slab rates used for this estimate.</span></a></li>
-        </ul>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.appliance")
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.appliance")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
-       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/appliance-electricity-calculator", Content.ToolFaqs("tools.appliance")); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/appliance-electricity-calculator", "tools.appliance", Content.PageFaqs("/appliance-electricity-calculator", Content.ToolFaqs("tools.appliance"))))
 </div>

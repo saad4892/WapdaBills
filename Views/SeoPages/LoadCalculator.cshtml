@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
    Wattages come from Admin / Content ("tools.appliance", watts.&lt;key&gt;) with the
    verified typical-wattage table as fallback; the user can edit every wattage.
@@ -22,8 +23,10 @@
             <a class="btn btn-ghost" href="/guides/new-electricity-connection-pakistan">@Content.Get("tools.load", "connection", "New connection guide")</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/sanctioned-load-calculator")
 
-    <section class="inner-section content-card" aria-labelledby="load-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="load-form-title">
         <div class="story-head">
             <h2 id="load-form-title">@Content.Get("tools.load", "form.heading", "Your appliances")</h2>
             <p>@Content.Get("tools.load", "form.note", "Wattages are typical values — check the rating plate on your own appliance and change the number if it differs. Set quantity to 0 for appliances you do not have.")</p>
@@ -66,22 +69,8 @@
         }
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="load-help-title">
-        <div class="story-head">
-            <h2 id="load-help-title">@Content.Get("tools.load", "help.heading", "What sanctioned load means")</h2>
-        </div>
-        <p>@Content.Get("tools.load", "help.text", "Sanctioned load is the maximum load your connection is allowed to carry, printed on your bill in kW. It decides your fixed charge every month, and it decides who can approve your connection: up to 15 kW is approved by the SDO, larger loads go higher. It also caps your solar system — a solar system cannot be bigger than your sanctioned load. If your real load is higher than the sanctioned load, apply for a load extension at your DISCO office instead of running the extra load.")</p>
-        <ul class="link-rows">
-            <li><a href="/guides/new-electricity-connection-pakistan"><strong>New electricity connection</strong><span>Documents, demand notice and who approves which load.</span></a></li>
-            <li><a href="/solar-savings-calculator"><strong>Solar savings calculator</strong><span>Size a solar system within your sanctioned load.</span></a></li>
-            <li><a href="/appliance-electricity-calculator"><strong>Appliance electricity calculator</strong><span>Same appliances, monthly units and cost.</span></a></li>
-        </ul>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_LastChecked.cshtml", "tools.load")
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.load")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool when any
-       exist, otherwise the tool’s shipped FAQs. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/sanctioned-load-calculator", Content.ToolFaqs("tools.load")); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/sanctioned-load-calculator", "tools.load", Content.PageFaqs("/sanctioned-load-calculator", Content.ToolFaqs("tools.load"))))
 </div>

@@ -6668,3 +6668,22 @@ html[dir="rtl"] .assistant-form input{text-align:start}
 .other-regional-portals__body>span{color:#52677a;font-size:13.5px;font-weight:600;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-decoration:none!important}
 @media(max-width:980px){.other-regional-portals__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.other-regional-portals__card img{height:138px}}
 @media(max-width:600px){.other-regional-portals__grid{gap:12px}.other-regional-portals__card{border-radius:15px}.other-regional-portals__card img{height:92px}.other-regional-portals__body{padding:12px 13px 14px}.other-regional-portals__body strong{font-size:15px}.other-regional-portals__body>span{font-size:12.5px;line-height:1.5;-webkit-line-clamp:4}}
+
+/* Calculator/tool inner-page standard 2026-12-24 (Saad): Hero,
+   Description 1, Tool, Description 2, Description 3, FAQs, Related
+   DISCOs, Related Tools on every calculator/utility inner page.
+   The tool form fills the full card width (was max-width:560px, so
+   half the section sat empty on desktop): fields flow in two
+   columns, tables/actions/results span the full row. Related
+   sections are one row of 3 cards (More Help merged into them). */
+.tool-standard .calc-form{max-width:none;width:100%}
+@media(min-width:900px){
+.tool-standard .calc-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.tool-standard .calc-form>.tariff-table,.tool-standard .calc-form>.actions,.tool-standard .calc-form>.calc-error{grid-column:1/-1}
+.tool-standard .calc-form__row{min-width:0}
+}
+.tool-standard .calc-result{width:100%;box-sizing:border-box}
+.tool-standard .tariff-table{width:100%}
+.tool-related-discos .story-head,.tool-related-tools .story-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.tool-related-discos .story-head a,.tool-related-tools .story-head a{font-weight:700;text-decoration:none!important}
+@media(max-width:600px){.tool-standard .calc-form{grid-template-columns:minmax(0,1fr)}}

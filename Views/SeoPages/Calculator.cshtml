@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* Real bill calculator. Rates: S.R.O. 279(I)/2026 GoP-applicable table
    (Services/TariffRates). The estimate is the BASE amount only — FCA, QTA,
    surcharges and taxes change monthly and are not in it; the page says so. *@
@@ -26,8 +27,10 @@
             <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/bill-calculator")
 
-    <section class="inner-section content-card" aria-labelledby="calc-form-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="calc-form-title">
         <div class="story-head">
             <h2 id="calc-form-title">Estimate your bill</h2>
         </div>
@@ -94,43 +97,9 @@
         }
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="calc-rates-title">
-        <div class="story-head">
-            <h2 id="calc-rates-title">Residential slab rates used by this calculator</h2>
-        </div>
-        <p class="section-lead">Domestic connections under 5 kW. Source: @TariffRates.Source. Last checked @Content.Get("tools.bill", "lastchecked", TariffRates.LastChecked).</p>
-        <table class="tariff-table">
-            <thead>
-                <tr><th scope="col">Category</th><th scope="col">Units a month</th><th scope="col">Rs per unit</th><th scope="col">Fixed charge (Rs per kW/month)</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var row in TariffRates.Table)
-                {
-                    <tr>
-                        <td>@row.Category</td>
-                        <td>@row.Units</td>
-                        <td class="num">@row.Rate.ToString("0.00")</td>
-                        <td class="num">@(row.FixedPerKw == 0 ? "None" : "Rs " + row.FixedPerKw.ToString("N0"))</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        <p class="section-lead">Unprotected consumers pay one rate on all units — the slab the month's total falls in. Protected and Lifeline rates are progressive within their bands. NEPRA's higher "uniform determined" rates are the cost-based figures before the government subsidy; the table above is the GoP-applicable column consumers actually pay.</p>
-    </section>
 
-    <section class="inner-section content-card" aria-labelledby="calc-more-title">
-        <div class="story-head">
-            <h2 id="calc-more-title">More help</h2>
-        </div>
-        <ul class="link-rows">
-            <li><a href="/unit-rates-tariff"><strong>Per unit electricity tariff</strong><span>The full slab table, the protected/unprotected rule and the 200-unit limit.</span></a></li>
-            <li><a href="/peak-hours-guide"><strong>Electricity peak hours timing</strong><span>When the expensive 4-hour peak window falls, by season and by DISCO.</span></a></li>
-            <li><a href="/how-to-check-bill"><strong>How to check your electricity bill online</strong><span>Find your 14-digit reference number and download your duplicate bill.</span></a></li>
-        </ul>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.bill")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/bill-calculator"); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/bill-calculator", "tools.bill", Content.PageFaqs("/bill-calculator")))
 </div>

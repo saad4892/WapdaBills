@@ -1,3 +1,4 @@
+@{ ViewData["SkipCmsExtraSections"] = true; }
 @* Per-unit tariff page. Rates: S.R.O. 279(I)/2026 GoP-applicable table
    (Services/TariffRates). No FCA/QTA figures — they change monthly. *@
 
@@ -12,12 +13,14 @@
             <a class="btn btn-ghost" href="/">Check electricity bill</a>
         </div>
     </section>
+    @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/unit-rates-tariff")
 
-    <section class="inner-section content-card" aria-labelledby="tariff-table-title">
+
+    <section class="inner-section content-card tool-standard" aria-labelledby="tariff-table-title">
         <div class="story-head">
             <h2 id="tariff-table-title">Residential tariff slabs — domestic, under 5 kW</h2>
         </div>
-        <p class="section-lead">Source: @TariffRates.Source. Last checked @Content.Get("tools.tariff", "lastchecked", TariffRates.LastChecked).</p>
+        <p class="section-lead">Source: @TariffRates.Source.</p>
         <table class="tariff-table">
             <thead>
                 <tr><th scope="col">Category</th><th scope="col">Units a month</th><th scope="col">Rs per unit</th><th scope="col">Fixed charge (Rs per kW/month)</th></tr>
@@ -36,31 +39,9 @@
         </table>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="tariff-rules-title">
-        <div class="story-head">
-            <h2 id="tariff-rules-title">Protected vs unprotected — the 200-unit rule</h2>
-        </div>
-        <ol class="steps steps--numbered">
-            <li><strong>Protected (up to 200 units)</strong><span>If you used 200 units or less in each of the last 6 months, you pay the protected rates: Rs 10.54 for the first 100 units, Rs 13.01 for units 101–200.</span></li>
-            <li><strong>Unprotected (above 200 units)</strong><span>Using 201 units in any one month makes that bill unprotected, and it stays unprotected until six straight months at or below 200 units. One unprotected rate applies to ALL units in the month — from Rs 22.44 (up to 100 units) to Rs 47.20 (above 700 units). That is why the 201st unit can jump the bill sharply.</span></li>
-            <li><strong>Lifeline (up to 100 units)</strong><span>The lowest-use domestic connections pay Rs 3.95 (up to 50 units) or Rs 7.74 (51–100 units), with no fixed charge.</span></li>
-            <li><strong>Fixed charge per kW</strong><span>Since February 2026 the fixed charge is levied per kW of sanctioned load, by slab — Rs 200 to Rs 675 per kW per month. It is printed on your bill as a separate line.</span></li>
-        </ol>
-    </section>
 
-    <section class="inner-section content-card" aria-labelledby="tariff-extra-title">
-        <div class="story-head">
-            <h2 id="tariff-extra-title">What the slab rate does not include</h2>
-        </div>
-        <p class="section-lead">The per-unit rate is only the base. Your bill adds the fuel price adjustment (FCA) and quarterly tariff adjustment (QTA) — both change every month — the FC surcharge, GST and other taxes. Two charges that used to appear are gone: the Rs 35 TV/PTV fee and electricity duty were both removed from bills in July 2025. If either still appears on a recent bill, it is a billing error — ask your DISCO to remove it.</p>
-        <div class="actions">
-            <a class="btn btn-ghost" href="/bill-calculator">Estimate with the calculator</a>
-            <a class="btn btn-ghost" href="/peak-hours-guide">Peak hours timing</a>
-        </div>
-    </section>
 
-    @await Html.PartialAsync("~/Views/Shared/_ToolBody.cshtml", "tools.tariff")
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this tool. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/unit-rates-tariff"); }
+
+    @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/unit-rates-tariff", "tools.tariff", Content.PageFaqs("/unit-rates-tariff")))
 </div>
