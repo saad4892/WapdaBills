@@ -188,6 +188,15 @@ input[type="file"].form-control{padding:9px 13px}
 .card-header h5{font-weight:600;color:var(--dark)}
 .table thead th{background:#f0fdf4;color:#14532d}
 .badge{border-radius:999px;padding:5px 10px;font-weight:600}
+/* Solid badges/buttons: white text (Saad 2026-12-24 — "Updated" badge text
+   was invisible). .admin-row span{color:var(--secondary);display:block}
+   outranked Bootstrap's badge colour and stretched the badge full-width. */
+.badge.bg-primary,.badge.bg-success,.badge.bg-danger,.badge.bg-secondary,.badge.bg-info,.badge.bg-dark{color:#fff!important}
+.badge.bg-warning{color:#212529!important}
+.admin-row .badge{display:inline-block;color:#fff}
+.admin-row .badge.bg-warning{color:#212529}
+.btn-primary,.btn-gold,.btn-success,.page-item.active .page-link{color:#fff!important}
+.btn-outline-primary:hover,.btn-outline-success:hover,.btn-outline-secondary:hover,.btn-outline-danger:hover,.btn-outline-warning:hover{color:#fff!important}
 .form-check-input:checked{background-color:var(--primary);border-color:var(--primary)}
 .page-link{color:var(--primary-dark)}
 .page-item.active .page-link{background-color:var(--primary);border-color:var(--primary)}
