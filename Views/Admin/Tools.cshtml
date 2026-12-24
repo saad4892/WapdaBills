@@ -9,7 +9,7 @@
         <a href="/admin/pages?kind=tool" class="btn btn-primary"><i class="fas fa-file-lines me-2"></i> Tool CMS Pages</a>
     </div>
     <div class="card-body">
-        <p class="text-muted">Every tool's card image and alt text. To edit a tool's page content, meta, editors and FAQs, open its CMS <strong>Edit</strong> screen — everything for that tool is in one place. Images upload to the server (<code>/uploads</code>); only the URL is saved in the database.</p>
+        <p class="text-muted">Every tool and guide card image and alt text. To edit a tool's page content, meta, editors and FAQs, open its CMS <strong>Edit</strong> screen — everything for that tool is in one place. Images upload to the server (<code>/uploads</code>); only the URL is saved in the database.</p>
         @if (!ViewData.ModelState.IsValid) { <div class="alert" asp-validation-summary="All"></div> }
         <form method="post" enctype="multipart/form-data" action="/admin/tools">
             @Html.AntiForgeryToken()
@@ -48,7 +48,7 @@
                 </table>
             </div>
             <div class="d-flex flex-wrap gap-2 pt-3">
-                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Save Tool Images</button>
+                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Save Card Images</button>
                 <a href="/admin" class="btn btn-outline-secondary px-4">Back to Dashboard</a>
             </div>
         </form>

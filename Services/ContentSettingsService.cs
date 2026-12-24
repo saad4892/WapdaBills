@@ -423,7 +423,7 @@ public class ContentSettingsService
     {
         var slug = ToolSlug(link);
         var key = slug is null ? null : $"nav.tool.{slug}.image";
-        var fallback = slug is null ? "/img/tools/bill-checker.webp" : $"/img/tools/{slug}.webp";
+        var fallback = slug is null ? "/uploads/tools-real/bill-checker.webp" : $"/uploads/tools-real/{slug}.webp";
         if (key is null)
         {
             return fallback;
@@ -437,7 +437,8 @@ public class ContentSettingsService
             return fallback;
         }
 
-        return Get("providers", key, fallback);
+        var stored = Get("providers", key, fallback);
+        return stored.StartsWith("/img/tools/", StringComparison.OrdinalIgnoreCase) ? fallback : stored;
     }
 
     /// <summary>Alt text for a tool card image (Admin → Tool images).</summary>
@@ -455,6 +456,21 @@ public class ContentSettingsService
             ? "Electricity Bill Checker illustration"
             : alt;
     }
+
+    public static readonly (string Slug, string Title, string Href, string Description)[] HubGuides =
+    [
+        ("how-to-read-your-electricity-bill", "How to read your electricity bill", "/guides/how-to-read-your-electricity-bill", "Every line on the bill, explained."),
+        ("overbilling-and-bill-correction", "Overbilling? Correct your electricity bill", "/guides/overbilling-and-bill-correction", "Check readings and raise a correction."),
+        ("check-bill-without-reference-number", "Check bill without a reference number", "/guides/check-bill-without-reference-number", "Use your customer ID on the PITC portal."),
+        ("which-disco-covers-your-city", "Which DISCO covers my city?", "/guides/which-disco-covers-your-city", "The full city-by-city table."),
+        ("solar-net-metering-pakistan", "Solar net metering in Pakistan", "/guides/solar-net-metering-pakistan", "How net billing works after solar is installed.")
+    ];
+
+    public string GuideImage(string slug) =>
+        Get("providers", $"nav.guide-card.{slug}.image", $"/uploads/guides-real/{slug}.webp");
+
+    public string GuideImageAlt(string slug, string title) =>
+        Get("providers", $"nav.guide-card.{slug}.image.alt", $"{title} photo");
 
     private static string? ToolSlug(NavLink link)
     {

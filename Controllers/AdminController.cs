@@ -1585,13 +1585,13 @@ public class AdminController : Controller
 
                 if (path is not null)
                 {
-                    await UpsertContentAsync("providers", $"nav.tool.{item.Slug}.image", path, now);
+                    await UpsertContentAsync("providers", item.Slug.StartsWith("guide-") ? $"nav.guide-card.{item.Slug[6..]}.image" : $"nav.tool.{item.Slug}.image", path, now);
                     changed++;
                 }
             }
             else if (Request.Form.TryGetValue($"remove_{item.Slug}", out var remove) && remove == "true")
             {
-                await DeleteContentAsync("providers", $"nav.tool.{item.Slug}.image");
+                await DeleteContentAsync("providers", item.Slug.StartsWith("guide-") ? $"nav.guide-card.{item.Slug[6..]}.image" : $"nav.tool.{item.Slug}.image");
                 changed++;
             }
 
@@ -1601,7 +1601,7 @@ public class AdminController : Controller
                 var altText = alt.ToString().Trim();
                 if (!string.Equals(altText, item.AltText, StringComparison.Ordinal))
                 {
-                    await UpsertContentAsync("providers", $"nav.tool.{item.Slug}.image.alt", altText, now);
+                    await UpsertContentAsync("providers", item.Slug.StartsWith("guide-") ? $"nav.guide-card.{item.Slug[6..]}.image.alt" : $"nav.tool.{item.Slug}.image.alt", altText, now);
                     changed++;
                 }
             }
@@ -1632,6 +1632,9 @@ public class AdminController : Controller
             return new ToolImageItem(slug, link.Title, link.Href, _content.NavImage(link),
                 _content.Stored("providers", $"nav.tool.{slug}.image.alt") ?? "");
         }));
+        items.AddRange(ContentSettingsService.HubGuides.Select(g => new ToolImageItem(
+            $"guide-{g.Slug}", $"Guide: {g.Title}", g.Href, _content.GuideImage(g.Slug),
+            _content.Stored("providers", $"nav.guide-card.{g.Slug}.image.alt") ?? "")));
         return items;
     }
 

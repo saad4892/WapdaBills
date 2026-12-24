@@ -74,6 +74,21 @@ builder.Services.AddScoped<AssistantConversationService>();
 
 var app = builder.Build();
 ImageInfo.WebRootPath = app.Environment.WebRootPath;
+// Seed real default card photos into server uploads (admin uploads override via CMS).
+foreach (var folder in new[] { "tools-real", "guides-real" })
+{
+    var source = Path.Combine(app.Environment.WebRootPath, "img", folder);
+    var target = Path.Combine(app.Environment.WebRootPath, "uploads", folder);
+    if (Directory.Exists(source))
+    {
+        Directory.CreateDirectory(target);
+        foreach (var file in Directory.GetFiles(source))
+        {
+            var dest = Path.Combine(target, Path.GetFileName(file));
+            if (!File.Exists(dest)) File.Copy(file, dest);
+        }
+    }
+}
 
 // Trust the reverse proxy's X-Forwarded-Proto/For headers (aaPanel nginx
 // on the same host) so the app sees the real public scheme/host. This must

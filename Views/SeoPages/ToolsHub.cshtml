@@ -12,29 +12,28 @@
         </div>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="hub-calculators-title">
+    <section class="inner-section content-card tools-hub-section" aria-labelledby="hub-calculators-title">
         <div class="story-head">
             <h2 id="hub-calculators-title">@Content.Get("tools.hub", "calculators.heading", "Calculators")</h2>
         </div>
         <ul class="tool-link-grid">
-            <li><a class="tool-link-card" href="/"><img class="tool-link-thumb" src="@Content.NavImage(new WapdaBill.Services.NavLink("Electricity Bill Checker", "/"))" alt="@Content.NavImageAlt(new WapdaBill.Services.NavLink("Electricity Bill Checker", "/"))" width="800" height="450" loading="lazy" decoding="async" /><strong>Electricity Bill Checker</strong><span>Open your live duplicate bill by 14-digit reference number</span><span class="tool-link-go">Open</span></a></li>
+            <li><a class="tool-link-card" href="/"><img class="tool-link-thumb" src="@Content.NavImage(new WapdaBill.Services.NavLink("Electricity Bill Checker", "/"))" alt="@Content.NavImageAlt(new WapdaBill.Services.NavLink("Electricity Bill Checker", "/"))" width="800" height="450" loading="lazy" decoding="async" /><span class="tool-link-body"><strong>Electricity Bill Checker</strong><span>Open your live duplicate bill by 14-digit reference number</span><span class="tool-link-go">Open tool</span></span></a></li>
             @foreach (var item in SiteNav.ToolLinks)
             {
-                <li><a class="tool-link-card" href="@item.Href"><img class="tool-link-thumb" src="@Content.NavImage(item)" alt="@Content.NavImageAlt(item)" width="800" height="450" loading="lazy" decoding="async" /><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open</span></a></li>
+                <li><a class="tool-link-card" href="@item.Href"><img class="tool-link-thumb" src="@Content.NavImage(item)" alt="@Content.NavImageAlt(item)" width="800" height="450" loading="lazy" decoding="async" /><span class="tool-link-body"><strong>@Content.NavTitle(item)</strong><span>@Content.NavDescription(item)</span><span class="tool-link-go">Open tool</span></span></a></li>
             }
         </ul>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="hub-guides-title">
+    <section class="inner-section content-card tools-hub-section hub-guides" aria-labelledby="hub-guides-title">
         <div class="story-head">
             <h2 id="hub-guides-title">@Content.Get("tools.hub", "guides.heading", "Guides that go with the tools")</h2>
         </div>
-        <ul class="link-rows">
-            <li><a href="/guides/how-to-read-your-electricity-bill"><strong>How to read your electricity bill</strong><span>Every line on the bill, explained.</span></a></li>
-            <li><a href="/guides/overbilling-and-bill-correction"><strong>Overbilling? Correct your electricity bill</strong><span>Check readings and raise a correction.</span></a></li>
-            <li><a href="/guides/check-bill-without-reference-number"><strong>Check bill without a reference number</strong><span>Use your customer ID on the PITC portal.</span></a></li>
-            <li><a href="/guides/which-disco-covers-your-city"><strong>Which DISCO covers my city?</strong><span>The full city-by-city table.</span></a></li>
-            <li><a href="/guides/solar-net-metering-pakistan"><strong>Solar net metering in Pakistan</strong><span>How net billing works after solar is installed.</span></a></li>
+        <ul class="hub-guide-grid">
+            @foreach (var guide in WapdaBill.Services.ContentSettingsService.HubGuides)
+            {
+                <li><a class="hub-guide-card" href="@guide.Href"><img src="@Content.GuideImage(guide.Slug)" alt="@Content.GuideImageAlt(guide.Slug, guide.Title)" width="800" height="450" loading="lazy" decoding="async" /><span class="hub-guide-body"><strong>@guide.Title</strong><span>@guide.Description</span><span class="hub-guide-go">Read guide</span></span></a></li>
+            }
         </ul>
     </section>
 

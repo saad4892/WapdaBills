@@ -6585,3 +6585,18 @@ html[dir="rtl"] .recent-chip{padding:0 11px 0 6px!important;line-height:1!import
  html[dir="rtl"] .assistant-widget__bubble{right:auto!important;left:60px!important}
  .recent-chip{font-size:12.5px!important;gap:6px!important}
 }
+
+/* Tools hub redesign 2026-12-24: real-photo cards, no outlines/underlines */
+.tools-hub-section .tool-link-grid,.hub-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;list-style:none;margin:0;padding:0}
+.tools-hub-section .tool-link-card,.hub-guide-card{display:flex;flex-direction:column;height:100%;padding:0!important;overflow:hidden;background:#fff;border:0!important;outline:0!important;border-radius:18px;box-shadow:0 8px 28px rgba(9,38,64,.10);text-decoration:none!important;color:inherit;transition:transform .18s ease,box-shadow .18s ease}
+.tools-hub-section .tool-link-card:hover,.hub-guide-card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(9,38,64,.16);border:0!important}
+.tools-hub-section .tool-link-card:focus-visible,.hub-guide-card:focus-visible{outline:3px solid #f5a623!important;outline-offset:3px}
+.tools-hub-section .tool-link-thumb,.hub-guide-card img{display:block;width:100%;height:178px!important;aspect-ratio:auto!important;object-fit:cover;border:0!important;border-radius:0!important;margin:0!important;background:#e9f6ea}
+.tool-link-body,.hub-guide-body{display:flex;flex-direction:column;gap:7px;flex:1;padding:18px 20px 20px}
+.tool-link-body strong,.hub-guide-body strong{font-size:17px;line-height:1.35;color:#092640}
+.tool-link-body>span:not(.tool-link-go),.hub-guide-body>span:not(.hub-guide-go){color:#52677a;font-size:14px;font-weight:600;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tools-hub-section .tool-link-go,.hub-guide-go{margin-top:auto;padding-top:10px;font-weight:800;font-size:14px;color:#159a12;text-decoration:none!important;border:0!important}
+.tools-hub-section .tool-link-card:hover .tool-link-go,.hub-guide-card:hover .hub-guide-go{text-decoration:none!important;color:#0d7a0d}
+.hub-guides{background:linear-gradient(180deg,#f2f9f2,#fff)}
+@media(max-width:980px){.tools-hub-section .tool-link-grid,.hub-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tools-hub-section .tool-link-grid,.hub-guide-grid{grid-template-columns:1fr;gap:16px}.tools-hub-section .tool-link-thumb,.hub-guide-card img{height:168px!important}.tool-link-body,.hub-guide-body{padding:16px 18px 18px}}
