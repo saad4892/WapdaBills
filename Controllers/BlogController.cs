@@ -63,6 +63,12 @@ public class BlogController : Controller
             (string)ViewData["Description"]!, post.PublishedAt, post.UpdatedAt, image)
             + JsonLd.WebPage(origin, url, post.Title, (string)ViewData["Description"]!,
                 [("Home", origin + "/"), ("Guides", origin + "/guides"), (post.Title, url)]);
+        // Related Guides standard cards below the FAQs (Saad 2026-12-24):
+        // every other published guide.
+        ViewData["DeferredRelatedGuides"] = await _db.BlogPosts
+            .Where(item => item.IsPublished && item.Slug != slug)
+            .OrderByDescending(item => item.PublishedAt)
+            .ToListAsync();
         return View(post);
     }
 }

@@ -151,6 +151,11 @@
                 @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", deferredFaqs)
             </div>
         }
+        @* Related Guides cards below the FAQs (guide inner pages). *@
+        @if (ViewData["DeferredRelatedGuides"] is IReadOnlyList<BlogPost> relatedGuides)
+        {
+            @await Html.PartialAsync("~/Views/Shared/_RelatedGuides.cshtml", relatedGuides)
+        }
         @if (ViewData["DeferredHomeFaqs"] is true)
         {
             @await Html.PartialAsync("~/Views/Home/_HomeFaqs.cshtml")

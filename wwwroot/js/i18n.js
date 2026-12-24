@@ -1108,6 +1108,8 @@
         "Register your account number once; the bill arrives by SMS.": "اپنا اکاؤنٹ نمبر ایک بار رجسٹر کریں؛ بل SMS کے ذریعے آ جاتا ہے۔",
         "Related DISCOs": "متعلقہ DISCOs",
         "Related tools": "متعلقہ ٹولز",
+        "Related guides": "متعلقہ رہنما",
+        "Read guide": "رہنما پڑھیں",
         "All DISCOs": "تمام کمپنیاں",
         "All calculators & utilities": "تمام کیلکولیٹرز اور ٹولز",
         "Remind Me": "مجھے یاد دلائیں",

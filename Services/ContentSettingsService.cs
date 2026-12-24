@@ -626,7 +626,20 @@ public class ContentSettingsService
                 && !card.StartsWith("/img/tools/", StringComparison.OrdinalIgnoreCase)) return card;
             return $"/uploads/tools-real/{slug}.webp";
         }
-        if (path.StartsWith("/guides")) return "/img/calculator.jpg";
+        // Guide pages: each guide's own real photo (Saad 2026-12-24).
+        // Admin uploads win: page Hero Section Image (checked above),
+        // then the Admin -> Tools guide-card upload; the shipped real
+        // photo in server uploads is the default.
+        if (path.StartsWith("/guides/"))
+        {
+            var guideSlug = path["/guides/".Length..].Trim('/');
+            if (guideSlug.Length > 0 && !guideSlug.Contains('/'))
+            {
+                var card = Get("providers", $"nav.guide-card.{guideSlug}.image", "");
+                return !string.IsNullOrWhiteSpace(card) ? card : $"/uploads/guides-real/{guideSlug}.webp";
+            }
+        }
+        if (path == "/guides") return GuideImage("how-to-read-your-electricity-bill");
         // Region pages: real region photos (skyline.webp is a faint
         // 1.5 KB strip graphic — it looked pale/faded as a hero image
         // next to the tools/guides photos, Saad preview check 2026-12-23).

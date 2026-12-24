@@ -1,0 +1,29 @@
+@* Standard guide card (Saad 2026-12-24): same design as the
+   Calculators & Utilities / hub guide cards — full-width real photo
+   on top, navy heading, green "Read guide", soft shadow, hover lift,
+   no outlines/underlines. Image: the guide's admin cover upload
+   (Admin -> Guides -> Edit) wins, then the Admin -> Tools guide-card
+   upload, then the shipped real photo seeded into server uploads
+   (/uploads/guides-real/<slug>.webp). Never hardcoded in HTML. *@
+@model BlogPost
+@{
+    var title = (string.IsNullOrWhiteSpace(Model.Heading) ? Model.Title : Model.Heading)
+        .Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase);
+    const string suffix = " | Apna Bills";
+    if (title.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+        title = title[..^suffix.Length].TrimEnd();
+    if (title.EndsWith(" in", StringComparison.OrdinalIgnoreCase))
+        title = title[..^3].TrimEnd();
+    var image = !string.IsNullOrWhiteSpace(Model.ImagePath)
+        ? Model.ImagePath
+        : Content.GuideImage(Model.Slug);
+    var excerpt = Model.Excerpt.Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase);
+}
+<a class="guide-card" href="/guides/@Model.Slug">
+    <img src="@image" alt="@Content.GuideImageAlt(Model.Slug, title)" width="1200" height="675" loading="lazy" decoding="async" />
+    <span class="guide-card__body">
+        <strong>@title</strong>
+        <span>@excerpt</span>
+        <span class="guide-card__go">Read guide</span>
+    </span>
+</a>

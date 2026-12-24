@@ -6730,3 +6730,39 @@ html[dir="rtl"] .assistant-form input{text-align:start}
 .appliance-tool .calc-form>.tariff-table{display:table}
 .cms-editor-block table{display:table;table-layout:fixed}
 @media(max-width:640px){.cms-editor-block table{display:block;overflow-x:auto;table-layout:auto}.appliance-tool .calc-form>.tariff-table{display:block;overflow-x:auto}}
+
+/* Guides standard design 2026-12-24 (Saad): guide cards like the
+   Calculators & Utilities cards, taller real-photo image (was a
+   134px blurry thumb stretched across the card). Guide inner page:
+   hero at the top with the breadcrumb inside it (no white space),
+   description at the standard section width (same 1180px as FAQs),
+   no team/last-checked line, no All guides button line, Related
+   Guides standard cards below the FAQs. */
+.guides-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;list-style:none;margin:0;padding:0}
+.guides-grid li{display:flex;min-width:0}
+.guide-card{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:0;border-radius:18px;box-shadow:0 8px 28px rgba(9,38,64,.10);color:inherit;text-decoration:none!important;transition:transform .18s ease,box-shadow .18s ease}
+.guide-card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(9,38,64,.16);text-decoration:none!important}
+.guide-card:focus-visible{outline:3px solid #f5a623;outline-offset:3px}
+.guide-card img{display:block;width:100%;height:212px;object-fit:cover;background:#e9f6ea}
+.guide-card__body{display:flex;flex-direction:column;gap:7px;flex:1;padding:18px 20px 20px}
+.guide-card__body strong{font-size:17px;line-height:1.35;color:#092640;text-decoration:none!important}
+.guide-card:hover strong{color:#159a12}
+.guide-card__body>span:not(.guide-card__go){color:#52677a;font-size:14px;font-weight:600;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-decoration:none!important}
+.guide-card__go{margin-top:auto;padding-top:10px;font-weight:800;font-size:14px;color:#159a12;text-decoration:none!important}
+.guide-card:hover .guide-card__go{color:#0d7a0d;text-decoration:none!important}
+/* Hub guide cards on /tools get the same taller image. */
+.hub-guide-card img{height:212px!important}
+.guides-section{margin:0 auto 26px}
+.related-guides{width:min(1180px,calc(100% - 36px));margin:22px auto 26px}
+.related-guides__head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.related-guides__head h2{margin:0;color:#092640}
+.related-guides__head a{font-weight:700;text-decoration:none!important}
+.related-guides__head a:hover{text-decoration:none!important;color:#159a12}
+.guide-article{width:min(1180px,calc(100% - 36px));max-width:1180px;margin:0 auto;padding:0}
+.guide-article .page-hero{margin-bottom:22px}
+.guide-article .article-body-card{padding:28px 30px;border:1px solid #e2ebf3;border-radius:22px;box-shadow:0 4px 16px rgba(18,58,92,.07);background:#fff;box-sizing:border-box}
+@media(max-width:980px){.guides-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.guide-article{width:calc(100% - 24px)}.guide-article .article-body-card{padding:22px 18px;border-radius:18px}.related-guides{width:calc(100% - 24px)}}
+@media(max-width:600px){.guides-grid{grid-template-columns:1fr;gap:16px}.guide-card img,.hub-guide-card img{height:196px!important}.guide-card__body{padding:16px 18px 18px}}
+@media(max-width:560px){.related-guides{width:calc(100% - 20px)}.guide-article{width:calc(100% - 20px)}.guide-article .article-body-card{padding:20px 15px}}
+html[dir="rtl"] .guide-card__body,html[dir="rtl"] .related-guides__head{text-align:start}

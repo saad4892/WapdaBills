@@ -1,4 +1,7 @@
-@* All copy on this page comes from Site Content (admin) with the shipped text as fallback. *@
+@* Guide inner page standard (Saad 2026-12-24): Hero (breadcrumb inside
+   hero top, no white space above), description at standard section
+   width (same as FAQs), FAQs, then Related Guides standard cards.
+   No "Apna Bills team / Last checked" line, no All guides button. *@
 @model BlogPost
 
 @{
@@ -6,37 +9,30 @@
         .Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase);
     if (guideH1.EndsWith(" in", StringComparison.OrdinalIgnoreCase))
         guideH1 = guideH1[..^3].TrimEnd();
-    var guideAlt = Content.Get("guidealt", Model.Slug, guideH1 + " illustration")
-        .Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase)
-        .Replace(" in guide illustration", " guide illustration", StringComparison.OrdinalIgnoreCase);
+    if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+    {
+        ViewData["HeroImageOverride"] = Model.ImagePath;
+    }
 }
-<article class="article">
+<article class="article guide-article">
     <section class="page-intro page-hero">
         @await Html.PartialAsync("~/Views/Shared/_StandardHeroVisual.cshtml")
     <p class="eyebrow proto-eyebrow">@Content.Get("guides", "guides.detail.eyebrow", "Guide")</p>
     <h1>@guideH1</h1>
-    <div class="article-meta-row">
-        <span class="pill pill--green">By the Apna Bills team</span>
-        <span class="pill pill--green num">@Model.PublishedAt.ToString("d MMMM yyyy")</span>
-        <span class="last-checked">Last checked: @Model.UpdatedAt.ToString("d MMMM yyyy")</span>
-    </div>
     </section>
     <div class="content-card article-body-card">
     <div class="article-body">
         @Html.Raw(GuideBody.Render(Model.Body))
     </div>
     </div>
-    <div class="article-foot">
-        <a class="btn btn-ghost" href="/guides">@Content.Get("guides", "guides.detail.back", "All guides")</a>
-    </div>
 </article>
 
-<div class="wrap">
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this guide. Rendered last. *@
+@{
     @* AB-17: one FAQ block per page. Guides whose body already has a
-       FAQ section do not get a second FAQ block + schema. *@
-    @if (!Model.Body.Contains("Frequently asked questions", StringComparison.OrdinalIgnoreCase))
+       FAQ section do not get a second FAQ block + schema. FAQs render
+       in the layout, then Related Guides below them. *@
+    if (!Model.Body.Contains("Frequently asked questions", StringComparison.OrdinalIgnoreCase))
     {
         ViewData["DeferredFaqs"] = Content.PageFaqs("/guides/" + Model.Slug);
     }
-</div>
+}

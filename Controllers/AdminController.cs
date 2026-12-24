@@ -1650,9 +1650,28 @@ public class AdminController : Controller
             return new ToolImageItem(slug, link.Title, link.Href, _content.NavImage(link),
                 _content.Stored("providers", $"nav.tool.{slug}.image.alt") ?? "");
         }));
-        items.AddRange(ContentSettingsService.HubGuides.Select(g => new ToolImageItem(
-            $"guide-{g.Slug}", $"Guide: {g.Title}", g.Href, _content.GuideImage(g.Slug),
-            _content.Stored("providers", $"nav.guide-card.{g.Slug}.image.alt") ?? "")));
+        // Every published guide (not just the 5 hub guides): its card +
+        // hero image is replaceable here (Saad 2026-12-24). The guide's
+        // own cover upload (Admin -> Guides -> Edit) still wins on cards.
+        var guides = _db.BlogPosts.AsNoTracking()
+            .Where(post => post.IsPublished)
+            .OrderByDescending(post => post.PublishedAt)
+            .Select(post => new { post.Slug, post.Title, post.Heading })
+            .ToList();
+        if (guides.Count == 0)
+        {
+            items.AddRange(ContentSettingsService.HubGuides.Select(g => new ToolImageItem(
+                $"guide-{g.Slug}", $"Guide: {g.Title}", g.Href, _content.GuideImage(g.Slug),
+                _content.Stored("providers", $"nav.guide-card.{g.Slug}.image.alt") ?? "")));
+        }
+        else
+        {
+            items.AddRange(guides.Select(g => new ToolImageItem(
+                $"guide-{g.Slug}",
+                $"Guide: {(string.IsNullOrWhiteSpace(g.Heading) ? g.Title : g.Heading)}",
+                $"/guides/{g.Slug}", _content.GuideImage(g.Slug),
+                _content.Stored("providers", $"nav.guide-card.{g.Slug}.image.alt") ?? "")));
+        }
         return items;
     }
 

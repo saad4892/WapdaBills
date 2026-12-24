@@ -85,7 +85,15 @@ foreach (var folder in new[] { "tools-real", "guides-real", "regions-real" })
         foreach (var file in Directory.GetFiles(source))
         {
             var dest = Path.Combine(target, Path.GetFileName(file));
-            if (!File.Exists(dest)) File.Copy(file, dest);
+            // Refresh the shipped default when a newer photo ships
+            // (guides-real 2026-12-24: blurry defaults replaced).
+            // Admin uploads use GUID filenames, so they are never
+            // overwritten here; CMS URLs pointing at them still win.
+            if (!File.Exists(dest)
+                || new FileInfo(dest).Length != new FileInfo(file).Length)
+            {
+                File.Copy(file, dest, overwrite: true);
+            }
         }
     }
 }

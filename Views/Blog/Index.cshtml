@@ -1,35 +1,6 @@
-@* All copy on this page comes from Site Content (admin) with the shipped text as fallback.
-   Hub page: one card per guide (the same tool-link-card pattern as /tools),
-   with the slug-mapped thumbnail used across the site (all BlogPost.ImagePath
-   are NULL, so guides reuse the 3 cropped thumbnails by slug). *@
+@* Guides hub: standard guide cards (real photos, admin-uploadable —
+   see _GuideCard). Order: Hero, guide cards, FAQs last. *@
 @model IReadOnlyList<BlogPost>
-@{
-    var guideThumb = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["how-to-read-your-electricity-bill"] = "guide-bill.webp",
-        ["protected-vs-unprotected-consumers"] = "guide-house.webp",
-        ["check-bill-without-reference-number"] = "guide-checklist.webp",
-        ["how-to-find-an-electricity-reference-number"] = "guide-bill.webp",
-        ["what-u-and-r-mean-on-a-bill"] = "guide-bill.webp",
-        ["which-disco-covers-your-city"] = "guide-house.webp",
-        ["overbilling-and-bill-correction"] = "guide-checklist.webp",
-        ["electricity-bill-installment-plan"] = "guide-house.webp",
-        ["new-electricity-connection-pakistan"] = "guide-house.webp",
-        ["solar-net-metering-pakistan"] = "guide-house.webp",
-        ["how-to-spot-a-fake-wapda-job-fee"] = "guide-checklist.webp",
-    };
-    string GuideTitle(BlogPost post)
-    {
-        var title = string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading;
-        const string suffix = " | Apna Bills";
-        if (title.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
-            title = title[..^suffix.Length].TrimEnd();
-        title = title.Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase);
-        if (title.EndsWith(" in", StringComparison.OrdinalIgnoreCase))
-            title = title[..^3].TrimEnd();
-        return title;
-    }
-}
 
 <div class="wrap">
 <section class="page-intro page-hero">
@@ -39,18 +10,14 @@
     <p>@Content.Get("guides", "guides.index.lead", "Practical reading for a Pakistan electricity bill: the reference number, the company that owns it, and the charges on it.")</p>
 </section>
 
-<ul class="tool-link-grid">
-    @foreach (var post in Model)
-    {
-        var thumb = guideThumb.TryGetValue(post.Slug, out var t) ? t : "guide-bill.webp";
-        <li><a class="tool-link-card" href="/guides/@post.Slug">
-            <img class="tool-link-thumb" src="~/img/@thumb" alt="@GuideTitle(post) guide illustration" width="800" height="450" loading="lazy" decoding="async" />
-            <strong>@GuideTitle(post)</strong>
-            <span>@post.Excerpt.Replace(" in 2027", "", StringComparison.OrdinalIgnoreCase)</span>
-            <span class="tool-link-go">Updated @post.UpdatedAt.ToString("d MMM yyyy") · Read</span>
-        </a></li>
-    }
-</ul>
+<section class="guides-section" aria-label="Guides">
+    <ul class="guides-grid">
+        @foreach (var post in Model)
+        {
+            <li>@await Html.PartialAsync("~/Views/Shared/_GuideCard.cshtml", post)</li>
+        }
+    </ul>
+</section>
 
     @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@
     @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/guides"); }
