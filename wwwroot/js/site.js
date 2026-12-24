@@ -387,4 +387,108 @@
     });
 
     document.querySelectorAll("[data-themed-select]").forEach(initThemedSelect);
+
+    // Tool calculators via AJAX (Saad 2026-12-24): submitting any
+    // .calc-form must NOT reload the page — the reload destroyed the
+    // structure and the user could not even tell where the result
+    // was. Instead: show the same bijli overlay loader as the bill
+    // checker (dark green blur + spinning-bolt GIF), fetch the same
+    // GET URL the form would have navigated to, swap only the
+    // result/error nodes under the form (form, themed selects and
+    // Urdu translation stay untouched; i18n's MutationObserver
+    // translates the inserted result), then scroll the result into
+    // view and highlight it. The URL is updated with pushState so
+    // the result stays shareable. No-JS / fetch failure falls back
+    // to the normal full-page submit.
+    let toolLoader = null;
+    function getToolLoader() {
+        if (toolLoader) return toolLoader;
+        const ur = document.documentElement.lang === "ur";
+        toolLoader = document.createElement("div");
+        toolLoader.className = "bill-loader";
+        toolLoader.id = "tool-loader";
+        toolLoader.hidden = true;
+        toolLoader.setAttribute("role", "status");
+        toolLoader.setAttribute("aria-live", "polite");
+        toolLoader.innerHTML =
+            '<img class="bill-loader__gif" src="/img/loader-bolt.gif" width="120" height="120" alt="" />' +
+            '<p class="bill-loader__title">' + (ur ? "حساب ہو رہا ہے…" : "Calculating…") + "</p>" +
+            '<p class="bill-loader__sub">' + (ur ? "بس ایک لمحہ، نتیجہ یہیں نیچے آ جائے گا۔" : "Just a moment — your result will appear right below.") + "</p>";
+        document.body.appendChild(toolLoader);
+        return toolLoader;
+    }
+
+    document.addEventListener("submit", (event) => {
+        const form = event.target;
+        if (!form.classList || !form.classList.contains("calc-form")) return;
+        if (!window.fetch || !window.DOMParser || !window.FormData) return;
+        const section = form.closest(".tool-standard") || form.parentElement;
+        if (!section) return;
+        event.preventDefault();
+
+        const params = new URLSearchParams(new FormData(form));
+        const action = form.getAttribute("action") || window.location.pathname;
+        const url = action + "?" + params.toString();
+        const loader = getToolLoader();
+        const submitBtn = form.querySelector('[type="submit"]');
+        const started = Date.now();
+        loader.hidden = false;
+        if (submitBtn) submitBtn.disabled = true;
+
+        const finish = () => {
+            // Keep the loader up briefly so the bijli GIF is actually
+            // seen even when the calculation returns instantly.
+            const wait = Math.max(0, 650 - (Date.now() - started));
+            setTimeout(() => {
+                loader.hidden = true;
+                if (submitBtn) submitBtn.disabled = false;
+            }, wait);
+        };
+
+        fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" })
+            .then((res) => {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                return res.text();
+            })
+            .then((html) => {
+                const doc = new DOMParser().parseFromString(html, "text/html");
+                const newSection = doc.querySelector(".tool-standard");
+                if (!newSection) throw new Error("No tool section in response");
+                const fresh = Array.from(
+                    newSection.querySelectorAll(":scope > .calc-result, :scope > .calc-error")
+                );
+                section.querySelectorAll(":scope > .calc-result, :scope > .calc-error")
+                    .forEach((el) => el.remove());
+                fresh.forEach((el) => section.appendChild(document.importNode(el, true)));
+
+                // Bill comparison also renders a "Likely reasons"
+                // section right after the tool section — sync it too.
+                const whySel = 'section[aria-labelledby="compare-why-title"]';
+                const newWhy = doc.querySelector(whySel);
+                const oldWhy = document.querySelector(whySel);
+                if (newWhy && oldWhy) oldWhy.replaceWith(document.importNode(newWhy, true));
+                else if (newWhy) section.after(document.importNode(newWhy, true));
+                else if (oldWhy) oldWhy.remove();
+
+                try { history.pushState(null, "", url); } catch (e) { /* file:// etc. */ }
+                finish();
+
+                const target = section.querySelector(":scope > .calc-result, :scope > .calc-error");
+                if (target) {
+                    setTimeout(() => {
+                        target.scrollIntoView({ behavior: "smooth", block: "center" });
+                        target.classList.remove("calc-result--flash");
+                        void target.offsetWidth; // restart the highlight animation
+                        target.classList.add("calc-result--flash");
+                    }, Math.max(0, 650 - (Date.now() - started)) + 30);
+                }
+            })
+            .catch(() => {
+                // AJAX failed — fall back to the plain submit so the
+                // user still gets their result.
+                loader.hidden = true;
+                if (submitBtn) submitBtn.disabled = false;
+                form.submit();
+            });
+    });
 })();
