@@ -6,6 +6,17 @@
     var cities = (IReadOnlyList<RegionCityLink>)ViewData["Cities"]!;
     var checkerUrl = (string)ViewData["CheckerUrl"]!;
     var related = ViewData["RelatedRegions"] as NavLink[] ?? Array.Empty<NavLink>();
+    // Saad 2026-12-24 region inner-page order: Hero, Description 1,
+    // Distribution Companies in {Region}, Major Cities directory,
+    // Description 2, Description 3, FAQs, Other Regional Portals.
+    // CMS blocks render inline here (layout extra sections skipped) so
+    // Description 1 sits right after the hero and 2/3 before the FAQs,
+    // exactly like the Tools hub. Info One/Two follow Description 3 so
+    // no admin content is lost.
+    ViewData["SkipCmsExtraSections"] = true;
+    var regionDesc1 = Content.CmsField(link.Href, "desc1");
+    var regionContent = new[] { Content.CmsField(link.Href, "desc2"), Content.CmsField(link.Href, "desc3"), Content.CmsField(link.Href, "info1"), Content.CmsField(link.Href, "info2") }
+        .Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
 }
 
 <div class="wrap">
@@ -32,6 +43,11 @@
 </div>
 
 <div class="wrap">
+    @if (!string.IsNullOrWhiteSpace(regionDesc1))
+    {
+        <section class="inner-section content-card" aria-label="Page content"><div class="cms-editor-block">@Html.Raw(regionDesc1)</div></section>
+    }
+
     <article class="region-hub">
         @if (companies.Length > 0)
         {
@@ -72,9 +88,9 @@
 
             @if (cities.Count > 0)
             {
-                <section class="inner-section content-card" aria-labelledby="region-cities-title">
+                <section class="inner-section content-card region-cities-redesign" aria-labelledby="region-cities-title">
                     <div class="story-head">
-                        <h2 id="region-cities-title">@Content.Get("regions", "region.cities.heading", "Major cities: find your DISCO")</h2>
+                        <h2 id="region-cities-title">@Content.Get("regions", "region.cities.heading", "Major cities directory")</h2>
                     </div>
                     <p class="section-lead">@Content.Get("regions", "region.cities.lead", "Find your city, then open the matching DISCO bill page.")</p>
                     <ul class="city-list">
@@ -106,21 +122,16 @@
             </section>
         }
 
-        <section class="inner-section region-guide" aria-labelledby="region-guide-title">
-            <div class="story-head">
-                <h2 id="region-guide-title">@Content.Get("regions", "region.guide.heading", "Helplines, outages & load shedding")</h2>
-            </div>
-            <ul class="region-guide__list">
-                @foreach (var bullet in Content.HubBullets(hub))
-                {
-                    <li>@bullet</li>
-                }
-            </ul>
-            <div class="actions">
-                <a class="btn btn-ghost" href="/complaint-helpline">@Content.Get("regions", "region.guide.helplines", "DISCO helplines")</a>
-                <a class="btn btn-ghost" href="/offices">@Content.Get("regions", "region.guide.offices", "Company offices")</a>
-            </div>
-        </section>
+        @if (regionContent.Count > 0)
+        {
+            <section class="inner-section content-card" aria-label="Page content">
+                @foreach (var block in regionContent) { <div class="cms-editor-block">@Html.Raw(block)</div> }
+            </section>
+        }
+
+        @* FAQs before Other Regional Portals (Saad 2026-12-24), rendered
+           inline instead of deferred so portals stay last. *@
+        @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href))
 
         @if (related.Length > 0)
         {
@@ -138,6 +149,4 @@
         }
     </article>
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this region. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs(link.Href); }
 </div>
