@@ -94,27 +94,8 @@
     <link rel="stylesheet" href="~/css/site.min.css" asp-append-version="true" />
 </head>
 <body class="@(showAssistantWidget ? "has-assistant-widget" : null)">
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        @* Admin top menu (issues 10 + 15): every admin screen is one click
-           away, and the labels are FIXED in code — the team cannot rename
-           them, so training names never change under them. *@
-        <div class="admin-strip">
-            <div class="strip-inner">
-                <span>Admin</span>
-                <a href="/admin">Dashboard</a>
-                <a href="/admin/pages">CMS Pages</a>
-                <a href="/admin/guides">Guides</a>
-                <a href="/admin/tools">Tools</a>
-                <a href="/admin/pages/edit/home/home">Homepage CMS</a>
-                <form method="post" action="/admin/logout">
-                    @Html.AntiForgeryToken()
-                    <button type="submit">Log out</button>
-                </form>
-            </div>
-        </div>
-    }
-
+    @* No admin bar on the public site (Saad, 2026-12-24): admin lives
+       only at /admin with its own layout, even when logged in. *@
     @await Html.PartialAsync("_SiteHeader")
 
     <main id="main">
