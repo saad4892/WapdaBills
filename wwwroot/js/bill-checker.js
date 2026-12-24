@@ -245,9 +245,10 @@
             ruPills.hidden = !isPitc && !!code;
         }
         if (submitBtn && submitLabel) {
-            const checkLabel = form.dataset.labelCheck || "Check Duplicate Bill";
-            const keLabel = form.dataset.labelKe || "Open K-Electric";
-            submitLabel.textContent = !code || isPitc ? checkLabel : keLabel;
+            /* Standard DISCO design (Saad 2026-12-24): the submit button
+               keeps the same "Check Bill" label for K-Electric too — no
+               separate Open K-Electric button/note in the checker. */
+            submitLabel.textContent = form.dataset.labelCheck || "Check Duplicate Bill";
         }
         syncCustomSelect();
     }

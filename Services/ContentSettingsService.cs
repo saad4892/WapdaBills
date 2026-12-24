@@ -586,8 +586,41 @@ public class ContentSettingsService
     public string FaqImage(string url)
     {
         var img = CmsField(url, "faqimage");
-        return string.IsNullOrWhiteSpace(img) ? "/img/payment.jpg" : img;
+        if (!string.IsNullOrWhiteSpace(img)) return img;
+        // Every page/section its own real FAQ photo (Saad 2026-12-24):
+        // the old shared payment.jpg on every page is gone. Shipped
+        // defaults live in server uploads (/uploads/faq-real/<slug>.webp);
+        // the admin FAQ-section upload above still wins per page.
+        var path = NormalizePageUrl(url);
+        if (path == "/") return "/img/payment.jpg";
+        var slug = path.Trim('/').Split('/')[^1];
+        return FaqImageSlugs.Contains(slug)
+            ? $"/uploads/faq-real/{slug}.webp"
+            : "/uploads/faq-real/resources.webp";
     }
+
+    private static readonly HashSet<string> FaqImageSlugs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "lesco-bill", "mepco-bill", "iesco-bill", "fesco-bill", "gepco-bill",
+        "pesco-bill", "hazeco-bill", "tesco-bill", "kelectric-bill", "hesco-bill",
+        "sepco-bill", "qesco-bill", "ajked-bill",
+        "resources", "faqs", "offices", "support", "regions", "tools", "guides",
+        "how-to-check-bill", "online-bill-payment", "complaint-helpline",
+        "about-us", "contact-us", "privacy-policy", "terms-and-conditions", "disclaimer",
+        "punjab-electricity-bills", "sindh-electricity-bills", "kpk-electricity-bills",
+        "balochistan-electricity-bills", "kashmir-gb-electricity-bills",
+        "how-to-read-your-electricity-bill", "protected-vs-unprotected-consumers",
+        "check-bill-without-reference-number", "how-to-find-an-electricity-reference-number",
+        "what-u-and-r-mean-on-a-bill", "which-disco-covers-your-city",
+        "overbilling-and-bill-correction", "electricity-bill-installment-plan",
+        "new-electricity-connection-pakistan", "solar-net-metering-pakistan",
+        "how-to-spot-a-fake-wapda-job-fee",
+        "bill-calculator", "peak-hours-guide", "unit-rates-tariff",
+        "appliance-electricity-calculator", "solar-savings-calculator",
+        "late-payment-surcharge-calculator", "meter-reading-calculator",
+        "find-your-disco", "sanctioned-load-calculator",
+        "reference-number-validator", "bill-comparison",
+    };
     public string FaqImageAlt(string url, string fallback = "Hand holding a phone showing a bill payment screen, paper bills behind")
     {
         var alt = CmsField(url, "faqimage.alt");
@@ -639,20 +672,33 @@ public class ContentSettingsService
                 return !string.IsNullOrWhiteSpace(card) ? card : $"/uploads/guides-real/{guideSlug}.webp";
             }
         }
-        if (path == "/guides") return GuideImage("how-to-read-your-electricity-bill");
+        if (path == "/guides") return "/uploads/pages-real/guides.webp";
         // Region pages: real region photos (skyline.webp is a faint
         // 1.5 KB strip graphic — it looked pale/faded as a hero image
         // next to the tools/guides photos, Saad preview check 2026-12-23).
-        if (path is "/regions" or "/punjab-electricity-bills") return "/uploads/regions-real/punjab.webp";
+        if (path is "/regions") return "/uploads/pages-real/regions.webp";
+        if (path is "/punjab-electricity-bills") return "/uploads/regions-real/punjab.webp";
         if (path is "/sindh-electricity-bills") return "/uploads/regions-real/sindh.webp";
         if (path is "/kpk-electricity-bills") return "/uploads/regions-real/kpk.webp";
         if (path is "/balochistan-electricity-bills") return "/uploads/regions-real/balochistan.webp";
         if (path is "/kashmir-gb-electricity-bills") return "/uploads/regions-real/kashmir-gb.webp";
         if (path.Contains("region") || path.EndsWith("-electricity-bills")) return "/uploads/regions-real/punjab.webp";
-        if (path is "/tools") return "/img/calculator.jpg";
-        if (path is "/offices" or "/resources" or "/support") return "/img/payment.jpg";
-        return "/img/how-steps-bill.jpg";
+        // Every page its own real hero photo (Saad 2026-12-24): Contact,
+        // About, legal, support etc. no longer share one image. Shipped
+        // defaults in server uploads; admin Hero Section Image wins.
+        var pageSlug = path.Trim('/');
+        if (PageHeroSlugs.Contains(pageSlug))
+            return $"/uploads/pages-real/{pageSlug}.webp";
+        return "/uploads/pages-real/regions.webp";
     }
+    private static readonly HashSet<string> PageHeroSlugs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "resources", "faqs", "offices", "support", "how-to-check-bill",
+        "online-bill-payment", "complaint-helpline", "about-us", "contact-us",
+        "privacy-policy", "terms-and-conditions", "disclaimer", "tools",
+        "guides", "regions", "assistant",
+    };
+
     public string HeroImageAltFor(string url)
     {
         var alt = CmsField(url, "hero.alt");

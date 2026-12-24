@@ -22,20 +22,6 @@
         ["protected-vs-unprotected-consumers"] = "Understand the difference and your rights as a consumer in Pakistan.",
         ["check-bill-without-reference-number"] = "Learn how to check your electricity bill without a reference number.",
     };
-    var guideThumb = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["how-to-read-your-electricity-bill"] = "guide-bill.webp",
-        ["protected-vs-unprotected-consumers"] = "guide-house.webp",
-        ["check-bill-without-reference-number"] = "guide-checklist.webp",
-        ["how-to-find-an-electricity-reference-number"] = "guide-bill.webp",
-        ["what-u-and-r-mean-on-a-bill"] = "guide-bill.webp",
-        ["which-disco-covers-your-city"] = "guide-house.webp",
-        ["overbilling-and-bill-correction"] = "guide-checklist.webp",
-        ["electricity-bill-installment-plan"] = "guide-house.webp",
-        ["new-electricity-connection-pakistan"] = "guide-house.webp",
-        ["solar-net-metering-pakistan"] = "guide-house.webp",
-        ["how-to-spot-a-fake-wapda-job-fee"] = "guide-checklist.webp",
-    };
     string GuideTitle(BlogPost post)
     {
         var title = string.IsNullOrWhiteSpace(post.Heading) ? post.Title : post.Heading;
@@ -63,11 +49,11 @@
                 <div class="latest-items latest-items--grid">
                     @foreach (var post in Model.Guides)
                     {
-                        var thumb = guideThumb.TryGetValue(post.Slug, out var t) ? t : "guide-bill.webp";
+                        var thumb = Content.GuideImage(post.Slug);
                         var text = guideText.TryGetValue(post.Slug, out var d) ? d : post.Excerpt;
                         <a class="latest-item" href="/guides/@post.Slug">
                             <span class="latest-item__img">
-                                <img src="~/img/@thumb" width="150" height="88" alt="@GuideTitle(post) guide illustration" loading="lazy" decoding="async" />
+                                <img src="@thumb" width="150" height="88" alt="@Content.GuideImageAlt(post.Slug, GuideTitle(post))" loading="lazy" decoding="async" />
                                 <span class="latest-item__date">@post.PublishedAt.ToString("d MMM yyyy")</span>
                             </span>
                             <span class="latest-item__body">

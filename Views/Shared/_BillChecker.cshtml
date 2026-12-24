@@ -67,7 +67,7 @@
       data-label-number="@numberLabel"
       data-label-ke-number="@Content.Get("home", "checker.label.ke.number", "Enter 13-Digit K-Electric Account Number")"
       data-placeholder-ke-number="@Content.Get("home", "checker.ke.number.placeholder", "Enter 13-Digit K-Electric Account Number")"
-      data-label-ke="@Content.Get("home", "checker.submit.ke", "Open K-Electric")">
+>
     @Html.AntiForgeryToken()
     <input type="hidden" name="Region" id="Region" value="@Model.Region" />
     <input type="hidden" name="SearchBy" id="SearchBy" value="refno" />
@@ -156,14 +156,6 @@
 
     @* The reference-guide modal stays in the page markup but is no
        longer opened from the checker — the U/R pills above replace it. *@
-
-    <div id="ke-note" class="ke-note" hidden>
-        @* Title is a <p>, not an H2: this note is hidden most of the time,
-           and a hidden H2 still counts in the page outline. *@
-        <p class="ke-note__title">@Content.Get("home", "checker.ke.title", "K-Electric uses a separate system")</p>
-        <p>@Content.Get("home", "checker.ke.body", "Karachi bills are not on the WAPDA or PITC portal. Use the 13-digit account number on the official K-Electric site.")</p>
-        <a class="btn btn-dark" href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener" data-i18n="checker.ke.cta">@Content.Get("home", "checker.ke.cta", "Open K-Electric bills")</a>
-    </div>
 
     <div class="bill-action">
         <button class="btn btn-gold bill-submit bill-submit--full" id="open-bill" type="submit">

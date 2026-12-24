@@ -6148,9 +6148,12 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
 
 /* DISCO hero = home hero structure (2026-12-23) */
 .disco-hero .disco-hero__checked{color:#bcd4e8!important;font-size:14px;margin-top:14px}
-.disco-hero .ke-notice{margin-top:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:14px 16px;color:#eaf3fb}
-.disco-hero .ke-notice a{color:#ffe1a8;font-weight:600}
-.disco-hero .tpl-hero__panel .checker-notice{margin-top:14px}
+/* Standard DISCO hero height (Saad 2026-12-24): every DISCO page,
+   K-Electric and AJKED included, same checker panel height — no extra
+   note/button blocks stretching the hero. */
+.disco-hero .tpl-hero__panel{display:flex;flex-direction:column;justify-content:center;min-height:416px;box-sizing:border-box}
+@media(max-width:900px){.disco-hero .tpl-hero__panel{min-height:442px}}
+.ru-pills[hidden]{display:none!important}
 .disco-hero__ajk-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .disco-hero__ajk-actions .btn{justify-content:center;text-align:center}
 

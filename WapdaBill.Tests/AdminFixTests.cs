@@ -60,6 +60,32 @@ public sealed class AdminFixTests
         Assert.DoesNotContain("##", editorHtml);
     }
 
+
+    [Fact]
+    public void GuideBody_ExtractFaqs_PlainText_MovesToStandardFaqBlock()
+    {
+        var body = "Intro.\n\n## Frequently asked questions\n\n" +
+                   "**Why is my bill high?**\n\nBecause of [fuel adjustment](/unit-rates-tariff).\n\n" +
+                   "**What is FPA?**\n\nFuel price adjustment.";
+        var (stripped, faqs) = GuideBody.ExtractFaqs(body);
+        Assert.DoesNotContain("Frequently asked questions", stripped);
+        Assert.Equal(2, faqs.Count);
+        Assert.Equal("Why is my bill high?", faqs[0].Question);
+        Assert.Equal("Because of fuel adjustment.", faqs[0].Answer);
+    }
+
+    [Fact]
+    public void GuideBody_ExtractFaqs_Html_MovesToStandardFaqBlock()
+    {
+        var body = "<p>Intro.</p><h2>Frequently asked questions</h2>" +
+                   "<p><strong>Why is my bill high?</strong></p><p>Fuel adjustment.</p>" +
+                   "<h3>What is FPA?</h3><p>Fuel price adjustment.</p>";
+        var (stripped, faqs) = GuideBody.ExtractFaqs(body);
+        Assert.DoesNotContain("Frequently asked questions", stripped);
+        Assert.Equal(2, faqs.Count);
+        Assert.Equal("What is FPA?", faqs[1].Question);
+    }
+
     [Fact]
     public void UndoSnapshot_JsonRoundTrips_IncludingDeletedRows()
     {

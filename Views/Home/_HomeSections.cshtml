@@ -54,7 +54,9 @@
         <div class="tools-grid">
             @for (var i = 0; i < toolCards.Count; i++)
             {
-                var toolImg = Content.Get("sections", $"tools.{i + 1}.image", i == 0 ? "/img/tool-bill.webp" : i == 1 ? "/img/tool-clock.webp" : "/img/tool-chart.webp");
+                var toolImg = Content.Get("sections", $"tools.{i + 1}.image", "");
+                if (string.IsNullOrWhiteSpace(toolImg) || toolImg.StartsWith("/img/tool-", StringComparison.OrdinalIgnoreCase))
+                    toolImg = i == 0 ? "/uploads/tools-real/bill-calculator.webp" : i == 1 ? "/uploads/tools-real/peak-hours-guide.webp" : "/uploads/tools-real/unit-rates-tariff.webp";
                 var toolAlt = Content.Get("sections", $"tools.{i + 1}.image.alt", toolCards[i].Title + " illustration");
                 <a class="tools-card" href="@toolHrefs[i]">
                     <span class="tools-card__img"><img src="@toolImg" alt="@toolAlt" width="285" height="320" loading="lazy" decoding="async" /></span>

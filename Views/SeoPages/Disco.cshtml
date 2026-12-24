@@ -33,13 +33,6 @@
             @{ var discoDesc = Content.NavDescription(link); }
             <p class="home-hero__lead">@discoDesc@(company is null ? "" : (discoDesc.EndsWith(".") ? " " : ". ") + (company.Code == "ke" ? $"Check your {discoShort} bill online by 13-digit account number." : $"Check your {discoShort} bill online by 14-digit reference number."))</p>
             <p class="last-checked disco-hero__checked">Last checked: @Content.Get("providers", company is null ? "disco.ajked.lastchecked" : $"disco.{company.Code}.lastchecked", "7 Dec 2026")</p>
-            @if (company?.Code == "ke")
-            {
-                <div class="ke-notice" role="note">
-                    <b>K-Electric is different</b>
-                    <span>@Content.Get("providers", "disco.ke.topnote", "K-Electric bills use a 13-digit account number — not the 14-digit reference number the other companies use. Find the 13 digits on your paper bill, then check the bill on the official K-Electric bills page or SMS BILL to 8119.") <a href="https://ke.com.pk/bills-e-payments/" target="_blank" rel="noopener"><span>Open the K-Electric bills page</span></a></span>
-                </div>
-            }
             @if (company is null)
             {
                 <p class="home-hero__lead">@Content.Get("providers", "disco.ajk.body", "AJKED bills are on the official PITC portal with an 18-digit reference number. This site links you to that page because its checker uses the 14-digit mainland format.")</p>
@@ -48,15 +41,8 @@
         <div class="tpl-hero__panel">
             @if (company is not null && vm is not null)
             {
-                <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><h2>Check Your @discoShort Bill</h2><p>@discoShort is selected — enter the reference number from your bill.</p></div>
+                <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><h2>Check Your @discoShort Bill</h2><p>@(company.Code == "ke" ? "Enter the 13-digit account number." : "Enter the reference number from your bill.")</p></div>
                 @await Html.PartialAsync("~/Views/Shared/_BillChecker.cshtml", vm)
-                @if (company.Code == "ke")
-                {
-                    <div class="checker-notice" role="note">
-                        <b>NOTE</b>
-                        <span>K-Electric uses a 13-digit account number. Enter it above and we will hand you to the official K-Electric bills page.</span>
-                    </div>
-                }
             }
             else
             {
@@ -67,10 +53,7 @@
                 </div>
             }
         </div>
-        @if (company is not null)
-        {
-            <p class="tpl-disclaimer">Independent helper, not affiliated with PITC, WAPDA or @company.ShortName. Your duplicate bill opens from the official PITC record.</p>
-        }
+        <p class="tpl-disclaimer">Independent helper, not affiliated with PITC, WAPDA or @(company?.ShortName ?? "AJKED"). Your duplicate bill opens from the official PITC record.</p>
     </div>
 </div>
 

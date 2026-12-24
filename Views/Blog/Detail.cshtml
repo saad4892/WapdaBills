@@ -13,6 +13,9 @@
     {
         ViewData["HeroImageOverride"] = Model.ImagePath;
     }
+    // Embedded FAQ section leaves the description card and renders in the
+    // standard FAQ design (image + accordion) above Related Guides.
+    var (guideBody, embeddedFaqs) = GuideBody.ExtractFaqs(Model.Body);
 }
 <article class="article guide-article">
     <section class="page-intro page-hero">
@@ -22,17 +25,24 @@
     </section>
     <div class="content-card article-body-card">
     <div class="article-body">
-        @Html.Raw(GuideBody.Render(Model.Body))
+        @Html.Raw(GuideBody.Render(guideBody))
     </div>
     </div>
 </article>
 
 @{
-    @* AB-17: one FAQ block per page. Guides whose body already has a
-       FAQ section do not get a second FAQ block + schema. FAQs render
-       in the layout, then Related Guides below them. *@
-    if (!Model.Body.Contains("Frequently asked questions", StringComparison.OrdinalIgnoreCase))
+    @* One standard FAQ block per guide (Saad 2026-12-24): FAQs embedded
+       in the article body are extracted and shown in the standard FAQ
+       design (image beside the accordion) above Related Guides, exactly
+       like the other pages. Admin FAQs for the guide merge in — an admin
+       edit of the same question wins, new admin questions are added. *@
+    var adminFaqs = Content.PageFaqs("/guides/" + Model.Slug);
+    var mergedFaqs = embeddedFaqs.ToList();
+    foreach (var adminFaq in adminFaqs)
     {
-        ViewData["DeferredFaqs"] = Content.PageFaqs("/guides/" + Model.Slug);
+        var i = mergedFaqs.FindIndex(f => string.Equals(
+            f.Question.Trim(), adminFaq.Question.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (i >= 0) mergedFaqs[i] = adminFaq; else mergedFaqs.Add(adminFaq);
     }
+    ViewData["DeferredFaqs"] = mergedFaqs;
 }
