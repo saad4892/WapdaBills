@@ -393,6 +393,12 @@
             try { sessionStorage.setItem(BUBBLE_HIDE_KEY, "1"); } catch (e) { /* ignore */ }
         });
     }
+    /* Phones: greeting bubble auto-hides after 7s so it does not sit
+       over checker/history content while scrolling (Saad 2026-12-24).
+       Avatar stays; bubble returns next visit unless crossed out. */
+    if (bubble && window.matchMedia("(max-width: 1023px)").matches) {
+        setTimeout(function () { bubble.classList.add("is-hidden"); }, 7000);
+    }
 
     /* Restore the dropped spot (clamped to this viewport). */
     if (loadPos()) placeBubble();

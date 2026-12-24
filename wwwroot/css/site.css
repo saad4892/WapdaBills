@@ -6525,3 +6525,63 @@ html[dir="rtl"] .assistant-widget__bubble.bubble-flip::after{left:auto;right:-6p
 .acc-icon::before{width:14px;height:2px;top:21px;left:15px}
 .acc-icon::after{width:2px;height:14px;top:15px;left:21px}
 .drawer-close{width:40px;height:40px;flex:none;display:grid;place-items:center;font-family:"Poppins",system-ui,sans-serif;line-height:1;padding:0;border-radius:12px}
+
+/* Mobile screenshot fix 2026-12-24 (Saad): U/R were 46x56 ovals in Urdu
+   (Nastaliq line-height stretched the fixed-width label), saved-bill
+   pills stretched full width with off-centre x, and the Meter Dost
+   avatar+bubble sat over checker/history content on phones.
+   Root rules below pin every control to a fixed, centred box. */
+
+/* U/R: true circles in both languages, letter dead-centre. */
+.ru-pills{display:inline-flex!important;flex-wrap:nowrap!important;gap:6px!important;align-items:center!important}
+.ru-pills label,.tpl-hero .ru-pills label{position:relative;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;aspect-ratio:1/1;flex:0 0 44px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;border-radius:50%!important;line-height:1!important;box-sizing:border-box!important}
+.ru-pills label span,.tpl-hero .ru-pills label span{display:grid!important;place-items:center!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;line-height:1!important;font-size:15px;font-weight:800;text-align:center}
+html[dir="rtl"] .ru-pills label,html[dir="rtl"] .ru-pills label span{line-height:1!important;padding:0!important}
+
+/* Number row never wraps on phones: input shrinks, U/R stay beside it. */
+@media(max-width:700px){
+ .number-row{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;width:100%}
+ .number-row .number-wrap{flex:1 1 auto!important;min-width:0!important}
+ .number-row .number-wrap input{width:100%!important;min-width:0!important;box-sizing:border-box}
+ .number-row .ru-pills{flex:0 0 auto!important}
+ .ru-pills label,.tpl-hero .ru-pills label{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;flex-basis:42px!important}
+}
+
+/* Saved bills: compact fit-content pills, one line, x dead-centre.
+   Label is LTR-isolated so "(MEPCO) (U) number" order never flips. */
+.recent-chips{display:flex!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-start!important}
+.recent-chip{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;width:fit-content!important;max-width:100%!important;flex:0 1 auto!important;min-height:38px!important;height:38px;padding:0 6px 0 11px!important;gap:7px!important;font-size:13px!important;line-height:1!important;white-space:nowrap!important;box-sizing:border-box}
+html[dir="rtl"] .recent-chip{padding:0 11px 0 6px!important;line-height:1!important}
+.recent-chip__label{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:isolate;line-height:1.2}
+.recent-chip svg{flex:0 0 auto;display:block}
+.recent-chip__remove{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;min-width:24px;flex:0 0 24px;padding:0!important;margin:0!important;border-radius:50%;line-height:1!important;box-sizing:border-box}
+.recent-chip__remove svg{display:block;margin:0}
+
+/* Buttons/icons: never stretched, glyphs centred (mobile). */
+@media(max-width:700px){
+ .btn,.btn-gold,.btn-ghost,.proto-btn,.filter-chip,.disco-card__check{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center}
+ .hero-ctas .btn,.hero-ctas .proto-btn{width:auto!important;flex:0 1 auto!important}
+ .why-icon,.tpl-bolt,.charge-code,.drawer-close,.acc-icon,.lang-toggle__btn,.faq summary::after{display:grid!important;place-items:center!important;flex:none}
+ .why-icon svg,.tpl-bolt svg,.mobile-tabbar svg{display:block;margin:auto}
+ .mobile-tabbar a{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important}
+ img,svg{max-width:100%}
+}
+
+/* Meter Dost on phones: smaller launcher tucked to the corner above
+   the tab bar, smaller bubble, and page-end clearance so footer /
+   history content can scroll fully clear of it. */
+@media(max-width:1023px){
+ .assistant-widget__fab{right:10px!important;bottom:calc(74px + env(safe-area-inset-bottom))!important}
+ html[dir="rtl"] .assistant-widget__fab{right:auto!important;left:10px!important}
+ .assistant-widget__fab .meter-dost .char-btn{width:50px!important;display:block}
+ .assistant-widget__bubble{right:64px!important;max-width:min(132px,calc(100vw - 92px))!important}
+ html[dir="rtl"] .assistant-widget__bubble{right:auto!important;left:64px!important;max-width:min(148px,calc(100vw - 92px))!important}
+ body.has-assistant-widget .site-footer{padding-bottom:150px!important}
+ .recent-bar{padding-inline-end:2px}
+}
+@media(max-width:380px){
+ .assistant-widget__fab .meter-dost .char-btn{width:46px!important}
+ .assistant-widget__bubble{right:60px!important}
+ html[dir="rtl"] .assistant-widget__bubble{right:auto!important;left:60px!important}
+ .recent-chip{font-size:12.5px!important;gap:6px!important}
+}

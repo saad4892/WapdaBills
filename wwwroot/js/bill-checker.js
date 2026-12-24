@@ -604,14 +604,19 @@
             const label = entry.name
                 ? entry.name + " — " + entry.number + " (" + discoShort(entry.disco) + ")"
                 : entry.number + " (" + (entry.ru || "U") + ") (" + discoShort(entry.disco) + ")";
-            chip.appendChild(document.createTextNode(label));
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "recent-chip__label";
+            labelSpan.textContent = label;
+            chip.appendChild(labelSpan);
 
             const remove = document.createElement("span");
             remove.className = "recent-chip__remove";
             remove.setAttribute("role", "button");
             remove.setAttribute("aria-label", "Remove this saved bill");
             remove.setAttribute("tabindex", "0");
-            remove.textContent = "×";
+            /* SVG cross, grid-centred — the × glyph sat off-centre
+               (worse in Urdu/Nastaliq line-height). */
+            remove.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>';
             const drop = (event) => {
                 event.stopPropagation();
                 const next = loadRecent().filter((_, i) => i !== index);
