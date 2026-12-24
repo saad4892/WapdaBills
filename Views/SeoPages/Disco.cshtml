@@ -3,7 +3,7 @@
     var link = (NavLink)ViewData["NavLink"]!;
     var company = ViewData["Company"] as DiscoCompany;
     var seo = ViewData["Seo"] as DiscoSeoEntry;
-    var isLesco = link.Href == "/lesco-bill"; if (isLesco) { ViewData["SkipCmsExtraSections"] = true; }
+    ViewData["SkipCmsExtraSections"] = true;
     BillCheckerViewModel? vm = null;
     if (company is not null)
     {
@@ -74,12 +74,12 @@
     </div>
 </div>
 
-<div class="wrap @(isLesco ? "disco-lesco-order" : null)">
+<div class="wrap disco-lesco-order">
     @if (company is not null && vm is not null)
     {
         <section class="inner-section content-card disco-order-coverage" aria-labelledby="disco-coverage-title">
             <div class="story-head">
-                <h2 id="disco-coverage-title">@(isLesco ? "Areas We Cover" : $"Areas covered by {Content.DiscoShortName(company)}")</h2>
+                <h2 id="disco-coverage-title">Areas We Cover</h2>
             </div>
             <ul class="coverage-grid">
                 @foreach (var city in vm.CoveredCities)
@@ -98,7 +98,7 @@
             <div class="story-head">
                 <div>
                     <p class="eyebrow proto-eyebrow">@Content.Get("sections", "how.eyebrow", "Four steps")</p>
-                    <h2 id="disco-how-title">@(isLesco ? "How to Check Your LESCO Bill Online" : $"How to check your {Content.DiscoShortName(company)} bill")</h2>
+                    <h2 id="disco-how-title">How to Check Your @Content.DiscoShortName(company) Bill Online</h2>
                 </div>
             </div>
             <ol class="steps steps--numbered">
@@ -120,9 +120,9 @@
            invented (118 + "printed on your bill" only). *@
         @if (company!.Code == "ke")
         {
-            <section class="inner-section content-card" aria-labelledby="disco-ke-steps-title">
+            <section class="inner-section content-card disco-order-how" aria-labelledby="disco-ke-steps-title">
                 <div class="story-head">
-                    <h2 id="disco-ke-steps-title">Check your K-Electric bill in 4 steps</h2>
+                    <h2 id="disco-ke-steps-title">How to Check Your K-Electric Bill Online</h2>
                 </div>
                 <ol class="steps steps--numbered">
                     <li><strong>Find the 13-digit account number</strong><span>It is printed on your paper bill — not the 14-digit WAPDA reference number.</span></li>
@@ -133,43 +133,12 @@
             </section>
         }
 
-        @if (!isLesco)
-        {
-        <section class="inner-section content-card" aria-labelledby="disco-charges-title">
-            <div class="story-head">
-                <h2 id="disco-charges-title">Charges, payment and help for @Content.DiscoShortName(company)</h2>
-            </div>
-            <h3>What your bill includes</h3>
-            <p class="section-lead">@DiscoSeo.ChargesNote</p>
-            <h3>Paying online</h3>
-            <p class="section-lead">@DiscoSeo.PaymentNote</p>
-            <h3>Helpline and official portal</h3>
-            <p class="section-lead">@DiscoSeo.HelplineNote</p>
-            @if (!string.IsNullOrWhiteSpace(seo?.HelplineExtra))
-            {
-                <p class="section-lead">@seo.HelplineExtra</p>
-            }
-            <div class="actions">
-                @if (seo is not null)
-                {
-                    <a class="btn btn-gold proto-btn" href="@seo.PitcUrl" target="_blank" rel="noopener"><span>@(company!.Code == "ke" ? "Open the K-Electric bills page" : "Open on the PITC portal")</span></a>
-                }
-                @if (!string.IsNullOrWhiteSpace(seo?.OfficialUrl))
-                {
-                    <a class="btn btn-ghost" href="@seo.OfficialUrl" target="_blank" rel="noopener"><span>Official @Content.DiscoShortName(company) site</span></a>
-                }
-                <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
-                <a class="btn btn-ghost" href="/unit-rates-tariff">Tariff overview</a>
-                <a class="btn btn-ghost" href="/online-bill-payment">Payment guide</a>
-            </div>
-        </section>
-        }
 
         @if (seo is not null)
         {
-            <section class="inner-section content-card disco-order-more @(isLesco ? "more-help-redesign" : null)" aria-labelledby="disco-more-title">
+            <section class="inner-section content-card disco-order-more more-help-redesign" aria-labelledby="disco-more-title">
                 <div class="story-head">
-                    <h2 id="disco-more-title">@(isLesco ? "Areas We Cover" : "More help")</h2>
+                    <h2 id="disco-more-title">Areas We Cover</h2>
                 </div>
                 <ul class="link-rows">
                     @{
@@ -192,9 +161,9 @@
            mainland format). This site's checker covers the 11 mainland
            DISCOs and does not yet support the 18-digit AJK format, so the
            page links out to the PITC AJK page instead of pretending. *@
-        <section class="inner-section content-card" aria-labelledby="disco-ajk-check-title">
+        <section class="inner-section content-card disco-order-how" aria-labelledby="disco-ajk-check-title">
             <div class="story-head">
-                <h2 id="disco-ajk-check-title">How to check your AJKED bill</h2>
+                <h2 id="disco-ajk-check-title">How to Check Your AJKED Bill Online</h2>
             </div>
             <ol class="steps steps--numbered">
                 <li><strong>Open the PITC AJK page</strong><span>Go to bill.pitc.com.pk/ajkbill — the official PITC portal for AJK bills.</span></li>
@@ -206,25 +175,21 @@
             </div>
         </section>
 
-        <section class="inner-section content-card" aria-labelledby="disco-ajk-coverage-title">
+        <section class="inner-section content-card disco-order-coverage" aria-labelledby="disco-ajk-coverage-title">
             <div class="story-head">
-                <h2 id="disco-ajk-coverage-title">AJKED coverage: Azad Jammu and Kashmir</h2>
+                <h2 id="disco-ajk-coverage-title">Areas We Cover</h2>
             </div>
             <p class="section-lead">AJKED supplies electricity across Azad Jammu and Kashmir. It is a government department, not a DISCO, and its tariff is notified separately from the NEPRA uniform tariff that covers the mainland DISCOs.</p>
         </section>
 
-        <section class="inner-section content-card" aria-labelledby="disco-ajk-help-title">
-            <div class="story-head">
-                <h2 id="disco-ajk-help-title">AJKED helpline and guidance</h2>
-            </div>
-            <p class="section-lead">For AJK account or payment questions, use the official AJK electricity channels, or the payment channels printed on the AJKED bill itself — banks, post office, Easypaisa, UBL Omni or HBL Konnect. Mainland DISCO helplines do not apply to AJKED accounts.</p>
-            <div class="actions">
-                <a class="btn btn-ghost" href="https://ajked.gok.pk" target="_blank" rel="noopener"><span>Official AJKED site</span></a>
-                <a class="btn btn-ghost" href="/kashmir-gb-electricity-bills">Kashmir &amp; GB guidance</a>
-                <a class="btn btn-ghost" href="/complaint-helpline">All DISCO helplines</a>
-            </div>
+        <section class="inner-section content-card disco-order-more more-help-redesign" aria-labelledby="disco-more-title">
+            <div class="story-head"><h2 id="disco-more-title">Areas We Cover</h2></div>
+            <ul class="link-rows">
+                <li><a href="/kashmir-gb-electricity-bills"><strong>Kashmir &amp; GB Electricity Bills</strong><span>AJKED and related coverage guidance.</span></a></li>
+                <li><a href="/how-to-check-bill"><strong>How to check your electricity bill online</strong><span>Find your reference number, open the PITC portal and download your duplicate bill.</span></a></li>
+                <li><a href="/guides/which-disco-covers-your-city"><strong>Which DISCO covers your city?</strong><span>Find which distribution company supplies electricity to your city.</span></a></li>
+            </ul>
         </section>
-
     }
 
     @* DISCO Body/Article field (Admin / Providers): the full article for
@@ -234,7 +199,7 @@
     @{
         var discoBodyKey = company is null ? "disco.ajked.body" : $"disco.{company.Code}.body";
         var discoBody = Content.Get("providers", discoBodyKey, "");
-        var discoCmsBlocks = isLesco ? new[] { Content.CmsField(link.Href, "desc1"), Content.CmsField(link.Href, "desc2"), Content.CmsField(link.Href, "desc3"), Content.CmsField(link.Href, "info1"), Content.CmsField(link.Href, "info2") }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList() : new List<string>();
+        var discoCmsBlocks = new[] { Content.CmsField(link.Href, "desc1"), Content.CmsField(link.Href, "desc2"), Content.CmsField(link.Href, "desc3"), Content.CmsField(link.Href, "info1"), Content.CmsField(link.Href, "info2") }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
     }
     @if (!string.IsNullOrWhiteSpace(discoBody) || discoCmsBlocks.Count > 0)
     {
@@ -244,12 +209,9 @@
         </section>
     }
 
-    @if (isLesco)
-    {
-        <div class="disco-order-faqs">
-            @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href, seo?.Faqs))
-        </div>
-    }
+    <div class="disco-order-faqs">
+        @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs(link.Href, seo?.Faqs))
+    </div>
 
     <section class="inner-section content-card disco-order-related" aria-labelledby="disco-related-title">
         <div class="story-head">
@@ -283,9 +245,6 @@
         </div>
     </section>
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this DISCO when any
-       exist, otherwise the DISCO's shipped FAQs. Rendered last. *@
-    @if (!isLesco) { ViewData["DeferredFaqs"] = Content.PageFaqs(link.Href, seo?.Faqs); }
 </div>
 
 @await Html.PartialAsync("~/Views/Shared/_ReferenceGuideModal.cshtml")
