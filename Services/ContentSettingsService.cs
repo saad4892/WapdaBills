@@ -472,6 +472,16 @@ public class ContentSettingsService
     public string GuideImageAlt(string slug, string title) =>
         Get("providers", $"nav.guide-card.{slug}.image.alt", $"{title} photo");
 
+    /// <summary>Region card image (Admin → Pages → Regions upload wins;
+    /// a stored old animated illustration falls back to the real photo).</summary>
+    public string RegionImage(RegionCards.Card card)
+    {
+        var stored = Get(RegionCards.Group, card.Key, card.DefaultImage);
+        return stored.StartsWith("/img/regions/", StringComparison.OrdinalIgnoreCase)
+            ? card.DefaultImage
+            : stored;
+    }
+
     private static string? ToolSlug(NavLink link)
     {
         var slug = link.Href.Trim('/').ToLowerInvariant();
@@ -610,12 +620,12 @@ public class ContentSettingsService
         // Region pages: real region photos (skyline.webp is a faint
         // 1.5 KB strip graphic — it looked pale/faded as a hero image
         // next to the tools/guides photos, Saad preview check 2026-12-23).
-        if (path is "/regions" or "/punjab-electricity-bills") return "/img/regions/punjab.jpg";
-        if (path is "/sindh-electricity-bills") return "/img/regions/sindh.jpg";
-        if (path is "/kpk-electricity-bills") return "/img/regions/kpk.jpg";
-        if (path is "/balochistan-electricity-bills") return "/img/regions/balochistan.jpg";
-        if (path is "/kashmir-gb-electricity-bills") return "/img/regions/kashmir-gb.jpg";
-        if (path.Contains("region") || path.EndsWith("-electricity-bills")) return "/img/regions/punjab.jpg";
+        if (path is "/regions" or "/punjab-electricity-bills") return "/uploads/regions-real/punjab.webp";
+        if (path is "/sindh-electricity-bills") return "/uploads/regions-real/sindh.webp";
+        if (path is "/kpk-electricity-bills") return "/uploads/regions-real/kpk.webp";
+        if (path is "/balochistan-electricity-bills") return "/uploads/regions-real/balochistan.webp";
+        if (path is "/kashmir-gb-electricity-bills") return "/uploads/regions-real/kashmir-gb.webp";
+        if (path.Contains("region") || path.EndsWith("-electricity-bills")) return "/uploads/regions-real/punjab.webp";
         if (path is "/tools") return "/img/calculator.jpg";
         if (path is "/offices" or "/resources" or "/support") return "/img/payment.jpg";
         return "/img/how-steps-bill.jpg";

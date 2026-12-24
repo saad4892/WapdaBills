@@ -75,7 +75,7 @@ builder.Services.AddScoped<AssistantConversationService>();
 var app = builder.Build();
 ImageInfo.WebRootPath = app.Environment.WebRootPath;
 // Seed real default card photos into server uploads (admin uploads override via CMS).
-foreach (var folder in new[] { "tools-real", "guides-real" })
+foreach (var folder in new[] { "tools-real", "guides-real", "regions-real" })
 {
     var source = Path.Combine(app.Environment.WebRootPath, "img", folder);
     var target = Path.Combine(app.Environment.WebRootPath, "uploads", folder);

@@ -40,7 +40,7 @@ public sealed class RegionCardTests
             RegionCards.All.Select(card => card.Slug));
         foreach (var card in RegionCards.All)
         {
-            Assert.Equal($"/img/regions/{card.Slug}.jpg", card.DefaultImage);
+            Assert.Equal($"/uploads/regions-real/{card.Slug}.webp", card.DefaultImage);
             Assert.Equal(card.Slug + ".image", card.Key);
             Assert.False(string.IsNullOrWhiteSpace(card.Alt));
             Assert.Same(card, RegionCards.ForHref(card.Href));

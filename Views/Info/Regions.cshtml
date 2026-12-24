@@ -1,8 +1,11 @@
 @* Hub page: one card per region, each linking to that region's bill page.
-   Uses the same tool-link-card pattern as /tools. Each card shows an
-   image at its top (Saad 2026-12-12), replaceable in
-   Admin / Pages / Regions; empty setting = shipped illustration. *@
+   Cards use the same design as Calculators & Utilities (tools-hub-section,
+   Saad 2026-12-24) with real photos, replaceable in
+   Admin / Pages / Regions; empty setting = shipped real photo in
+   server uploads. Order: hero, region cards, CMS content, FAQs,
+   Related DISCOs last. *@
 @model IReadOnlyList<WapdaBill.Services.NavLink>
+@{ ViewData["SkipCmsExtraSections"] = true; }
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
@@ -16,7 +19,7 @@
         </div>
     </section>
 
-    <section class="inner-section content-card" aria-labelledby="hub-regions-title">
+    <section class="inner-section content-card tools-hub-section" aria-labelledby="hub-regions-title">
         <div class="story-head">
             <h2 id="hub-regions-title">Regions</h2>
         </div>
@@ -26,12 +29,32 @@
                 var card = RegionCards.ForHref(item.Href);
                 <li><a class="tool-link-card" href="@item.Href">@if (card is not null)
                     {
-                        <img class="region-card__img" src="@Content.Get(RegionCards.Group, card.Key, card.DefaultImage)" alt="@Content.Get(RegionCards.Group, card.Key + ".alt", card.Alt)" loading="lazy" width="800" height="400" />
-                    }<strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View</span></a></li>
+                        <img class="tool-link-thumb" src="@Content.RegionImage(card)" alt="@Content.Get(RegionCards.Group, card.Key + ".alt", card.Alt)" loading="lazy" decoding="async" width="800" height="450" />
+                    }<span class="tool-link-body"><strong>@item.Title</strong><span>@item.Description</span><span class="tool-link-go">View region</span></span></a></li>
             }
         </ul>
     </section>
+</div>
 
-    @* Per-page FAQs (Admin / Pages): admin FAQs for this page. Rendered last. *@
-    @{ ViewData["DeferredFaqs"] = Content.PageFaqs("/regions"); }
+@await Html.PartialAsync("~/Views/Shared/_CmsExtraSections.cshtml")
+
+<div class="wrap">
+    @await Html.PartialAsync("~/Views/Shared/_PageFaqs.cshtml", Content.PageFaqs("/regions"))
+
+    <section class="inner-section content-card" aria-labelledby="regions-related-title">
+        <div class="story-head">
+            <h2 id="regions-related-title" data-i18n="disco.landing.related">@Content.Get("providers", "disco.related", "Related DISCOs")</h2>
+            <a href="/offices">All DISCOs</a>
+        </div>
+        <div class="disco-hub__grid">
+            @foreach (var item in SiteNav.DiscoLandings.Take(3))
+            {
+                var relatedCompany = string.IsNullOrWhiteSpace(item.CompanyCode) ? null : DiscoCatalog.Find(item.CompanyCode);
+                if (relatedCompany is not null)
+                {
+                    @await Html.PartialAsync("~/Views/Shared/_DiscoCard.cshtml", relatedCompany)
+                }
+            }
+        </div>
+    </section>
 </div>
