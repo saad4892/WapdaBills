@@ -116,6 +116,8 @@ public static class ContentSeeder
         await AuditFix20261221Async(db);
         await ClaudeFix20261222Async(db);
         await RemoveHomeCmsImage20261222Async(db);
+        await PeakTariffDescBind20261224Async(db);
+        await ToolHeroReal20261224Async(db);
         await UnpublishDummyGuideAsync(db);
     }
 
@@ -688,6 +690,204 @@ public static class ContentSeeder
                 row.Value = updated;
                 row.UpdatedAt = now;
             }
+        }
+
+        db.ContentSettings.Add(new ContentSetting
+        {
+            Group = "brand",
+            Key = markerKey,
+            Value = "1",
+            UpdatedAt = now,
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Saad 2026-12-24: Peak Hours guide and Per Unit Tariff are not tools,
+    /// so their static chart sections are gone from the views. The exact
+    /// existing chart text/tables move into the Description 1 editor
+    /// (cmspage desc1, one editor, gap between the two peak tables) so the
+    /// team updates them dynamically in Admin from now on; the existing
+    /// "How to Use ..." block moves to Description 2 wherever it was
+    /// stored (Body/Description 3/Info), Description 3 and FAQs stay as
+    /// bound. One-time, marker-guarded: after this run admin edits stand
+    /// and nothing is re-seeded or moved again.
+    /// </summary>
+    public static async Task PeakTariffDescBind20261224Async(AppDbContext db)
+    {
+        const string markerKey = "peak-tariff.descbind.20261224.done";
+        if (await db.ContentSettings.AnyAsync(s => s.Group == "brand" && s.Key == markerKey))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+
+        async Task<string> GetAsync(string group, string key) =>
+            (await db.ContentSettings.FirstOrDefaultAsync(s => s.Group == group && s.Key == key))?.Value ?? "";
+
+        async Task SetAsync(string group, string key, string value)
+        {
+            var row = await db.ContentSettings.FirstOrDefaultAsync(s => s.Group == group && s.Key == key);
+            if (row is null)
+            {
+                db.ContentSettings.Add(new ContentSetting { Group = group, Key = key, Value = value, UpdatedAt = now });
+            }
+            else
+            {
+                row.Value = value;
+                row.UpdatedAt = now;
+            }
+        }
+
+        static string Esc(string value) => System.Net.WebUtility.HtmlEncode(value);
+
+        string PeakDesc1()
+        {
+            var seasonRows = string.Join("", TariffRates.PeakWindows.Select(w =>
+                $"<tr><td>{Esc(w.Season)}</td><td>{Esc(w.ExWapda)}</td><td>{Esc(w.Karachi)}</td></tr>"));
+            return
+                "<h2>Peak hours by season</h2>" +
+                "<p>Ex-WAPDA DISCOs: LESCO, MEPCO, FESCO, IESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO and TESCO. Source: NEPRA schedule of tariff.</p>" +
+                "<table class=\"tariff-table\"><thead><tr><th scope=\"col\">Season</th><th scope=\"col\">Peak hours — ex-WAPDA DISCOs</th><th scope=\"col\">Peak hours — K-Electric (Karachi)</th></tr></thead>" +
+                $"<tbody>{seasonRows}</tbody></table>" +
+                "<p>The window applies seven days a week — there is no Sunday or holiday exemption. Pakistan does not observe daylight saving time, so the clock times stand as printed.</p>" +
+                "<p>&nbsp;</p>" +
+                "<h2 style=\"margin-top: 2rem;\">Peak vs off-peak rates (time-of-use)</h2>" +
+                $"<p>Residential time-of-use rates, Rs per unit, from {Esc(TariffRates.Source)}:</p>" +
+                "<table class=\"tariff-table\"><thead><tr><th scope=\"col\">Area</th><th scope=\"col\">Peak (Rs/unit)</th><th scope=\"col\">Off-peak (Rs/unit)</th></tr></thead><tbody>" +
+                $"<tr><td>Ex-WAPDA DISCOs</td><td class=\"num\">{TariffRates.TouPeakExWapda:0.00}</td><td class=\"num\">{TariffRates.TouOffPeakExWapda:0.00}</td></tr>" +
+                $"<tr><td>K-Electric (Karachi)</td><td class=\"num\">{TariffRates.TouPeakKarachi:0.00}</td><td class=\"num\">{TariffRates.TouOffPeakKarachi:0.00}</td></tr>" +
+                "</tbody></table>" +
+                $"<p>Time-of-use connections (sanctioned load 5 kW and above) also carry a fixed charge of Rs {TariffRates.TouFixedPerKw:N0} per kW per month.</p>";
+        }
+
+        string TariffDesc1()
+        {
+            var rows = string.Join("", TariffRates.Table.Select(row =>
+                $"<tr><td>{Esc(row.Category)}</td><td>{Esc(row.Units)}</td><td class=\"num\">{row.Rate:0.00}</td>" +
+                $"<td class=\"num\">{(row.FixedPerKw == 0 ? "None" : "Rs " + row.FixedPerKw.ToString("N0"))}</td></tr>"));
+            return
+                "<h2>Residential tariff slabs — domestic, under 5 kW</h2>" +
+                $"<p>Source: {Esc(TariffRates.Source)}.</p>" +
+                "<table class=\"tariff-table\"><thead><tr><th scope=\"col\">Category</th><th scope=\"col\">Units a month</th><th scope=\"col\">Rs per unit</th><th scope=\"col\">Fixed charge (Rs per kW/month)</th></tr></thead>" +
+                $"<tbody>{rows}</tbody></table>";
+        }
+
+        var pages = new[]
+        {
+            (Url: "/peak-hours-guide", Group: "tools.peak",
+                HowMarker: "How to Use This Peak Hours Guide",
+                ChartMarker: "Peak hours by season", Desc1Html: PeakDesc1()),
+            (Url: "/unit-rates-tariff", Group: "tools.tariff",
+                HowMarker: "How to Use These Unit Rates",
+                ChartMarker: "Residential tariff slabs", Desc1Html: TariffDesc1()),
+        };
+
+        foreach (var page in pages)
+        {
+            string CmsKey(string field) => ContentSettingsService.CmsKey(page.Url, field);
+
+            // "How to Use ..." -> Description 2, from wherever it lives now.
+            var desc2 = await GetAsync(ContentSettingsService.CmsPageGroup, CmsKey("desc2"));
+            if (!desc2.Contains(page.HowMarker, StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var (group, key) in new[]
+                         {
+                             (ContentSettingsService.CmsPageGroup, CmsKey("desc3")),
+                             (ContentSettingsService.CmsPageGroup, CmsKey("info1")),
+                             (ContentSettingsService.CmsPageGroup, CmsKey("info2")),
+                             (page.Group, "body"),
+                         })
+                {
+                    var value = await GetAsync(group, key);
+                    if (!value.Contains(page.HowMarker, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    await SetAsync(ContentSettingsService.CmsPageGroup, CmsKey("desc2"),
+                        string.IsNullOrWhiteSpace(desc2) ? value : value + "<p>&nbsp;</p>" + desc2);
+                    await SetAsync(group, key, "");
+                    break;
+                }
+            }
+
+            // Chart section(s) -> Description 1 editor, existing text kept.
+            var desc1 = await GetAsync(ContentSettingsService.CmsPageGroup, CmsKey("desc1"));
+            if (!desc1.Contains(page.ChartMarker, StringComparison.OrdinalIgnoreCase))
+            {
+                await SetAsync(ContentSettingsService.CmsPageGroup, CmsKey("desc1"),
+                    string.IsNullOrWhiteSpace(desc1)
+                        ? page.Desc1Html
+                        : page.Desc1Html + "<p>&nbsp;</p>" + desc1);
+            }
+        }
+
+        db.ContentSettings.Add(new ContentSetting
+        {
+            Group = "brand",
+            Key = markerKey,
+            Value = "1",
+            UpdatedAt = now,
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Saad 2026-12-24: every tool page hero must be its own related real
+    /// photo, admin-uploadable. The stored hero uploads were the animated
+    /// illustrations, so clear them once (page hero + group hero) — the
+    /// shipped real photo per tool (/uploads/tools-real/&lt;slug&gt;.webp,
+    /// seeded from wwwroot) becomes the hero, and any later Admin hero
+    /// or Tools-card upload wins again. Marker-guarded one-time.
+    /// </summary>
+    public static async Task ToolHeroReal20261224Async(AppDbContext db)
+    {
+        const string markerKey = "tools.hero-real.20261224.done";
+        if (await db.ContentSettings.AnyAsync(s => s.Group == "brand" && s.Key == markerKey))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var tools = new[]
+        {
+            (Url: "/bill-calculator", Group: "tools.bill", Alt: "Calculator and electricity bill on a desk"),
+            (Url: "/peak-hours-guide", Group: "tools.peak", Alt: "Electricity pylons and city lights in the evening peak hours"),
+            (Url: "/unit-rates-tariff", Group: "tools.tariff", Alt: "Electricity tariff rates and unit charges"),
+            (Url: "/appliance-electricity-calculator", Group: "tools.appliance", Alt: "Kitchen appliances including a refrigerator"),
+            (Url: "/solar-savings-calculator", Group: "tools.solar", Alt: "Rooftop solar panels in sunlight"),
+            (Url: "/late-payment-surcharge-calculator", Group: "tools.surcharge", Alt: "Electricity bill payment and late surcharge"),
+            (Url: "/meter-reading-calculator", Group: "tools.meter", Alt: "Electricity meter showing its reading"),
+            (Url: "/find-your-disco", Group: "tools.finder", Alt: "City streets served by an electricity distribution company"),
+            (Url: "/sanctioned-load-calculator", Group: "tools.load", Alt: "Home electrical load and appliances"),
+            (Url: "/reference-number-validator", Group: "tools.reference", Alt: "Electricity bill reference number"),
+            (Url: "/bill-comparison", Group: "tools.compare", Alt: "Two electricity bills being compared"),
+        };
+
+        async Task SetAsync(string group, string key, string value)
+        {
+            var row = await db.ContentSettings.FirstOrDefaultAsync(s => s.Group == group && s.Key == key);
+            if (row is null)
+            {
+                db.ContentSettings.Add(new ContentSetting { Group = group, Key = key, Value = value, UpdatedAt = now });
+            }
+            else
+            {
+                row.Value = value;
+                row.UpdatedAt = now;
+            }
+        }
+
+        foreach (var tool in tools)
+        {
+            await SetAsync(ContentSettingsService.CmsPageGroup,
+                ContentSettingsService.CmsKey(tool.Url, "hero"), "");
+            await SetAsync(ContentSettingsService.CmsPageGroup,
+                ContentSettingsService.CmsKey(tool.Url, "hero.alt"), tool.Alt);
+            await SetAsync(tool.Group, "hero", "");
+            await SetAsync(tool.Group, "hero.alt", tool.Alt);
         }
 
         db.ContentSettings.Add(new ContentSetting

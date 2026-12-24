@@ -6687,3 +6687,35 @@ html[dir="rtl"] .assistant-form input{text-align:start}
 .tool-related-discos .story-head,.tool-related-tools .story-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .tool-related-discos .story-head a,.tool-related-tools .story-head a{font-weight:700;text-decoration:none!important}
 @media(max-width:600px){.tool-standard .calc-form{grid-template-columns:minmax(0,1fr)}}
+/* Description-editor chart tables (Peak Hours / Tariff, Saad 2026-12-24) */
+.cms-editor-block>h2:first-child{margin-top:0}
+.cms-editor-block table{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:15px;line-height:1.5}
+.cms-editor-block th,.cms-editor-block td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line-soft)}
+.cms-editor-block thead th{background:var(--mint-soft,#e9f2ea);font-weight:800;color:var(--ink)}
+.cms-editor-block tbody tr:nth-child(even) td{background:var(--surface-soft,#f7faf7)}
+.cms-editor-block td.num,.cms-editor-block th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.cms-editor-block table{display:block;overflow-x:auto}.cms-editor-block th,.cms-editor-block td{padding:9px 8px;font-size:14px}}
+/* Appliance calculator full width (Saad 2026-12-24): no right empty space */
+.appliance-tool .calc-form{max-width:none;width:100%}
+.appliance-tool .calc-form>.tariff-table{grid-column:1/-1;width:100%;table-layout:fixed}
+.appliance-tool .calc-form>.tariff-table th:nth-child(1),.appliance-tool .calc-form>.tariff-table td:nth-child(1){width:40%}
+.appliance-tool .calc-form>.tariff-table th:nth-child(n+2),.appliance-tool .calc-form>.tariff-table td:nth-child(n+2){width:20%}
+.appliance-tool .calc-form>.tariff-table .calc-form__input{width:100%;box-sizing:border-box}
+.appliance-tool .calc-form__row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;width:100%}
+.appliance-tool .calc-form>.actions{grid-column:1/-1}
+.appliance-tool .calc-result,.appliance-tool .calc-result .tariff-table{width:100%}
+@media(max-width:640px){.appliance-tool .calc-form__row{grid-template-columns:minmax(0,1fr)}.appliance-tool .calc-form>.tariff-table{table-layout:auto}}
+/* All calculators full section width (Saad 2026-12-24): tool section
+   was left-aligned with the right half free on Surcharge/Appliance/etc. */
+.tool-standard .calc-form{grid-template-columns:minmax(0,1fr);width:100%;max-width:none}
+.tool-standard .calc-form__row{width:100%;min-width:0;box-sizing:border-box}
+.tool-standard .calc-form__input,.tool-standard .themed-select,.tool-standard .themed-select__button{width:100%;box-sizing:border-box}
+.tool-standard .calc-form>.actions,.tool-standard .calc-form>.tariff-table{width:100%}
+@media(min-width:900px){
+.tool-standard .calc-form__row:has(>div+div){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.tool-standard .calc-form__row:has(>div:only-child)>div{width:100%}
+}
+@media(max-width:899px){.tool-standard .calc-form__row:has(>div+div){display:grid;grid-template-columns:minmax(0,1fr);gap:18px}}
+.appliance-tool .calc-form>.tariff-table{display:table}
+.cms-editor-block table{display:table;table-layout:fixed}
+@media(max-width:640px){.cms-editor-block table{display:block;overflow-x:auto;table-layout:auto}.appliance-tool .calc-form>.tariff-table{display:block;overflow-x:auto}}

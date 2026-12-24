@@ -913,6 +913,14 @@ public class AdminController : Controller
         "sitemap.xml", "robots.txt", "uploads", "media", "css", "js", "img", "lib", "calculators", "ur",
     };
 
+    // Peak Hours / Per Unit Tariff (Saad 2026-12-24) are guides, not
+    // tools: their chart sections live in the Description 1 editor
+    // (cmspage desc1, rendered right after the hero), so the admin
+    // Description 1 field reads/writes desc1 for these two pages
+    // instead of the tool group Body field.
+    private static bool Desc1BoundTool(PageDef page) =>
+        page.Url is "/peak-hours-guide" or "/unit-rates-tariff";
+
     private PageEditForm BuildPageForm(PageDef page)
     {
         string Written(string key, string fallback)
@@ -953,7 +961,8 @@ public class AdminController : Controller
             PageNameFallback = pageNameFallback,
             HeroImage = page.HasFields ? _content.Stored(page.Group, page.HeroKey) ?? "" : Cms(page.Url, "hero"),
             HeroAlt = page.HasFields ? _content.Stored(page.Group, page.HeroKey + ".alt") ?? "" : Cms(page.Url, "hero.alt"),
-            Body = page.HasFields ? _content.Stored(page.Group, page.BodyKey) ?? "" : Cms(page.Url, "desc1"),
+            Body = Desc1BoundTool(page) ? Cms(page.Url, "desc1")
+                : page.HasFields ? _content.Stored(page.Group, page.BodyKey) ?? "" : Cms(page.Url, "desc1"),
             Description2 = Cms(page.Url, "desc2"),
             Description3 = Cms(page.Url, "desc3"),
             InfoOne = Cms(page.Url, "info1"),
@@ -1125,7 +1134,16 @@ public class AdminController : Controller
             await UpsertContentAsync(page.Group, page.TitleKey, (input.Title ?? "").Trim(), now);
             await UpsertContentAsync(page.Group, page.MetaKey, (input.MetaDescription ?? "").Trim(), now);
             await UpsertContentAsync(page.Group, page.PageNameKey, (input.PageHeading ?? "").Trim(), now);
-            await UpsertContentAsync(page.Group, page.BodyKey, (input.Body ?? "").Trim(), now);
+            if (Desc1BoundTool(page))
+            {
+                // Description 1 editor = cmspage desc1 for these guides;
+                // the group Body field is left untouched.
+                await UpsertContentAsync(cmspage, Key("desc1"), (input.Body ?? "").Trim(), now);
+            }
+            else
+            {
+                await UpsertContentAsync(page.Group, page.BodyKey, (input.Body ?? "").Trim(), now);
+            }
             await UpsertContentAsync(page.Group, page.HeroKey + ".alt", (input.HeroAlt ?? "").Trim(), now);
             if (removeHero) { await DeleteContentAsync(page.Group, page.HeroKey); await UpsertContentAsync(cmspage, Key("hero"), "", now); }
             else if (newHero is not null) { await UpsertContentAsync(page.Group, page.HeroKey, newHero, now); await UpsertContentAsync(cmspage, Key("hero"), newHero, now); }

@@ -612,9 +612,19 @@ public class ContentSettingsService
         };
         if (toolGroups.TryGetValue(path, out var g))
         {
+            // Each tool's own related real photo (Saad 2026-12-24), not
+            // the animated illustration. Admin uploads win: the page
+            // Hero Section Image (cmspage hero, checked above), then
+            // the group hero, then the Admin -> Tools card image; the
+            // shipped real photo in server uploads is the default.
             var stored = Stored(g, "hero");
-            if (!string.IsNullOrWhiteSpace(stored)) return stored;
-            return $"/img/tools/{path.Trim('/')}.webp";
+            if (!string.IsNullOrWhiteSpace(stored)
+                && !stored.StartsWith("/img/tools/", StringComparison.OrdinalIgnoreCase)) return stored;
+            var slug = path.Trim('/');
+            var card = Get("providers", $"nav.tool.{slug}.image", "");
+            if (!string.IsNullOrWhiteSpace(card)
+                && !card.StartsWith("/img/tools/", StringComparison.OrdinalIgnoreCase)) return card;
+            return $"/uploads/tools-real/{slug}.webp";
         }
         if (path.StartsWith("/guides")) return "/img/calculator.jpg";
         // Region pages: real region photos (skyline.webp is a faint
@@ -633,7 +643,10 @@ public class ContentSettingsService
     public string HeroImageAltFor(string url)
     {
         var alt = CmsField(url, "hero.alt");
-        return string.IsNullOrWhiteSpace(alt) ? "Electricity bill help illustration" : alt;
+        if (!string.IsNullOrWhiteSpace(alt)) return alt;
+        var slug = NormalizePageUrl(url).Trim('/');
+        var cardAlt = Get("providers", $"nav.tool.{slug}.image.alt", "");
+        return string.IsNullOrWhiteSpace(cardAlt) ? "Electricity bill help photo" : cardAlt;
     }
     public bool CmsIsActive(string url) =>
         !string.Equals(CmsField(url, "active"), "false", StringComparison.OrdinalIgnoreCase);

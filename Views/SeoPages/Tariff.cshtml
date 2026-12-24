@@ -1,6 +1,5 @@
 @{ ViewData["SkipCmsExtraSections"] = true; }
-@* Per-unit tariff page. Rates: S.R.O. 279(I)/2026 GoP-applicable table
-   (Services/TariffRates). No FCA/QTA figures — they change monthly. *@
+@* Per-unit tariff page (Saad 2026-12-24): no static tool section. The "Residential tariff slabs" chart lives in the Description 1 editor (seeded once by ContentSeeder, admin-editable after that); "How to Use" is Description 2, then Description 3, FAQs, Related DISCOs/Tools via _ToolTail. *@
 
 <div class="wrap">
     <section class="page-intro seo-landing page-hero">
@@ -14,34 +13,6 @@
         </div>
     </section>
     @await Html.PartialAsync("~/Views/Shared/_ToolDesc1.cshtml", "/unit-rates-tariff")
-
-
-    <section class="inner-section content-card tool-standard" aria-labelledby="tariff-table-title">
-        <div class="story-head">
-            <h2 id="tariff-table-title">Residential tariff slabs — domestic, under 5 kW</h2>
-        </div>
-        <p class="section-lead">Source: @TariffRates.Source.</p>
-        <table class="tariff-table">
-            <thead>
-                <tr><th scope="col">Category</th><th scope="col">Units a month</th><th scope="col">Rs per unit</th><th scope="col">Fixed charge (Rs per kW/month)</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var row in TariffRates.Table)
-                {
-                    <tr>
-                        <td>@row.Category</td>
-                        <td>@row.Units</td>
-                        <td class="num">@row.Rate.ToString("0.00")</td>
-                        <td class="num">@(row.FixedPerKw == 0 ? "None" : "Rs " + row.FixedPerKw.ToString("N0"))</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </section>
-
-
-
-
 
     @await Html.PartialAsync("~/Views/Shared/_ToolTail.cshtml", ("/unit-rates-tariff", "tools.tariff", Content.PageFaqs("/unit-rates-tariff")))
 </div>
