@@ -6823,3 +6823,16 @@ main p a:not(.btn) *,main li a:not(.btn):not(.tool-link-card):not(.tools-card):n
  .lang-toggle__btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:auto!important;min-width:46px!important;height:30px!important;min-height:30px!important;padding:0 12px!important;line-height:1!important;box-sizing:border-box}
  html[dir="rtl"] .lang-toggle__btn{height:30px!important;min-height:30px!important;line-height:1!important;padding:0 12px 3px!important}
 }
+
+/* Urdu mobile header mirror (Saad 2026-12-27): physical auto margins
+   (.brand margin-right:auto, .lang-toggle margin-left:auto) pushed
+   the hamburger to the centre in RTL and squeezed the capsule.
+   space-between mirrors automatically: EN logo|capsule|hamburger
+   far right, UR logo|capsule|hamburger far left, same capsule size. */
+@media(max-width:1279px){
+ .site-header__inner{justify-content:space-between!important}
+ .site-header__inner .brand{margin-left:0!important;margin-right:0!important;flex:none!important}
+ .site-header__inner .lang-toggle{margin-left:0!important;margin-right:0!important;flex:none!important}
+ .site-header__inner .nav-toggle{margin-left:0!important;margin-right:0!important;flex:none!important}
+ .lang-toggle__btn{width:52px!important;min-width:52px!important;max-width:52px!important;font-size:13px!important}
+}
