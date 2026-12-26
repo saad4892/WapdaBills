@@ -6836,3 +6836,30 @@ main p a:not(.btn) *,main li a:not(.btn):not(.tool-link-card):not(.tools-card):n
  .site-header__inner .nav-toggle{margin-left:0!important;margin-right:0!important;flex:none!important}
  .lang-toggle__btn{width:52px!important;min-width:52px!important;max-width:52px!important;font-size:13px!important}
 }
+
+/* Mobile layout overlaps (Saad 2026-12-27): long breadcrumb titles
+   wrapped over the hero eyebrow capsule below; Meter Dost popup sat
+   above the launcher instead of beside it; its cross was too big
+   and sat inside the text. */
+@media(max-width:700px){
+ .breadcrumbs{font-size:13px;line-height:1.45}
+ .breadcrumbs ol{flex-wrap:nowrap!important;overflow:hidden}
+ .breadcrumbs li{flex:none;white-space:nowrap}
+ .breadcrumbs li[aria-current="page"]{flex:1 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ main>.wrap:has(>.breadcrumbs){padding-bottom:10px}
+ main:has(>.disco-hero)>.wrap:first-of-type,main:has(.page-hero)>.wrap:first-of-type{padding-bottom:0}
+ .eyebrow,.proto-eyebrow{max-width:100%;box-sizing:border-box}
+ /* Popup same row as launcher: launcher right (64px at right:10px,
+    bottom:74px), popup immediately to its left, vertically centred
+    on the character. RTL mirrors. */
+ .assistant-widget__bubble{right:84px!important;left:auto!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;max-width:min(168px,calc(100vw - 112px))!important;padding:6px 24px 6px 10px!important}
+ html[dir="rtl"] .assistant-widget__bubble{right:auto!important;left:84px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;max-width:min(168px,calc(100vw - 112px))!important;padding:6px 10px 6px 24px!important}
+}
+@media(max-width:380px){
+ .assistant-widget__bubble{right:78px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;max-width:min(156px,calc(100vw - 104px))!important}
+ html[dir="rtl"] .assistant-widget__bubble{right:auto!important;left:78px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;max-width:min(156px,calc(100vw - 104px))!important}
+}
+/* Cross: small, clear of the text (was 28px button over the words). */
+.assistant-widget__bubble-close{width:18px!important;height:18px!important;top:3px!important;right:3px!important}
+.assistant-widget__bubble-close svg{width:8px;height:8px}
+html[dir="rtl"] .assistant-widget__bubble-close{right:auto!important;left:3px!important}
