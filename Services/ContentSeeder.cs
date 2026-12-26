@@ -117,6 +117,7 @@ public static class ContentSeeder
         await ClaudeFix20261222Async(db);
         await RemoveHomeCmsImage20261222Async(db);
         await MergeHomeDesc20261226Async(db);
+        await AjkedChecker20261227Async(db);
         await PeakTariffDescBind20261224Async(db);
         await ToolHeroReal20261224Async(db);
         await UnpublishDummyGuideAsync(db);
@@ -990,5 +991,49 @@ public static class ContentSeeder
             PublishedAt = published,
             UpdatedAt = published
         };
+
+    /// <summary>Saad 2026-12-27: AJKED now checks on this site (18-digit
+    /// generic provider config). Update stored copy that still says the
+    /// checker cannot handle AJK / links out to PITC. Marker-guarded.</summary>
+    public static async Task AjkedChecker20261227Async(AppDbContext db)
+    {
+        const string markerKey = "ajked.checker.20261227.done";
+        if (await db.ContentSettings.AnyAsync(s => s.Group == "brand" && s.Key == markerKey))
+        {
+            return;
+        }
+
+        var phrases = new (string Old, string New)[]
+        {
+            ("AJKED bills are on the official PITC portal with an 18-digit reference number. This site links you to that page because its checker uses the 14-digit mainland format.",
+             "AJKED bills open here with the 18-digit reference number printed on your bill."),
+            ("with guidance for K-Electric and AJKED", "AJKED and guidance for K-Electric"),
+            ("guidance for K-Electric and AJKED", "AJKED and guidance for K-Electric"),
+            ("AJK bills are on the official PITC portal with an 18-digit reference number, not the 14-digit mainland format.",
+             "AJK bills check here with an 18-digit reference number, not the 14-digit mainland format."),
+        };
+        string Apply(string value)
+        {
+            foreach (var (oldValue, newValue) in phrases)
+            {
+                value = value.Replace(oldValue, newValue, StringComparison.Ordinal);
+            }
+            return value;
+        }
+
+        var now = DateTime.UtcNow;
+        foreach (var row in await db.ContentSettings.ToListAsync())
+        {
+            var updated = Apply(row.Value);
+            if (updated != row.Value) { row.Value = updated; row.UpdatedAt = now; }
+        }
+        foreach (var post in await db.BlogPosts.ToListAsync())
+        {
+            post.Body = Apply(post.Body ?? "");
+            if (post.Heading is not null) post.Heading = Apply(post.Heading);
+        }
+        db.ContentSettings.Add(new ContentSetting { Group = "brand", Key = markerKey, Value = "1", UpdatedAt = now });
+        await db.SaveChangesAsync();
+    }
 
 }

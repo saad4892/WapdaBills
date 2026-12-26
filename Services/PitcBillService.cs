@@ -190,7 +190,7 @@ public sealed class PitcBillService
         bool postbackRadio,
         CancellationToken cancellationToken)
     {
-        var pageUrl = $"{Portal}/{company.Slug}";
+        var pageUrl = $"{Portal}/{company.PitcSlug}";
         using var handler = new HttpClientHandler
         {
             CookieContainer = new CookieContainer(),
@@ -358,9 +358,24 @@ public sealed class PitcBillService
         return fields;
     }
 
-    private static bool IsBill(string html, string number) =>
-        html.Contains("payable-card-amount", StringComparison.OrdinalIgnoreCase)
-        && html.Contains(number, StringComparison.Ordinal);
+    private static bool IsBill(string html, string number)
+    {
+        if (!html.Contains("payable-card-amount", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (html.Contains(number, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        // Some providers (AJKED 18-digit) print the reference grouped with
+        // spaces/dashes on the bill, so the bare digits never appear as one
+        // string. Compare digit streams instead of failing a real bill.
+        var htmlDigits = new string(html.Where(char.IsDigit).ToArray());
+        return htmlDigits.Contains(number, StringComparison.Ordinal);
+    }
 
     private static BillSummary ParseSummary(string html)
     {
@@ -781,7 +796,7 @@ public sealed class PitcBillService
         {
             return searchBy == "appno"
                 ? "This customer ID is invalid. Please check the digits printed on your bill and try again."
-                : "This reference number is invalid. Please check all 14 digits printed at the top of your bill and try again.";
+                : $"This reference number is invalid. Please check all {company.Provider.ReferenceDigits} digits printed at the top of your bill and try again.";
         }
 
         if (Regex.IsMatch(html, @"service unavailable|server error|under maintenance|temporarily unavailable|please try (again )?later", RegexOptions.IgnoreCase))
@@ -814,7 +829,22 @@ public sealed class PitcBillService
             RuUsed = ru
         };
 
+    /// <summary>Mainland-format convenience overload (14-digit reference).
+    /// Prefer the company overload so each provider's own format applies.</summary>
     public static bool TryNormalize(
+        string? input,
+        string searchBy,
+        string? ru,
+        out string number,
+        out string usedRu,
+        out string? error) =>
+        TryNormalize(null, input, searchBy, ru, out number, out usedRu, out error);
+
+    /// <summary>Validates a bill number against the provider's own config:
+    /// AJKED takes an 18-digit reference, mainland DISCOs 14 digits, and a
+    /// future provider only needs its BillProviderConfig entry.</summary>
+    public static bool TryNormalize(
+        DiscoCompany? company,
         string? input,
         string searchBy,
         string? ru,
@@ -822,22 +852,25 @@ public sealed class PitcBillService
         out string usedRu,
         out string? error)
     {
+        var config = company?.Provider
+            ?? new BillProviderConfig(BillProviderKind.Pitc, null, 14, "Enter 14-Digit Reference Number");
         var compact = new string((input ?? "").Where(ch => !char.IsWhiteSpace(ch)).ToArray()).ToUpperInvariant();
         var digits = new string(compact.Where(char.IsDigit).ToArray());
         var letter = compact.Length > 0 && (compact[^1] == 'U' || compact[^1] == 'R')
             ? compact[^1].ToString()
             : "";
-        usedRu = string.Equals(ru, "R", StringComparison.OrdinalIgnoreCase) || letter == "R" ? "R" : "";
+        usedRu = config.UsesRu
+            && (string.Equals(ru, "R", StringComparison.OrdinalIgnoreCase) || letter == "R") ? "R" : "";
         number = digits;
 
-        if (searchBy == "appno")
+        if (searchBy == "appno" && config.SupportsCustomerId)
         {
             usedRu = "";
-            if (digits.Length is < 8 or > 14)
+            if (digits.Length < config.CustomerIdMinDigits || digits.Length > config.CustomerIdMaxDigits)
             {
                 error = digits.Length == 0
                     ? "Please enter your customer ID."
-                    : $"This customer ID has {digits.Length} digits. A customer ID must be 8 to 14 digits — please check it and try again.";
+                    : $"This customer ID has {digits.Length} digits. A customer ID must be {config.CustomerIdMinDigits} to {config.CustomerIdMaxDigits} digits — please check it and try again.";
                 return false;
             }
 
@@ -845,11 +878,11 @@ public sealed class PitcBillService
             return true;
         }
 
-        if (digits.Length != 14)
+        if (digits.Length != config.ReferenceDigits)
         {
             error = digits.Length == 0
-                ? "Please enter your 14-digit reference number."
-                : $"This reference number has {digits.Length} digits. It must be exactly 14 digits, printed at the top of your bill — please check it and try again.";
+                ? $"Please enter your {config.ReferenceDigits}-digit reference number."
+                : $"This reference number has {digits.Length} digits. It must be exactly {config.ReferenceDigits} digits, printed at the top of your bill — please check it and try again.";
             return false;
         }
 

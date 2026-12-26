@@ -134,11 +134,11 @@ public sealed class AssistantTests
     }
 
     [Fact]
-    public async Task AjkedMention_ReturnsNotSupported()
+    public async Task AjkedMention_AsksFor18DigitReference()
     {
         var service = CreateService();
         var response = await SendAsync(service, "AJKED bill check karo");
-        Assert.Contains("bill.pitc.com.pk/ajkbill", response.Reply);
+        Assert.Contains("18-digit", response.Reply);
         Assert.Null(response.BillCard);
     }
 

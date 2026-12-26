@@ -443,7 +443,7 @@ public sealed class AssistantKnowledgeService
             text.Append("AJKED — Azad Jammu and Kashmir Electricity Department. ");
             text.Append("AJKED bills are on the official PITC portal at ").Append(ajked.PitcUrl).Append(". ");
             text.Append("The AJKED reference number is 18 digits, not 14. You have 7 days to pay. ");
-            text.Append("This website does not support AJK's 18-digit reference number yet. ");
+            text.Append("This website checks AJK bills here with the 18-digit reference number and U/R letter. ");
             yield return new KnowledgeChunk("AJKED Bill Online", "/ajked-bill", text.ToString());
             foreach (var faq in ajked.Faqs)
             {

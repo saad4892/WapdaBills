@@ -230,16 +230,6 @@ public sealed class AssistantConversationService
             discoCode = null;
         }
 
-        if (discoCode == "ajked")
-        {
-            reply.Reply = T(lang,
-                "AJKED (Azad Jammu & Kashmir) bills are on the PITC portal, but this website does not support AJK's 18-digit reference number yet. You can check your bill directly at bill.pitc.com.pk/ajkbill. I can help with LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO and TESCO.",
-                "AJKED (آزاد جموں و کشمیر) کے بل PITC پورٹل پر موجود ہیں، لیکن یہ ویب سائٹ ابھی AJK کے 18 ہندسوں والے حوالہ نمبر کو سپورٹ نہیں کرتی۔ آپ اپنا بل براہ راست bill.pitc.com.pk/ajkbill پر چیک کر سکتے ہیں۔ میں LESCO، MEPCO، IESCO، FESCO، GEPCO، PESCO، HESCO، SEPCO، QESCO، HAZECO اور TESCO میں مدد کر سکتا ہوں۔",
-                "AJKED (Azad Jammu & Kashmir) ke bill PITC portal par hain, lekin ye website abhi AJK ke 18 hindsoun wale reference number ko support nahi karti. Aap apna bill direct bill.pitc.com.pk/ajkbill par check kar sakte hain. Main LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO aur TESCO mein madad kar sakta hoon.");
-            reply.MascotState = "idle";
-            return reply;
-        }
-
         if (discoCode is not null)
         {
             var company = DiscoCatalog.Find(discoCode)!;
@@ -262,7 +252,7 @@ public sealed class AssistantConversationService
                 var sameSearchBy = ContainsAny(lower, "customer id", "consumer id", "customer number", "consumer number", "appno")
                     ? "appno"
                     : "refno";
-                if (PitcBillService.TryNormalize(sameMessageNumber.Digits, sameSearchBy, sameMessageNumber.Ru, out var sameNumber, out var sameRu, out var sameError))
+                if (PitcBillService.TryNormalize(company, sameMessageNumber.Digits, sameSearchBy, sameMessageNumber.Ru, out var sameNumber, out var sameRu, out var sameError))
                 {
                     conversation.Number = sameNumber;
                     conversation.SearchBy = sameSearchBy;
@@ -287,9 +277,9 @@ public sealed class AssistantConversationService
 
             conversation.Pending = "number";
             reply.Reply = T(lang,
-                $"Got it — {company.FullName}. Now send me the 14-digit reference number printed at the top of your bill.",
-                $"{company.FullName} — ٹھیک ہے۔ اب مجھے اپنے بل کے اوپر چھپا ہوا 14 ہندسوں والا حوالہ نمبر بھیج دیں۔",
-                $"{company.FullName} — theek hai. Ab mujhe apne bill ke upar chhapa hua 14 hindsoun wala reference number bhej dein.");
+                $"Got it — {company.FullName}. Now send me the {company.Provider.ReferenceDigits}-digit reference number printed at the top of your bill.",
+                $"{company.FullName} — ٹھیک ہے۔ اب مجھے اپنے بل کے اوپر چھپا ہوا {company.Provider.ReferenceDigits} ہندسوں والا حوالہ نمبر بھیج دیں۔",
+                $"{company.FullName} — theek hai. Ab mujhe apne bill ke upar chhapa hua {company.Provider.ReferenceDigits} hindsoun wala reference number bhej dein.");
             reply.MascotState = "idle";
             return reply;
         }
@@ -301,7 +291,9 @@ public sealed class AssistantConversationService
             var searchBy = ContainsAny(lower, "customer id", "consumer id", "customer number", "consumer number", "appno")
                 ? "appno"
                 : "refno";
-            if (!PitcBillService.TryNormalize(extracted.Digits, searchBy, extracted.Ru, out var number, out var ru, out var error))
+            var pendingCompany = conversation.DiscoCode is null ? null : DiscoCatalog.Find(conversation.DiscoCode);
+            if (!PitcBillService.TryNormalize(pendingCompany, extracted.Digits, searchBy, extracted.Ru, out var number, out var ru, out var error)
+                && !(pendingCompany is null && searchBy == "refno" && extracted.Digits.Length == 18))
             {
                 reply.Reply = T(lang,
                     error ?? "That number does not look right.",
@@ -311,16 +303,16 @@ public sealed class AssistantConversationService
                 return reply;
             }
 
-            conversation.Number = number;
+            conversation.Number = extracted.Digits.Length == 18 && pendingCompany is null ? extracted.Digits : number;
             conversation.SearchBy = searchBy;
-            conversation.Ru = ru;
+            conversation.Ru = extracted.Ru;
             if (conversation.DiscoCode is null)
             {
                 conversation.Pending = "disco";
                 reply.Reply = T(lang,
-                    "Number noted. Which electricity company is the bill from? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)",
+                    "Number noted. Which electricity company is the bill from? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO, AJKED)",
                     "نمبر نوٹ کر لیا۔ بل کس بجلی کمپنی کا ہے؟ (LESCO، MEPCO، IESCO، FESCO، GEPCO، PESCO، HESCO، SEPCO، QESCO، HAZECO، TESCO)",
-                    "Number note kar liya. Bill kis bijli company ka hai? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)");
+                    "Number note kar liya. Bill kis bijli company ka hai? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO, AJKED)");
                 reply.MascotState = "idle";
                 return reply;
             }
@@ -372,9 +364,9 @@ public sealed class AssistantConversationService
 
             conversation.Pending = "disco";
             reply.Reply = T(lang,
-                "Sure — which electricity company is your bill from? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)",
+                "Sure — which electricity company is your bill from? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO, AJKED)",
                 "ضرور — آپ کا بل کس بجلی کمپنی کا ہے؟ (LESCO، MEPCO، IESCO، FESCO، GEPCO، PESCO، HESCO، SEPCO، QESCO، HAZECO، TESCO)",
-                "Zaroor — aap ka bill kis bijli company ka hai? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)");
+                "Zaroor — aap ka bill kis bijli company ka hai? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO, AJKED)");
             reply.MascotState = "idle";
             return reply;
         }
@@ -1150,9 +1142,9 @@ public sealed class AssistantConversationService
                 "Zaroor — main aap ke bill mein madad kar sakta hoon.")
         };
         return T(lang,
-            $"{en} Which electricity company is your bill from? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)",
+            $"{en} Which electricity company is your bill from? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO, AJKED)",
             $"{ur} آپ کا بل کس بجلی کمپنی کا ہے؟ (LESCO، MEPCO، IESCO، FESCO، GEPCO، PESCO، HESCO، SEPCO، QESCO، HAZECO، TESCO)",
-            $"{ru} Aap ka bill kis bijli company ka hai? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO)");
+            $"{ru} Aap ka bill kis bijli company ka hai? (LESCO, MEPCO, IESCO, FESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, HAZECO, TESCO, AJKED)");
     }
 
     /// <summary>Strips markdown the model sometimes emits (**bold**,
@@ -1228,10 +1220,10 @@ public sealed class AssistantConversationService
     {
         // A run of digits (spaces/dashes allowed inside) with an optional
         // trailing U/R letter, e.g. "04115111184500" or "0411 5111 1845 00 R".
-        foreach (Match match in Regex.Matches(message, @"\d[\d\s\-]{6,20}\d"))
+        foreach (Match match in Regex.Matches(message, @"\d[\d\s\-]{6,24}\d"))
         {
             var digits = new string(match.Value.Where(char.IsDigit).ToArray());
-            if (digits.Length is < 8 or > 14)
+            if (digits.Length is < 8 or > 18)
             {
                 continue;
             }

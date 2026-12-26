@@ -58,7 +58,8 @@
 
     const STORAGE_KEY = "iwapda.recent";
     const MAX_RECENT = 6;
-    const MAX_DIGITS = 14; // Reference Number only (spec 2026-12-08).
+    const MAX_DIGITS = 14; // Default mainland reference length; each
+    // provider option carries its own data-digits (AJKED 18, KE 13).
 
     const digitCount = (value) => String(value || "").replace(/\D/g, "").length;
     const digitsOnly = (value) => String(value || "").replace(/\D/g, "");
@@ -71,7 +72,7 @@
        number is shown ungrouped. Caret is kept by counting the
        digits before it, so typing or deleting mid-number behaves. */
     const formatNumber = (digits) => {
-        if (isKeSelected()) {
+        if (maxDigits() !== 14) {
             return digits;
         }
         const parts = [];
@@ -201,8 +202,12 @@
         return !!option && option.dataset.pitc !== "true";
     }
 
+    /* Generic provider format: digit length/label/U-R come from the
+       selected option's data attributes (server BillProviderConfig). */
     function maxDigits() {
-        return isKeSelected() ? 13 : MAX_DIGITS;
+        const option = selectedOption();
+        const digits = option ? parseInt(option.dataset.digits || "", 10) : NaN;
+        return Number.isFinite(digits) && digits > 0 ? digits : MAX_DIGITS;
     }
 
     function syncCompany() {
@@ -227,22 +232,22 @@
            U/R toggle hides, maxlength drops to 13. The user never
            leaves the form for a separate flow. */
         if (numberLabel) {
-            numberLabel.textContent = !code || isPitc
-                ? (form.dataset.labelNumber || "Enter 14-Digit Reference Number")
-                : (form.dataset.labelKeNumber || "Enter 13-Digit K-Electric Account Number");
+            numberLabel.textContent = option && option.dataset.numberLabel
+                ? option.dataset.numberLabel
+                : (form.dataset.labelNumber || "Enter 14-Digit Reference Number");
         }
         if (numberInput) {
             numberInput.placeholder = !code || isPitc
-                ? (numberInput.dataset.placeholderRefno || "")
+                ? (maxDigits() === 14 ? (numberInput.dataset.placeholderRefno || "") : (option.dataset.numberLabel || ""))
                 : (form.dataset.placeholderKeNumber || "Enter 13-Digit K-Electric Account Number");
-            numberInput.maxLength = !code || isPitc ? MAX_DIGITS + 2 : 13; /* +2 for the grouping spaces, else typing stops at 12 digits */
+            numberInput.maxLength = maxDigits() + 2; /* +2 for grouping spaces */
             /* Re-format what is already typed for the new mode. */
             if (numberInput.value) {
                 numberInput.value = formatNumber(digitsOnly(numberInput.value).slice(0, maxDigits()));
             }
         }
         if (ruPills) {
-            ruPills.hidden = !isPitc && !!code;
+            ruPills.hidden = !!code && option.dataset.usesRu !== "true";
         }
         if (submitBtn && submitLabel) {
             /* Standard DISCO design (Saad 2026-12-24): the submit button
@@ -749,7 +754,7 @@
            10–20s PITC fetch for KE. */
         if (option.dataset.pitc !== "true") {
             const digits = digitCount(numberInput ? numberInput.value : "");
-            if (digits !== 13) {
+            if (digits !== maxDigits()) {
                 event.preventDefault();
                 ensureAlert(form.dataset.msgKenumber || "Enter the 13-digit K-Electric account number.");
                 if (numberInput) {
@@ -765,9 +770,9 @@
         }
 
         const digits = digitCount(numberInput ? numberInput.value : "");
-        if (digits < MAX_DIGITS) {
+        if (digits !== maxDigits()) {
             event.preventDefault();
-            ensureAlert(form.dataset.msgShortref || "Enter the 14-digit reference number.");
+            ensureAlert("Enter the " + maxDigits() + "-digit reference number.");
             if (numberInput) {
                 numberInput.focus();
             }

@@ -61,9 +61,9 @@ public class BillController : Controller
             // hand it to the guidance page — the user copies it onto the
             // official KE site instead of retyping it.
             var keNumber = new string((form.Number ?? "").Where(char.IsDigit).ToArray());
-            if (keNumber.Length != 13)
+            if (keNumber.Length != company.Provider.ReferenceDigits)
             {
-                form.Error = "Enter the 13-digit K-Electric account number.";
+                form.Error = $"Enter the {company.Provider.ReferenceDigits}-digit {company.ShortName} account number.";
                 SetHomeMeta();
                 return View("~/Views/Home/Index.cshtml", form);
             }
@@ -77,7 +77,7 @@ public class BillController : Controller
         }
 
         var searchBy = form.SearchBy == "appno" ? "appno" : "refno";
-        if (!PitcBillService.TryNormalize(form.Number, searchBy, form.Ru, out var number, out var ru, out var error))
+        if (!PitcBillService.TryNormalize(company, form.Number, searchBy, form.Ru, out var number, out var ru, out var error))
         {
             form.Error = error;
             form.SearchBy = searchBy;
@@ -149,7 +149,7 @@ public class BillController : Controller
         }
 
         var searchBy = by == "appno" ? "appno" : "refno";
-        if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
+        if (!PitcBillService.TryNormalize(disco, number, searchBy, ru, out var normalized, out var usedRu, out _))
         {
             return MissingResult("The reference number or customer ID does not look right. Check the digits and try again.");
         }
@@ -192,7 +192,7 @@ public class BillController : Controller
         }
 
         var searchBy = by == "appno" ? "appno" : "refno";
-        if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
+        if (!PitcBillService.TryNormalize(disco, number, searchBy, ru, out var normalized, out var usedRu, out _))
         {
             return BadRequest(new { error = "Bad reference number." });
         }
@@ -259,7 +259,7 @@ public class BillController : Controller
         }
 
         var searchBy = by == "appno" ? "appno" : "refno";
-        if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
+        if (!PitcBillService.TryNormalize(disco, number, searchBy, ru, out var normalized, out var usedRu, out _))
         {
             return MissingResult("The reference number or customer ID does not look right. Check the digits and try again.");
         }
@@ -317,7 +317,7 @@ public class BillController : Controller
         }
 
         var searchBy = by == "appno" ? "appno" : "refno";
-        if (!PitcBillService.TryNormalize(number, searchBy, ru, out var normalized, out var usedRu, out _))
+        if (!PitcBillService.TryNormalize(disco, number, searchBy, ru, out var normalized, out var usedRu, out _))
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
             return Content("<p>Bill not found.</p>", "text/html");

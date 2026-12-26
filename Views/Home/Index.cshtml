@@ -32,7 +32,7 @@
         <section class="home-hero tpl-hero__copy" aria-labelledby="home-h1">
             <p class="eyebrow" data-i18n="hero.eyebrow">@Content.Get("home", "hero.eyebrow", "Free duplicate bill checker")</p>
             <h1 id="home-h1"><span data-i18n="hero.h1.before">@Content.Get("home", "hero.h1.before", "Check your")</span> <span class="grad" data-i18n="hero.h1.highlight">@Content.Get("home", "hero.h1.highlight", "electricity bill")</span> <span data-i18n="hero.h1.after">@Content.Get("home", "hero.h1.after", "online in seconds")</span></h1>
-            <p class="home-hero__lead" data-i18n="hero.lead">@Content.Get("home", "hero.lead", "Fast, free duplicate bills for LESCO, MEPCO, IESCO, FESCO, PESCO, GEPCO, HESCO, SEPCO, QESCO, HAZECO and TESCO, with guidance for K-Electric and AJKED.")</p>
+            <p class="home-hero__lead" data-i18n="hero.lead">@Content.Get("home", "hero.lead", "Fast, free duplicate bills for LESCO, MEPCO, IESCO, FESCO, PESCO, GEPCO, HESCO, SEPCO, QESCO, HAZECO and TESCO, AJKED and guidance for K-Electric.")</p>
         </section>
         <div class="tpl-hero__panel">
             <div class="tpl-checker-head"><span class="tpl-bolt" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#f5a623" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span><h2>@Content.Get("home", "checker.card.heading", "Check Your Electricity Bill")</h2><p>@Content.Get("home", "checker.card.intro", "Select your company and enter the reference number from your bill.")</p></div>
@@ -92,25 +92,6 @@
             {
                 @await Html.PartialAsync("~/Views/Shared/_DiscoCard.cshtml", company)
             }
-            @{
-                var ajked = SiteNav.DiscoLandings.First(x => x.Href == "/ajked-bill");
-            }
-            <article class="disco-card" data-code="ajked" data-regions="Kashmir" data-cities="Azad Kashmir" data-name="AJKED Azad Jammu & Kashmir Electricity Department">
-                <a class="disco-card__media" href="@ajked.Href" aria-label="@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")">
-                    <span class="disco-logo"><img src="~/img/discos/ajked.webp" width="80" height="80" loading="lazy" decoding="async" alt="@Content.Get("home", "disco.ajked.name", "AJKED") logo" /></span>
-                </a>
-                <div class="disco-card__body">
-                    <h3 class="disco-card__name"><a href="@ajked.Href">@Content.Get("home", "disco.ajked.fullname", "Azad Jammu & Kashmir Electricity Department")</a></h3>
-                    <p class="disco-card__desc">@Content.Get("home", "disco.ajked.coverage", "Azad Jammu and Kashmir, 18-digit reference")</p>
-                </div>
-                <div class="disco-card__foot">
-                    @* AJKED is not a standard 14-digit checker flow (18-digit
-                       PITC reference), so per the cards spec it keeps the
-                       "Learn more" label to its landing page, not a
-                       "Check bill" checker CTA. *@
-                    <a class="disco-card__check" href="@ajked.Href"><span data-i18n="disco.card.learn">@Content.Get("home", "disco.card.learn", "Learn more")</span></a>
-                </div>
-            </article>
         </div>
         </section>
     </div>

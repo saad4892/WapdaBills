@@ -2,6 +2,37 @@ namespace WapdaBill.Services;
 
 public sealed record RegionOption(string Key, string Label, string Detail);
 
+/// <summary>How a provider's bill is fetched. PITC providers share the
+/// ASP.NET form flow; K-Electric runs its own system (13-digit account
+/// number + its own captcha), so it stays a guidance provider until its
+/// official flow can be fetched reliably — never a fake result.</summary>
+public enum BillProviderKind { Pitc, External }
+
+/// <summary>Generic per-provider bill configuration (Saad 2026-12-27):
+/// each provider declares its own number format instead of the site
+/// assuming the mainland 14-digit reference everywhere. A future bill
+/// type (gas, water, another electricity provider) is added by adding a
+/// catalog entry with its config — endpoint, digit length, label, U/R
+/// use and customer-ID support — not by special-casing controllers.</summary>
+public sealed record BillProviderConfig(
+    BillProviderKind Kind,
+    string? Endpoint,
+    int ReferenceDigits,
+    string NumberLabel,
+    bool UsesRu = true,
+    bool SupportsCustomerId = true,
+    int CustomerIdMinDigits = 8,
+    int CustomerIdMaxDigits = 14)
+{
+    public static BillProviderConfig Pitc(string slug, int referenceDigits = 14) =>
+        new(BillProviderKind.Pitc, slug, referenceDigits,
+            $"Enter {referenceDigits}-Digit Reference Number");
+
+    public static BillProviderConfig External(int digits, string label) =>
+        new(BillProviderKind.External, null, digits, label,
+            UsesRu: false, SupportsCustomerId: false);
+}
+
 public sealed class DiscoCompany
 {
     public required string Code { get; init; }
@@ -26,7 +57,16 @@ public sealed class DiscoCompany
 
     public string? Note { get; init; }
 
-    public bool UsesPitc => !string.IsNullOrWhiteSpace(Slug);
+    /// <summary>Bill-fetch configuration for this provider. Defaults to
+    /// the mainland PITC format (14-digit reference + U/R) using Slug.</summary>
+    public BillProviderConfig Provider { get; init; } =
+        new(BillProviderKind.Pitc, null, 14, "Enter 14-Digit Reference Number");
+
+    public bool UsesPitc => Provider.Kind == BillProviderKind.Pitc
+        && !string.IsNullOrWhiteSpace(Provider.Endpoint ?? Slug);
+
+    /// <summary>PITC page slug for this provider (config endpoint wins).</summary>
+    public string? PitcSlug => Provider.Endpoint ?? Slug;
 }
 
 public static class DiscoCatalog
@@ -162,6 +202,7 @@ public static class DiscoCatalog
             Logo = "ke.webp",
             Color = "#15803d",
             ExternalUrl = "https://ke.com.pk/bills-e-payments/",
+            Provider = BillProviderConfig.External(13, "Enter 13-Digit K-Electric Account Number"),
             Note = "K-Electric is outside WAPDA billing. Its 13-digit account number is not on the PITC portal."
         },
         new()
@@ -174,6 +215,21 @@ public static class DiscoCatalog
             Logo = "qesco.webp",
             Slug = "qescobill",
             Color = "#a16207"
+        },
+        new()
+        {
+            Code = "ajked",
+            ShortName = "AJKED",
+            FullName = "Azad Jammu & Kashmir Electricity Department",
+            Regions = ["Kashmir"],
+            Coverage = "Azad Jammu and Kashmir, 18-digit reference",
+            Logo = "ajked.webp",
+            Slug = "ajkbill",
+            Color = "#166534",
+            // Same PITC form flow as the mainland DISCOs, but the AJK
+            // reference number is 18 digits (verified on the official
+            // PITC AJK page) with the same U/R choice.
+            Provider = BillProviderConfig.Pitc("ajkbill", referenceDigits: 18)
         }
     ];
 

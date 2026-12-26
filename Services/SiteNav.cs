@@ -27,7 +27,7 @@ public static class SiteNav
         new("HESCO Bill Online", "/hesco-bill", "Hyderabad, Mirpurkhas", "hesco", "Sindh"),
         new("SEPCO Bill Online", "/sepco-bill", "Sukkur, Larkana", "sepco", "Sindh"),
         new("QESCO Bill Online", "/qesco-bill", "Quetta, Balochistan", "qesco", "Balochistan"),
-        new("AJKED Bill Online", "/ajked-bill", "Azad Jammu & Kashmir", null, null)
+        new("AJKED Bill Online", "/ajked-bill", "Azad Jammu & Kashmir", "ajked", "Kashmir")
     ];
 
     public static readonly IReadOnlyList<NavLink> RegionLandings =

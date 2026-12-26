@@ -107,6 +107,9 @@
                         data-region="@company.Regions[0]"
                         data-regions='@System.Text.Json.JsonSerializer.Serialize(company.Regions)'
                         data-pitc="@(company.UsesPitc ? "true" : "false")"
+                        data-digits="@company.Provider.ReferenceDigits"
+                        data-uses-ru="@(company.Provider.UsesRu ? "true" : "false")"
+                        data-number-label="@company.Provider.NumberLabel"
                         data-short="@Content.DiscoShortName(company)"
                         aria-selected="@(isSelected ? "true" : "false")"
                         tabindex="-1">
@@ -132,7 +135,7 @@
                        value="@Model.ReferenceNumber"
                        inputmode="numeric"
                        autocomplete="off"
-                       maxlength="16"
+                       maxlength="22"
                        placeholder="@numberPlaceholder"
                        data-placeholder-refno="@placeholderRefno"
                        aria-describedby="number-help" />

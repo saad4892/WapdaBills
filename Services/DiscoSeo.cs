@@ -84,11 +84,11 @@ public static class DiscoSeo
             "Check your QESCO bill online by 14-digit reference number. Covers Quetta, Khuzdar, Turbat, Sibi and Zhob. Free duplicate bill.",
             PitcPortal + "/qescobill", "https://www.qesco.com.pk", PitcFaqs("QESCO")),
         new("ajked", "AJKED Bill Online Check",
-            "Check your AJKED bill online on the PITC portal with the 18-digit reference number. Covers Azad Jammu and Kashmir.",
+            "Check your AJKED bill online here with the 18-digit reference number. Covers Azad Jammu and Kashmir. Free duplicate bill.",
             PitcPortal + "/ajkbill", "https://ajked.gok.pk",
             [
                 new("Can I check my AJKED bill online?",
-                    "Yes — on the official PITC portal at bill.pitc.com.pk/ajkbill. Enter the 18-digit reference number from your AJK bill (not the 14-digit format used by the mainland DISCOs), solve the CAPTCHA, and the duplicate bill opens."),
+                    "Yes — enter the 18-digit reference number from your AJK bill (not the 14-digit format used by the mainland DISCOs), pick the U or R letter, press Check Bill, and the duplicate bill opens here from the official PITC record."),
                 new("Where do I pay an AJKED bill?",
                     "You have 7 days to pay, through banks, the post office, Easypaisa, UBL Omni or HBL Konnect — the channels printed on the AJK bill itself."),
                 new("Which areas does AJKED cover?",

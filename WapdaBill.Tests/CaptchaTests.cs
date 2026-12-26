@@ -102,6 +102,30 @@ public sealed class CaptchaTests
         Assert.Contains("exactly 14 digits", error);
     }
 
+    [Fact]
+    public void TryNormalize_Ajked_Accepts18Digits_Rejects14()
+    {
+        var ajked = WapdaBill.Services.DiscoCatalog.Find("ajked")!;
+        Assert.True(ajked.UsesPitc);
+        Assert.Equal("ajkbill", ajked.PitcSlug);
+        Assert.True(PitcBillService.TryNormalize(ajked, "123456789012345678", "refno", "R", out var number, out var ru, out _));
+        Assert.Equal("123456789012345678", number);
+        Assert.Equal("R", ru);
+        Assert.False(PitcBillService.TryNormalize(ajked, "12345678901234", "refno", "U", out _, out _, out var error));
+        Assert.Contains("exactly 18 digits", error);
+    }
+
+    [Fact]
+    public void ProviderConfig_KeIs13DigitExternal_Mainland14()
+    {
+        var ke = WapdaBill.Services.DiscoCatalog.Find("ke")!;
+        Assert.False(ke.UsesPitc);
+        Assert.Equal(13, ke.Provider.ReferenceDigits);
+        Assert.False(ke.Provider.UsesRu);
+        Assert.All(WapdaBill.Services.DiscoCatalog.All.Where(c => c.Code is not ("ke" or "ajked")),
+            c => Assert.Equal(14, c.Provider.ReferenceDigits));
+    }
+
     // ---------- TesseractCaptchaSolver ----------
 
     [Fact]
