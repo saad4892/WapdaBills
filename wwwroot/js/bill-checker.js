@@ -236,6 +236,10 @@
                 ? option.dataset.numberLabel
                 : (form.dataset.labelNumber || "Enter 14-Digit Reference Number");
         }
+        const numberHelp = document.getElementById("number-help");
+        if (numberHelp && option && option.dataset.numberHint) {
+            numberHelp.textContent = option.dataset.numberHint;
+        }
         if (numberInput) {
             numberInput.placeholder = !code || isPitc
                 ? (maxDigits() === 14 ? (numberInput.dataset.placeholderRefno || "") : (option.dataset.numberLabel || ""))

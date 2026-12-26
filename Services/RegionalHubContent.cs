@@ -107,7 +107,7 @@ public static class RegionalHubContent
             Label: "Kashmir & GB",
             IntroParagraphs:
             [
-                "Azad Jammu and Kashmir electricity accounts are handled by AJKED. AJK bills are on the official PITC portal with an 18-digit reference number, not the 14-digit mainland format.",
+                "Azad Jammu and Kashmir electricity accounts are handled by AJKED. AJK bills check here with an 18-digit reference number, not the 14-digit mainland format.",
                 "Use the AJKED guidance page for territory-specific notes, then return to the main checker for Punjab, Sindh, KPK, or Balochistan DISCOs."
             ],
             GuideBullets:

@@ -31,7 +31,7 @@
             }
             <h1 id="disco-h1">@if (!string.IsNullOrWhiteSpace(discoShort) && discoTitle.StartsWith(discoShort, StringComparison.OrdinalIgnoreCase)) {<span class="grad">@discoTitle[..discoShort.Length]</span>@discoTitle[discoShort.Length..]} else {@discoTitle}</h1>
             @{ var discoDesc = Content.NavDescription(link); }
-            <p class="home-hero__lead">@discoDesc@(company is null ? "" : (discoDesc.EndsWith(".") ? " " : ". ") + (company.Code == "ke" ? $"Check your {discoShort} bill online by 13-digit account number." : $"Check your {discoShort} bill online by 14-digit reference number."))</p>
+            <p class="home-hero__lead">@discoDesc@(company is null ? "" : (discoDesc.EndsWith(".") ? " " : ". ") + $"Check your {discoShort} bill online by {company.Provider.ReferenceDigits}-digit {(company.Code == "ke" ? "account" : "reference")} number.")</p>
             <p class="last-checked disco-hero__checked">Last checked: @Content.Get("providers", company is null ? "disco.ajked.lastchecked" : $"disco.{company.Code}.lastchecked", "7 Dec 2026")</p>
             @if (company is null)
             {

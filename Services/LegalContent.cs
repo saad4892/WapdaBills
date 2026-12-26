@@ -35,7 +35,7 @@ public static class LegalContent
         ]),
         new("Reference numbers and consumer IDs",
         [
-            "When you check a bill here, you enter a 14-digit reference number (or a 13-digit K-Electric account number for guidance). Those identifiers are used only to request the duplicate bill from the upstream portal for that lookup session.",
+            "When you check a bill here, you enter a 14-digit reference number (18 digits for AJKED, or a 13-digit K-Electric account number for guidance). Those identifiers are used only to request the duplicate bill from the upstream portal for that lookup session.",
             "We do not store reference numbers or consumer IDs on our site servers as a retained customer database. They are not sold, rented, or traded."
         ]),
         new("Information we may process",

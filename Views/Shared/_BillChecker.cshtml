@@ -53,9 +53,23 @@
         checkingLabel = "Fetching live bill (10–20s)...";
     }
 
-    // Two-field form (spec 2026-12-08): only Reference Number is offered
-    // now, so the number placeholder is always the 14-digit one.
-    var numberPlaceholder = placeholderRefno;
+    // Preselected provider (AJKED 18 / K-Electric 13 / mainland 14):
+    // label, placeholder and the aria-describedby hint must match it in
+    // the server-rendered HTML too, not only after bill-checker.js runs.
+    var selectedCompany = string.IsNullOrWhiteSpace(Model.Company) ? null : DiscoCatalog.Find(Model.Company);
+    if (selectedCompany is not null)
+    {
+        numberLabel = selectedCompany.Provider.NumberLabel;
+    }
+    var numberPlaceholder = selectedCompany is null || selectedCompany.Provider.ReferenceDigits == 14
+        ? placeholderRefno
+        : selectedCompany.Provider.NumberLabel;
+    string NumberHint(DiscoCompany c) => c.Code == "ke"
+        ? "Enter the 13-digit K-Electric account number from your bill."
+        : $"Enter the {c.Provider.ReferenceDigits}-digit reference number from your bill.";
+    var numberHint = selectedCompany is null
+        ? Content.Get("home", "checker.number.hint", "Enter the 14-digit reference number from your bill.")
+        : NumberHint(selectedCompany);
 }
 
 <form id="bill-form" class="bill-tool" asp-controller="Bill" asp-action="Open" method="post" novalidate
@@ -110,6 +124,7 @@
                         data-digits="@company.Provider.ReferenceDigits"
                         data-uses-ru="@(company.Provider.UsesRu ? "true" : "false")"
                         data-number-label="@company.Provider.NumberLabel"
+                        data-number-hint="@NumberHint(company)"
                         data-short="@Content.DiscoShortName(company)"
                         aria-selected="@(isSelected ? "true" : "false")"
                         tabindex="-1">
@@ -152,7 +167,7 @@
                 </label>
             </fieldset>
         </div>
-        <span class="visually-hidden" id="number-help">@Content.Get("home", "checker.number.hint", "Enter the 14-digit reference number from your bill.")</span>
+        <span class="visually-hidden" id="number-help">@numberHint</span>
     </div>
 
     <p class="disco-hint" id="disco-hint" hidden></p>
