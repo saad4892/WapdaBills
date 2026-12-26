@@ -265,7 +265,12 @@
     /* ---------- drag the launcher ---------- */
     function onPointerDown(e) {
         if (!e.isPrimary) return;
-        if (e.pointerType === "mouse" && e.button !== 0) return;
+        /* Mobile fix (Saad 2026-12-26): touch drag trapped page scroll
+           (touch-action:none + pointermove) and the user could not get
+           past the hero. Drag is mouse-only now; touch swipes scroll
+           the page normally and a tap still opens the chat. */
+        if (e.pointerType !== "mouse") return;
+        if (e.button !== 0) return;
         activePointerId = e.pointerId;
         dragging = false;
         startX = e.clientX; startY = e.clientY;
@@ -322,6 +327,13 @@
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function () {
             if (!placed) return;
+            if (!isDesktop()) {
+                placed = false;
+                fab.classList.remove("is-placed");
+                fab.style.left = ""; fab.style.top = "";
+                placeBubble();
+                return;
+            }
             var r = fab.getBoundingClientRect();
             applyPos(clampLeft(r.left, r.width), clampTop(r.top, r.height));
             placeBubble();
@@ -400,6 +412,7 @@
         setTimeout(function () { bubble.classList.add("is-hidden"); }, 7000);
     }
 
-    /* Restore the dropped spot (clamped to this viewport). */
-    if (loadPos()) placeBubble();
+    /* Restore the dropped spot (desktop only — on mobile the launcher
+       stays in its fixed corner so the bubble position is stable). */
+    if (isDesktop() && loadPos()) placeBubble();
 })();

@@ -178,15 +178,13 @@
     if (backdrop) backdrop.addEventListener("click", closeDrawer);
 
     document.querySelectorAll("[data-accordion]").forEach(function (block) {
-        const trigger = block.querySelector(".mobile-accordion__trigger");
+        const trigger = block.querySelector(".acc-toggle");
         const panel = block.querySelector(".mobile-accordion__panel");
         if (!trigger || !panel) return;
-        trigger.addEventListener("click", function (event) {
-            // The label is a real link to the hub page (Saad 2026-12-11):
-            // a label tap must navigate, so only a tap on the +/– icon
-            // toggles the accordion.
-            if (!event.target.closest(".acc-icon")) return;
-            event.preventDefault();
+        // The + is its own <button> beside the label link (Saad
+        // 2026-12-26: icon-span taps missed and navigated instead of
+        // expanding). Label tap still opens the hub page.
+        trigger.addEventListener("click", function () {
             const open = trigger.getAttribute("aria-expanded") === "true";
             trigger.setAttribute("aria-expanded", open ? "false" : "true");
             panel.hidden = open;

@@ -6772,3 +6772,31 @@ html[dir="rtl"] .guide-card__body,html[dir="rtl"] .related-guides__head{text-ali
 
 /* Home description links: colour kept, bold removed (Saad 2026-12-26). */
 .home-desc .cms-editor-block a:not(.btn),.home-desc .cms-editor-block a:not(.btn) *{font-weight:400!important}
+
+/* Mobile fixes (Saad 2026-12-26): Meter Dost must never trap scroll,
+   bubble position stable, drawer + expands, content links not bold. */
+.assistant-widget__fab{touch-action:pan-y}
+.assistant-widget__bubble{pointer-events:none}
+.assistant-widget__bubble-close{pointer-events:auto;width:28px;height:28px}
+@media(max-width:1023px){
+ .assistant-widget__fab{cursor:pointer}
+ .assistant-widget__bubble{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ html[dir="rtl"] .assistant-widget__bubble{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+}
+/* Drawer accordion: label link + separate 48px plus button */
+.mobile-accordion__row{display:flex;align-items:center;gap:2px}
+.mobile-accordion__row .mobile-accordion__trigger{flex:1 1 auto;min-width:0}
+.acc-toggle{flex:none;width:48px;height:48px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);border-radius:var(--r-md);cursor:pointer;padding:0}
+.acc-toggle[aria-expanded="true"]{background:var(--blue-50);color:var(--blue)}
+.acc-toggle[aria-expanded="true"] .acc-icon::after{transform:scaleY(0);opacity:0}
+.acc-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+/* Content/description internal links sitewide: colour kept, bold
+   removed (Saad 2026-12-26). Buttons/nav/cards/breadcrumb untouched. */
+main p a:not(.btn),main li a:not(.btn):not(.tool-link-card):not(.tools-card):not(.story-card),main td a:not(.btn),
+.article-body a:not(.btn),.content-card a:not(.btn),.legal-prose a:not(.btn),
+.legal-body a:not(.btn),.faq a:not(.btn),.faq-intro a:not(.btn),
+.region-guide a:not(.btn),.inner-section a:not(.btn),.contact-info a:not(.btn),
+.cms-editor-block a:not(.btn){font-weight:400!important}
+main p a:not(.btn) *,main li a:not(.btn):not(.tool-link-card):not(.tools-card):not(.story-card) *,.article-body a:not(.btn) *,
+.content-card a:not(.btn) *,.cms-editor-block a:not(.btn) *,
+.faq a:not(.btn) *,.inner-section a:not(.btn) *{font-weight:400!important}

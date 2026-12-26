@@ -194,7 +194,31 @@
 
     @* Perf (2026-12-17 round 2): minified JS (terser). Source .js files
        stay in wwwroot/js — after editing one, regenerate its .min.js. *@
-    <script defer src="~/js/i18n.min.js" asp-append-version="true"></script>
+    @* Perf (Saad 2026-12-26, mobile slow): i18n.min.js carries the
+       full Urdu dictionary (~350KB) — English visitors never need it.
+       Load it immediately only in Urdu mode; otherwise on first
+       language-toggle intent (hover/focus/click), applying the stored
+       choice on load. *@
+    <script>
+        (function () {
+            var loaded = false;
+            function loadI18n() {
+                if (loaded) return; loaded = true;
+                var s = document.createElement("script");
+                s.src = "@Url.Content("~/js/i18n.min.js")?v=20261226";
+                document.body.appendChild(s);
+            }
+            if (document.documentElement.lang === "ur") { loadI18n(); return; }
+            document.querySelectorAll("[data-setlang]").forEach(function (btn) {
+                btn.addEventListener("pointerenter", loadI18n, { once: true });
+                btn.addEventListener("focus", loadI18n, { once: true });
+                btn.addEventListener("click", function () {
+                    try { localStorage.setItem("iwapda-lang", btn.getAttribute("data-setlang")); } catch (e) { }
+                    loadI18n();
+                });
+            });
+        })();
+    </script>
     <script defer src="~/js/nav.min.js" asp-append-version="true"></script>
     <script defer src="~/js/site.min.js" asp-append-version="true"></script>
     <script defer src="~/js/bill-checker.min.js" asp-append-version="true"></script>

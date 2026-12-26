@@ -155,18 +155,20 @@
         {
             var accordionId = "accordion-" + menu.Id;
             <div class="mobile-accordion" data-accordion>
-                @* Same as desktop: the label is a real link to the hub
-                   page; tapping the +/– icon toggles the accordion
-                   (nav.js intercepts icon taps only). *@
-                <a class="mobile-accordion__trigger @(IsMenuActive(menu) ? "is-on" : null)"
-                   href="@(menu.HubHref ?? "/")"
-                   aria-expanded="false"
-                   aria-controls="@accordionId"
-                   id="acc-trigger-@menu.Id"
-                   data-i18n="nav.menu.@menu.Id">
-                    @Content.MenuLabel(menu)
-                    <span class="acc-icon" aria-hidden="true"></span>
-                </a>
+                @* Label is a real link to the hub page; the + is its own
+                   button so taps always expand (Saad 2026-12-26). *@
+                <div class="mobile-accordion__row">
+                    <a class="mobile-accordion__trigger @(IsMenuActive(menu) ? "is-on" : null)"
+                       href="@(menu.HubHref ?? "/")"
+                       id="acc-trigger-@menu.Id"
+                       data-i18n="nav.menu.@menu.Id">@Content.MenuLabel(menu)</a>
+                    <button type="button" class="acc-toggle"
+                            aria-expanded="false"
+                            aria-controls="@accordionId"
+                            aria-label="Expand @Content.MenuLabel(menu)">
+                        <span class="acc-icon" aria-hidden="true"></span>
+                    </button>
+                </div>
                 <div class="mobile-accordion__panel" id="@accordionId" role="region" aria-labelledby="acc-trigger-@menu.Id" hidden>
                     @foreach (var item in menu.Links)
                     {
