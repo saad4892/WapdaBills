@@ -6118,24 +6118,31 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
 .std-faqs .faq-list--rest{margin-top:14px}
 @media(max-width:900px){.std-faqs{width:calc(100% - 24px);padding:22px 18px;margin:16px auto;border-radius:18px}.std-faqs .tpl-faq-split{grid-template-columns:1fr}.std-faqs .tpl-faq__img{height:220px;min-height:0}}
 @media(max-width:560px){.std-faqs__head{flex-wrap:wrap}.std-faqs{width:calc(100% - 20px);padding:20px 15px}}
-/* compact subscribe / bill reminder popup */
-.brp-card{max-width:400px!important;flex-direction:column!important;border-radius:18px!important}
-.brp-left{flex:none!important;padding:16px 20px 13px!important;background:linear-gradient(160deg,#1d5c99,#0e2f4c)!important}
+/* compact subscribe / bill reminder popup (smaller 2026-12-27) */
+.brp-overlay{padding:10px!important}
+.brp-card{max-width:340px!important;flex-direction:column!important;border-radius:16px!important}
+.brp-close{top:8px!important;right:8px!important;width:28px!important;height:28px!important;font-size:16px!important;background:#eef4fa!important;color:#123a5c!important}
+.brp-left{flex:none!important;padding:12px 16px 10px!important;background:linear-gradient(160deg,#1d5c99,#0e2f4c)!important}
 .brp-left p:not(.brp-left-title),.brp-left ul{display:none!important}
 .brp-bell{display:none!important}
-.brp-chip{border-color:rgba(245,166,35,.7)!important;color:#ffe1a8!important}
-.brp-left-title{font-size:19px!important;margin:9px 0 0!important}
-.brp-right{padding:18px 20px 16px!important}
-.brp-heading{font-size:19px!important;margin-bottom:5px!important;color:#123a5c!important}
-.brp-sub{font-size:13.5px!important;margin-bottom:12px!important}
-.brp-input{margin-bottom:10px!important;border-color:#cfdce8!important}
+.brp-chip{border-color:rgba(245,166,35,.7)!important;color:#ffe1a8!important;padding:2px 8px!important;font-size:9px!important}
+.brp-left-title{font-size:17px!important;line-height:1.2!important;margin:6px 0 0!important}
+.brp-right{padding:14px 16px 12px!important}
+.brp-heading{font-size:17px!important;margin:0 26px 4px 0!important;color:#123a5c!important}
+.brp-sub{font-size:12.5px!important;line-height:1.4!important;margin-bottom:9px!important}
+.brp-right label{font-size:12px!important;margin-bottom:3px!important}
+.brp-input{margin-bottom:7px!important;padding:0 10px!important;border-radius:10px!important;border-color:#cfdce8!important}
 .brp-input:focus-within{border-color:#1d5c99!important;box-shadow:0 0 0 3px rgba(29,92,153,.15)!important}
-.brp-input input{height:40px!important}
-.brp-btn{height:43px!important;background:linear-gradient(180deg,#f5a623,#e8940a)!important;color:#123a5c!important;box-shadow:0 8px 20px rgba(245,166,35,.35)!important}
+.brp-input svg{width:15px!important;height:15px!important}
+.brp-input input{height:38px!important;font-size:14.5px!important}
+.brp-hint{font-size:11px!important;margin:-2px 0 8px!important}
+.brp-btn{height:40px!important;font-size:14.5px!important;border-radius:10px!important;background:linear-gradient(180deg,#f5a623,#e8940a)!important;color:#123a5c!important;box-shadow:0 6px 16px rgba(245,166,35,.32)!important}
 .brp-btn:hover{background:linear-gradient(180deg,#ffb63e,#f5a623)!important}
-.brp-close{background:#eef4fa!important;color:#123a5c!important}
-.brp-success-icon{background:#fff3df!important;color:#e8940a!important}
-@media(max-width:480px){.brp-card{max-width:calc(100vw - 24px)!important}.brp-right{padding:16px!important}.brp-left{padding:14px 16px 11px!important}}
+.brp-no{margin:7px auto 0!important;font-size:12.5px!important}
+.brp-privacy{font-size:10.5px!important;line-height:1.35!important;margin-top:5px!important}
+.brp-success-icon{width:40px!important;height:40px!important;margin-bottom:9px!important;background:#fff3df!important;color:#e8940a!important}
+.brp-success-icon svg{width:20px!important;height:20px!important}
+@media(max-width:480px){.brp-card{max-width:min(340px,calc(100vw - 28px))!important}.brp-right{padding:12px 14px 11px!important}.brp-left{padding:11px 14px 9px!important}.brp-left-title,.brp-heading{font-size:16px!important}.brp-input input{height:40px!important;font-size:16px!important}.brp-btn{height:42px!important}}
 
 /* Meter Dost reply actions: View full bill / Download PDF (2026-12-23) */
 .assistant-actions{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start;max-width:92%;margin:2px 0 4px}
