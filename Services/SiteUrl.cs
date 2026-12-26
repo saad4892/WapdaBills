@@ -82,6 +82,47 @@ public sealed class CanonicalRedirectMiddleware
             var path = request.Path.Value ?? "/";
             string? target = null;
 
+            // Legacy/old-slug URLs found in crawl (sheet 2026-12-26):
+            // 301 each to its live equivalent so old internal/external
+            // links stop 404ing. Exact paths only, nothing else moves.
+            var legacy = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["/guides/find-reference-number"] = "/guides/how-to-find-an-electricity-reference-number",
+                ["/guides/what-does-your-electricity-bill-mean"] = "/guides/how-to-read-your-electricity-bill",
+                ["/tools/electricity-bill-calculator"] = "/bill-calculator",
+                ["/tools/electricity-unit-price"] = "/unit-rates-tariff",
+                ["/sui-gas-bill"] = "/",
+                ["/solar-calculator"] = "/solar-savings-calculator",
+                ["/per-unit-tariff"] = "/unit-rates-tariff",
+                ["/peak-hours"] = "/peak-hours-guide",
+                ["/k-electric-bill"] = "/kelectric-bill",
+                ["/regions/punjab"] = "/punjab-electricity-bills",
+                ["/regions/sindh"] = "/sindh-electricity-bills",
+                ["/regions/kpk"] = "/kpk-electricity-bills",
+                ["/regions/balochistan"] = "/balochistan-electricity-bills",
+                ["/regions/kashmir-gb"] = "/kashmir-gb-electricity-bills",
+            };
+            if (legacy.TryGetValue(path.TrimEnd('/'), out var legacyTarget))
+            {
+                target = legacyTarget;
+            }
+            else if (request.Query.ContainsKey("hsLang")
+                     && !path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase)
+                     && !path.StartsWith("/admin", StringComparison.OrdinalIgnoreCase))
+            {
+                // Old HubSpot-style ?hsLang= links: drop the parameter,
+                // keep any other query values, land on canonical URL.
+                var kept = request.Query
+                    .Where(q => !string.Equals(q.Key, "hsLang", StringComparison.OrdinalIgnoreCase))
+                    .SelectMany(q => q.Value.Select(v =>
+                        $"{Uri.EscapeDataString(q.Key)}={Uri.EscapeDataString(v ?? "")}"));
+                var qs = string.Join("&", kept);
+                context.Response.Redirect(
+                    path.TrimEnd('/') is { Length: > 0 } clean ? clean + (qs.Length > 0 ? "?" + qs : "") : "/",
+                    permanent: true);
+                return;
+            }
+
             if (string.Equals(path, "/Home", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(path, "/Home/Index", StringComparison.OrdinalIgnoreCase))
             {
@@ -102,7 +143,7 @@ public sealed class CanonicalRedirectMiddleware
 
             if (target is not null)
             {
-                var query = request.QueryString.Value;
+                var query = request.Query.ContainsKey("hsLang") ? "" : request.QueryString.Value;
                 context.Response.Redirect(target + query, permanent: true);
                 return;
             }

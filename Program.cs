@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using PdfSharpCore.Fonts;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using Microsoft.Extensions.WebEncoders;
 using WapdaBill.Data;
 using WapdaBill.Services;
 
@@ -49,6 +52,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 builder.Services.AddMemoryCache();
+// Urdu pages: output real Urdu characters, not &#x...; entities.
+builder.Services.Configure<WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 builder.Services.AddHttpContextAccessor();
 // AB-23: Brotli+gzip for text responses in the app itself, so HTML/CSS/JS
 // transfer size does not depend on nginx being configured for it.
@@ -129,6 +135,46 @@ app.Use(async (context, next) =>
         });
     }
 
+    await next();
+});
+
+// Security headers + HTML cache policy (sheet 2026-12-26). CSP allows
+// the site's own inline scripts/styles and https assets so nothing
+// breaks; framing/object/base are locked down.
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        var h = context.Response.Headers;
+        h["X-Content-Type-Options"] = "nosniff";
+        h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        h["X-Frame-Options"] = "SAMEORIGIN";
+        h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+        h["Content-Security-Policy"] =
+            "default-src 'self'; script-src 'self' 'unsafe-inline' https:; " +
+            "style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; " +
+            "font-src 'self' data: https:; connect-src 'self' https:; " +
+            "frame-ancestors 'self'; base-uri 'self'; form-action 'self' https:; object-src 'none'";
+        var path = context.Request.Path.Value ?? "/";
+        var isPrivate = path.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/api", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/bill-check", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/bill-result", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/assistant", StringComparison.OrdinalIgnoreCase);
+        if (isPrivate)
+        {
+            h.CacheControl = "no-store";
+        }
+        else if (HttpMethods.IsGet(context.Request.Method)
+                 && context.Response.StatusCode == StatusCodes.Status200OK
+                 && (context.Response.ContentType?.Contains("text/html") ?? false))
+        {
+            // Short shared cache for public HTML; browsers revalidate
+            // quickly so CMS edits still appear within a minute.
+            h.CacheControl = "public, max-age=60, stale-while-revalidate=300";
+        }
+        return Task.CompletedTask;
+    });
     await next();
 });
 
