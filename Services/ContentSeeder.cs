@@ -116,6 +116,7 @@ public static class ContentSeeder
         await AuditFix20261221Async(db);
         await ClaudeFix20261222Async(db);
         await RemoveHomeCmsImage20261222Async(db);
+        await MergeHomeDesc20261226Async(db);
         await PeakTariffDescBind20261224Async(db);
         await ToolHeroReal20261224Async(db);
         await UnpublishDummyGuideAsync(db);
@@ -691,6 +692,82 @@ public static class ContentSeeder
                 row.UpdatedAt = now;
             }
         }
+
+        db.ContentSettings.Add(new ContentSetting
+        {
+            Group = "brand",
+            Key = markerKey,
+            Value = "1",
+            UpdatedAt = now,
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Saad 2026-12-26: home page uses Description 1 only for now. Move all
+    /// existing Description 2 and Description 3 content into Description 1
+    /// (appended in order, formatting preserved), then empty 2 and 3.
+    /// Exact before-values are backed up as JSON in a brand setting.
+    /// One-time, marker-guarded: future manual additions to Description
+    /// 2/3 in Admin are never touched again and render at their bound
+    /// positions.
+    /// </summary>
+    public static async Task MergeHomeDesc20261226Async(AppDbContext db)
+    {
+        const string markerKey = "home.desc-merge.20261226.done";
+        if (await db.ContentSettings.AnyAsync(s => s.Group == "brand" && s.Key == markerKey))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var keys = new[] { "/.desc1", "/.desc2", "/.desc3" };
+        var rows = await db.ContentSettings
+            .Where(s => s.Group == ContentSettingsService.CmsPageGroup && keys.Contains(s.Key))
+            .ToListAsync();
+        string Get(string key) => rows.FirstOrDefault(r => r.Key == key)?.Value ?? "";
+        void Set(string key, string value)
+        {
+            var row = rows.FirstOrDefault(r => r.Key == key);
+            if (row is null)
+            {
+                row = new ContentSetting
+                {
+                    Group = ContentSettingsService.CmsPageGroup,
+                    Key = key,
+                    Value = value,
+                    UpdatedAt = now,
+                };
+                db.ContentSettings.Add(row);
+                rows.Add(row);
+            }
+            else
+            {
+                row.Value = value;
+                row.UpdatedAt = now;
+            }
+        }
+
+        var desc1 = Get("/.desc1");
+        var desc2 = Get("/.desc2");
+        var desc3 = Get("/.desc3");
+
+        db.ContentSettings.Add(new ContentSetting
+        {
+            Group = "brand",
+            Key = "home.desc-merge.20261226.backup",
+            Value = System.Text.Json.JsonSerializer.Serialize(new { desc1, desc2, desc3 }),
+            UpdatedAt = now,
+        });
+
+        var parts = new[] { desc1, desc2, desc3 }
+            .Where(p => !string.IsNullOrWhiteSpace(
+                System.Text.RegularExpressions.Regex.Replace(p, @"<[^>]+>|&nbsp;", "")))
+            .Select(p => p.Trim())
+            .ToList();
+        Set("/.desc1", string.Join("<p>&nbsp;</p>", parts));
+        Set("/.desc2", "");
+        Set("/.desc3", "");
 
         db.ContentSettings.Add(new ContentSetting
         {
