@@ -6769,3 +6769,6 @@ html[dir="rtl"] .assistant-form input{text-align:start}
 @media(max-width:600px){.guides-grid{grid-template-columns:1fr;gap:16px}.guide-card img,.hub-guide-card img{height:196px!important}.guide-card__body{padding:16px 18px 18px}}
 @media(max-width:560px){.related-guides{width:calc(100% - 20px)}.guide-article{width:calc(100% - 20px)}.guide-article .article-body-card{padding:20px 15px}}
 html[dir="rtl"] .guide-card__body,html[dir="rtl"] .related-guides__head{text-align:start}
+
+/* Home description links: colour kept, bold removed (Saad 2026-12-26). */
+.home-desc .cms-editor-block a:not(.btn),.home-desc .cms-editor-block a:not(.btn) *{font-weight:400!important}

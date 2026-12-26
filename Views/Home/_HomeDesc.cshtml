@@ -10,7 +10,7 @@
 @if (!string.IsNullOrWhiteSpace(textOnly))
 {
     <div class="wrap">
-        <section class="inner-section content-card" aria-label="Page content">
+        <section class="inner-section content-card home-desc" aria-label="Page content">
             @if (!string.IsNullOrWhiteSpace(heading) && !string.Equals(heading.Trim(), (ViewData["Title"] as string ?? "").Split('|')[0].Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 <h2>@heading</h2>

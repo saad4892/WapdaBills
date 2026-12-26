@@ -158,6 +158,11 @@
         }
         @if (ViewData["DeferredHomeFaqs"] is true)
         {
+            @* Saad 2026-12-26: Description 1/2/3 consecutive, FAQs directly
+               after Description 3, Guides below FAQs. *@
+            @await Html.PartialAsync("~/Views/Home/_HomeDesc.cshtml", "desc1")
+            @await Html.PartialAsync("~/Views/Home/_HomeDesc.cshtml", "desc2")
+            @await Html.PartialAsync("~/Views/Home/_HomeDesc.cshtml", "desc3")
             @await Html.PartialAsync("~/Views/Home/_HomeFaqs.cshtml")
             <div class="wrap">
                 @await Component.InvokeAsync("LatestContent")
