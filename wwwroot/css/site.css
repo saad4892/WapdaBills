@@ -6800,3 +6800,26 @@ main p a:not(.btn),main li a:not(.btn):not(.tool-link-card):not(.tools-card):not
 main p a:not(.btn) *,main li a:not(.btn):not(.tool-link-card):not(.tools-card):not(.story-card) *,.article-body a:not(.btn) *,
 .content-card a:not(.btn) *,.cms-editor-block a:not(.btn) *,
 .faq a:not(.btn) *,.inner-section a:not(.btn) *{font-weight:400!important}
+
+/* Meter Dost mobile size (Saad 2026-12-27): thora bara launcher
+   (50px -> 64px, small phones 46px -> 58px), bubble responsive aur
+   launcher se clear gap ke sath taake content ke andar na ghusay.
+   Scroll/tap fix (touch-action:pan-y) unchanged. */
+@media(max-width:1023px){
+ .assistant-widget__fab .meter-dost .char-btn{width:64px!important}
+ .assistant-widget__bubble{right:14px!important;bottom:calc(166px + env(safe-area-inset-bottom))!important;max-width:min(168px,calc(100vw - 28px))!important;font-size:12px!important}
+ html[dir="rtl"] .assistant-widget__bubble{right:auto!important;left:14px!important;bottom:calc(166px + env(safe-area-inset-bottom))!important;max-width:min(168px,calc(100vw - 28px))!important}
+}
+@media(max-width:380px){
+ .assistant-widget__fab .meter-dost .char-btn{width:58px!important}
+ .assistant-widget__bubble{right:12px!important;bottom:calc(158px + env(safe-area-inset-bottom))!important;max-width:min(156px,calc(100vw - 24px))!important;font-size:11.5px!important}
+ html[dir="rtl"] .assistant-widget__bubble{right:auto!important;left:12px!important;bottom:calc(158px + env(safe-area-inset-bottom))!important;max-width:min(156px,calc(100vw - 24px))!important}
+}
+
+/* EN/UR toggle mobile (Saad 2026-12-27): equal, not stretched,
+   text properly centred both languages. */
+@media(max-width:1023px){
+ .lang-toggle{display:inline-flex!important;align-items:center!important;flex:none!important;width:auto!important;height:38px!important;padding:3px!important;box-sizing:border-box}
+ .lang-toggle__btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:auto!important;min-width:46px!important;height:30px!important;min-height:30px!important;padding:0 12px!important;line-height:1!important;box-sizing:border-box}
+ html[dir="rtl"] .lang-toggle__btn{height:30px!important;min-height:30px!important;line-height:1!important;padding:0 12px 3px!important}
+}
