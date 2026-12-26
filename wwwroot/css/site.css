@@ -6863,3 +6863,17 @@ main p a:not(.btn) *,main li a:not(.btn):not(.tool-link-card):not(.tools-card):n
 .assistant-widget__bubble-close{width:18px!important;height:18px!important;top:3px!important;right:3px!important}
 .assistant-widget__bubble-close svg{width:8px;height:8px}
 html[dir="rtl"] .assistant-widget__bubble-close{right:auto!important;left:3px!important}
+
+/* Mobile company dropdown overlay (Saad 2026-12-27): the bottom sheet
+   (z-index 400) lives inside .tpl-hero__grid (z-index 1), so the dimmed
+   #dropdown-backdrop (z-index 390, root level) painted OVER the sheet
+   and its options were dimmed/untappable. Lift the sheet's hero
+   ancestor above the backdrop while a checker sheet is open, and drop
+   Meter Dost (z-index 600) under the backdrop so it cannot cover the
+   options either. */
+@media(max-width:860px){
+ .tpl-hero:has(.company-select__list.is-open,.district-select__list.is-open){z-index:500}
+ .home-split-section:has(.company-select__list.is-open,.district-select__list.is-open){position:relative;z-index:500}
+ body:has(.company-select__list.is-open,.district-select__list.is-open) .assistant-widget__fab,
+ body:has(.company-select__list.is-open,.district-select__list.is-open) .assistant-widget__bubble{z-index:380}
+}
