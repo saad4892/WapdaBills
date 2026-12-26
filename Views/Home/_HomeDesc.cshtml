@@ -1,0 +1,21 @@
+@model string
+@{
+    var block = Content.CmsField("/", Model);
+    block = System.Text.RegularExpressions.Regex.Replace(block, @"<figure\b[^>]*>.*?</figure>|<picture\b[^>]*>.*?</picture>", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
+    block = System.Text.RegularExpressions.Regex.Replace(block, @"<(?:img|source|input)\b[^>]*>", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    block = System.Text.RegularExpressions.Regex.Replace(block, @"background(?:-image)?\s*:\s*url\([^)]*\)\s*;?", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    var textOnly = System.Text.RegularExpressions.Regex.Replace(block, @"<[^>]+>|&nbsp;", "");
+    var heading = Model == "desc1" ? Content.CmsField("/", "heading") : "";
+}
+@if (!string.IsNullOrWhiteSpace(textOnly))
+{
+    <div class="wrap">
+        <section class="inner-section content-card" aria-label="Page content">
+            @if (!string.IsNullOrWhiteSpace(heading) && !string.Equals(heading.Trim(), (ViewData["Title"] as string ?? "").Split('|')[0].Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                <h2>@heading</h2>
+            }
+            <div class="cms-editor-block">@Html.Raw(block)</div>
+        </section>
+    </div>
+}

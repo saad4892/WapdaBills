@@ -159,6 +159,9 @@
         @if (ViewData["DeferredHomeFaqs"] is true)
         {
             @await Html.PartialAsync("~/Views/Home/_HomeFaqs.cshtml")
+            <div class="wrap">
+                @await Component.InvokeAsync("LatestContent")
+            </div>
         }
         @if (ViewData["DeferredUrduFaqs"] is UrduPage urduFaqPage)
         {

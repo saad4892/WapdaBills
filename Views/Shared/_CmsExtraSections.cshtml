@@ -46,9 +46,9 @@
         var textOnly = System.Text.RegularExpressions.Regex.Replace(block, @"<[^>]+>|&nbsp;", "");
         return string.IsNullOrWhiteSpace(textOnly) ? "" : block;
     }
-    var desc1 = HomeBlock("desc1");
-    var desc2 = HomeBlock("desc2");
-    var desc3 = HomeBlock("desc3");
+    var desc1 = isHome ? "" : HomeBlock("desc1");
+    var desc2 = isHome ? "" : HomeBlock("desc2");
+    var desc3 = isHome ? "" : HomeBlock("desc3");
     var info1 = HomeBlock("info1");
     var info2 = HomeBlock("info2");
     var heading = Content.CmsField(cmsPath, "heading");

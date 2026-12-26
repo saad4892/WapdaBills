@@ -125,9 +125,11 @@ app.UseMiddleware<HostRedirectMiddleware>();
 // includeSubDomains/preload (hard to reverse; subdomains are separate).
 app.Use(async (context, next) =>
 {
-    if (string.Equals(context.Request.Host.Host, SiteUrl.CanonicalHost, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(context.Request.Scheme, "https", StringComparison.OrdinalIgnoreCase))
+    // aaPanel nginx terminates TLS but may not pass X-Forwarded-Proto;
+    // canonical host is HTTPS-only, so generated redirects stay https.
+    if (string.Equals(context.Request.Host.Host, SiteUrl.CanonicalHost, StringComparison.OrdinalIgnoreCase))
     {
+        context.Request.Scheme = "https";
         context.Response.OnStarting(() =>
         {
             context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000";
@@ -146,6 +148,8 @@ app.Use(async (context, next) =>
     context.Response.OnStarting(() =>
     {
         var h = context.Response.Headers;
+        h.Remove("Pragma");
+        h.Remove("Expires");
         h["X-Content-Type-Options"] = "nosniff";
         h["Referrer-Policy"] = "strict-origin-when-cross-origin";
         h["X-Frame-Options"] = "SAMEORIGIN";
