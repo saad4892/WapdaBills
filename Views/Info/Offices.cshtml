@@ -48,7 +48,11 @@
     <section class="office-region content-card">
         <h2>@Content.RegionLabel(region)</h2>
         <div class="disco-hub__grid">
-            @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)))
+            @* IESCO also serves Punjab districts, but its card lives only in
+               the merged Islamabad section above — listing it here too made
+               14 cards for 13 companies (Saad 2026-12-27). *@
+            @foreach (var company in Model.Where(company => company.Regions.Contains(region.Key)
+                && !(region.Key == "Punjab" && company.Code == "iesco")))
             {
                 <partial name="_DiscoCard" model="company" />
             }
