@@ -6169,7 +6169,7 @@ html{scrollbar-width:thin;scrollbar-color:#17456e #e8eff5}
    Breadcrumb is rendered by layout before body; on DISCO pages it is
    overlaid at hero top. Other hero pages: tighter breadcrumb/hero gap. */
 main:has(>.disco-hero){position:relative}
-main:has(>.disco-hero)>.wrap:first-of-type{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1280px,100%);padding:0 18px;box-sizing:border-box;z-index:3}
+main:has(>.disco-hero)>.wrap:first-of-type:has(>.breadcrumbs){position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1280px,100%);padding:0 18px;box-sizing:border-box;z-index:3}
 main:has(>.disco-hero) .breadcrumbs{padding:12px 0 0!important}
 main:has(>.disco-hero) .breadcrumbs li{color:#d9e9f5!important}
 main:has(>.disco-hero) .breadcrumbs li+li::before{color:rgba(217,233,245,.6)}
@@ -6187,7 +6187,7 @@ main>.wrap:has(>.breadcrumbs){padding-bottom:0}
    inside hero top, capsule, heading, content left, uploaded image
    right where the bill checker sits on home/DISCO. No checker here. */
 main:has(.page-hero){position:relative}
-main:has(.page-hero)>.wrap:first-of-type{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1244px,calc(100% - 36px));padding:0 42px;box-sizing:border-box;z-index:3}
+main:has(.page-hero)>.wrap:first-of-type:has(>.breadcrumbs){position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1244px,calc(100% - 36px));padding:0 42px;box-sizing:border-box;z-index:3}
 main:has(.page-hero) .breadcrumbs{padding:14px 0 0!important}
 main:has(.page-hero) .breadcrumbs li{color:#d9e9f5!important}
 main:has(.page-hero) .breadcrumbs li+li::before{color:rgba(217,233,245,.6)}
@@ -6206,13 +6206,13 @@ main:has(.page-hero) .breadcrumbs li[aria-current="page"]{color:#fff!important}
 .tpl-ref__img{width:100%;height:100%;min-height:280px;object-fit:cover;border-radius:18px}
 .charges-img{width:100%;max-height:340px;object-fit:cover;border-radius:18px;margin:0 0 20px}
 @media(max-width:900px){
- main:has(.page-hero)>.wrap:first-of-type{width:calc(100% - 24px);padding:0 20px}
+ main:has(.page-hero)>.wrap:first-of-type:has(>.breadcrumbs){width:calc(100% - 24px);padding:0 20px}
  .page-hero .std-hero__card{order:5}
  .page-hero{padding:70px 20px 26px!important;min-height:0}
  .page-hero>*{max-width:100%}
  .page-hero .std-hero__card{position:relative;right:auto;top:auto;width:100%;height:240px;min-height:0;margin:0 0 20px}
 }
-@media(max-width:560px){main:has(.page-hero)>.wrap:first-of-type{width:calc(100% - 20px);padding:0 16px}.page-hero{padding:66px 16px 22px!important;border-radius:0 0 20px 20px}}
+@media(max-width:560px){main:has(.page-hero)>.wrap:first-of-type:has(>.breadcrumbs){width:calc(100% - 20px);padding:0 16px}.page-hero{padding:66px 16px 22px!important;border-radius:0 0 20px 20px}}
 /* Meter Dost greeting popup: exactly two lines, no dash, smaller
    (Saad 2026-12-23). Each line is its own block and never wraps. */
 .assistant-widget__bubble{max-width:146px!important;padding:6px 20px 6px 10px!important;font-size:11.5px!important;line-height:1.35!important}
@@ -6890,3 +6890,30 @@ html[dir="rtl"] .assistant-widget__bubble-close{right:auto!important;left:3px!im
 .footer-social a{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff!important;text-decoration:none;transition:background .15s ease,transform .15s ease}
 .footer-social a:hover,.footer-social a:focus-visible{background:#0d7a0c;transform:translateY(-2px);outline:none}
 .footer-social svg{width:21px;height:21px;fill:currentColor}
+
+/* Urdu Nastaliq final overrides (Saad 2026-12-28): later template rules
+   set hero line-height 1.12 / lead 1.65, colliding Nastaliq lines.
+   This block is last + RTL-scoped so English layout is untouched. */
+html[dir="rtl"] body :is(h1,h2,h3,h4){line-height:2.05!important;letter-spacing:normal!important;overflow:visible}
+html[dir="rtl"] body :is(p,li,td,th,.cms-editor-block,.article-body,.section-lead,.latest-lead,.step-text,.why-item p,.charge-body p,.faq p,.footer-mission,.footer-operator,.footer-disclaimer){line-height:2.2!important}
+html[dir="rtl"] .tpl-hero__copy h1,html[dir="rtl"] .home-hero h1,html[dir="rtl"] .page-hero h1{font-size:34px;line-height:2!important;margin:10px 0 6px}
+html[dir="rtl"] .tpl-hero__copy .home-hero__lead,html[dir="rtl"] .home-hero__lead,html[dir="rtl"] .page-hero__lead,html[dir="rtl"] .page-hero>p{line-height:2.25!important;max-width:100%}
+html[dir="rtl"] .cms-editor-block :is(p,li,div,span){line-height:2.25!important}
+html[dir="rtl"] .cms-editor-block p{margin:0 0 14px}
+html[dir="rtl"] .link-rows a{padding:10px 4px;align-items:flex-start}
+html[dir="rtl"] .link-rows strong,html[dir="rtl"] .link-rows span{line-height:2!important;display:block}
+html[dir="rtl"] .link-rows span{margin-top:2px}
+html[dir="rtl"] :is(.content-card,.inner-section,.tpl-hero__copy){overflow:visible}
+html[dir="rtl"] :is(.section-lead,.latest-lead,.disco-card__desc){text-align:right!important}
+@media(max-width:860px){
+ html[dir="rtl"] .tpl-hero__copy h1,html[dir="rtl"] .home-hero h1,html[dir="rtl"] .page-hero h1{font-size:27px!important;line-height:2!important}
+ html[dir="rtl"] h2{font-size:24px}
+}
+
+/* Urdu page wrap is whole content (no breadcrumb): never absolute,
+   hero normal padding, footer in flow (Saad 2026-12-28). */
+main>.wrap[lang="ur"]{position:relative!important;transform:none!important;width:auto;padding:0 18px}
+main>.wrap[lang="ur"] .page-hero{padding:36px 42px 36px!important}
+@media(max-width:900px){main>.wrap[lang="ur"]{padding:0 12px}main>.wrap[lang="ur"] .page-hero{padding:28px 20px 26px!important}}
+html[dir="rtl"] .site-footer{position:relative;clear:both}
+html[dir="rtl"] body{overflow-x:hidden}
