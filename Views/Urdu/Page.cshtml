@@ -12,6 +12,14 @@
         <p class="independent-note">اپنا بلز ایک آزاد مددگار سروس ہے، یہ PITC، واپڈا یا کسی بجلی کمپنی سے منسلک نہیں۔</p>
     </section>
 
+    @{ var urCmsBlocks = new[] { "desc1", "desc2", "desc3", "info1", "info2" }.Select(x => Content.CmsFieldUrdu(Model.EnglishPath, x)).Where(x => !string.IsNullOrWhiteSpace(x)).ToList(); }
+    @if (urCmsBlocks.Count > 0)
+    {
+        <section class="inner-section content-card" aria-label="تفصیل">
+            @foreach (var block in urCmsBlocks) { <div class="cms-editor-block">@Html.Raw(block)</div> }
+        </section>
+    }
+
     <section class="inner-section content-card" aria-labelledby="ur-steps-title">
         <div class="story-head">
             <h2 id="ur-steps-title">طریقہ کار</h2>

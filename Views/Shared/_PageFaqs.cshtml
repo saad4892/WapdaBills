@@ -4,10 +4,11 @@
    the page has no FAQs. The FAQPage JSON-LD below is built from the same
    list, so the schema always matches what the page shows. *@
 @model IReadOnlyList<FaqItem>
+@{ var urduFaqs = Content.PageFaqsUrdu(Context.Request.Path.Value ?? "/"); }
 
-@if (Model.Count > 0)
+@if (Model.Count > 0 || urduFaqs.Count > 0)
 {
-    <section class="std-faqs" aria-labelledby="page-faq-title">
+    <section class="std-faqs" aria-labelledby="page-faq-title" data-cms-en="@(urduFaqs.Count > 0 ? "true" : null)" hidden="@(Model.Count == 0 ? "hidden" : null)">
         <div class="std-faqs__head">
             <div>
                 <p class="eyebrow proto-eyebrow">@Content.Get("sections", "homefaq.eyebrow", "Answers")</p>
@@ -40,5 +41,14 @@
             </div>
         }
     </section>
+    @if (urduFaqs.Count > 0)
+    {
+        <section class="std-faqs" data-cms-ur lang="ur" dir="rtl" hidden>
+            <div class="std-faqs__head"><div><p class="eyebrow proto-eyebrow">جوابات</p><h2>عمومی سوالات</h2></div></div>
+            <div class="faq-list" data-faq-accordion>
+                @foreach (var faq in urduFaqs) { <details class="faq"><summary>@faq.Question</summary><p>@faq.Answer</p></details> }
+            </div>
+        </section>
+    }
     @Html.Raw(JsonLd.FaqPage(Model))
 }

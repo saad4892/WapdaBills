@@ -2230,7 +2230,7 @@
     var ATTRS = ["placeholder", "aria-label", "title", "alt"];
 
     function skipEl(el) {
-        return !el || el.closest("script,style,svg,noscript,textarea,code,pre,[data-i18n],[data-no-i18n],.assistant-chat__messages,.bill-result__consumer");
+        return !el || el.closest("script,style,svg,noscript,textarea,code,pre,[data-i18n],[data-no-i18n],[data-cms-en],[data-cms-ur],.assistant-chat__messages,.bill-result__consumer");
     }
 
     function translateTree(root, lang) {
@@ -2324,6 +2324,8 @@
         }
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+        Array.prototype.forEach.call(document.querySelectorAll("[data-cms-en]"), function (el) { el.hidden = lang === "ur"; });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-cms-ur]"), function (el) { el.hidden = lang !== "ur"; });
         textEls.forEach(function (item) {
             if (lang === "ur" && DICT[item.key]) {
                 setElementText(item.el, DICT[item.key]);

@@ -15,8 +15,9 @@
     // no admin content is lost.
     ViewData["SkipCmsExtraSections"] = true;
     var regionDesc1 = Content.CmsField(link.Href, "desc1");
-    var regionContent = new[] { Content.CmsField(link.Href, "desc2"), Content.CmsField(link.Href, "desc3"), Content.CmsField(link.Href, "info1"), Content.CmsField(link.Href, "info2") }
-        .Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+    var regionContent = new[] { (Content.CmsField(link.Href, "desc2"), Content.CmsFieldUrdu(link.Href, "desc2")), (Content.CmsField(link.Href, "desc3"), Content.CmsFieldUrdu(link.Href, "desc3")), (Content.CmsField(link.Href, "info1"), Content.CmsFieldUrdu(link.Href, "info1")), (Content.CmsField(link.Href, "info2"), Content.CmsFieldUrdu(link.Href, "info2")) }
+        .Where(x => !string.IsNullOrWhiteSpace(x.Item1) || !string.IsNullOrWhiteSpace(x.Item2)).ToList();
+    var regionDesc1Ur = Content.CmsFieldUrdu(link.Href, "desc1");
 }
 
 <div class="wrap">
@@ -43,9 +44,9 @@
 </div>
 
 <div class="wrap">
-    @if (!string.IsNullOrWhiteSpace(regionDesc1))
+    @if (!string.IsNullOrWhiteSpace(regionDesc1) || !string.IsNullOrWhiteSpace(regionDesc1Ur))
     {
-        <section class="inner-section content-card" aria-label="Page content"><div class="cms-editor-block">@Html.Raw(regionDesc1)</div></section>
+        <section class="inner-section content-card" aria-label="Page content">@await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", (regionDesc1, regionDesc1Ur))</section>
     }
 
     <article class="region-hub">
@@ -125,7 +126,7 @@
         @if (regionContent.Count > 0)
         {
             <section class="inner-section content-card" aria-label="Page content">
-                @foreach (var block in regionContent) { <div class="cms-editor-block">@Html.Raw(block)</div> }
+                @foreach (var block in regionContent) { @await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", block) }
             </section>
         }
 

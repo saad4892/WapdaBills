@@ -5,9 +5,9 @@
     block = System.Text.RegularExpressions.Regex.Replace(block, @"<(?:img|source|input)\b[^>]*>", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     block = System.Text.RegularExpressions.Regex.Replace(block, @"background(?:-image)?\s*:\s*url\([^)]*\)\s*;?", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     var textOnly = System.Text.RegularExpressions.Regex.Replace(block, @"<[^>]+>|&nbsp;", "");
-    var heading = Model == "desc1" ? Content.CmsField("/", "heading") : "";
+    var heading = Model == "desc1" ? Content.CmsField("/", "heading") : ""; var urBlock = Content.CmsFieldUrdu("/", Model); var urHeading = Model == "desc1" ? Content.CmsFieldUrdu("/", "heading") : "";
 }
-@if (!string.IsNullOrWhiteSpace(textOnly))
+@if (!string.IsNullOrWhiteSpace(textOnly) || !string.IsNullOrWhiteSpace(urBlock))
 {
     <div class="wrap">
         <section class="inner-section content-card home-desc" aria-label="Page content">
@@ -15,7 +15,7 @@
             {
                 <h2>@heading</h2>
             }
-            <div class="cms-editor-block">@Html.Raw(block)</div>
+            @await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", (block, urBlock))
         </section>
     </div>
 }

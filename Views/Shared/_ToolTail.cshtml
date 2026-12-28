@@ -9,12 +9,12 @@
 @{
     var toolContent = new[]
     {
-        Content.CmsField(Model.Path, "desc2"),
-        Content.CmsField(Model.Path, "desc3"),
-        Content.CmsField(Model.Path, "info1"),
-        Content.CmsField(Model.Path, "info2"),
-        Content.Get(Model.Group, "body", "")
-    }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        (Content.CmsField(Model.Path, "desc2"), Content.CmsFieldUrdu(Model.Path, "desc2")),
+        (Content.CmsField(Model.Path, "desc3"), Content.CmsFieldUrdu(Model.Path, "desc3")),
+        (Content.CmsField(Model.Path, "info1"), Content.CmsFieldUrdu(Model.Path, "info1")),
+        (Content.CmsField(Model.Path, "info2"), Content.CmsFieldUrdu(Model.Path, "info2")),
+        (Content.Get(Model.Group, "body", ""), string.IsNullOrWhiteSpace(Content.CmsField(Model.Path, "desc1")) ? Content.CmsFieldUrdu(Model.Path, "desc1") : "")
+    }.Where(x => !string.IsNullOrWhiteSpace(x.Item1) || !string.IsNullOrWhiteSpace(x.Item2)).ToList();
     var relatedDiscos = SiteNav.DiscoLandings.Take(3).ToList();
     var toolIndex = SiteNav.ToolLinks.ToList().FindIndex(x => x.Href == Model.Path);
     var relatedTools = Enumerable.Range(1, 3)
@@ -25,7 +25,7 @@
 @if (toolContent.Count > 0)
 {
     <section class="inner-section content-card" aria-label="Page content">
-        @foreach (var block in toolContent) { <div class="cms-editor-block">@Html.Raw(block)</div> }
+        @foreach (var block in toolContent) { @await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", block) }
     </section>
 }
 

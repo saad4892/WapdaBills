@@ -36,6 +36,7 @@ public class PageEditForm
     public string Kind { get; set; } = "";
 
     public string Id { get; set; } = "";
+    public string Lang { get; set; } = "en";
 
     public string DisplayName { get; set; } = "";
 

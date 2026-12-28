@@ -144,13 +144,15 @@
     @{
         var discoBodyKey = company is null ? "disco.ajked.body" : $"disco.{company.Code}.body";
         var discoBody = Content.Get("providers", discoBodyKey, "");
-        var discoCmsBlocks = new[] { Content.CmsField(link.Href, "desc1"), Content.CmsField(link.Href, "desc2"), Content.CmsField(link.Href, "desc3"), Content.CmsField(link.Href, "info1"), Content.CmsField(link.Href, "info2") }.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        var discoUrDesc1 = Content.CmsFieldUrdu(link.Href, "desc1");
+        var discoCmsBlocks = new[] { (Content.CmsField(link.Href, "desc2"), Content.CmsFieldUrdu(link.Href, "desc2")), (Content.CmsField(link.Href, "desc3"), Content.CmsFieldUrdu(link.Href, "desc3")), (Content.CmsField(link.Href, "info1"), Content.CmsFieldUrdu(link.Href, "info1")), (Content.CmsField(link.Href, "info2"), Content.CmsFieldUrdu(link.Href, "info2")) }.Where(x => !string.IsNullOrWhiteSpace(x.Item1) || !string.IsNullOrWhiteSpace(x.Item2)).ToList();
+        var discoDesc1 = Content.CmsField(link.Href, "desc1");
     }
-    @if (!string.IsNullOrWhiteSpace(discoBody) || discoCmsBlocks.Count > 0)
+    @if (!string.IsNullOrWhiteSpace(discoBody) || !string.IsNullOrWhiteSpace(discoDesc1) || !string.IsNullOrWhiteSpace(discoUrDesc1) || discoCmsBlocks.Count > 0)
     {
         <section class="inner-section content-card disco-order-body" aria-label="About this bill">
-            @if (!string.IsNullOrWhiteSpace(discoBody)) { @Html.Raw(discoBody) }
-            @foreach (var block in discoCmsBlocks) { <div class="cms-editor-block">@Html.Raw(block)</div> }
+            @await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", (!string.IsNullOrWhiteSpace(discoBody) ? discoBody : discoDesc1, discoUrDesc1))
+            @foreach (var block in discoCmsBlocks) { @await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", block) }
         </section>
     }
 

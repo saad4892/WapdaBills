@@ -1,6 +1,7 @@
 @* FAQs for one page, inside its edit screen (Dogzora Page FAQs card).
    Model: (kind, id, url, faqs, faqUndo, returnUrl) *@
 @model (string Kind, string Id, string Url, List<FaqItem> Faqs, UndoSnapshot? FaqUndo, string ReturnUrl)
+@{ var faqLang = Context.Request.Query["lang"].ToString() == "ur" ? "?lang=ur" : ""; }
 <div class="card mt-4" id="cmsFaqsSection">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
@@ -44,13 +45,13 @@
             <div class="faq-row mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <strong>FAQ #@(i + 1)</strong>
-                    <form method="post" action="/admin/pages/faq/delete/@Model.Kind/@Model.Id/@i"
+                    <form method="post" action="/admin/pages/faq/delete/@Model.Kind/@Model.Id/@i@faqLang"
                           data-swal-confirm="Delete this FAQ?" data-swal-button="Yes, delete it!">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete FAQ"><i class="fas fa-trash"></i></button>
                     </form>
                 </div>
-                <form method="post" action="/admin/pages/faq/edit/@Model.Kind/@Model.Id/@i">
+                <form method="post" action="/admin/pages/faq/edit/@Model.Kind/@Model.Id/@i@faqLang">
                     @Html.AntiForgeryToken()
                     <div class="form-group mb-3">
                         <label class="form-label" for="faq-q-@i">Question</label>
@@ -69,7 +70,7 @@
 
         <div class="section-divider"></div>
         <div class="section-title"><i class="fas fa-plus me-2"></i>Add FAQ</div>
-        <form method="post" action="/admin/pages/faq/add/@Model.Kind/@Model.Id">
+        <form method="post" action="/admin/pages/faq/add/@Model.Kind/@Model.Id@faqLang">
             @Html.AntiForgeryToken()
             <div class="form-group mb-3">
                 <label class="form-label" for="faq-new-q">Question</label>
@@ -84,7 +85,7 @@
 
         <div class="section-divider"></div>
         <div class="section-title"><i class="fas fa-layer-group me-2"></i>Add Several FAQs at Once (Bulk)</div>
-        <form method="post" action="/admin/pages/faq/bulk/@Model.Kind/@Model.Id">
+        <form method="post" action="/admin/pages/faq/bulk/@Model.Kind/@Model.Id@faqLang">
             @Html.AntiForgeryToken()
             <div class="form-group mb-3">
                 <label class="form-label" for="faq-bulk">Paste FAQs — Question, blank line, Answer, blank line, next Question…</label>

@@ -134,6 +134,10 @@ public class ContentSettingsService
     }
 
     /// <summary>Admin FAQs for a page when any exist, otherwise the shipped fallback (e.g. a DISCO's SEO FAQs or a tool's shipped FAQs).</summary>
+    public IReadOnlyList<FaqItem> PageFaqsUrdu(string url) =>
+        string.IsNullOrWhiteSpace(url) ? Array.Empty<FaqItem>()
+        : ParsePageFaqsJson(Get(PageFaqsGroup, NormalizePageUrl(url) + ".ur", string.Empty));
+
     public IReadOnlyList<FaqItem> PageFaqs(string url, IReadOnlyList<FaqItem>? fallback)
     {
         var faqs = PageFaqs(url);
@@ -581,6 +585,7 @@ public class ContentSettingsService
     public const string CmsPageGroup = "cmspage";
     public static string CmsKey(string url, string field) => NormalizePageUrl(url) + "." + field;
     public string CmsField(string url, string field) => Stored(CmsPageGroup, CmsKey(url, field)) ?? "";
+    public string CmsFieldUrdu(string url, string field) => CmsField(url, "ur." + field);
     /// <summary>Standard FAQ section image for one page (Admin -> Pages ->
     /// Page FAQs -> FAQ section image). Empty = shipped payment image.</summary>
     public string FaqImage(string url)

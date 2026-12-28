@@ -7,9 +7,9 @@
 @model string
 @{
     ViewData["SkipCmsExtraSections"] = true;
-    var toolDesc1 = Content.CmsField(Model, "desc1");
+    var toolDesc1 = Content.CmsField(Model, "desc1"); var toolDesc1Ur = Content.CmsFieldUrdu(Model, "desc1");
 }
-@if (!string.IsNullOrWhiteSpace(toolDesc1))
+@if (!string.IsNullOrWhiteSpace(toolDesc1) || !string.IsNullOrWhiteSpace(toolDesc1Ur))
 {
-    <section class="inner-section content-card" aria-label="Page content"><div class="cms-editor-block">@Html.Raw(toolDesc1)</div></section>
+    <section class="inner-section content-card" aria-label="Page content">@await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", (toolDesc1, toolDesc1Ur))</section>
 }

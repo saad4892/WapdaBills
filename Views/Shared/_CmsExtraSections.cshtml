@@ -57,7 +57,8 @@
     var heroAlt = "";
     var publishDate = Content.CmsField(cmsPath, "publishdate");
     var readMinutes = Content.CmsField(cmsPath, "readminutes");
-    var hasAny = new[] { desc1, desc2, desc3, info1, info2, hero, publishDate, readMinutes }
+    var urBlocks = new[] { "desc1","desc2","desc3","info1","info2" }.Select(x => isHome && x.StartsWith("desc") ? "" : Content.CmsFieldUrdu(cmsPath, x)).ToArray();
+    var hasAny = new[] { desc1, desc2, desc3, info1, info2, hero, publishDate, readMinutes }.Concat(urBlocks)
         .Any(v => !string.IsNullOrWhiteSpace(v));
 }
 @if (hasAny && !cmsPath.StartsWith("/admin", StringComparison.OrdinalIgnoreCase))
@@ -81,12 +82,10 @@
             {
                 <img class="page-hero-img" src="@hero" alt="@heroAlt" loading="lazy" decoding="async" @Html.Raw(WapdaBill.Services.ImageInfo.SizeAttributes(hero)) />
             }
-            @foreach (var block in new[] { desc1, desc2, desc3, info1, info2 })
+            @{ var enBlocks = new[] { desc1, desc2, desc3, info1, info2 }; }
+            @for (var i = 0; i < enBlocks.Length; i++)
             {
-                if (!string.IsNullOrWhiteSpace(block))
-                {
-                    <div class="cms-editor-block">@Html.Raw(block)</div>
-                }
+                @await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", (enBlocks[i], urBlocks[i]))
             }
         </section>
     </div>

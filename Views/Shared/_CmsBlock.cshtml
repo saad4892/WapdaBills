@@ -1,0 +1,10 @@
+@model (string En, string Ur)
+@if (!string.IsNullOrWhiteSpace(Model.Ur))
+{
+    <div class="cms-editor-block" data-cms-en>@Html.Raw(Model.En)</div>
+    <div class="cms-editor-block" data-cms-ur lang="ur" dir="rtl" hidden>@Html.Raw(Model.Ur)</div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.En))
+{
+    <div class="cms-editor-block">@Html.Raw(Model.En)</div>
+}

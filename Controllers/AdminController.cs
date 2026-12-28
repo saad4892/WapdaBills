@@ -860,7 +860,7 @@ public class AdminController : Controller
     }
 
     [HttpGet("/admin/pages/edit/{kind}/{id}")]
-    public IActionResult EditPage(string kind, string id)
+    public IActionResult EditPage(string kind, string id, string? lang = null)
     {
         if (string.Equals(kind, "custom", StringComparison.OrdinalIgnoreCase))
         {
@@ -868,7 +868,7 @@ public class AdminController : Controller
             var custom = _db.CmsCustomPages.AsNoTracking().FirstOrDefault(c => c.Id == customId);
             if (custom is null) return NotFound();
             ViewData["Title"] = "Edit CMS Page";
-            return View(CustomToForm(custom));
+            return View(CustomToForm(custom, lang));
         }
         var page = FindPage(kind, id);
         if (page is null)
@@ -877,7 +877,7 @@ public class AdminController : Controller
         }
 
         ViewData["Title"] = "Edit CMS Page";
-        return View(BuildPageForm(page));
+        return View(BuildPageForm(page, lang));
     }
 
     [HttpGet("/admin/pages/create")]
@@ -891,19 +891,24 @@ public class AdminController : Controller
         });
     }
 
-    private PageEditForm CustomToForm(CmsCustomPage c) => new()
+    private PageEditForm CustomToForm(CmsCustomPage c, string? lang = null)
+    {
+        var ur = string.Equals(lang, "ur", StringComparison.OrdinalIgnoreCase);
+        string U(string field, string en) => ur ? Cms("/" + c.Slug, "ur." + field) : en;
+        return new()
     {
         Kind = "custom", Id = c.Id.ToString(), IsCustom = true, HasFields = true,
-        DisplayName = c.PageName, PageName = c.PageName, Url = "/" + c.Slug,
-        PageHeading = c.PageHeading, PageType = c.PageType, IsActive = c.IsActive,
-        HeroImage = c.PageImage ?? "", HeroAlt = c.PageImageAlt ?? "",
-        Title = c.MetaTitle, MetaKeywords = c.MetaKeywords, MetaDescription = c.MetaDescription,
+        DisplayName = c.PageName, PageName = c.PageName, Url = "/" + c.Slug, Lang = ur ? "ur" : "en",
+        PageHeading = U("heading", c.PageHeading), PageType = c.PageType, IsActive = c.IsActive,
+        HeroImage = c.PageImage ?? "", HeroAlt = U("hero.alt", c.PageImageAlt ?? ""),
+        Title = U("metatitle", c.MetaTitle), MetaKeywords = U("metakeywords", c.MetaKeywords), MetaDescription = U("metadescription", c.MetaDescription),
         PageSchema = c.PageSchema, PublishedAt = c.PublishedAt, ReadMinutes = c.ReadMinutes,
-        Body = c.Description1, Description2 = c.Description2, Description3 = c.Description3,
-        InfoOne = c.InfoOne, InfoTwo = c.InfoTwo,
-        Faqs = _content.PageFaqs("/" + c.Slug).ToList(),
+        Body = U("desc1", c.Description1), Description2 = U("desc2", c.Description2), Description3 = U("desc3", c.Description3),
+        InfoOne = U("info1", c.InfoOne), InfoTwo = U("info2", c.InfoTwo),
+        Faqs = (ur ? _content.PageFaqsUrdu("/" + c.Slug) : _content.PageFaqs("/" + c.Slug)).ToList(),
         FaqUndo = LoadUndo(AdminUndo.FaqScope("/" + c.Slug)),
     };
+    }
 
     private static readonly HashSet<string> ReservedSlugs = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -921,8 +926,10 @@ public class AdminController : Controller
     private static bool Desc1BoundTool(PageDef page) =>
         page.Url is "/peak-hours-guide" or "/unit-rates-tariff";
 
-    private PageEditForm BuildPageForm(PageDef page)
+    private PageEditForm BuildPageForm(PageDef page, string? lang = null)
     {
+        var ur = string.Equals(lang, "ur", StringComparison.OrdinalIgnoreCase);
+        string U(string field, string en) => ur ? Cms(page.Url, "ur." + field) : en;
         string Written(string key, string fallback)
         {
             var raw = _content.Stored(page.Group, key);
@@ -941,6 +948,7 @@ public class AdminController : Controller
         {
             Kind = page.Kind,
             Id = page.Id,
+            Lang = ur ? "ur" : "en",
             DisplayName = page.DisplayName,
             Url = page.Url,
             HasFields = true,
@@ -949,10 +957,10 @@ public class AdminController : Controller
                 ? _db.BlogPosts.Where(b => b.Slug == page.Id).Select(b => b.IsPublished).FirstOrDefault()
                 : _content.CmsIsActive(page.Url),
             PageName = string.IsNullOrWhiteSpace(Cms(page.Url, "name")) ? page.DisplayName : Cms(page.Url, "name"),
-            PageHeading = page.HasFields ? Written(page.PageNameKey, pageNameFallback) : Cms(page.Url, "heading"),
-            Title = page.HasFields ? Written(page.TitleKey, titleFallback) : Cms(page.Url, "metatitle"),
-            MetaDescription = page.HasFields ? Written(page.MetaKey, metaFallback) : Cms(page.Url, "metadescription"),
-            MetaKeywords = Cms(page.Url, "metakeywords"),
+            PageHeading = U("heading", page.HasFields ? Written(page.PageNameKey, pageNameFallback) : Cms(page.Url, "heading")),
+            Title = U("metatitle", page.HasFields ? Written(page.TitleKey, titleFallback) : Cms(page.Url, "metatitle")),
+            MetaDescription = U("metadescription", page.HasFields ? Written(page.MetaKey, metaFallback) : Cms(page.Url, "metadescription")),
+            MetaKeywords = U("metakeywords", Cms(page.Url, "metakeywords")),
             PageSchema = Cms(page.Url, "schema"),
             PublishedAt = publishDate,
             ReadMinutes = readMinutes,
@@ -960,16 +968,16 @@ public class AdminController : Controller
             MetaFallback = metaFallback,
             PageNameFallback = pageNameFallback,
             HeroImage = page.HasFields ? _content.Stored(page.Group, page.HeroKey) ?? "" : Cms(page.Url, "hero"),
-            HeroAlt = page.HasFields ? _content.Stored(page.Group, page.HeroKey + ".alt") ?? "" : Cms(page.Url, "hero.alt"),
-            Body = Desc1BoundTool(page) ? Cms(page.Url, "desc1")
-                : page.HasFields ? _content.Stored(page.Group, page.BodyKey) ?? "" : Cms(page.Url, "desc1"),
-            Description2 = Cms(page.Url, "desc2"),
-            Description3 = Cms(page.Url, "desc3"),
-            InfoOne = Cms(page.Url, "info1"),
-            InfoTwo = Cms(page.Url, "info2"),
-            SectionFields = PageSectionFields(page),
+            HeroAlt = U("hero.alt", page.HasFields ? _content.Stored(page.Group, page.HeroKey + ".alt") ?? "" : Cms(page.Url, "hero.alt")),
+            Body = U("desc1", Desc1BoundTool(page) ? Cms(page.Url, "desc1")
+                : page.HasFields ? _content.Stored(page.Group, page.BodyKey) ?? "" : Cms(page.Url, "desc1")),
+            Description2 = U("desc2", Cms(page.Url, "desc2")),
+            Description3 = U("desc3", Cms(page.Url, "desc3")),
+            InfoOne = U("info1", Cms(page.Url, "info1")),
+            InfoTwo = U("info2", Cms(page.Url, "info2")),
+            SectionFields = ur ? new List<SectionFieldForm>() : PageSectionFields(page),
             SectionsTitle = page.Kind == "home" ? "Homepage Sections" : $"{page.DisplayName} Sections",
-            Faqs = _content.PageFaqs(page.Url).ToList(),
+            Faqs = (ur ? _content.PageFaqsUrdu(page.Url) : _content.PageFaqs(page.Url)).ToList(),
             RegionCardImages = RegionCardImageItems(page),
             HomeSectionImages = HomeSectionImageItems(page),
             Undo = LoadUndo(AdminUndo.PageScope(page.Kind, page.Id)),
@@ -1074,6 +1082,28 @@ public class AdminController : Controller
         if (page is null)
         {
             return NotFound();
+        }
+        if (string.Equals(input.Lang, "ur", StringComparison.OrdinalIgnoreCase))
+        {
+            var urNow = DateTime.UtcNow;
+            var urGroup = ContentSettingsService.CmsPageGroup;
+            string UK(string field) => ContentSettingsService.CmsKey(page.Url, "ur." + field);
+            await SnapshotAsync(AdminUndo.PageScope(page.Kind, page.Id), $"{page.DisplayName} Urdu page",
+                new[] { "heading","metatitle","metadescription","metakeywords","hero.alt","desc1","desc2","desc3","info1","info2" }
+                    .Select(x => (urGroup, UK(x))).ToList());
+            await UpsertContentAsync(urGroup, UK("heading"), (input.PageHeading ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("metatitle"), (input.Title ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("metadescription"), (input.MetaDescription ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("metakeywords"), (input.MetaKeywords ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("hero.alt"), (input.HeroAlt ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("desc1"), (input.Body ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("desc2"), (input.Description2 ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("desc3"), (input.Description3 ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("info1"), (input.InfoOne ?? "").Trim(), urNow);
+            await UpsertContentAsync(urGroup, UK("info2"), (input.InfoTwo ?? "").Trim(), urNow);
+            await _db.SaveChangesAsync();
+            TempData["Saved"] = $"{page.DisplayName} Urdu saved.";
+            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang = "ur" });
         }
 
         var now = DateTime.UtcNow;
@@ -1187,6 +1217,22 @@ public class AdminController : Controller
 
     private async Task<IActionResult> SaveCustomPageAsync(string id, PageEditForm input, IFormFile? hero, bool removeHero)
     {
+        if (string.Equals(input.Lang, "ur", StringComparison.OrdinalIgnoreCase) && id != "0")
+        {
+            var existing = await _db.CmsCustomPages.AsNoTracking().FirstOrDefaultAsync(c => c.Id == int.Parse(id));
+            if (existing is null) return NotFound();
+            var urNow = DateTime.UtcNow; var url = "/" + existing.Slug;
+            string UK(string field) => ContentSettingsService.CmsKey(url, "ur." + field);
+            foreach (var (field, value) in new[] {
+                ("heading", input.PageHeading), ("metatitle", input.Title),
+                ("metadescription", input.MetaDescription), ("metakeywords", input.MetaKeywords),
+                ("hero.alt", input.HeroAlt), ("desc1", input.Body), ("desc2", input.Description2),
+                ("desc3", input.Description3), ("info1", input.InfoOne), ("info2", input.InfoTwo) })
+                await UpsertContentAsync(ContentSettingsService.CmsPageGroup, UK(field), (value ?? "").Trim(), urNow);
+            await _db.SaveChangesAsync();
+            TempData["Saved"] = $"{existing.PageName} Urdu saved.";
+            return RedirectToAction(nameof(EditPage), new { kind = "custom", id, lang = "ur" });
+        }
         var isNew = id == "0";
         var slug = Slugger.Make((input.Url ?? "").Trim().Trim('/'));
         if (string.IsNullOrWhiteSpace(input.PageName)) ModelState.AddModelError(nameof(input.PageName), "Page Name is required.");
@@ -1347,7 +1393,7 @@ public class AdminController : Controller
     // even blocks are answers (a multi-line answer stays one block).
     [HttpPost("/admin/pages/faq/add/{kind}/{id}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> PageFaqAdd(string kind, string id, string? question, string? answer)
+    public async Task<IActionResult> PageFaqAdd(string kind, string id, string? question, string? answer, string? lang = null)
     {
         var page = FindPageOrCustom(kind, id);
         if (page is null)
@@ -1355,25 +1401,25 @@ public class AdminController : Controller
             return NotFound();
         }
 
-        var faqs = _content.PageFaqs(page.Url).ToList();
+        var faqs = (string.Equals(lang, "ur", StringComparison.OrdinalIgnoreCase) ? _content.PageFaqsUrdu(page.Url) : _content.PageFaqs(page.Url)).ToList();
         question = (question ?? "").Trim();
         answer = (answer ?? "").Trim();
         if (question.Length == 0 || answer.Length == 0)
         {
             TempData["FaqError"] = "Add both a question and an answer.";
-            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang });
         }
 
         faqs.Add(new FaqItem(question, answer));
-        await SavePageFaqsAsync(page, faqs);
+        await SavePageFaqsAsync(page, faqs, lang);
         await NotifyAsync("Added", "FAQ added", "/admin/pages");
             TempData["Saved"] = "FAQ added.";
-        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang });
     }
 
     [HttpPost("/admin/pages/faq/bulk/{kind}/{id}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> PageFaqBulk(string kind, string id, string? bulkText)
+    public async Task<IActionResult> PageFaqBulk(string kind, string id, string? bulkText, string? lang = null)
     {
         var page = FindPageOrCustom(kind, id);
         if (page is null)
@@ -1385,22 +1431,22 @@ public class AdminController : Controller
         if (parsed.Count == 0)
         {
             TempData["FaqError"] = "Nothing to add — paste a question, a blank line, then its answer, then a blank line, then the next question.";
-            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang });
         }
 
-        var faqs = _content.PageFaqs(page.Url).ToList();
+        var faqs = (string.Equals(lang, "ur", StringComparison.OrdinalIgnoreCase) ? _content.PageFaqsUrdu(page.Url) : _content.PageFaqs(page.Url)).ToList();
         faqs.AddRange(parsed);
-        await SavePageFaqsAsync(page, faqs);
+        await SavePageFaqsAsync(page, faqs, lang);
         await NotifyAsync("Added", $"{parsed.Count} FAQ(s) added (bulk)", "/admin/pages");
         TempData["Saved"] = skipped == 0
             ? $"{parsed.Count} FAQ(s) added."
             : $"{parsed.Count} FAQ(s) added; {skipped} block(s) skipped (a question with no answer).";
-        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang });
     }
 
     [HttpPost("/admin/pages/faq/edit/{kind}/{id}/{index:int}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> PageFaqEdit(string kind, string id, int index, string? question, string? answer)
+    public async Task<IActionResult> PageFaqEdit(string kind, string id, int index, string? question, string? answer, string? lang = null)
     {
         var page = FindPageOrCustom(kind, id);
         if (page is null)
@@ -1408,7 +1454,7 @@ public class AdminController : Controller
             return NotFound();
         }
 
-        var faqs = _content.PageFaqs(page.Url).ToList();
+        var faqs = (string.Equals(lang, "ur", StringComparison.OrdinalIgnoreCase) ? _content.PageFaqsUrdu(page.Url) : _content.PageFaqs(page.Url)).ToList();
         if (index < 0 || index >= faqs.Count)
         {
             return NotFound();
@@ -1419,19 +1465,19 @@ public class AdminController : Controller
         if (question.Length == 0 || answer.Length == 0)
         {
             TempData["FaqError"] = "A FAQ needs both a question and an answer.";
-            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+            return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang });
         }
 
         faqs[index] = new FaqItem(question, answer);
-        await SavePageFaqsAsync(page, faqs);
+        await SavePageFaqsAsync(page, faqs, lang);
         await NotifyAsync("Updated", "FAQ updated", "/admin/pages");
             TempData["Saved"] = "FAQ updated.";
-        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang });
     }
 
     [HttpPost("/admin/pages/faq/delete/{kind}/{id}/{index:int}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> PageFaqDelete(string kind, string id, int index)
+    public async Task<IActionResult> PageFaqDelete(string kind, string id, int index, string? lang = null)
     {
         var page = FindPageOrCustom(kind, id);
         if (page is null)
@@ -1439,17 +1485,17 @@ public class AdminController : Controller
             return NotFound();
         }
 
-        var faqs = _content.PageFaqs(page.Url).ToList();
+        var faqs = (string.Equals(lang, "ur", StringComparison.OrdinalIgnoreCase) ? _content.PageFaqsUrdu(page.Url) : _content.PageFaqs(page.Url)).ToList();
         if (index < 0 || index >= faqs.Count)
         {
             return NotFound();
         }
 
         faqs.RemoveAt(index);
-        await SavePageFaqsAsync(page, faqs);
+        await SavePageFaqsAsync(page, faqs, lang);
         await NotifyAsync("Deleted", "FAQ deleted", "/admin/pages");
             TempData["Saved"] = "FAQ deleted.";
-        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id });
+        return RedirectToAction(nameof(EditPage), new { kind = page.Kind, id = page.Id, lang });
     }
 
     [HttpPost("/admin/pages/faq/image/{kind}/{id}")]
@@ -1485,9 +1531,9 @@ public class AdminController : Controller
     }
 
     /// <summary>Writes a page's FAQ list. An empty list deletes the row, so the page falls back to its shipped FAQs (or none).</summary>
-    private async Task SavePageFaqsAsync(PageDef page, IReadOnlyList<FaqItem> faqs)
+    private async Task SavePageFaqsAsync(PageDef page, IReadOnlyList<FaqItem> faqs, string? lang = null)
     {
-        var key = ContentSettingsService.NormalizePageUrl(page.Url);
+        var key = ContentSettingsService.NormalizePageUrl(page.Url) + (string.Equals(lang, "ur", StringComparison.OrdinalIgnoreCase) ? ".ur" : "");
         await SnapshotAsync(
             AdminUndo.FaqScope(page.Url),
             $"{page.DisplayName} FAQs",

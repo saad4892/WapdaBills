@@ -17,6 +17,12 @@
                 }
             </div>
             <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-3" role="group" aria-label="Content language">
+                    <strong>Content language:</strong>
+                    <a class="btn btn-sm @(Model.Lang == "ur" ? "btn-outline-success" : "btn-success")" href="/admin/pages/edit/@Model.Kind/@Model.Id?lang=en">English</a>
+                    <a class="btn btn-sm @(Model.Lang == "ur" ? "btn-success" : "btn-outline-success")" href="/admin/pages/edit/@Model.Kind/@Model.Id?lang=ur">اردو Urdu</a>
+                    <span class="text-muted small">@(Model.Lang == "ur" ? "Urdu mode: same fields edit Urdu content only. English content is not changed. Empty Urdu fields fall back to built-in Urdu/English." : "English mode: fields edit English content.")</span>
+                </div>
                 <p class="text-muted">Everything for this page is managed in this one screen. Leave a field empty and the built-in text stays live — the page is never empty. Editors left empty show nothing extra on the front page.</p>
                 @if (!ViewData.ModelState.IsValid) { <div class="alert" asp-validation-summary="All"></div> }
                 @await Html.PartialAsync("_UndoButton", (AdminUndo.PageScope(Model.Kind, Model.Id), Model.Undo, $"/admin/pages/edit/{Model.Kind}/{Model.Id}"))
@@ -25,6 +31,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" asp-for="Kind" />
                     <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Lang" />
 
                     <div class="section-title"><i class="fas fa-info-circle me-2"></i>Basic Information</div>
                     <div class="row mb-4">
@@ -299,5 +306,6 @@
 </div>
 
 @section Scripts {
+    @if (Model.Lang == "ur") { <script>document.querySelectorAll('#PageHeading,#Title,#MetaKeywords,#MetaDescription,#HeroAlt').forEach(function(e){e.dir='rtl';e.style.textAlign='right';});</script> }
     @await Html.PartialAsync("_EditorScripts")
 }

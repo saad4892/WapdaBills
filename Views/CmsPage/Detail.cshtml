@@ -14,12 +14,10 @@
     </section>
     <div class="content-card article-body-card">
     <div class="article-body">
-        @foreach (var block in new[] { Model.Description1, Model.Description2, Model.Description3, Model.InfoOne, Model.InfoTwo })
+        @{ var customBlocks = new[] { (Model.Description1, Content.CmsFieldUrdu("/" + Model.Slug, "desc1")), (Model.Description2, Content.CmsFieldUrdu("/" + Model.Slug, "desc2")), (Model.Description3, Content.CmsFieldUrdu("/" + Model.Slug, "desc3")), (Model.InfoOne, Content.CmsFieldUrdu("/" + Model.Slug, "info1")), (Model.InfoTwo, Content.CmsFieldUrdu("/" + Model.Slug, "info2")) }; }
+        @foreach (var block in customBlocks)
         {
-            if (!string.IsNullOrWhiteSpace(block))
-            {
-                @Html.Raw(block)
-            }
+            @await Html.PartialAsync("~/Views/Shared/_CmsBlock.cshtml", block)
         }
     </div>
     </div>
