@@ -6917,3 +6917,34 @@ main>.wrap[lang="ur"] .page-hero{padding:36px 42px 36px!important}
 @media(max-width:900px){main>.wrap[lang="ur"]{padding:0 12px}main>.wrap[lang="ur"] .page-hero{padding:28px 20px 26px!important}}
 html[dir="rtl"] .site-footer{position:relative;clear:both}
 html[dir="rtl"] body{overflow-x:hidden}
+
+/* Main scrollbar stays right in Urdu too (Saad 2026-12-28): Chrome puts
+   the viewport scrollbar on the left when <html> is RTL. Keep html
+   direction LTR (scrollbar right, like English) and RTL on body, so
+   all html[dir="rtl"] layout rules still apply unchanged. */
+html[dir="rtl"]{direction:ltr}
+html[dir="rtl"] body{direction:rtl}
+
+/* Urdu bill-reminder popup (Saad 2026-12-28): compact 300px card +
+   Nastaliq line-height 1.15-1.35 overlapped/clipped heading, chip
+   under close button, cramped labels. RTL-only wider card + spacing. */
+html[dir="rtl"] .brp-card{max-width:360px!important}
+html[dir="rtl"] .brp-close{right:auto!important;left:8px!important;top:8px!important}
+html[dir="rtl"] .brp-left{padding:14px 18px 10px!important}
+html[dir="rtl"] .brp-chip{padding:5px 12px!important;font-size:11px!important;line-height:1.9!important;letter-spacing:normal!important}
+html[dir="rtl"] .brp-left-title{font-size:18px!important;line-height:2.1!important;margin:6px 0 2px!important}
+html[dir="rtl"] .brp-right{padding:16px 20px 14px!important}
+html[dir="rtl"] .brp-heading{font-size:19px!important;line-height:2.1!important;margin:0 0 4px!important}
+html[dir="rtl"] .brp-sub{font-size:14px!important;line-height:2.2!important;margin-bottom:12px!important}
+html[dir="rtl"] .brp-right label{font-size:13.5px!important;line-height:2!important;margin-bottom:4px!important}
+html[dir="rtl"] .brp-input{margin-bottom:10px!important;padding:2px 12px!important}
+html[dir="rtl"] .brp-input input{height:44px!important}
+html[dir="rtl"] .brp-hint{font-size:12.5px!important;line-height:2.1!important;margin:0 0 12px!important}
+html[dir="rtl"] .brp-btn{height:auto!important;min-height:50px!important;padding:8px 14px!important;font-size:16px!important;line-height:2!important}
+html[dir="rtl"] .brp-no{font-size:14px!important;line-height:2.1!important;margin-top:8px!important}
+html[dir="rtl"] .brp-privacy{font-size:12px!important;line-height:2.1!important;margin-top:8px!important}
+@media(max-width:480px){
+ html[dir="rtl"] .brp-card{max-width:min(360px,calc(100vw - 20px))!important}
+ html[dir="rtl"] .brp-right{padding:14px 16px 12px!important}
+ html[dir="rtl"] .brp-left{padding:12px 16px 8px!important}
+}

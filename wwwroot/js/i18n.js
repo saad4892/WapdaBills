@@ -2360,6 +2360,16 @@
         try {
             localStorage.setItem(STORAGE_KEY, lang);
         } catch (e) { /* storage unavailable — session-only switch */ }
+        /* Server-rendered Urdu pages (/ur, /ur/...) carry Urdu copy with
+           no English originals in the DOM, so an in-place switch to EN
+           only flipped dir to LTR and left Urdu hero text overlapping
+           the image (Saad screenshot 2026-12-28). Go to the English
+           equivalent URL instead: /ur -> /, /ur/lesco-bill -> /lesco-bill. */
+        var path = window.location.pathname;
+        if (lang === "en" && (path === "/ur" || path.indexOf("/ur/") === 0)) {
+            window.location.href = path === "/ur" ? "/" : path.slice(3);
+            return;
+        }
         applyLang(lang);
     }
 
