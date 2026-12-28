@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using WapdaBill.Data;
 using WapdaBill.Models;
 using WapdaBill.Services;
@@ -724,6 +725,7 @@ public class SeoPagesController : Controller
 
     [HttpPost("/contact-us")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("form")]
     public async Task<IActionResult> Contact(ContactFormModel model, CancellationToken cancellationToken)
     {
         SetContactMeta();

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Caching.Memory;
 using WapdaBill.Models;
 using WapdaBill.Services;
@@ -37,6 +38,7 @@ public class BillController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("lookup")]
     public async Task<IActionResult> Open(LookupForm form, CancellationToken cancellationToken)
     {
         PrivateBillResponse();
@@ -174,6 +176,7 @@ public class BillController : Controller
     /// without the photo pages. Never indexed, never cached by the browser.
     /// </summary>
     [HttpPost("/Bill/BillImage")]
+    [EnableRateLimiting("lookup")]
     [IgnoreAntiforgeryToken]
     [RequestSizeLimit(8 * 1024 * 1024)]
     public IActionResult BillImage([FromBody] JsonElement body)
@@ -335,6 +338,7 @@ public class BillController : Controller
 
     [HttpPost("/api/snaps")]
     [IgnoreAntiforgeryToken]
+    [EnableRateLimiting("lookup")]
     public async Task<IActionResult> Snaps(CancellationToken cancellationToken)
     {
         PrivateBillResponse();

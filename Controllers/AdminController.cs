@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using WapdaBill.Data;
 using WapdaBill.Models;
@@ -1844,6 +1845,7 @@ public class AdminController : Controller
 
     [HttpPost("/admin/login")]
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     public async Task<IActionResult> Login(string username, string password, string? returnUrl, bool rememberMe)
     {
         // Validate antiforgery manually: a stale form (opened before a deploy,
