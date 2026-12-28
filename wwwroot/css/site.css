@@ -6884,3 +6884,9 @@ html[dir="rtl"] .assistant-widget__bubble-close{right:auto!important;left:3px!im
  body:has(.company-select__list.is-open,.district-select__list.is-open) .assistant-widget__fab,
  body:has(.company-select__list.is-open,.district-select__list.is-open) .assistant-widget__bubble{z-index:380}
 }
+
+/* Footer social icons (Saad 2026-12-28): verified profiles only. */
+.footer-social{display:flex;gap:10px;margin-top:18px}
+.footer-social a{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff!important;text-decoration:none;transition:background .15s ease,transform .15s ease}
+.footer-social a:hover,.footer-social a:focus-visible{background:#0d7a0c;transform:translateY(-2px);outline:none}
+.footer-social svg{width:21px;height:21px;fill:currentColor}
